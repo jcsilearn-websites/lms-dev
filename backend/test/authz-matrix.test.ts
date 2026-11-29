@@ -3,6 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { declarationCount, type RouteDeclaration } from '../src/core/authz';
 import { makeApp, type TestApp } from './app';
 import { TestClient } from './client';
+import { newCourse, newOffering, ok, person, structure } from './courses-helpers';
 import {
   type AuthFixture,
   createAuthFixture,
@@ -634,6 +635,113 @@ describe('authorization matrix: admin host', () => {
     expect(Object.fromEntries(names.map((n, i) => [n, actual[i]])), row.endpoint).toEqual(
       Object.fromEntries(names.map((n, i) => [n, row.adminHost[i]])),
     );
+  });
+});
+
+// PARTICIPATION. The rows above use an offering that does not exist, so they only say what an ACCOUNT role may do. For
+// `participant.read` the answer depends on the part the caller takes in THAT offering: here it is, for the section list, with
+// real offerings. A role in one offering is worth nothing in another: a non-participant gets 404 (existence is not revealed),
+// a participant whose part lacks the permission gets 403.
+describe('authorization matrix: the section list of a real offering, by participation', () => {
+  const answers: Record<string, TestClient> = {};
+  /** offering A and a second offering of the SAME course; offering B of another course */
+  const offerings = { a: '', a2: '', b: '' };
+  const sectionOf = { a: '', a2: '', b: '' };
+
+  beforeAll(async () => {
+    const admin = tenant.admin;
+    const st = await structure(admin);
+    const courseA = await newCourse(admin);
+    const courseB = await newCourse(admin);
+    const term2 = ok(
+      await admin.post('/terms', {
+        academicYearId: st.yearId,
+        name: 'Second term',
+        startDate: '2027-01-01',
+        endDate: '2027-03-31',
+      }),
+    );
+    offerings.a = (await newOffering(admin, courseA.id, st.termId)).id;
+    offerings.a2 = (await newOffering(admin, courseA.id, term2.id)).id;
+    offerings.b = (await newOffering(admin, courseB.id, st.termId)).id;
+    sectionOf.a = st.sectionA;
+    sectionOf.a2 = st.sectionB;
+    sectionOf.b = ok(await admin.post('/sections', { batchId: st.batchId, code: 'C' })).id;
+    for (const key of ['a', 'a2', 'b'] as const) {
+      ok(await admin.post(`/offerings/${offerings[key]}/sections`, { sectionId: sectionOf[key] }));
+    }
+
+    const who = async (name: string, parts: [keyof typeof offerings, string][]) => {
+      const p = await person(owner, t, A, name);
+      for (const [key, participation] of parts) {
+        ok(
+          await admin.post(`/offerings/${offerings[key]}/participants`, {
+            userId: p.userId,
+            participation,
+          }),
+        );
+      }
+      answers[name] = p.client;
+      return p;
+    };
+    await who('instructor of A', [['a', 'instructor']]);
+    await who('assistant of A', [['a', 'assistant']]);
+    await who('learner of A', [['a', 'learner']]);
+    await who('instructor of the other offering of course A', [['a2', 'instructor']]);
+    await who('instructor of B', [['b', 'instructor']]);
+    await who('instructor of A, learner of B', [
+      ['a', 'instructor'],
+      ['b', 'learner'],
+    ]);
+    const former = await who('former instructor of A', [['a', 'instructor']]);
+    const list = ok(
+      await admin.get(`/offerings/${offerings.a}/participants`, { query: 'limit=100' }),
+    );
+    const row = list.items.find((x: { userId: string }) => x.userId === former.userId);
+    ok(await admin.delete(`/offerings/${offerings.a}/participants/${row.id}`));
+    await who('member who takes no part', []);
+    // learners see published offerings only: published, a learner's refusal is about the permission, not visibility
+    for (const [name, key] of [
+      ['instructor of A', 'a'],
+      ['instructor of the other offering of course A', 'a2'],
+      ['instructor of B', 'b'],
+    ] as const) {
+      ok(await (answers[name] as TestClient).post(`/offerings/${offerings[key]}/publish`));
+    }
+    answers['institution admin'] = admin;
+    answers.anonymous = tenant.anon;
+    answers['admin of ANOTHER tenant'] = tenant.otherAdmin;
+  });
+
+  //                                                  A    A (2nd)   B
+  const EXPECTED: [string, number, number, number][] = [
+    ['instructor of A', 200, 404, 404],
+    ['assistant of A', 200, 404, 404],
+    ['learner of A', 403, 404, 404],
+    ['instructor of the other offering of course A', 404, 200, 404],
+    ['instructor of B', 404, 404, 200],
+    ['instructor of A, learner of B', 200, 404, 403],
+    ['former instructor of A', 404, 404, 404],
+    ['member who takes no part', 404, 404, 404],
+    ['institution admin', 200, 200, 200],
+    ['anonymous', 401, 401, 401],
+    ['admin of ANOTHER tenant', 401, 401, 401],
+  ];
+
+  it.each(EXPECTED)('%s', async (name, a, a2, b) => {
+    const expected = { a, a2, b };
+    for (const key of ['a', 'a2', 'b'] as const) {
+      const res = await (answers[name] as TestClient).get(`/offerings/${offerings[key]}/sections`);
+      expect(res.statusCode, `${name} on ${key}`).toBe(expected[key]);
+      // an answer holds the sections of the offering asked for, and no refusal names one
+      if (res.statusCode === 200) {
+        expect(res.json().items.map((x: { sectionId: string }) => x.sectionId)).toEqual([
+          sectionOf[key],
+        ]);
+      } else {
+        expect(res.body).not.toContain(sectionOf[key]);
+      }
+    }
   });
 });
 

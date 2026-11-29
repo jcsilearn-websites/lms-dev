@@ -168,19 +168,23 @@ export function createContentService(deps: {
      * A playback session for the video of an item the caller may open (not locked, not hidden, caller takes part
      * in the offering): the same visibility rules as the outline, decided in one statement. 4 round trips.
      */
-    async playback(ctx: RequestContext, offeringId: string, itemId: string) {
+    async playback(ctx: RequestContext, offeringId: string, itemId: string, origin?: string) {
       const a = spec(ctx, offeringId, 'content.view');
       const r = await db.withTenant(a.tenantId, (tx) => contentRepo.itemVideo(tx, a, itemId));
       assertAccess(r.acc);
       if (!r.video || r.locked) throw new ItemNotFoundError();
       if (r.video.status !== 'ready') throw new VideoNotReadyError();
-      return videoService.createPlayback(ctx, {
-        assetId: r.video.assetId as string,
-        durationMs: Number(r.video.durationMs),
-        resumeSeconds: r.video.resumeSeconds == null ? null : Number(r.video.resumeSeconds),
-        renditions: (r.video.renditions as { name: string; height: number }[]) ?? [],
-        captions: (r.video.captions as { language: string; label: string }[]) ?? [],
-      });
+      return videoService.createPlayback(
+        ctx,
+        {
+          assetId: r.video.assetId as string,
+          durationMs: Number(r.video.durationMs),
+          resumeSeconds: r.video.resumeSeconds == null ? null : Number(r.video.resumeSeconds),
+          renditions: (r.video.renditions as { name: string; height: number }[]) ?? [],
+          captions: (r.video.captions as { language: string; label: string }[]) ?? [],
+        },
+        origin,
+      );
     },
 
     // ---------------------------------------------------------------- modules

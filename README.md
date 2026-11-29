@@ -74,6 +74,8 @@ Engineering rules live in [CLAUDE.md](CLAUDE.md). Everything else is in `docs/`:
 | Page                                                                                                                                                                  | What it is for                                                                                                                                                                  |
 | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [demo-walkthrough.md](docs/demo-walkthrough.md)                                                                                                                       | The client demo: `pnpm demo:seed` / `demo:reset` / `demo:video`, a 20-minute script, the pre-demo checklist, what not to promise                                                |
+| [deploy-gcp.md](docs/deploy-gcp.md)                                                                                                                                   | The Google Cloud runbook: Terraform (`infra/`), first deploy, pipeline, rollback, restore drill, secrets, cost estimate                                                         |
+| [post-launch.md](docs/post-launch.md)                                                                                                                                 | Launch blockers and deferred work, with estimates                                                                                                                               |
 | [production-config.md](docs/production-config.md)                                                                                                                     | Every environment variable and secret (API, worker, migrate): required or not, default, how to generate it, what production refuses; Cloud SQL flags; the erasure ledger bucket |
 | [backup-and-restore.md](docs/backup-and-restore.md)                                                                                                                   | Backups, restore, the restore drill, RPO / RTO targets, Cloud SQL point-in-time recovery                                                                                        |
 | [data-retention.md](docs/data-retention.md)                                                                                                                           | What the platform keeps about a person, for how long, and what an erasure does                                                                                                  |
@@ -152,7 +154,10 @@ only; never in production, see [ADR 0015](docs/adr/0015-video.md)):
 `ffmpeg -version` should say `n8.1.3-9-g29e619e767`. Measured sizes and speeds: [docs/video-cost-model.md](docs/video-cost-model.md);
 `pnpm --filter @lms/backend run bench:video` repeats them on your machine.
 
-## Production routing (GCP TODOs)
+## Production routing
+
+On Google Cloud this is built in `infra/terraform` and described in [docs/deploy-gcp.md](docs/deploy-gcp.md). The rules any gateway
+must follow:
 
 The SPA and the API share one origin per college; in production a gateway has to do what `frontend/scripts/serve.mjs` and
 the Vite proxy do locally (route `/api/*` to the API, the rest to the SPA):
@@ -182,11 +187,10 @@ the Vite proxy do locally (route `/api/*` to the API, the rest to the SPA):
   The GCS driver is NOT built yet (it answers 503): it must sign PUT URLs with a content-type and size condition and GET
   URLs with `response-content-disposition`, and read size / hash from object metadata instead of re-reading the bytes.
   Let the load balancer / Cloud Run request size limit stay above `STORAGE_MAX_FILE_BYTES` only where the local driver runs.
-- **Video lessons**: production uses a managed provider (`VIDEO_PROVIDER=gcp`, GCP Transcoder API + GCS + Cloud CDN signed
-  cookies, or a video service such as Bunny Stream / Cloudflare Stream / Mux). `VIDEO_PROVIDER=local` (ffmpeg in the worker) is
-  refused when `NODE_ENV=production`, and ffmpeg must never be added to a production image (codec licensing: see ADR 0015). Both
-  providers are stubs (503) until the GCP step. The CDN, not this API, must validate the playback URLs / cookies, and the
-  gateway must send the CSP and `Referrer-Policy` described above.
+- **Video lessons**: production uses `VIDEO_PROVIDER=gcp` (Transcoder API + Cloud Storage + Cloud CDN signed cookies, same origin
+  under `/video/`; `bunny` is a stub). `VIDEO_PROVIDER=local` (ffmpeg in the worker) is refused when `NODE_ENV=production`, and
+  ffmpeg must never be added to a production image (codec licensing: see ADR 0015). The CDN, not this API, validates the playback
+  cookie.
 - **Malware scanning of uploads (not built)**: before a file becomes `ready` it should pass a scan, e.g. a Cloud Storage
   event -> scanner -> verdict step in the GCS pipeline; `POST /files/:id/confirm` is where the verdict is checked.
 

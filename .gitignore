@@ -46,3 +46,9 @@ loadtest/results/
 
 # sign-in details and secrets of the throwaway demo college (pnpm demo:seed)
 .demo/
+
+# Terraform: local state, plugins and the filled-in variable files (the example is committed)
+infra/terraform/.terraform/
+infra/terraform/*.tfstate*
+infra/terraform/*.tfvars
+infra/terraform/*.tfplan

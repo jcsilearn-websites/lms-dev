@@ -52,6 +52,9 @@ regexes = [
   # Throwaway Postgres service container of CI (not a secret): TEST_DATABASE_URL in .github/workflows/ci.yml
   '''postgresql://postgres:postgres@localhost:5432/lms_test''',
   '''postgresql://lms_app:ci0lms0app0password0000@localhost:5432/lms_test''',
+  # The throwaway Postgres of the CI job that builds the images (`containers` in .github/workflows/ci.yml)
+  '''postgresql://postgres:postgres@localhost:5432/lms_images''',
+  '''postgresql://lms_app:ci0lms0app0password000000@localhost:5432/lms_images''',
   # A deliberately unreachable URL (127.0.0.1:1) with a made-up password in the health route test
   '''postgresql://lms_app:secretpw@127\.0\.0\.1:1/postgres''',
   # Made-up HMAC keys of the LOCAL storage driver in tests and the E2E stack (the driver is refused in production,

@@ -16,6 +16,14 @@ import {
 import { redactSecrets } from '../secrets';
 import { sslWarning } from '../ssl';
 
+/** what VIDEO_PROVIDER=gcp needs */
+const gcpVideo = {
+  GCP_PROJECT_ID: 'lms-prod-1',
+  VIDEO_GCS_BUCKET: 'lms-prod-video',
+  VIDEO_CDN_KEY_NAME: 'k1',
+  VIDEO_CDN_KEY: 'A'.repeat(22),
+};
+
 const dev = 'postgresql://postgres.devref:pw@pooler.example.com:5432/lms_dev';
 const devApp = 'postgresql://lms_app.devref:pw@pooler.example.com:5432/lms_dev';
 const test = 'postgresql://postgres.testref:pw@pooler.example.com:5432/lms_test';
@@ -278,9 +286,19 @@ describe('video provider policy', () => {
   });
   it('accepts a managed provider in production', () => {
     for (const VIDEO_PROVIDER of ['gcp', 'bunny']) {
-      expect(parseApiEnv({ ...prod, VIDEO_PROVIDER }).VIDEO_PROVIDER).toBe(VIDEO_PROVIDER);
-      expect(parseWorkerEnv({ ...prod, VIDEO_PROVIDER }).VIDEO_PROVIDER).toBe(VIDEO_PROVIDER);
+      const settings = { ...prod, ...gcpVideo, VIDEO_PROVIDER };
+      expect(parseApiEnv(settings).VIDEO_PROVIDER).toBe(VIDEO_PROVIDER);
+      expect(parseWorkerEnv(settings).VIDEO_PROVIDER).toBe(VIDEO_PROVIDER);
     }
+  });
+  it('the gcp provider needs its project, bucket and CDN key, and whole 256 KiB upload chunks', () => {
+    const settings = { ...prod, ...gcpVideo, VIDEO_PROVIDER: 'gcp' };
+    for (const name of Object.keys(gcpVideo)) {
+      expect(() => parseWorkerEnv({ ...settings, [name]: '' })).toThrow(new RegExp(name));
+    }
+    expect(() => parseApiEnv({ ...settings, VIDEO_UPLOAD_CHUNK_BYTES: '1000000' })).toThrow(
+      /multiple of 262144/,
+    );
   });
   it('the local provider stores through the local storage driver', () => {
     expect(() =>
@@ -333,6 +351,7 @@ describe('DB_SSL policy', () => {
       STORAGE_DRIVER: 'gcs',
       STORAGE_GCS_BUCKET: 'prod-files',
       VIDEO_PROVIDER: 'gcp',
+      ...gcpVideo,
       DB_SSL: 'verify-full',
       DB_SSL_CA: '/certs/prod-ca.crt',
       SUPPRESSION_HASH_KEYS: `k1:${'p'.repeat(40)}`,

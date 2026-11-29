@@ -115,6 +115,22 @@ An adapter verifies the signature over the RAW body and turns the provider's eve
 The provider is chosen by the client on cost; **SMTP stays a first-class path**, so a provider can be used the day it is signed up for
 (SMTP settings only) and the webhook adapter added when bounce handling is wanted.
 
+### Production setup (SMTP by environment variables)
+
+Production sends through SMTP; no code is chosen by the provider. Terraform sets `EMAIL_PROVIDER=smtp`, `SMTP_HOST`, `SMTP_PORT` and
+`EMAIL_FROM_DEFAULT` from the variables `smtp_host`, `smtp_port`, `email_from`; the two secrets `SMTP_USER` and `SMTP_PASSWORD` are
+added in Secret Manager (`docs/deploy-gcp.md`). Use port 587 (STARTTLS) or 465; Google Cloud blocks outgoing port 25.
+
+| The client picks | `smtp_host`                          | `SMTP_USER` / `SMTP_PASSWORD`       | Bounce and complaint feed                                                                                                                                                                                       |
+| ---------------- | ------------------------------------ | ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **SendGrid**     | `smtp.sendgrid.net`                  | the word `apikey` / an API key      | **built**: Mail Settings -> Event Webhook, URL `https://admin.<domain>/api/email/webhooks/sendgrid`, turn on "Signed Event Webhook", put its public key in the Terraform variable `sendgrid_webhook_public_key` |
+| Amazon SES       | `email-smtp.<region>.amazonaws.com`  | SES SMTP credentials                | adapter NOT built (section above, about 1 day)                                                                                                                                                                  |
+| Zoho ZeptoMail   | `smtp.zeptomail.in` (India accounts) | `emailapikey` / the send-mail token | adapter NOT built (about 0.5 day)                                                                                                                                                                               |
+| Any other SMTP   | its host                             | its credentials                     | none: bounces are handled in the provider's console                                                                                                                                                             |
+
+Without a feed, an address that bounces keeps being mailed and the sender reputation suffers: choose a provider whose adapter exists, or
+budget the adapter before launch. DNS for the sender domain: sections 2 and 3 (SPF, DKIM, DMARC), given to whoever runs the client's DNS.
+
 ## 5. Unsubscribe and security mail
 
 Every non-security email has `List-Unsubscribe` and `List-Unsubscribe-Post: List-Unsubscribe=One-Click` (RFC 8058) pointing at the

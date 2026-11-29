@@ -291,6 +291,13 @@ const videoFields = {
   VIDEO_TRANSCODE_TIMEOUT_FACTOR: Type.Number({ minimum: 0.5, default: 8 }),
   // encoder threads per ffmpeg process (0 = ffmpeg decides)
   VIDEO_FFMPEG_THREADS: Type.Integer({ minimum: 0, maximum: 64, default: 0 }),
+  // Google Cloud provider (VIDEO_PROVIDER=gcp, docs/deploy-gcp.md): Transcoder API + one private bucket + Cloud CDN signed cookies
+  GCP_PROJECT_ID: Type.Optional(Type.String({ pattern: '^[a-z][a-z0-9-]{4,28}[a-z0-9]$' })),
+  GCP_REGION: Type.String({ pattern: '^[a-z]+-[a-z]+[0-9]$', default: 'asia-south1' }),
+  VIDEO_GCS_BUCKET: Type.Optional(Type.String({ minLength: 3 })),
+  VIDEO_CDN_KEY_NAME: Type.Optional(Type.String({ pattern: '^[A-Za-z0-9_-]{1,63}$' })),
+  // 16 random bytes as URL-safe base64 (the CDN's signed-request key)
+  VIDEO_CDN_KEY: Type.Optional(Type.String({ pattern: '^[A-Za-z0-9_-]{22}(==)?$' })),
 };
 
 /** Observability (step 14a, docs/slo.md): metrics, tracing and the worker's health port. */
@@ -576,7 +583,24 @@ export function assertVideoPolicy(env: {
   NODE_ENV: string;
   VIDEO_PROVIDER: string;
   STORAGE_DRIVER: string;
+  GCP_PROJECT_ID?: string | undefined;
+  VIDEO_GCS_BUCKET?: string | undefined;
+  VIDEO_CDN_KEY_NAME?: string | undefined;
+  VIDEO_CDN_KEY?: string | undefined;
+  VIDEO_UPLOAD_CHUNK_BYTES?: number | undefined;
 }): void {
+  if (env.VIDEO_PROVIDER === 'gcp') {
+    const issues: string[] = (
+      ['GCP_PROJECT_ID', 'VIDEO_GCS_BUCKET', 'VIDEO_CDN_KEY_NAME', 'VIDEO_CDN_KEY'] as const
+    )
+      .filter((name) => !env[name])
+      .map((name) => `${name}: required when VIDEO_PROVIDER=gcp`);
+    // Cloud Storage takes the parts of a resumable upload in whole 256 KiB blocks
+    if ((env.VIDEO_UPLOAD_CHUNK_BYTES ?? 262_144) % 262_144 !== 0) {
+      issues.push('VIDEO_UPLOAD_CHUNK_BYTES: must be a multiple of 262144 when VIDEO_PROVIDER=gcp');
+    }
+    if (issues.length > 0) throw new EnvError(issues);
+  }
   if (env.VIDEO_PROVIDER !== 'local') return;
   const issues: string[] = [];
   if (env.NODE_ENV === 'production') {

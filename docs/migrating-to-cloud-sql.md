@@ -7,7 +7,8 @@ major), region asia-south1.
 
 ## 1. Provision
 
-- Create the Cloud SQL instance and a database (e.g. `lms`). Enable the Cloud SQL connector / Unix socket for Cloud Run.
+- Create the Cloud SQL instance and a database (e.g. `lms`). **The production setup is [deploy-gcp.md](deploy-gcp.md)** (Terraform: private
+  IP and verified TLS, no connector or Unix socket).
 - The built-in `postgres` user on Cloud SQL is **not a superuser** (it belongs to `cloudsqlsuperuser`) and
   should not be assumed to have `BYPASSRLS`.
 

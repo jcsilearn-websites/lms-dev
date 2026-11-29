@@ -1,0 +1,24 @@
+# The build context. Secrets and local data never enter an image.
+.git
+**/node_modules
+**/dist
+**/.env
+**/.env.*
+**/*.log
+**/*.pem
+**/*.crt
+**/*.key
+**/.storage*
+**/.erasure-ledger*
+**/.video-*
+**/.mail
+.demo
+backups
+.backup-drill
+loadtest/.state
+loadtest/results
+frontend/e2e
+frontend/e2e-*
+frontend/.e2e-tmp
+docs
+infra/terraform

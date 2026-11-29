@@ -327,6 +327,8 @@ export interface VideoModuleConfig extends VideoConfig {
   /** segment requests re-use a validated session for this long (0 = never) */
   sessionCacheTtlSeconds: number;
   sessionCacheMax: number;
+  /** VIDEO_PROVIDER=gcp (empty strings otherwise; the env policy requires them when it is chosen) */
+  gcp: { project: string; region: string; bucket: string; cdnKeyName: string; cdnKey: string };
 }
 
 type Logging = {
@@ -469,6 +471,11 @@ export function modulesConfigFromEnv(
     | 'FFPROBE_PATH'
     | 'VIDEO_TRANSCODE_TIMEOUT_FACTOR'
     | 'VIDEO_FFMPEG_THREADS'
+    | 'GCP_PROJECT_ID'
+    | 'GCP_REGION'
+    | 'VIDEO_GCS_BUCKET'
+    | 'VIDEO_CDN_KEY_NAME'
+    | 'VIDEO_CDN_KEY'
   > & { READY_TIMEOUT_MS?: number },
   logger: Logging,
   emailProvider?: EmailProvider,
@@ -579,6 +586,13 @@ export function modulesConfigFromEnv(
       timeoutFactor: env.VIDEO_TRANSCODE_TIMEOUT_FACTOR,
       threads: env.VIDEO_FFMPEG_THREADS,
       purgeEveryMs: env.VIDEO_PURGE_INTERVAL_SECONDS * 1000,
+      gcp: {
+        project: env.GCP_PROJECT_ID ?? '',
+        region: env.GCP_REGION,
+        bucket: env.VIDEO_GCS_BUCKET ?? '',
+        cdnKeyName: env.VIDEO_CDN_KEY_NAME ?? '',
+        cdnKey: env.VIDEO_CDN_KEY ?? '',
+      },
     },
     publicPort: env.APP_PUBLIC_PORT,
     baseDomain: env.APP_BASE_DOMAIN,
@@ -934,7 +948,7 @@ export function createModules(db: Database, config: ModulesConfig) {
           chunkBytes: video.chunkBytes,
         })
       : video.provider === 'gcp'
-        ? createGcpVideoProvider()
+        ? createGcpVideoProvider({ ...video.gcp, chunkBytes: video.chunkBytes })
         : createBunnyVideoProvider(),
     { timeoutMs: config.resilience.videoTimeoutMs },
   );

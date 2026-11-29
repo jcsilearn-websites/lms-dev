@@ -1,0 +1,123 @@
+name: Deploy
+
+# Every green CI run on main is built and deployed to STAGING. PRODUCTION is only ever deployed by a person who starts this workflow
+# by hand and names the commit: that is the manual approval, on every GitHub plan (environment "Required reviewers" do not exist for
+# private repositories below GitHub Enterprise; add them to the "production" environment as a second gate where the plan has them).
+# The images are built once and PROMOTED, so production runs what staging ran. Setup and rollback: docs/deploy-gcp.md.
+# No stored keys: Workload Identity Federation, allowed only from the job's own GitHub environment.
+#   repository variables   DEPLOY_ENABLED=true (until then nothing runs), VITE_SERVICE_WORKER=off|on (default off),
+#                          STAGING_IMAGE_REPOSITORY (the staging `image_repository` output)
+#   environment variables  (staging, production): PROJECT_ID, REGION, DOMAIN, WIF_PROVIDER, DEPLOYER_SA
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "Where to deploy"
+        required: true
+        type: choice
+        options: [production, staging]
+      commit:
+        description: "Full commit id. Production: a release that staging already runs or ran."
+        required: true
+        type: string
+      rollback:
+        description: "Roll back to that commit: no build, no migrations"
+        type: boolean
+        default: false
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  staging:
+    if: >-
+      vars.DEPLOY_ENABLED == 'true' &&
+      ((github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success') ||
+       (github.event_name == 'workflow_dispatch' && inputs.target == 'staging'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    environment: staging
+    env:
+      PROJECT: ${{ vars.PROJECT_ID }}
+      REGION: ${{ vars.REGION }}
+      TAG: ${{ inputs.commit || github.event.workflow_run.head_sha }}
+      ROLLBACK: ${{ inputs.rollback || false }}
+    steps:
+      - name: The commit id is a full one
+        run: '[[ "$TAG" =~ ^[0-9a-f]{40}$ ]]'
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.TAG }}
+      - uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars.WIF_PROVIDER }}
+          service_account: ${{ vars.DEPLOYER_SA }}
+      - uses: google-github-actions/setup-gcloud@v3
+      - name: Build and push the four images
+        if: env.ROLLBACK != 'true'
+        env:
+          SERVICE_WORKER: ${{ vars.VITE_SERVICE_WORKER || 'off' }}
+        run: |
+          gcloud auth configure-docker "$REGION-docker.pkg.dev" --quiet
+          repo="$REGION-docker.pkg.dev/$PROJECT/lms"
+          for target in api worker migrate; do
+            docker build -f infra/docker/backend.Dockerfile --target "$target" -t "$repo/$target:$TAG" .
+            docker push "$repo/$target:$TAG"
+          done
+          docker build -f infra/docker/frontend.Dockerfile --build-arg BUILD_ID="$TAG" \
+            --build-arg VITE_SERVICE_WORKER="$SERVICE_WORKER" -t "$repo/web:$TAG" .
+          docker push "$repo/web:$TAG"
+      - name: Migrate and deploy
+        run: |
+          # the deploy scripts of the newest main, also when the images are older (a rollback)
+          git fetch --depth 1 origin "$GITHUB_SHA" && git checkout "$GITHUB_SHA" -- infra
+          MIGRATE=$([[ "$ROLLBACK" == "true" ]] && echo false || echo true) bash infra/deploy.sh
+      - name: Smoke checks
+        env:
+          DOMAIN: ${{ vars.DOMAIN }}
+        run: bash infra/smoke.sh "https://admin.$DOMAIN"
+
+  production:
+    if: vars.DEPLOY_ENABLED == 'true' && github.event_name == 'workflow_dispatch' && inputs.target == 'production'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment: production
+    env:
+      PROJECT: ${{ vars.PROJECT_ID }}
+      REGION: ${{ vars.REGION }}
+      TAG: ${{ inputs.commit }}
+      ROLLBACK: ${{ inputs.rollback }}
+    steps:
+      - name: The commit id is a full one
+        run: '[[ "$TAG" =~ ^[0-9a-f]{40}$ ]]'
+      - uses: actions/checkout@v7
+      - uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars.WIF_PROVIDER }}
+          service_account: ${{ vars.DEPLOYER_SA }}
+      - uses: google-github-actions/setup-gcloud@v3
+      - uses: docker/setup-buildx-action@v3
+      - name: Copy the images staging ran (never rebuilt; fails for a commit that never reached staging)
+        if: env.ROLLBACK != 'true'
+        env:
+          STAGING_REPO: ${{ vars.STAGING_IMAGE_REPOSITORY }}
+        run: |
+          gcloud auth configure-docker "$REGION-docker.pkg.dev,${STAGING_REPO%%/*}" --quiet
+          for image in api worker migrate web; do
+            docker buildx imagetools create -t "$REGION-docker.pkg.dev/$PROJECT/lms/$image:$TAG" "$STAGING_REPO/$image:$TAG"
+          done
+      - name: Migrate and deploy
+        run: MIGRATE=$([[ "$ROLLBACK" == "true" ]] && echo false || echo true) bash infra/deploy.sh
+      - name: Smoke checks
+        env:
+          DOMAIN: ${{ vars.DOMAIN }}
+        run: bash infra/smoke.sh "https://admin.$DOMAIN"

@@ -339,8 +339,9 @@ Full reasoning: `docs/adr/0013-courses-content-storage.md`. Numbers: `docs/bench
 Full reasoning, versions and numbers: `docs/adr/0015-video.md`, `docs/video-cost-model.md`, `docs/benchmarks.md`.
 - **Provider interface** (`core/video`): `VIDEO_PROVIDER=local|gcp|bunny`. `local` (ffmpeg in the worker, HLS served by this
   API with signed tokens) is for **development and CI only** and is **refused when `NODE_ENV=production`** (`assertVideoPolicy`):
-  ffmpeg is never shipped in a production image, production uses a managed provider that carries the codec licensing. `gcp` and
-  `bunny` are 503 stubs with TODOs. ffmpeg / ffprobe must be on the PATH (pinned build, `.github/scripts/install-ffmpeg.sh`;
+  ffmpeg is never shipped in a production image, production uses a managed provider that carries the codec licensing. **`gcp` is built**
+  (`core/video/gcp`: Transcoder API, Cloud Storage, Cloud CDN signed cookies on `/video/*`; tested against a fake Google, NOT yet against a real project; MP4 / MOV only);
+  `bunny` is a 503 stub. ffmpeg / ffprobe must be on the PATH (pinned build, `.github/scripts/install-ffmpeg.sh`;
   the video tests fail loudly without them).
 - **Upload**: resumable and chunked through the API (`POST /offerings/:id/videos`, `PATCH .../upload` with `Upload-Offset`,
   `GET .../upload` = the resume point, `POST .../complete`). The STORED BYTES are the truth about where the upload stands. Every
@@ -949,17 +950,22 @@ spec 20 uses a SECOND API instance (ports 3101 / 4175, `withStack(..., { mfa: tr
 
 ## Launch checklist (before the first production college goes live)
 
-Collected from the sections above so nothing is lost; each line points at where the reason is. Tick them in the launch PR.
-- [ ] **At least THREE platform admins exist** (`pnpm admin:create`). Account erasure needs a DIFFERENT platform admin to approve (step 14b-1 part 4), and the two-factor reset (step 14c part 2) needs a filer and an
+Collected from the sections above so nothing is lost; each line points at where the reason is. Tick them in the launch PR. The deployment itself is **`docs/deploy-gcp.md`**
+(Terraform in `infra/`, images in `infra/docker`, pipeline `.github/workflows/deploy.yml`); everything deferred, with estimates, is **`docs/post-launch.md`**.
+- [ ] **BLOCKER: the `gcs` storage driver is built** (course files and hand-ins answer 503 in production without it; `docs/post-launch.md`).
+- [ ] **BLOCKER: the `gcs` erasure ledger is built** (without it a restore brings erased people back).
+- [ ] The first staging deployment has been done from the runbook, including the video checks of its section 11 (nothing was applied to a real project yet).
+- [ ] Production is deployed only by the manual "Deploy" run; where the GitHub plan allows it, the `production` environment also has required reviewers.
+- [ ] **At least THREE platform admins exist** (two is the minimum for an erasure approval; `docs/deploy-gcp.md` section 10, locally `pnpm admin:create`). Account erasure needs a DIFFERENT platform admin to approve (step 14b-1 part 4), and the two-factor reset (step 14c part 2) needs a filer and an
   approver who are both not the person being reset. The E2E suite uses `root@` and `root2@e2e.test` for the erasure case.
 - [ ] `MFA_ENCRYPTION_KEYS` in Secret Manager with a sealed offline copy apart from the database backups; the platform administrators have read `docs/mfa-runbook.md` (step 14c).
-- [ ] `TRUST_PROXY_HOPS` verified on the real deployment, and the per-address sign-in limit raised for colleges behind one address (`docs/system-design-review.md`).
+- [ ] `TRUST_PROXY_HOPS` (2, set by Terraform, reasoning and the proof in `docs/deploy-gcp.md` section 11) verified on the real deployment, and the per-address sign-in limit raised for colleges behind one address (`docs/system-design-review.md`).
 - [ ] Malware scanning of uploaded files is built (assignment files first); see TODO.
 - [ ] `SUPPRESSION_HASH_KEYS` and `SIGNING_KEYS` are in Secret Manager, every version kept, with a sealed offline copy apart from the database backups; the erasure-ledger bucket is separate
   from the backups, versioned and retention-locked (`docs/production-config.md`).
-- [ ] A restore drill has been run against the production-shaped setup and the erasure ledger re-applied after it (`docs/backup-and-restore.md`).
+- [ ] A restore drill has been run against the production-shaped setup and the erasure ledger re-applied after it (`docs/deploy-gcp.md` section 14, `docs/backup-and-restore.md`).
 - [ ] Counsel has answered `docs/legal-questions.md` (privacy notice, consent, under-18 learners, data fiduciary); a college with learners under 18 does not go live before that.
-- [ ] `DB_SSL=verify-full` + `DB_SSL_CA`, `TRUST_PROXY=true` with `TRUST_PROXY_HOPS`, the SPA's CSP sent by the gateway, `SIGNING_LEGACY_TOKENS` decided (90 days after the key-id format ships).
+- [ ] `bash infra/smoke.sh` passes on production (CSP, no-cache for `/sw.js` and `/sw-control.json`, unsigned video 403); `SIGNING_LEGACY_TOKENS` decided (a fresh deployment has no old tokens: set `off`).
 
 ## CI runner
 
@@ -969,6 +975,12 @@ it is a static build, but the video tests and the E2E transcode must still pass)
 (`playwright install --with-deps chromium`, H.264 playback in the video E2E spec), and Lighthouse (its scores and the Chrome
 flags in `frontend/scripts/lighthouse.mjs`); then the PostgreSQL 17 service container, the gitleaks install and `pnpm bundle:check`.
 Run the manual `flakiness` workflow (`gh workflow run CI`) on the new image before merging.
+
+## Deployment (`infra/`, `docs/deploy-gcp.md`)
+
+Images (`infra/docker`: one backend Dockerfile with `api` / `worker` / `migrate` targets, one web image), Terraform (`infra/terraform`, asia-south1, one project per environment; **never apply it for the owner**),
+`infra/deploy.sh` (migrations first, then worker, API, web; `MIGRATE=false` = rollback) and `infra/smoke.sh`. Production deploys only by a manual workflow run. A new secret or env variable: `docs/production-config.md`, `iam.tf` (`all_secrets`) /
+`run.tf`, and the runbook's secret table. A new client-side route prefix or CDN path: `loadbalancer.tf`. Docker is not on the dev machine: the CI job `containers` is what builds and starts the images.
 
 ## Secrets
 
@@ -1164,8 +1176,8 @@ Env: copy `.env.example` → `.env` (git-ignored). Backups `.env.*` are git-igno
 
 ## TODO / known gaps
 
-- **Video (step 7)**: only the local provider works; the GCP Transcoder + Cloud CDN provider and the managed-service provider are
-  stubs (503). No DRM (a web page cannot prevent screen recording; the watermark is a deterrent). Progress tracking is step 8
+- **Video (step 7)**: the local and the Google Cloud providers work (the latter against a fake only; see `docs/post-launch.md` section 3); the external-service provider is a
+  stub (503). No DRM (a web page cannot prevent screen recording; the watermark is a deterrent). Progress tracking is step 8
   (built). Renditions are fixed for lectures (360/480/720). A re-transcode after the original
   expired needs a re-upload. The session cache is per API instance (revocation can take up to its TTL).
 
@@ -1175,7 +1187,7 @@ Env: copy `.env.example` → `.env` (git-ignored). Backups `.env.*` are git-igno
   heartbeat carries on). `on_view` is recorded by the client's validated call, not proven.
 
 - **Rate limiter (step 14a)**: shared through PostgreSQL (strict tier per request, local tier batched); the Redis / Memorystore store is a stub: build it only if the limiter's statements show up in the Cloud SQL load (ADR 0022). `TRUST_PROXY=true` is required behind the load balancer or every request counts against its address.
-- Production TLS: `DB_SSL=verify-full` + `DB_SSL_CA` (Cloud SQL server CA); `off` is refused in production.
+- Production TLS: `DB_SSL=verify-full` + `DB_SSL_CA` (Cloud SQL server CA); `off` is refused in production. Terraform connects by the instance's DNS name (shared CA) so the host name verifies.
 - Jobs enqueued by the API are picked up by the worker within `JOB_POLL_MAX_INTERVAL_MS` (no LISTEN/NOTIFY yet).
 - The invite email of an import uses the college's origin built from `APP_BASE_DOMAIN` (+ `APP_PUBLIC_PORT` in development).
 - A phone number is the only numeric-kind import column today; add new numeric columns in `imports.csv.ts` with `kind: 'numeric'`.
@@ -1229,19 +1241,14 @@ Env: copy `.env.example` → `.env` (git-ignored). Backups `.env.*` are git-igno
 - **Open after step 11c** (owner decisions, none started): stored per-learner gradebook results (the way to the 300 / 800 ms class targets); notifications
   (behind learners, released grades, gradebook submitted / returned / approved); GPA / credits / transcript across courses; copying a gradebook with an
   offering; a mark history view in the grid; malware scanning of assignment files (before the first production college); the shared rate limiter.
-- **GCP database flags (offering-copy decision)**: Cloud SQL flags `jit=off` and `timezone=UTC` (`docs/production-config.md`; migration 0058 sets the same two on the `lms_app` role). `--database-flags` replaces the whole list.
-- **GCP (step 14a additions)**: the SPA's `Content-Security-Policy` (and the other `spaSecurityHeaders()`) must be sent by the **production gateway / CDN** (backend-bucket custom response headers or the load balancer header policy), the exact value from `backend/src/contracts/csp.ts`, with a deploy check that fetches `/` and compares; Secret Manager for `SIGNING_KEYS` and the other secrets (API and worker share the ring); Managed Prometheus scraping `/metrics` of the API and the worker port with `METRICS_TOKEN`; the alerts of `docs/slo.md`; `OTEL_EXPORTER_OTLP_ENDPOINT` to Cloud Trace; the Redis limiter only if measured; osv-scanner in CI (pinned binary + checksum); the password policy (12 characters, breach check): owner decisions in `docs/asvs.md`.
-- **GCP, service worker (step 14b-2 part D, `docs/adr/0025-service-worker.md`)**: the **gateway must send no-cache headers for `/sw.js` and `/sw-control.json`** (`Cache-Control: no-cache, no-store, must-revalidate`, as `serve.mjs` does:
-  a cached copy of either delays an update or the kill switch), with the same deploy check as the CSP; and **enable the service worker in staging first** (build the first production releases with `VITE_SERVICE_WORKER=off`; turn it on
-  in production only after a deploy over an old worker and the kill switch have both been tried in staging).
-- **GCP, data protection (owner's requirements, step 14b-1)**: the **erasure ledger bucket must be separate from the database backups** (its own bucket, ideally its own project) with **object versioning** and a
+- **GCP database flags**: done in `infra/terraform/database.tf` (`jit=off`, `timezone=UTC`).
+- **GCP (step 14a additions)**: DONE in `infra/`: the SPA's security headers (nginx image, generated from `contracts/csp.ts`; checked by `infra/smoke.sh`), Secret Manager entries. OPEN (`docs/post-launch.md`): Managed Prometheus, the alerts of `docs/slo.md`, Cloud Trace, osv-scanner, the Redis limiter only if measured, the password policy decisions of `docs/asvs.md`.
+- **GCP, service worker**: DONE: the web image sends no-cache for `/sw.js` and `/sw-control.json` and releases build with `VITE_SERVICE_WORKER=off`. OPEN: try it in staging first (`docs/deploy-gcp.md` section 11).
+- **GCP, data protection** (the bucket with versioning and a retention policy, write-only for the worker, a separate reader identity: DONE in `infra/terraform`; the retention LOCK and the `gcs` ledger driver are open; owner's requirements, step 14b-1): the **erasure ledger bucket must be separate from the database backups** (its own bucket, ideally its own project) with **object versioning** and a
   **retention lock**, write-only for the application (`objectCreator`), read by a separate identity for `pnpm privacy:reapply-erasures`; **`SUPPRESSION_HASH_KEYS` must be backed up** (every version in Secret Manager plus a
   sealed offline copy apart from the database backups): the hash is one-way, so a lost key makes the suppressions hashed under it unmatchable for good (an erased person's bounced address could be mailed again). Details:
   `docs/production-config.md`.
-- **Open for the GCP step** (collected here so nothing is lost): the client's choice of email provider (SMTP and SendGrid are built; SES / ZeptoMail webhook adapters are one file each) and the DNS of docs/email-deliverability.md; the GCS storage driver and the GCP
-  Transcoder + Cloud CDN / managed video providers (stubs, 503); malware scanning of uploads; a shared rate limiter (Redis /
-  Memorystore); production `DB_SSL=verify-full` + `DB_SSL_CA`; re-measure heartbeat throughput on Cloud SQL (target 1,000/s; 436/s
-  over HTTP on the dev laptop).
+- **Open after the deployment task** (all with estimates in `docs/post-launch.md`): the `gcs` storage driver and ledger (blockers); the client's choice of e-mail provider (SMTP is configured by Terraform; the SendGrid webhook is built, SES / ZeptoMail adapters are one file each); malware scanning; monitoring; the nightly logical backup job; the full-scale load test; re-measure heartbeat throughput on Cloud SQL (target 1,000/s; 436/s over HTTP on the dev laptop).
 
 ## Current state / handoff (read after the sections above)
 

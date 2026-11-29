@@ -317,3 +317,72 @@ jobs:
       - run: pnpm test
       - run: pnpm test
       - run: pnpm test
+
+  # The production images (infra/docker): they build, the migration image migrates, the API and worker start, the web image sends
+  # the security and cache headers. Docker is not available on the developer machine, so this job is where that is checked.
+  containers:
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: lms_images
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      # Throwaway CI database and keys: not secrets.
+      APP_URL: postgresql://lms_app:ci0lms0app0password000000@localhost:5432/lms_images
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build the four images
+        run: |
+          for target in api worker migrate; do
+            docker build -f infra/docker/backend.Dockerfile --target "$target" -t "lms-$target" .
+          done
+          docker build -f infra/docker/frontend.Dockerfile -t lms-web .
+          docker images "lms-*"
+      - name: Migrate with the migration image
+        run: |
+          docker run --rm --network host -e NODE_ENV=development -e DB_SSL=off \
+            -e DATABASE_URL=postgresql://postgres:postgres@localhost:5432/lms_images \
+            -e DATABASE_APP_URL="$APP_URL" -e LMS_APP_PASSWORD=ci0lms0app0password000000 lms-migrate
+      - name: Start the API, the worker and the web image
+        run: |
+          common=(-d --network host -e NODE_ENV=development -e DB_SSL=off -e DATABASE_APP_URL="$APP_URL" -e STORAGE_SIGNING_SECRET=ci-only-signing-secret-0000000000000000)
+          docker run --name api "${common[@]}" lms-api
+          docker run --name worker "${common[@]}" lms-worker
+          docker run --name web -d -p 8080:8080 lms-web
+          for url in http://localhost:3000/health/ready http://localhost:3001/health/ready http://localhost:8080/healthz; do
+            curl -fsS --retry 30 --retry-delay 2 --retry-all-errors "$url"; echo
+          done
+          test "$(docker inspect -f '{{.Config.User}}' lms-api)" = node
+      - name: The web image sends the security and cache headers
+        run: |
+          headers() { curl -fsS -H 'Accept-Encoding: gzip' -H 'Via: 1.1 google' -o /dev/null -D - "http://localhost:8080$1" | tr -d '\r' | tr '[:upper:]' '[:lower:]'; }
+          page=$(headers /members)
+          grep -q "content-security-policy: default-src 'none'" <<<"$page"
+          grep -q "cross-origin-opener-policy: same-origin" <<<"$page"
+          grep -q "referrer-policy: same-origin" <<<"$page"
+          grep -q "cache-control: no-cache" <<<"$page"
+          grep -q "content-encoding: gzip" <<<"$page"
+          grep -q "referrer-policy: no-referrer" <<<"$(headers /offerings/a/items/b)"
+          for file in /sw.js /sw-control.json; do
+            grep -q "cache-control: no-cache, no-store, must-revalidate" <<<"$(headers $file)"
+          done
+          asset=$(curl -fsS http://localhost:8080/ | grep -o '/assets/[^"]*\.js' | head -1)
+          grep -q "cache-control: public, max-age=31536000, immutable" <<<"$(headers "$asset")"
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/assets/missing.js)" = 404
+          curl -s -o /dev/null "http://localhost:8080/unsubscribe?token=CI-SENTINEL"
+          ! docker logs web 2>&1 | grep -q CI-SENTINEL
+      - name: Container logs of a failed run
+        if: failure()
+        run: for c in api worker web; do echo "== $c"; docker logs "$c" 2>&1 | tail -50; done

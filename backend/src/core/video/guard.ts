@@ -28,5 +28,24 @@ export function guardVideoProvider(
   };
   if (provider.appendChunk)
     guarded.appendChunk = (input) => provider.appendChunk?.(input) as Promise<number>;
+  // the optional calls of a provider that holds the bytes and transcodes them itself, behind the same deadline
+  const {
+    uploadedBytes,
+    startTranscode,
+    finishTranscode,
+    putCaption,
+    removeCaption,
+    removeSource,
+  } = provider;
+  if (uploadedBytes)
+    guarded.uploadedBytes = (ref) => timed('uploadedBytes', () => uploadedBytes(ref));
+  if (startTranscode)
+    guarded.startTranscode = (input) => timed('startTranscode', () => startTranscode(input));
+  if (finishTranscode)
+    guarded.finishTranscode = (ref) => timed('finishTranscode', () => finishTranscode(ref));
+  if (putCaption) guarded.putCaption = (input) => timed('putCaption', () => putCaption(input));
+  if (removeCaption)
+    guarded.removeCaption = (input) => timed('removeCaption', () => removeCaption(input));
+  if (removeSource) guarded.removeSource = (ref) => timed('removeSource', () => removeSource(ref));
   return guarded;
 }

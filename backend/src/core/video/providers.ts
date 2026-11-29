@@ -57,31 +57,11 @@ export function createLocalVideoProvider(opts: {
 }
 
 // ---------------------------------------------------------------------------------------------------------------
-// Stubs. Production uses one of these. GCP and the external service are a LATER step (GCP is out of scope for now):
-// every call fails with a clear 503 so a misconfigured deployment is loud, not silent.
+// The external-service stub (the Google Cloud provider is built: ./gcp). Every call fails with a clear 503 so a misconfigured
+// deployment is loud, not silent.
 
 function unavailable(what: string): never {
   throw new VideoUnavailableError(`The ${what} video provider is not implemented yet`);
-}
-
-/**
- * Google Cloud: Transcoder API (jobs from the uploaded GCS object, HLS/fMP4 output to a bucket), Cloud CDN signed
- * URLs / signed cookies for delivery. TODO(gcp step):
- *  - createUpload: a GCS resumable-upload session URL (protocol 'resumable-url');
- *  - a Pub/Sub notification of the finished upload starts the Transcoder job; job status via getStatus / a webhook;
- *  - createPlayback: a signed cookie scoped to the asset's prefix (the CDN validates it, this API is not on the
- *    segment path), a short-lived manifest URL;
- *  - deleteAsset: delete the objects below the asset prefix.
- */
-export function createGcpVideoProvider(): VideoProvider {
-  return {
-    kind: 'gcp',
-    processesInWorker: false,
-    createUpload: async () => unavailable('GCP'),
-    getStatus: async () => unavailable('GCP'),
-    createPlayback: () => unavailable('GCP'),
-    deleteAsset: async () => unavailable('GCP'),
-  };
 }
 
 /**

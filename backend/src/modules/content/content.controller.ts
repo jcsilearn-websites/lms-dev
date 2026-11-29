@@ -48,8 +48,23 @@ export function createContentController(deps: { contentService: ContentService }
       return { ...t, expiresAt: t.expiresAt.toISOString() };
     },
 
-    playback: async (request: FastifyRequest<Itm>) =>
-      (await svc.playback(contextFrom(request), request.params.id, request.params.itemId)) as never,
+    playback: async (request: FastifyRequest<Itm>, reply: FastifyReply) => {
+      // the college's own host (the tenant was resolved from it): a CDN provider scopes its cookie to it
+      const origin = `https://${(request.headers.host ?? '').split(':')[0]}`;
+      const { cookie, ...session } = await svc.playback(
+        contextFrom(request),
+        request.params.id,
+        request.params.itemId,
+        origin,
+      );
+      if (cookie) {
+        void reply.header(
+          'set-cookie',
+          `${cookie.name}=${cookie.value}; Path=${cookie.path}; Max-Age=${cookie.maxAgeSeconds}; Secure; HttpOnly; SameSite=Lax`,
+        );
+      }
+      return session as never;
+    },
 
     createModule: async (
       request: FastifyRequest<Off & { Body: Static<typeof CreateModuleRequestSchema> }>,

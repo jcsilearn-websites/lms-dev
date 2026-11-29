@@ -95,7 +95,8 @@ export const PERMISSION_DESCRIPTIONS: Readonly<Record<Permission, string>> = {
   'course.manage': 'Change and archive courses',
   'offering.manage':
     'Create and change offerings (a course in a term), assign instructors and assistants, enrol sections and learners',
-  'participant.read': 'See the class list of an offering',
+  'participant.read':
+    'See the class list and the section list of an offering: instructors and assistants of THAT offering, institution admins',
   'course.edit': 'Edit the content of an offering (modules, items, files)',
   'course.publish': 'Publish and unpublish an offering; copy content from another offering',
   'content.view': 'View the content of an offering',

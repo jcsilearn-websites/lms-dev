@@ -1,0 +1,17 @@
+# Copy to staging.tfvars / production.tfvars (git-ignored). No secrets belong here.
+project_id         = "jcs-lms-staging"
+region             = "asia-south1"
+domain             = "staging.example.in"
+email_from         = "no-reply@notify.example.in"
+smtp_host          = "smtp.sendgrid.net"
+smtp_port          = 587
+github_repository  = "owner/repository"
+github_environment = "staging"
+optional_secrets   = []
+deploy_services    = false
+# images = {
+#   api     = "asia-south1-docker.pkg.dev/<project>/lms/api:<commit>"
+#   worker  = "asia-south1-docker.pkg.dev/<project>/lms/worker:<commit>"
+#   migrate = "asia-south1-docker.pkg.dev/<project>/lms/migrate:<commit>"
+#   web     = "asia-south1-docker.pkg.dev/<project>/lms/web:<commit>"
+# }

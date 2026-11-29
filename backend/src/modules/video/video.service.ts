@@ -5,6 +5,7 @@ import { MAX_CAPTIONS_PER_VIDEO } from '../../contracts';
 import { can, type Permission, participationsGranting } from '../../core/authz';
 import type { RequestContext } from '../../core/context';
 import { BadRequestError, ForbiddenError } from '../../core/errors';
+import { DeferJobError } from '../../core/handlers';
 import { cleanFileName, type LocalStorage } from '../../core/storage';
 import { newId } from '../../core/uuid';
 import {
@@ -101,6 +102,8 @@ export interface PlaybackFile {
 }
 
 const THUMBNAILS = 5;
+/** How long a job waits before it asks a transcoding provider again (the attempt is not charged). */
+const REMOTE_POLL_SECONDS = 15;
 /** A file whose first bytes are none of these is not a video of the claimed type. */
 function looksLikeVideo(head: Buffer, ext: string): boolean {
   if (ext === '.mkv' || ext === '.webm') {
@@ -152,8 +155,87 @@ export function createVideoService(deps: {
   }
   const refOf = (tenantId: string, assetId: string): AssetRef => ({ tenantId, assetId });
   /** How far the upload really got: the storage is the truth (a chunk may have been cut off half way). */
-  const storedBytes = async (ref: AssetRef): Promise<number> =>
-    (await local?.storage.sizeOf(sourceKey(ref))) ?? 0;
+  const storedBytes = async (ref: AssetRef): Promise<number> => {
+    const ask = provider.uploadedBytes;
+    if (ask) return providerCall(() => ask(ref));
+    return (await local?.storage.sizeOf(sourceKey(ref))) ?? 0;
+  };
+
+  /**
+   * The provider transcodes (Google Cloud): start it once, then look again later. Between looks the job is handed back to the
+   * queue (no slot held, no attempt charged), so a worker restart loses nothing.
+   */
+  async function processRemote(
+    tenantId: string,
+    assetId: string,
+    job: ProcessContext,
+  ): Promise<Record<string, number>> {
+    const { startTranscode, finishTranscode } = provider;
+    if (!startTranscode || !finishTranscode) return { skipped: 1 };
+    const row = await db.withTenant(tenantId, (tx) =>
+      videoRepo.findForProcessing(tx, tenantId, assetId),
+    );
+    if (!row) return { missing: 1 };
+    if (row.status !== 'processing') return { skipped: 1 };
+    const ref = refOf(tenantId, assetId);
+    const fail = async (code: string, message: string) => {
+      await db.withTenant(tenantId, (tx) =>
+        videoRepo.markFailed(tx, tenantId, assetId, { code, message }),
+      );
+      return { failed: 1 };
+    };
+    try {
+      const source = await startTranscode({
+        ...ref,
+        fileName: row.original_name as string,
+        maxDurationSeconds: config.maxDurationSeconds,
+      });
+      const status = await provider.getStatus(ref);
+      if (status?.state === 'failed') {
+        return await fail(
+          status.error?.code ?? 'processing_failed',
+          status.error?.message ?? 'We could not convert this video. Try uploading it again.',
+        );
+      }
+      const output = status?.state === 'ready' ? await finishTranscode(ref) : null;
+      await db.withTenant(tenantId, (tx) =>
+        videoRepo.setProbed(tx, tenantId, assetId, {
+          container: source.container,
+          durationMs: Math.max(1, Math.round(source.durationSeconds * 1000)),
+          width: source.width,
+          height: source.height,
+          hasAudio: source.hasAudio,
+          sourceMeta: {
+            formatName: source.formatName,
+            videoCodec: source.videoCodec,
+            audioCodec: source.audioCodec,
+            fps: Math.round(source.fps * 100) / 100,
+            bitRate: null,
+          },
+          renditions: source.renditions.map((r) => ({ ...r, bytes: 0 })),
+        }),
+      );
+      if (!output) throw new DeferJobError(REMOTE_POLL_SECONDS, 'transcoding');
+      const ready = await db.withTenant(tenantId, (tx) =>
+        videoRepo.markReady(tx, tenantId, assetId, {
+          ...output,
+          retentionDays: config.sourceRetentionDays,
+        }),
+      );
+      if (!ready) await provider.deleteAsset(ref); // deleted while it was being processed
+      return { renditions: output.renditions.length };
+    } catch (err) {
+      if (err instanceof DeferJobError || job.signal.aborted) throw err;
+      if (err instanceof VideoRejectedError) return fail(err.code, err.message);
+      if (job.attempt >= job.maxAttempts) {
+        return fail(
+          'processing_failed',
+          'We could not convert this video. Try uploading it again.',
+        );
+      }
+      throw err;
+    }
+  }
 
   async function withOffset(row: Row, tenantId: string): Promise<Row> {
     if (row.status !== 'uploading') return row;
@@ -322,7 +404,8 @@ export function createVideoService(deps: {
       const v = validateWebVtt(input.content);
       if (!v.ok) throw new CaptionInvalidError(v.message);
       const a = spec(ctx, offeringId, 'course.edit');
-      if (!local) throw new VideoUnavailable();
+      const putCaption = provider.putCaption;
+      if (!local && !putCaption) throw new VideoUnavailable();
       const key = `${assetPrefix(refOf(a.tenantId, videoId))}/captions/${input.language}.vtt`;
       const bytes = Buffer.from(v.text, 'utf8');
       const r = await db.withTenant(a.tenantId, (tx) =>
@@ -344,6 +427,13 @@ export function createVideoService(deps: {
       mayEdit(r.acc);
       if (!r.found) throw new VideoNotFoundError();
       if (r.full || !r.row) throw new TooManyCaptionsError(MAX_CAPTIONS_PER_VIDEO);
+      if (putCaption) {
+        await providerCall(() =>
+          putCaption({ ...refOf(a.tenantId, videoId), language: input.language, bytes }),
+        );
+        return r.row;
+      }
+      if (!local) throw new VideoUnavailable();
       const dir = path.join(config.workDir, `caption-${newId()}`);
       try {
         await mkdir(dir, { recursive: true });
@@ -371,6 +461,10 @@ export function createVideoService(deps: {
       await local?.storage.remove([
         `${assetPrefix(refOf(a.tenantId, videoId))}/captions/${language}.vtt`,
       ]);
+      const removeCaption = provider.removeCaption;
+      if (removeCaption) {
+        await providerCall(() => removeCaption({ ...refOf(a.tenantId, videoId), language }));
+      }
     },
 
     // ---------------------------------------------------------------- playback
@@ -387,6 +481,8 @@ export function createVideoService(deps: {
         renditions: { name: string; height: number }[];
         captions: { language: string; label: string }[];
       },
+      /** the college's https origin, which a CDN provider signs */
+      origin?: string,
     ) {
       if (!ctx.tenantId) throw new ForbiddenError();
       const s: PlaybackSession = (() => {
@@ -396,6 +492,7 @@ export function createVideoService(deps: {
             assetId: v.assetId,
             userId: ctx.userId,
             ttlSeconds: config.playbackTtlSeconds,
+            origin,
           });
         } catch (err) {
           if (err instanceof VideoUnavailableError) throw new VideoUnavailable();
@@ -414,6 +511,7 @@ export function createVideoService(deps: {
           url: `${s.baseUrl}/captions/${c.language}.vtt`,
         })),
         renditions: v.renditions.map((r) => ({ name: r.name, height: r.height })),
+        cookie: s.cookie,
       };
     },
 
@@ -477,7 +575,8 @@ export function createVideoService(deps: {
       assetId: string,
       job: ProcessContext,
     ): Promise<Record<string, number>> {
-      if (!local || !provider.processesInWorker) return { skipped: 1 };
+      if (!provider.processesInWorker) return processRemote(tenantId, assetId, job);
+      if (!local) return { skipped: 1 };
       const row = await db.withTenant(tenantId, (tx) =>
         videoRepo.findForProcessing(tx, tenantId, assetId),
       );
@@ -699,6 +798,9 @@ export function createVideoService(deps: {
       const due = await db.withoutTenant((conn) => videoRepo.expireSources(conn, limit));
       if (local) {
         for (const d of due) await local.storage.remove([sourceKey(refOf(d.tenantId, d.id))]);
+      }
+      for (const d of due) {
+        await provider.removeSource?.(refOf(d.tenantId, d.id)).catch(() => undefined);
       }
       return due.length;
     },

@@ -41,7 +41,7 @@ Account roles are `platform_admin` (admin host only), `institution_admin` and `m
 | `course.create` |  | yes |  |  |  |  | Create courses |
 | `course.manage` |  | yes |  |  |  |  | Change and archive courses |
 | `offering.manage` |  | yes |  |  |  |  | Create and change offerings (a course in a term), assign instructors and assistants, enrol sections and learners |
-| `participant.read` |  | yes |  | yes | yes |  | See the class list of an offering |
+| `participant.read` |  | yes |  | yes | yes |  | See the class list and the section list of an offering: instructors and assistants of THAT offering, institution admins |
 | `course.edit` |  |  |  | yes |  |  | Edit the content of an offering (modules, items, files) |
 | `course.publish` |  |  |  | yes |  |  | Publish and unpublish an offering; copy content from another offering |
 | `content.view` |  | yes |  | yes | yes | yes | View the content of an offering |
