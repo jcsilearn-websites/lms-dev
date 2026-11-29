@@ -30,14 +30,18 @@ export interface StoredObject {
 export interface StorageProvider {
   readonly driver: 'local' | 'gcs';
   /** A signed URL to upload ONE object under `key`, at most `maxBytes`, with exactly this content type. */
-  createUploadTarget(input: { key: string; contentType: string; maxBytes: number }): UploadTarget;
+  createUploadTarget(input: {
+    key: string;
+    contentType: string;
+    maxBytes: number;
+  }): UploadTarget | Promise<UploadTarget>;
   /** A signed URL that downloads the object with the given name and disposition. */
   createDownloadTarget(input: {
     key: string;
     fileName: string;
     contentType: string;
     inline: boolean;
-  }): DownloadTarget;
+  }): DownloadTarget | Promise<DownloadTarget>;
   /** Reads the object (size, head, sha256); null when nothing was uploaded under the key. */
   inspect(key: string): Promise<StoredObject | null>;
   /** The object's bytes as a stream with its size (bulk exports read many objects one after another); null when missing. */

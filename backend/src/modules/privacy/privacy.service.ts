@@ -100,7 +100,7 @@ export function createPrivacyService(deps: {
       if (r.result === 'not_found') throw new ExportNotFoundError();
       if (r.result === 'not_ready') throw new ExportNotReadyError();
       if (r.result === 'expired') throw new ExportExpiredError();
-      const target = storage.createDownloadTarget({
+      const target = await storage.createDownloadTarget({
         key: r.key as string,
         fileName: 'my-data.zip',
         contentType: 'application/zip',

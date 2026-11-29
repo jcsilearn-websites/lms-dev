@@ -189,5 +189,5 @@ Needs PostgreSQL 17 client tools **and** `initdb` / `pg_ctl` (CI installs them: 
 - The size: the drill's database is small. The RTO needs one run at the benchmark size.
 - A restore into a cluster where the owner role has another name than the source's (the owner policies `owner_all` name the owner role): the scripts use the same
   owner name; a different one needs that role created first.
-- Object storage (uploaded files, video) is not in the database dump: it has its own versioning and lifecycle in the GCS step (`STORAGE_DRIVER=gcs` is a stub today).
+- Object storage (uploaded files, video) is not in the database dump: the files bucket has its own versioning and lifecycle (`infra/terraform/storage.tf`).
   A restored database that points at files older than the restore point is consistent for the rows it has; files uploaded after the restore point are orphans for the purge job.

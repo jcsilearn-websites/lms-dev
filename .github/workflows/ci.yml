@@ -355,6 +355,11 @@ jobs:
           docker run --rm --network host -e NODE_ENV=development -e DB_SSL=off \
             -e DATABASE_URL=postgresql://postgres:postgres@localhost:5432/lms_images \
             -e DATABASE_APP_URL="$APP_URL" -e LMS_APP_PASSWORD=ci0lms0app0password000000 lms-migrate
+      - name: The operator command that re-applies erasures loads in the migration image
+        run: |
+          # without --yes it stops after loading every module it needs
+          docker run --rm lms-migrate src/cli/privacy-reapply-erasures.ts > reapply.log 2>&1 && exit 1
+          cat reapply.log; grep -q "Run it after a restore, with --yes" reapply.log
       - name: Start the API, the worker and the web image
         run: |
           common=(-d --network host -e NODE_ENV=development -e DB_SSL=off -e DATABASE_APP_URL="$APP_URL" -e STORAGE_SIGNING_SECRET=ci-only-signing-secret-0000000000000000)
@@ -370,6 +375,7 @@ jobs:
           headers() { curl -fsS -H 'Accept-Encoding: gzip' -H 'Via: 1.1 google' -o /dev/null -D - "http://localhost:8080$1" | tr -d '\r' | tr '[:upper:]' '[:lower:]'; }
           page=$(headers /members)
           grep -q "content-security-policy: default-src 'none'" <<<"$page"
+          grep -q "connect-src 'self' https://storage.googleapis.com;" <<<"$page"
           grep -q "cross-origin-opener-policy: same-origin" <<<"$page"
           grep -q "referrer-policy: same-origin" <<<"$page"
           grep -q "cache-control: no-cache" <<<"$page"

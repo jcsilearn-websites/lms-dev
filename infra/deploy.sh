@@ -21,6 +21,9 @@ if [[ "$MIGRATE" == "true" ]]; then
   gc run jobs execute lms-migrate --region "$REGION" --wait
 fi
 
+# the erasure re-apply job (run by a person after a restore) carries the code of the running release
+gc run jobs update lms-reapply-erasures --region "$REGION" --image "$REPO/migrate:$TAG"
+
 # 2. the services: the worker first (it understands the jobs a newer API enqueues), then the API, then the pages
 for pair in worker:lms-worker api:lms-api web:lms-web; do
   gc run services update "${pair#*:}" --region "$REGION" --image "$REPO/${pair%:*}:$TAG"

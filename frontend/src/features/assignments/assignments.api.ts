@@ -18,6 +18,7 @@ import type {
   SubmitAssignmentResponse,
 } from '@lms/backend/contracts';
 import { API_BASE, ApiError, api, type BusyRetry } from '../../shared/api/client';
+import { ownOriginOnly } from '../../shared/api/uploadTarget';
 
 // Typed with the backend contracts (type-only imports: no backend code lands in the browser bundle).
 
@@ -205,8 +206,7 @@ export async function uploadHandInFile(
   await new Promise<void>((resolve, reject) => {
     const xhr = new XMLHttpRequest();
     xhr.open('PUT', req.upload.url);
-    xhr.withCredentials = true;
-    xhr.setRequestHeader('x-requested-with', 'lms');
+    ownOriginOnly(xhr, req.upload.url);
     for (const [k, v] of Object.entries(req.upload.headers)) xhr.setRequestHeader(k, v);
     xhr.upload.onprogress = (e) => {
       if (e.lengthComputable) onProgress(e.loaded / e.total);

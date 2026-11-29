@@ -1,4 +1,5 @@
 import { ApiError } from '../../shared/api/client';
+import { ownOriginOnly } from '../../shared/api/uploadTarget';
 import { confirmUpload, requestCourseUpload } from './assessments.api';
 
 /** Uploads ONE image for a question of a course: signed URL, the bytes straight to it (with progress), then confirm. */
@@ -11,8 +12,7 @@ export async function uploadQuestionImage(
   await new Promise<void>((resolve, reject) => {
     const xhr = new XMLHttpRequest();
     xhr.open('PUT', req.upload.url);
-    xhr.withCredentials = true;
-    xhr.setRequestHeader('x-requested-with', 'lms');
+    ownOriginOnly(xhr, req.upload.url);
     for (const [k, v] of Object.entries(req.upload.headers)) xhr.setRequestHeader(k, v);
     xhr.upload.onprogress = (e) => {
       if (e.lengthComputable) onProgress(e.loaded / e.total);

@@ -183,10 +183,10 @@ the Vite proxy do locally (route `/api/*` to the API, the rest to the SPA):
   their `Cache-Control` with the two values above.
 - Wildcard certificate and wildcard DNS for `*.<APP_BASE_DOMAIN>` (tenants) plus `admin.<APP_BASE_DOMAIN>`.
 - **File storage (course files)**: production uses `STORAGE_DRIVER=gcs` (a bucket per environment, uniform bucket-level
-  access, no public objects; the app hands out V4 signed URLs). The `local` driver is refused when `NODE_ENV=production`.
-  The GCS driver is NOT built yet (it answers 503): it must sign PUT URLs with a content-type and size condition and GET
-  URLs with `response-content-disposition`, and read size / hash from object metadata instead of re-reading the bytes.
-  Let the load balancer / Cloud Run request size limit stay above `STORAGE_MAX_FILE_BYTES` only where the local driver runs.
+  access, no public objects). The API hands out V4 signed URLs (IAM `signBlob`, no key anywhere); the browser uploads and
+  downloads straight from `storage.googleapis.com`, so the bucket needs its CORS rule and the SPA's CSP names that origin
+  (both done by `infra/`). The `local` driver is refused when `NODE_ENV=production`. The erasure ledger is a second bucket
+  (`ERASURE_LEDGER_BUCKET`). Checking both on a real project: `docs/deploy-gcp.md`, section 11.
 - **Video lessons**: production uses `VIDEO_PROVIDER=gcp` (Transcoder API + Cloud Storage + Cloud CDN signed cookies, same origin
   under `/video/`; `bunny` is a stub). `VIDEO_PROVIDER=local` (ffmpeg in the worker) is refused when `NODE_ENV=production`, and
   ffmpeg must never be added to a production image (codec licensing: see ADR 0015). The CDN, not this API, validates the playback

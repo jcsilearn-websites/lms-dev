@@ -13,6 +13,8 @@ locals {
     SMTP_PORT          = tostring(var.smtp_port)
     STORAGE_DRIVER     = "gcs"
     STORAGE_GCS_BUCKET = google_storage_bucket.files.name
+    # the erasure ledger: the worker may only create objects in it
+    ERASURE_LEDGER_BUCKET = google_storage_bucket.ledger.name
     VIDEO_PROVIDER     = "gcp"
     GCP_PROJECT_ID     = var.project_id
     GCP_REGION         = var.region
@@ -322,5 +324,71 @@ resource "google_cloud_run_v2_job" "migrate" {
     ignore_changes = [template[0].template[0].containers[0].image, client, client_version]
   }
   # the database host name must resolve before the first start
+  depends_on = [google_secret_manager_secret_iam_member.app, google_dns_record_set.sql, google_sql_database.lms]
+}
+
+# After a restore, BEFORE the application takes traffic again: erase everybody in the ledger once more (docs/deploy-gcp.md).
+# The only identity that may read the ledger. Never run by the pipeline; a person executes it.
+resource "google_cloud_run_v2_job" "reapply_erasures" {
+  count               = local.run_count
+  name                = "lms-reapply-erasures"
+  location            = var.region
+  deletion_protection = false
+
+  template {
+    template {
+      service_account = google_service_account.app["ledger-reader"].email
+      max_retries     = 0
+      timeout         = "3600s"
+      vpc_access {
+        network_interfaces {
+          network    = google_compute_network.main.id
+          subnetwork = google_compute_subnetwork.run.id
+        }
+        egress = "PRIVATE_RANGES_ONLY"
+      }
+      containers {
+        image = var.images.migrate
+        args  = ["src/cli/privacy-reapply-erasures.ts", "--yes"]
+        dynamic "env" {
+          for_each = local.common_env
+          content {
+            name  = env.key
+            value = env.value
+          }
+        }
+        dynamic "env" {
+          for_each = toset(local.api_secrets)
+          content {
+            name = env.value
+            value_source {
+              secret_key_ref {
+                secret  = google_secret_manager_secret.app[env.value].secret_id
+                version = "latest"
+              }
+            }
+          }
+        }
+        volume_mounts {
+          name       = "db-ca"
+          mount_path = "/secrets/db"
+        }
+      }
+      volumes {
+        name = "db-ca"
+        secret {
+          secret = google_secret_manager_secret.app["DB_SSL_CA"].secret_id
+          items {
+            version = "latest"
+            path    = "server-ca.pem"
+          }
+        }
+      }
+    }
+  }
+
+  lifecycle {
+    ignore_changes = [template[0].template[0].containers[0].image, client, client_version]
+  }
   depends_on = [google_secret_manager_secret_iam_member.app, google_dns_record_set.sql, google_sql_database.lms]
 }

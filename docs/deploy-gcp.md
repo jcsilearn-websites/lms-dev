@@ -9,9 +9,8 @@ tests against fakes, and the images are built by CI. Treat the first run on **st
 
 ## 0. Before you start
 
-**You cannot launch yet.** Two parts of the application are not built: the `gcs` driver for course files and hand-ins, and the `gcs`
-erasure ledger. Everything below deploys and runs, but uploading or downloading a course file answers "storage unavailable" (503). See
-[post-launch.md](post-launch.md), "Launch blockers".
+**Before the first college**, read [post-launch.md](post-launch.md), "Launch blockers": among them, the storage and ledger checks of
+section 11 have to pass on staging, and uploaded files are not scanned for malware yet.
 
 ### What the client must provide
 
@@ -282,6 +281,55 @@ As an instructor in a test course: upload an MP4 of at least 5 seconds (MP4 or M
 4. In a private window (no cookie), the same segment URL answers **403**, also right after it was just watched.
 5. Upload a phone recording held upright: it is not rotated or stretched.
 
+### Files and the erasure ledger **(verify: first real use of both drivers)**
+
+**1. The automated check, against a real bucket.** In Cloud Shell, in the repository, with a THROWAWAY bucket (never the ledger bucket:
+it keeps what is written):
+
+```bash
+export T=gs://$PROJECT-gcs-test
+export SIGNER=lms-api@$PROJECT.iam.gserviceaccount.com
+gcloud storage buckets create $T --location=$REGION --uniform-bucket-level-access --public-access-prevention
+# the same CORS rule as the files bucket
+echo '[{"origin":["*"],"method":["GET","HEAD","PUT"],"responseHeader":["content-type","content-length","content-disposition","x-goog-content-length-range"],"maxAgeSeconds":60}]' > /tmp/cors.json
+gcloud storage buckets update $T --cors-file=/tmp/cors.json
+# the URLs are signed as the API's account, so that account needs the bucket, and you need to be allowed to sign as it
+gcloud storage buckets add-iam-policy-binding $T --member=serviceAccount:$SIGNER --role=roles/storage.objectAdmin
+gcloud iam service-accounts add-iam-policy-binding $SIGNER --member=user:$(gcloud config get-value account) --role=roles/iam.serviceAccountTokenCreator
+nvm install 24 && corepack enable && pnpm install --frozen-lockfile --filter @lms/backend
+sleep 120   # new permissions take a moment
+GCS_TEST_BUCKET=$PROJECT-gcs-test GCS_TEST_SIGNER=$SIGNER GCS_TEST_TOKEN=$(gcloud auth print-access-token) \
+  GCS_TEST_ORIGIN=https://admin.$DOMAIN pnpm --filter @lms/backend exec vitest run --project unit gcs.real
+```
+
+**Check: a pass is `Test Files 1 passed` and `Tests 10 passed`, with nothing skipped and nothing failed.** "10 skipped" means
+`GCS_TEST_BUCKET` was not set and proves nothing. Then clean up:
+
+```bash
+gcloud storage rm --recursive $T
+gcloud iam service-accounts remove-iam-policy-binding $SIGNER --member=user:$(gcloud config get-value account) --role=roles/iam.serviceAccountTokenCreator
+```
+
+**2. In the browser**, in a test college: upload a PDF to a course, open it and download it; add a picture to a quiz question and see it;
+hand in a file as a learner and preview it as the instructor; request "Download my data" and download the archive.
+**Check:** the requests go to `storage.googleapis.com` and succeed, and the browser console shows no CORS and no CSP error.
+
+**3. The ledger's permissions** (you need Token Creator on `lms-worker` to impersonate it; remove it afterwards):
+
+```bash
+export L=gs://$PROJECT-erasure-ledger
+gcloud storage ls $L --impersonate-service-account=lms-worker@$PROJECT.iam.gserviceaccount.com        # must FAIL with 403
+echo probe | gcloud storage cp - $L/probe/1 --impersonate-service-account=lms-worker@$PROJECT.iam.gserviceaccount.com   # succeeds
+gcloud storage rm $L/probe/1                                                                          # must FAIL: retention policy
+```
+
+On a staging bucket the probe stays for the whole retention period (it is outside `erasures/`, so nothing reads it): **do not run the
+second and third command in production.** Set a short `ledger_retention_days` for staging.
+
+**4. The ledger itself.** Approve the erasure of a test member; after the 7 days of grace `gcloud storage ls $L/erasures/` shows one
+object for it, whose content is ids and a time only. Then `gcloud run jobs execute lms-reapply-erasures --region $REGION --wait`.
+**Check:** it succeeds and its log says `erased again 0, already erased 1`.
+
 ### The service worker
 
 Releases are built with `VITE_SERVICE_WORKER=off`. To try it: set the repository variable to `on`, deploy staging, then deploy a second
@@ -357,8 +405,22 @@ gcloud run jobs execute lms-drill --region $REGION --wait
 
 **Check:** both executions succeed, and the logs of the first say the role, its settings and its sign-in are right.
 
-3. The erasure ledger must be re-applied after any real restore (`src/cli/privacy-reapply-erasures.ts`). **This cannot run yet**: the
-   `gcs` ledger is not built (launch blocker). Until it is, **a restore into production would bring erased people back.**
+3. The erasure ledger, re-applied to the clone. The job `lms-reapply-erasures` runs under the only identity that may read the ledger;
+   for the drill, make a copy of it that points at the clone **(verify)**:
+
+```bash
+gcloud secrets add-iam-policy-binding DRILL_DATABASE_APP_URL --role=roles/secretmanager.secretAccessor \
+  --member=serviceAccount:lms-ledger-reader@$PROJECT.iam.gserviceaccount.com
+gcloud run jobs describe lms-reapply-erasures --region $REGION --format export | sed 's/name: lms-reapply-erasures/name: lms-drill-reapply/' > /tmp/job.yaml
+gcloud run jobs replace /tmp/job.yaml --region $REGION
+gcloud run jobs update lms-drill-reapply --region $REGION --update-secrets=DATABASE_APP_URL=DRILL_DATABASE_APP_URL:latest
+gcloud run jobs execute lms-drill-reapply --region $REGION --wait
+gcloud run jobs delete lms-drill-reapply --region $REGION --quiet
+```
+
+**Check:** it succeeds; the log counts the ledger's entries. After a REAL restore, point the secrets at the restored instance first and
+run `gcloud run jobs execute lms-reapply-erasures --region $REGION --wait` **before the application takes traffic**; exit code 2 means
+run it again.
 
 For a real recovery you would now point the secrets `DATABASE_URL` and `DATABASE_APP_URL` at the restored instance (new versions), deploy
 a new revision, and check the health pages. After a drill, remove everything:

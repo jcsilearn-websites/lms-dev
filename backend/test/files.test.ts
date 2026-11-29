@@ -1,9 +1,10 @@
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import type pg from 'pg';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { EnvError, parseApiEnv } from '../src/config/env';
 import { createLocalStorage } from '../src/core/storage';
+import { createFakeGcs } from '../src/core/storage/__tests__/fake-gcs';
 import { newId } from '../src/core/uuid';
 import { makeApp, type TestApp } from './app';
 import type { TestClient } from './client';
@@ -526,10 +527,19 @@ describe('configuration', () => {
       }),
     ).not.toThrow();
     expect(() => parseApiEnv({ ...base, STORAGE_DRIVER: 'gcs' })).toThrow(/STORAGE_GCS_BUCKET/);
+    expect(() => parseApiEnv({ ...base, STORAGE_DRIVER: 'gcs' })).toThrow(/ERASURE_LEDGER_BUCKET/);
   });
 
-  it('the not-yet-built GCS driver answers 503 instead of failing silently', async () => {
-    const g = makeApp({ env: { STORAGE_DRIVER: 'gcs', STORAGE_GCS_BUCKET: 'some-bucket' } });
+  it('the GCS driver on the API: upload to the signed URL, confirm, download; an unreachable storage is a 503', async () => {
+    const fake = createFakeGcs();
+    vi.stubGlobal('fetch', fake.fetch);
+    const g = makeApp({
+      env: {
+        STORAGE_DRIVER: 'gcs',
+        STORAGE_GCS_BUCKET: 'some-bucket',
+        ERASURE_LEDGER_BUCKET: 'some-ledger',
+      },
+    });
     await g.app.ready();
     try {
       const adm = await loginAs(g, A.host, A.adminEmail);
@@ -542,10 +552,24 @@ describe('configuration', () => {
           participation: 'instructor',
         }),
       );
-      const r = await inst.client.post(`/offerings/${o.id}/files`, { name: 'a.pdf', size: 10 });
+      const bytes = Buffer.from('%PDF-1.7\nhello cloud');
+      const body = { name: 'a.pdf', size: bytes.length };
+      const made = ok(await inst.client.post(`/offerings/${o.id}/files`, body));
+      expect(made.upload.url).toMatch(/^https:\/\/storage\.googleapis\.com\/some-bucket\//);
+      const put = await fake.fetch(made.upload.url, {
+        method: 'PUT',
+        headers: made.upload.headers,
+        body: new Uint8Array(bytes),
+      });
+      expect(put.status).toBe(200);
+      expect(ok(await inst.client.post(`/files/${made.file.id}/confirm`, {})).status).toBe('ready');
+
+      fake.state.down = true;
+      const r = await inst.client.post(`/offerings/${o.id}/files`, body);
       expect(r.statusCode).toBe(503);
       expect(errorCode(r)).toBe('storage_unavailable');
     } finally {
+      vi.unstubAllGlobals();
       await g.close();
     }
   });

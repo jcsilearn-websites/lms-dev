@@ -256,6 +256,8 @@ export interface ModulesConfig {
     /** keys of the keyed hash of a suppressed address (the first hashes, all are tried) */
     hashKeys: SigningKeyEntry[];
     ledgerDir: string;
+    /** gcs storage: the ledger is a bucket of its own */
+    ledgerBucket: string | undefined;
     scanEveryMs: number;
   };
   tenantCache: TenantCacheOptions;
@@ -387,6 +389,7 @@ export function modulesConfigFromEnv(
     | 'DATA_EXPORT_RATE_PER_HOUR'
     | 'SUPPRESSION_HASH_KEYS'
     | 'ERASURE_LEDGER_DIR'
+    | 'ERASURE_LEDGER_BUCKET'
     | 'PRIVACY_ERASURE_SCAN_SECONDS'
     | 'PASSWORD_HASH_CONCURRENCY'
     | 'TENANT_CACHE_TTL_MS'
@@ -517,6 +520,7 @@ export function modulesConfigFromEnv(
         ? parseHashKeys(env.SUPPRESSION_HASH_KEYS)
         : [{ kid: 'dev0', secret: (env.STORAGE_SIGNING_SECRET ?? '').padEnd(32, '-') }],
       ledgerDir: env.ERASURE_LEDGER_DIR,
+      ledgerBucket: env.ERASURE_LEDGER_BUCKET,
       scanEveryMs: env.PRIVACY_ERASURE_SCAN_SECONDS * 1000,
     },
     tenantCache: { ttlMs: env.TENANT_CACHE_TTL_MS, maxEntries: env.TENANT_CACHE_MAX },
@@ -883,7 +887,10 @@ export function createModules(db: Database, config: ModulesConfig) {
           secret: ring('storage', config.storage.signingSecret),
           ttlSeconds: config.storage.urlTtlSeconds,
         })
-      : createGcsStorage({ bucket: config.storage.gcsBucket ?? '' }),
+      : createGcsStorage({
+          bucket: config.storage.gcsBucket ?? '',
+          ttlSeconds: config.storage.urlTtlSeconds,
+        }),
     { timeoutMs: config.resilience.storageTimeoutMs },
   );
   const filesService = traced(
@@ -920,7 +927,7 @@ export function createModules(db: Database, config: ModulesConfig) {
       ledger:
         config.storage.driver === 'local'
           ? createLocalLedger({ dir: config.privacy.ledgerDir })
-          : createGcsLedger(),
+          : createGcsLedger({ bucket: config.privacy.ledgerBucket ?? '' }),
     }),
   );
   // ---- video (step 7). `local` = ffmpeg in the worker + HLS served by this API: development and CI only.

@@ -209,7 +209,7 @@ const storageFields = {
   STORAGE_URL_TTL_SECONDS: Type.Integer({ minimum: 10, maximum: 3600, default: 300 }),
   // hard deadline of ONE storage operation (inspect, read, remove, ...); a deadline or an I/O error is a clean 503 (step 14a)
   STORAGE_OPERATION_TIMEOUT_MS: Type.Integer({ minimum: 100, maximum: 600_000, default: 30_000 }),
-  // gcs driver (a later step): the bucket
+  // gcs driver: the private bucket of course files and hand-ins
   STORAGE_GCS_BUCKET: Type.Optional(Type.String({ minLength: 3 })),
   // an unreferenced file is deleted this long after upload confirmation / its last reference was removed
   FILE_PURGE_GRACE_HOURS: Type.Integer({ minimum: 0, default: 24 }),
@@ -247,6 +247,8 @@ const storageFields = {
   SUPPRESSION_HASH_KEYS: Type.Optional(Type.String({ minLength: 34 })),
   // The erasure ledger (ids only, outside the database; core/erasure-ledger.ts): a directory for the local driver.
   ERASURE_LEDGER_DIR: Type.String({ minLength: 1, default: '.erasure-ledger' }),
+  // with STORAGE_DRIVER=gcs the ledger is a bucket of its own (retention policy; the application may only create objects)
+  ERASURE_LEDGER_BUCKET: Type.Optional(Type.String({ minLength: 3 })),
   // how often the worker looks for erasures that are due, undecided requests that expired and ledger entries still to write
   PRIVACY_ERASURE_SCAN_SECONDS: Type.Integer({ minimum: 5, maximum: 3600, default: 300 }),
 };
@@ -544,6 +546,7 @@ export function assertStoragePolicy(env: {
   STORAGE_DRIVER: string;
   STORAGE_SIGNING_SECRET?: string | undefined;
   STORAGE_GCS_BUCKET?: string | undefined;
+  ERASURE_LEDGER_BUCKET?: string | undefined;
   DEADLINE_RECEIPT_SECRET?: string | undefined;
   SIGNING_KEYS?: string | undefined;
 }): void {
@@ -562,8 +565,13 @@ export function assertStoragePolicy(env: {
     if (!env.STORAGE_SIGNING_SECRET && !env.SIGNING_KEYS) {
       issues.push('STORAGE_SIGNING_SECRET: required (32+ characters) when STORAGE_DRIVER=local');
     }
-  } else if (!env.STORAGE_GCS_BUCKET) {
-    issues.push('STORAGE_GCS_BUCKET: required when STORAGE_DRIVER=gcs');
+  } else {
+    if (!env.STORAGE_GCS_BUCKET) {
+      issues.push('STORAGE_GCS_BUCKET: required when STORAGE_DRIVER=gcs');
+    }
+    if (!env.ERASURE_LEDGER_BUCKET) {
+      issues.push('ERASURE_LEDGER_BUCKET: required when STORAGE_DRIVER=gcs');
+    }
   }
   // the receipts of deadline fairness are signed with their own key, or one derived from the storage key (local driver)
   if (!env.DEADLINE_RECEIPT_SECRET && !env.STORAGE_SIGNING_SECRET && !env.SIGNING_KEYS) {

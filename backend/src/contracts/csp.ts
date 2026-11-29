@@ -21,18 +21,24 @@ export interface SpaHeaderOptions extends SpaCspOptions {
 export interface SpaCspOptions {
   /** report endpoint (default CSP_REPORT_PATH); null = no reporting */
   reportPath?: string | null;
+  /**
+   * The origin of the object storage, when signed upload / download URLs are not on the app's own origin (production: Cloud Storage).
+   * Added to connect-src (upload, text preview) and img-src (question and submission images) and nowhere else.
+   */
+  storageOrigin?: string;
 }
 
 export function spaContentSecurityPolicy(opts: SpaCspOptions = {}): string {
   const report = opts.reportPath === undefined ? CSP_REPORT_PATH : opts.reportPath;
+  const storage = opts.storageOrigin ? ` ${opts.storageOrigin}` : '';
   const directives = [
     "default-src 'none'",
     "script-src 'self'",
     "style-src 'self'",
-    "img-src 'self' data:",
+    `img-src 'self' data:${storage}`,
     "font-src 'self'",
     "media-src 'self' blob:",
-    "connect-src 'self'",
+    `connect-src 'self'${storage}`,
     // hls.js runs its transmuxer in a blob: worker; the service worker is a same-origin script
     "worker-src 'self' blob:",
     "manifest-src 'self'",

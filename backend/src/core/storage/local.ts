@@ -22,6 +22,9 @@ const UUID_PART = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'
 const OBJECT_KEY = new RegExp(`^${UUID_PART}/${UUID_PART}(/[A-Za-z0-9][A-Za-z0-9._-]{0,99}){1,3}$`);
 const PREFIX_KEY = new RegExp(`^${UUID_PART}/${UUID_PART}(/[A-Za-z0-9][A-Za-z0-9._-]{0,99}){0,2}$`);
 
+/** A key either driver accepts: a file's `<tenant>/<file>` or a video object's `<tenant>/<asset>/...`. */
+export const isStorageKey = (key: string): boolean => KEY.test(key) || OBJECT_KEY.test(key);
+
 export interface ObjectRange {
   stream: Readable;
   /** total size of the object */
@@ -69,6 +72,11 @@ export class TooLargeError extends Error {
 
 export interface LocalStorage extends StorageProvider {
   readonly driver: 'local';
+  /** signing is local arithmetic: no promise here */
+  createUploadTarget(input: Parameters<StorageProvider['createUploadTarget']>[0]): UploadTarget;
+  createDownloadTarget(
+    input: Parameters<StorageProvider['createDownloadTarget']>[0],
+  ): DownloadTarget;
   /** Checks signature and expiry of a URL token; null for anything else (the caller answers 403). */
   verify(token: string, action: 'put' | 'get'): UrlClaims | null;
   /** Streams an upload into the object, never keeping more than `maxBytes`; throws TooLargeError. */

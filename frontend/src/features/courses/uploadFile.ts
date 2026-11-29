@@ -1,5 +1,6 @@
 import type { FileDto } from '@lms/backend/contracts';
 import { ApiError } from '../../shared/api/client';
+import { ownOriginOnly } from '../../shared/api/uploadTarget';
 import { confirmUpload, requestUpload } from './courses.api';
 
 /**
@@ -29,9 +30,7 @@ function put(
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
     xhr.open('PUT', url);
-    xhr.withCredentials = true;
-    // the same CSRF header as every other mutation (the local storage driver checks it; a cloud URL ignores it)
-    xhr.setRequestHeader('x-requested-with', 'lms');
+    ownOriginOnly(xhr, url);
     for (const [k, v] of Object.entries(headers)) xhr.setRequestHeader(k, v);
     xhr.upload.onprogress = (e) => {
       if (e.lengthComputable) onProgress(e.loaded / e.total);

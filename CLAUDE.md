@@ -52,7 +52,7 @@ backend/
     core/           AppError classes + central error handler, request-id, security plugins,
                     OpenAPI, pagination helpers, uuid, tenant log binding, job-handler types
     contracts/      shared TypeBox schemas + types exported to the frontend (leaf folder)
-    core/storage/   StorageProvider (local signed-URL driver, GCS stub), file types + magic bytes
+    core/storage/   StorageProvider (local signed-URL driver, gcs driver), file types + magic bytes
     core/zip.ts     streaming store-only ZIP writer (ZIP64, data descriptors); core/filenames.ts safeFileName (zip-slip, device names)
     core/mail/      EmailProvider (smtp, sendgrid, console, file), BounceWebhookAdapter, templates, unsubscribe tokens, send-rate limiter, guard (deadline + circuit breaker)
     core/keyring.ts signing-key ring (key ids, rotation, legacy tokens)   core/rate-limit/ store interface, local (batched) and strict tiers, Redis stub
@@ -692,7 +692,7 @@ Plan approved by the owner (12 decisions, 7 amendments); the rest of 14b is buil
   version of the guard: **a guard condition built from comparisons of possibly-absent keys needs `coalesce(..., false)`**). **Suppressions**: `email_hash` = HMAC-SHA256 under a key of `SUPPRESSION_HASH_KEYS` (HKDF label `lms.suppression-hash`,
   computed by the APPLICATION, never the database), `email_hash_kid` = the key id; the first key hashes, all are tried on a lookup, an old key stays until `privacy_suppression_key_usage()` shows no row with its id (docs/production-config.md).
   **College level keeps the plain address beside the hash** (the global account still exists and can be invited from another college: the suppression must keep working); `privacy_suppression_seal(..., p_drop_plain => true)` is for account
-  level (next). **The ledger** (`core/erasure-ledger.ts`, JSON lines, ids only, only the seven known fields are ever written; the GCS ledger is a 503 stub for the GCP step) and **`pnpm privacy:reapply-erasures --yes`**
+  level (next). **The ledger** (`core/erasure-ledger.ts`, JSON lines, ids only, only the seven known fields are ever written; the GCS ledger writes one create-only object per entry into `ERASURE_LEDGER_BUCKET`; one contract test runs both drivers) and **`pnpm privacy:reapply-erasures --yes`**
   (idempotent; after any restore): `test/privacy.erasure.execute.test.ts` restores an older state and the person is erased again. **`notify_fanout` now refuses a removed member** (0065, self-checking like 0061): before, only the
   event triggers filtered recipients. Tests: `test/privacy.erasure.test.ts` (workflow, last admin x3 incl. held-lock races, races approve/cancel, execute/cancel at 7 days and 7 days minus 1 s, execute/suspension, duplicates, expiry with notices,
   audit failure injection for request / approve / reject / cancel / expiry / execute / scrub, notice privacy, budgets: preview 2, my request 2, ask 3, approve 2, cancel 3, list 4), `test/privacy.erasure.execute.test.ts` (the nine items,
@@ -952,9 +952,7 @@ spec 20 uses a SECOND API instance (ports 3101 / 4175, `withStack(..., { mfa: tr
 
 Collected from the sections above so nothing is lost; each line points at where the reason is. Tick them in the launch PR. The deployment itself is **`docs/deploy-gcp.md`**
 (Terraform in `infra/`, images in `infra/docker`, pipeline `.github/workflows/deploy.yml`); everything deferred, with estimates, is **`docs/post-launch.md`**.
-- [ ] **BLOCKER: the `gcs` storage driver is built** (course files and hand-ins answer 503 in production without it; `docs/post-launch.md`).
-- [ ] **BLOCKER: the `gcs` erasure ledger is built** (without it a restore brings erased people back).
-- [ ] The first staging deployment has been done from the runbook, including the video checks of its section 11 (nothing was applied to a real project yet).
+- [ ] The first staging deployment has been done from the runbook, including the storage, ledger and video checks of its section 11 (nothing was applied to a real project yet).
 - [ ] Production is deployed only by the manual "Deploy" run; where the GitHub plan allows it, the `production` environment also has required reviewers.
 - [ ] **At least THREE platform admins exist** (two is the minimum for an erasure approval; `docs/deploy-gcp.md` section 10, locally `pnpm admin:create`). Account erasure needs a DIFFERENT platform admin to approve (step 14b-1 part 4), and the two-factor reset (step 14c part 2) needs a filer and an
   approver who are both not the person being reset. The E2E suite uses `root@` and `root2@e2e.test` for the erasure case.
@@ -1196,9 +1194,11 @@ Env: copy `.env.example` → `.env` (git-ignored). Backups `.env.*` are git-igno
   **Assignment files (learner uploads that an instructor downloads and opens) are the HIGHEST-RISK path: a ZIP in a submission is accepted and
   never opened by the server, the instructor's download is an attachment, programs and scripts are refused by name and content, but nothing
   scans the bytes. Close this before the first production college hands in work.**
-- The GCS storage driver is a stub (503); signed URLs, object metadata instead of re-reading bytes, lifecycle rule for abandoned
-  uploads are GCP-step work. Object deletion after the purge removed the row is best effort (a crash in between leaves an orphan
-  object; list-and-compare job later).
+- **GCS** (`core/storage/gcs.ts`, `gcs-api.ts`): V4 signed URLs through IAM `signBlob` (no stored key), plain fetch, no SDK; the confirm still reads the bytes (SHA-256).
+  The browser talks to `storage.googleapis.com`: bucket CORS (`storage.tf`), the CSP's `storageOrigin` (`nginx-headers.mjs` only; local and E2E keep `'self'`), and no cookie /
+  CSRF header on a cross-origin PUT (`shared/api/uploadTarget.ts`). A change of the StorageProvider or ledger behaviour goes into the contract suites (`storage-contract.ts`,
+  `erasure-ledger.unit.test.ts`); the real-bucket run is `gcs.real.unit.test.ts` (deploy-gcp.md section 11), NOT yet run. Object deletion after the purge removed the row is best
+  effort (a crash in between leaves an orphan object; list-and-compare job later); no lifecycle rule for abandoned uploads.
 - Course participants are managed by administrators only; per-membership capability flags (e.g. instructors managing their
   own class list or creating courses) are planned, not built.
 - Per-membership capability flag (e.g. `can_create_courses`) if faculty must create courses: planned, not built.
@@ -1244,11 +1244,11 @@ Env: copy `.env.example` → `.env` (git-ignored). Backups `.env.*` are git-igno
 - **GCP database flags**: done in `infra/terraform/database.tf` (`jit=off`, `timezone=UTC`).
 - **GCP (step 14a additions)**: DONE in `infra/`: the SPA's security headers (nginx image, generated from `contracts/csp.ts`; checked by `infra/smoke.sh`), Secret Manager entries. OPEN (`docs/post-launch.md`): Managed Prometheus, the alerts of `docs/slo.md`, Cloud Trace, osv-scanner, the Redis limiter only if measured, the password policy decisions of `docs/asvs.md`.
 - **GCP, service worker**: DONE: the web image sends no-cache for `/sw.js` and `/sw-control.json` and releases build with `VITE_SERVICE_WORKER=off`. OPEN: try it in staging first (`docs/deploy-gcp.md` section 11).
-- **GCP, data protection** (the bucket with versioning and a retention policy, write-only for the worker, a separate reader identity: DONE in `infra/terraform`; the retention LOCK and the `gcs` ledger driver are open; owner's requirements, step 14b-1): the **erasure ledger bucket must be separate from the database backups** (its own bucket, ideally its own project) with **object versioning** and a
+- **GCP, data protection** (the bucket with versioning and a retention policy, write-only for the worker, a separate reader identity: DONE in `infra/terraform`; and the `gcs` ledger driver; the retention LOCK is open; owner's requirements, step 14b-1): the **erasure ledger bucket must be separate from the database backups** (its own bucket, ideally its own project) with **object versioning** and a
   **retention lock**, write-only for the application (`objectCreator`), read by a separate identity for `pnpm privacy:reapply-erasures`; **`SUPPRESSION_HASH_KEYS` must be backed up** (every version in Secret Manager plus a
   sealed offline copy apart from the database backups): the hash is one-way, so a lost key makes the suppressions hashed under it unmatchable for good (an erased person's bounced address could be mailed again). Details:
   `docs/production-config.md`.
-- **Open after the deployment task** (all with estimates in `docs/post-launch.md`): the `gcs` storage driver and ledger (blockers); the client's choice of e-mail provider (SMTP is configured by Terraform; the SendGrid webhook is built, SES / ZeptoMail adapters are one file each); malware scanning; monitoring; the nightly logical backup job; the full-scale load test; re-measure heartbeat throughput on Cloud SQL (target 1,000/s; 436/s over HTTP on the dev laptop).
+- **Open after the deployment task** (all with estimates in `docs/post-launch.md`): the client's choice of e-mail provider (SMTP is configured by Terraform; the SendGrid webhook is built, SES / ZeptoMail adapters are one file each); malware scanning; monitoring; the nightly logical backup job; the full-scale load test; re-measure heartbeat throughput on Cloud SQL (target 1,000/s; 436/s over HTTP on the dev laptop).
 
 ## Current state / handoff (read after the sections above)
 

@@ -41,6 +41,17 @@ describe('SPA policy', () => {
     expect(d['form-action']).toEqual(["'self'"]);
   });
 
+  it('a storage origin (production) is added to connect-src and img-src and to nothing else', () => {
+    const origin = 'https://storage.googleapis.com';
+    const withStorage = directives(spaContentSecurityPolicy({ storageOrigin: origin }));
+    expect(withStorage['connect-src']).toEqual(["'self'", origin]);
+    expect(withStorage['img-src']).toEqual(["'self'", 'data:', origin]);
+    expect({ ...withStorage, 'connect-src': d['connect-src'], 'img-src': d['img-src'] }).toEqual(d);
+    expect(spaSecurityHeaders({ storageOrigin: origin })['content-security-policy']).toContain(
+      origin,
+    );
+  });
+
   it('reports violations to our own endpoint (or nowhere when asked)', () => {
     expect(d['report-uri']).toEqual([CSP_REPORT_PATH]);
     expect(spaContentSecurityPolicy({ reportPath: null })).not.toContain('report-uri');

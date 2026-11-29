@@ -187,6 +187,25 @@ describe('the refusals the page promises are real', () => {
     ).not.toThrow();
   });
 
+  it('the gcs storage driver needs the files bucket and the erasure ledger bucket', () => {
+    says('STORAGE_GCS_BUCKET', /required with `gcs`/);
+    says('ERASURE_LEDGER_BUCKET', /required with `gcs`/);
+    const gcs = { ...production, STORAGE_DRIVER: 'gcs', DEADLINE_RECEIPT_SECRET: 's'.repeat(40) };
+    expect(() => assertStoragePolicy({ ...gcs, ERASURE_LEDGER_BUCKET: 'ledger' })).toThrow(
+      /STORAGE_GCS_BUCKET: required/,
+    );
+    expect(() => assertStoragePolicy({ ...gcs, STORAGE_GCS_BUCKET: 'files' })).toThrow(
+      /ERASURE_LEDGER_BUCKET: required/,
+    );
+    expect(() =>
+      assertStoragePolicy({
+        ...gcs,
+        STORAGE_GCS_BUCKET: 'files',
+        ERASURE_LEDGER_BUCKET: 'ledger',
+      }),
+    ).not.toThrow();
+  });
+
   it('the local storage driver, the local video provider and the development e-mail providers are refused', () => {
     says('STORAGE_DRIVER', /`local` is refused/);
     says('VIDEO_PROVIDER', /`local` is refused/);

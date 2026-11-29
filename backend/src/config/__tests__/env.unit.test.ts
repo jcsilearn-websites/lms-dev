@@ -251,6 +251,7 @@ describe('video provider policy', () => {
     EMAIL_FROM_DEFAULT: 'no-reply@notify.example.com',
     STORAGE_DRIVER: 'gcs',
     STORAGE_GCS_BUCKET: 'prod-files',
+    ERASURE_LEDGER_BUCKET: 'prod-ledger',
     DB_SSL: 'verify-full',
     DB_SSL_CA: '/certs/ca.crt',
     // production needs the key of the keyed hash of a suppressed address (step 14b)
@@ -307,6 +308,7 @@ describe('video provider policy', () => {
         NODE_ENV: 'development',
         STORAGE_DRIVER: 'gcs',
         STORAGE_GCS_BUCKET: 'bucket',
+        ERASURE_LEDGER_BUCKET: 'ledger',
       }),
     ).toThrow(/VIDEO_PROVIDER.*STORAGE_DRIVER=local/);
   });
@@ -350,6 +352,7 @@ describe('DB_SSL policy', () => {
       EMAIL_FROM_DEFAULT: 'no-reply@notify.example.com',
       STORAGE_DRIVER: 'gcs',
       STORAGE_GCS_BUCKET: 'prod-files',
+      ERASURE_LEDGER_BUCKET: 'prod-ledger',
       VIDEO_PROVIDER: 'gcp',
       ...gcpVideo,
       DB_SSL: 'verify-full',

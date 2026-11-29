@@ -34,6 +34,8 @@ locals {
     { for s in concat(local.worker_secrets, ["DB_SSL_CA"]) : "worker/${s}" => { account = "worker", secret = s } },
     # ADMIN_PASSWORD: mounted on the job only while the first platform administrator is created (docs/deploy-gcp.md)
     { for s in concat(local.migrate_secrets, ["DB_SSL_CA", "ADMIN_PASSWORD"]) : "migrate/${s}" => { account = "migrate", secret = s } },
+    # the job that re-applies erasures after a restore starts the application's modules, under the identity that may READ the ledger
+    { for s in concat(local.api_secrets, ["DB_SSL_CA"]) : "ledger-reader/${s}" => { account = "ledger-reader", secret = s } },
   )
 }
 
@@ -76,6 +78,13 @@ resource "google_storage_bucket_iam_member" "video" {
   bucket   = google_storage_bucket.video.name
   role     = "roles/storage.objectAdmin"
   member   = "serviceAccount:${google_service_account.app[each.value].email}"
+}
+
+# signed upload / download URLs: the API signs as ITSELF through IAM signBlob (no key file, no HMAC key)
+resource "google_service_account_iam_member" "api_signs_urls" {
+  service_account_id = google_service_account.app["api"].name
+  role               = "roles/iam.serviceAccountTokenCreator"
+  member             = "serviceAccount:${google_service_account.app["api"].email}"
 }
 
 resource "google_project_iam_member" "worker_transcoder" {
@@ -153,7 +162,7 @@ resource "google_project_iam_member" "deployer_run" {
 }
 
 resource "google_service_account_iam_member" "deployer_acts_as" {
-  for_each           = toset(["api", "worker", "web", "migrate"])
+  for_each           = toset(["api", "worker", "web", "migrate", "ledger-reader"])
   service_account_id = google_service_account.app[each.value].name
   role               = "roles/iam.serviceAccountUser"
   member             = "serviceAccount:${google_service_account.app["deployer"].email}"

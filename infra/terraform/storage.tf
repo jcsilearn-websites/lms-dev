@@ -2,7 +2,7 @@ locals {
   bucket_prefix = var.project_id
 }
 
-# Course files and submissions. The application's `gcs` storage driver is NOT built yet (docs/post-launch.md, launch blocker).
+# Course files and submissions: the application's `gcs` storage driver.
 resource "google_storage_bucket" "files" {
   name                        = "${local.bucket_prefix}-files"
   location                    = var.region
@@ -10,6 +10,14 @@ resource "google_storage_bucket" "files" {
   public_access_prevention    = "enforced"
   versioning {
     enabled = true
+  }
+  # The browser uploads and reads through signed URLs from a college's own host. Cloud Storage cannot list "every subdomain",
+  # so any origin may ASK; only the signature in the URL grants anything, and no cookie is ever sent.
+  cors {
+    origin          = ["*"]
+    method          = ["GET", "HEAD", "PUT"]
+    response_header = ["content-type", "content-length", "content-disposition", "x-goog-content-length-range"]
+    max_age_seconds = 3600
   }
   lifecycle_rule {
     condition {

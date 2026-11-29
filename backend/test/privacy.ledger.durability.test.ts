@@ -2,8 +2,9 @@ import { appendFile, mkdir, mkdtemp, readFile, rename, rm } from 'node:fs/promis
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type pg from 'pg';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { reapplyErasures } from '../src/cli/privacy-reapply-erasures';
+import { createFakeGcs } from '../src/core/storage/__tests__/fake-gcs';
 import { makeApp, type TestApp, testEnv } from './app';
 import type { TestClient } from './client';
 import { loginAs, ok, person } from './courses-helpers';
@@ -229,5 +230,45 @@ describe('the re-application command is idempotent against a ledger with duplica
         ).rows[0].n,
       ),
     ).toBe(1);
+  });
+});
+
+describe('the GCS ledger: written by a scan, read by the re-application command', () => {
+  it('an erasure is written as an object; after a restore the command erases the person again from it', async () => {
+    const BUCKET = 'lms-ledger';
+    const fake = createFakeGcs({ retention: [BUCKET] });
+    const gcsEnv = {
+      ...envOverrides(),
+      STORAGE_DRIVER: 'gcs',
+      STORAGE_GCS_BUCKET: 'lms-files',
+      ERASURE_LEDGER_BUCKET: BUCKET,
+    };
+    const { m, id } = await dueMember('Cloud Cleo');
+    vi.stubGlobal('fetch', fake.fetch);
+    const g = makeApp({ env: gcsEnv });
+    try {
+      await g.app.ready();
+      fake.state.role = 'creator'; // the worker's grant: create only
+      await g.app.modules.privacy.erasureService.scan();
+      expect((await req(id)).ledger_at).not.toBeNull();
+      expect([...fake.objects.keys()].filter((k) => k.includes(id))).toHaveLength(1);
+      // the database goes back to before the erasure
+      await owner.query('DELETE FROM lms.membership_display_overrides WHERE membership_id = $1', [
+        m.membershipId,
+      ]);
+      await owner.query('DELETE FROM lms.erasure_requests WHERE membership_id = $1', [
+        m.membershipId,
+      ]);
+      await owner.query("UPDATE lms.tenant_memberships SET status = 'active' WHERE id = $1", [
+        m.membershipId,
+      ]);
+      fake.state.role = 'viewer'; // the ledger-reader identity
+      const r = await reapplyErasures(testEnv(gcsEnv));
+      expect(r).toMatchObject({ entries: 1, reapplied: 1, blocked: 0 });
+      expect((await reapplyErasures(testEnv(gcsEnv))).reapplied).toBe(0);
+    } finally {
+      vi.unstubAllGlobals();
+      await g.close();
+    }
   });
 });

@@ -1,14 +1,15 @@
+import { randomBytes } from 'node:crypto';
 import { appendFile, mkdir, open, readFile } from 'node:fs/promises';
 import path from 'node:path';
-import { StorageUnavailableError } from './storage';
+import { createGcsApi, type GcsApiOptions } from './storage';
 
 // The ERASURE LEDGER (step 14b, data protection): an append-only record of who was erased, kept OUTSIDE the database, so that a
 // restore of an OLDER backup cannot bring an erased person back: `pnpm privacy:reapply-erasures` reads the ledger and erases them
 // again. It holds IDS ONLY (request, membership, user, college, level, time): no name, no address, nothing about the person.
 //
-// The local driver is a JSON-lines file next to the application (development and CI). In production the ledger must live where a
-// database restore does not reach and nobody can rewrite it: the GCS driver (a bucket with a retention lock) is built in the GCP step;
-// until then it answers like the other GCS stubs (503), and an erasure waits instead of being forgotten.
+// The local driver is a JSON-lines file next to the application (development and CI). In production the ledger lives where a
+// database restore does not reach and nobody can rewrite it: the GCS driver writes ONE object per entry into a bucket of its own
+// (retention policy, versioning; the application's identity may only CREATE objects, reading takes the ledger-reader identity).
 
 export interface CollegeLedgerEntry {
   v: 1;
@@ -138,9 +139,61 @@ export function createLocalLedger(opts: { dir: string }): ErasureLedger {
   };
 }
 
-export function createGcsLedger(): ErasureLedger {
-  const unavailable = (): never => {
-    throw new StorageUnavailableError('The GCS erasure ledger is not implemented yet');
+/** The name starts with the time of the erasure, so name order is oldest first. The random end makes a retry a new object. */
+const LEDGER_PREFIX = 'erasures/';
+const objectName = (e: LedgerEntry) =>
+  `${LEDGER_PREFIX}${new Date(e.at).toISOString().replace(/[-:.]/g, '')}-${e.requestId}-${randomBytes(6).toString('hex')}.json`;
+const READ_PARALLEL = 10;
+
+/**
+ * One object per entry, created and never touched again: nothing is ever overwritten or deleted (the retention policy would refuse
+ * it anyway). An object exists only when all of its upload arrived, so there is no torn line; content that is not exactly one valid
+ * line is refused. `append` needs only "create"; `readAll` needs "list" and "get" (the reapply job's identity).
+ */
+export function createGcsLedger(opts: GcsApiOptions & { bucket: string }): ErasureLedger {
+  const api = createGcsApi(opts);
+  const { bucket } = opts;
+
+  async function readOne(name: string): Promise<LedgerEntry> {
+    const res = await api.download(bucket, name, api.deadline());
+    // listed a moment ago and never deleted: missing is as wrong as damaged
+    const text = res ? await res.text() : '';
+    let parsed: unknown;
+    try {
+      if (text.indexOf('\n') !== text.length - 1) throw new Error('not one line');
+      parsed = JSON.parse(text);
+    } catch {
+      throw new Error('the erasure ledger has a line that is not JSON: refusing to guess');
+    }
+    if (!valid(parsed))
+      throw new Error('the erasure ledger has an invalid entry: refusing to guess');
+    return parsed;
+  }
+
+  return {
+    driver: 'gcs',
+    async append(entry) {
+      if (!valid(entry)) throw new Error('invalid ledger entry');
+      const line = Buffer.from(`${JSON.stringify(project(entry))}\n`);
+      const stored = await api.upload(bucket, objectName(entry), line, {
+        contentType: 'application/json',
+        createOnly: true,
+        signal: api.deadline(),
+      });
+      if (stored !== line.length) throw new Error('the erasure ledger entry was not stored whole');
+    },
+    async readAll() {
+      const names = (await api.list(bucket, LEDGER_PREFIX)).sort();
+      const seen = new Set<string>();
+      const out: LedgerEntry[] = [];
+      for (let i = 0; i < names.length; i += READ_PARALLEL) {
+        for (const e of await Promise.all(names.slice(i, i + READ_PARALLEL).map(readOne))) {
+          if (seen.has(e.requestId)) continue;
+          seen.add(e.requestId);
+          out.push(e);
+        }
+      }
+      return out;
+    },
   };
-  return { driver: 'gcs', append: async () => unavailable(), readAll: async () => unavailable() };
 }

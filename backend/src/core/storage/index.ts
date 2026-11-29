@@ -1,5 +1,6 @@
 export * from './file-types';
-export { createGcsStorage } from './gcs';
+export { createGcsStorage, type GcsStorageOptions } from './gcs';
+export { createGcsApi, GCS_ORIGIN, type GcsApiOptions } from './gcs-api';
 export { guardStorage, isStorageInfrastructureError } from './guard';
 export {
   createLocalStorage,

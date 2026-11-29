@@ -7,8 +7,10 @@ import {
   type CollegeLedgerEntry,
   createGcsLedger,
   createLocalLedger,
+  type ErasureLedger,
   type LedgerEntry,
 } from '../erasure-ledger';
+import { createFakeGcs } from '../storage/__tests__/fake-gcs';
 import { newId } from '../uuid';
 
 // The erasure ledger: ids only, append-only, outside the database; damaged data is refused, never guessed.
@@ -126,10 +128,102 @@ describe('the account level and a torn write', () => {
   });
 });
 
-describe('the GCS ledger is not built yet', () => {
-  it('fails loudly (503), so an erasure waits instead of being forgotten', async () => {
-    const ledger = createGcsLedger();
-    await expect(ledger.append(entry())).rejects.toThrow(/not implemented/);
-    await expect(ledger.readAll()).rejects.toThrow(/not implemented/);
+// ------------------------------------------------------------------------------------------------ one contract, both drivers
+const BUCKET = 'lms-ledger';
+const gcsOn = (fake = createFakeGcs({ retention: [BUCKET] })) => ({
+  fake,
+  ledger: createGcsLedger({ bucket: BUCKET, fetch: fake.fetch }),
+});
+
+describe.each<[string, () => ErasureLedger]>([
+  ['local', () => createLocalLedger({ dir: join(dir, newId()) })],
+  ['gcs (in-memory fake)', () => gcsOn().ledger],
+])('ledger contract: %s', (_name, make) => {
+  it('is empty at first, then holds the entries oldest first, one per request, ids and a time only', async () => {
+    const ledger = make();
+    expect(await ledger.readAll()).toEqual([]);
+    const one = entry({ at: '2026-03-18T09:00:00.000Z' });
+    const two: AccountLedgerEntry = {
+      v: 1,
+      requestId: newId(),
+      userId: newId(),
+      level: 'account',
+      at: '2026-03-19T09:00:00.000Z',
+    };
+    await ledger.append(one);
+    await ledger.append({ ...two, email: 'ada@example.com' } as unknown as LedgerEntry);
+    await ledger.append(one); // a retry
+    expect(await ledger.readAll()).toEqual([one, two]);
+  });
+
+  it('refuses an entry that is not ids and a time', async () => {
+    const ledger = make();
+    await expect(ledger.append(entry({ userId: 'ada@example.com' }))).rejects.toThrow(
+      /invalid ledger entry/,
+    );
+    await expect(ledger.append(entry({ at: 'yesterday' }))).rejects.toThrow(/invalid ledger entry/);
+    expect(await ledger.readAll()).toEqual([]);
+  });
+});
+
+describe('the GCS ledger', () => {
+  it('writes one object per entry and only ever CREATES: it works with the create-only grant, in a bucket with a retention policy', async () => {
+    const { fake, ledger } = gcsOn();
+    fake.state.role = 'creator';
+    const e = entry();
+    await ledger.append(e);
+    await ledger.append(e); // the same entry again is a second object, not an overwrite
+    expect(fake.objects.size).toBe(2);
+    for (const [name, o] of fake.objects) {
+      expect(name).toMatch(
+        new RegExp(`^${BUCKET}/erasures/20260318T090000000Z-${e.requestId}-[0-9a-f]{12}\\.json$`),
+      );
+      expect(Object.keys(JSON.parse(o.data.toString())).sort()).toEqual([
+        'at',
+        'level',
+        'membershipId',
+        'requestId',
+        'tenantId',
+        'userId',
+        'v',
+      ]);
+    }
+    const writes = fake.log.filter((r) => r.url.includes('/upload/'));
+    expect(writes.every((r) => r.url.includes('ifGenerationMatch=0'))).toBe(true);
+    expect(fake.log.some((r) => r.method === 'DELETE')).toBe(false);
+    // write-only: the same identity cannot read
+    await expect(ledger.readAll()).rejects.toThrow(/object list failed \(403\)/);
+    // the reader identity reads (a token of its own: a new process)
+    fake.state.role = 'viewer';
+    const reader = createGcsLedger({ bucket: BUCKET, fetch: fake.fetch });
+    expect(await reader.readAll()).toEqual([e]);
+    await expect(reader.append(entry())).rejects.toThrow(/object write failed \(403\)/);
+  });
+
+  it('an append that fails leaves nothing behind and says so (the database keeps owing the entry)', async () => {
+    const { fake, ledger } = gcsOn();
+    fake.state.down = true;
+    await expect(ledger.append(entry())).rejects.toThrow(/Cloud Storage/);
+    expect(fake.objects.size).toBe(0);
+    fake.state.down = false;
+    await ledger.append(entry());
+    expect(await ledger.readAll()).toHaveLength(1);
+  });
+
+  it('damaged or cut-off content is refused, never guessed', async () => {
+    for (const text of [
+      'not json\n',
+      '{"v":1,"requestId":"0190',
+      `${JSON.stringify({ v: 2 })}\n`,
+    ]) {
+      const { fake, ledger } = gcsOn();
+      await ledger.append(entry());
+      const [name] = [...fake.objects.keys()];
+      fake.objects.set(name as string, {
+        data: Buffer.from(text),
+        contentType: 'application/json',
+      });
+      await expect(ledger.readAll()).rejects.toThrow(/refusing to guess/);
+    }
   });
 });
