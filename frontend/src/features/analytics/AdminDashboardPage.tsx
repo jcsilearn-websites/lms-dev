@@ -76,7 +76,7 @@ function ActiveUsers() {
         ['Last 7 days', a.wau],
         ['Last 30 days', a.mau],
       ].map(([label, v]) => (
-        <div key={label} className="rounded-md border border-border bg-surface p-4">
+        <div key={label} className="card p-4">
           <p className="text-2xl font-semibold">{v}</p>
           <p className="text-sm text-muted-foreground">
             Active users, {String(label).toLowerCase()}

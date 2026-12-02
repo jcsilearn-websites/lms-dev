@@ -2,6 +2,7 @@ import type { MeResponse } from '@lms/backend/contracts';
 import { useState } from 'react';
 import { ApiError } from '../../shared/api/client';
 import { CodeForm } from '../../shared/mfa/CodeForm';
+import { Alert } from '../../shared/ui/alert';
 import { BusyNotice } from '../../shared/ui/busy-notice';
 import { Button } from '../../shared/ui/button';
 import { verifySecondFactor } from './mfa.api';
@@ -27,10 +28,10 @@ export function MfaChallengeStep({
   if (step === 'enrol_email') {
     return (
       <div className="space-y-4 text-sm">
-        <p role="status">
+        <Alert tone="info">
           Your account needs two-step sign-in, and it is not set up yet. We sent a link to{' '}
           <strong className="break-all">{email}</strong>.
-        </p>
+        </Alert>
         <p>
           Open the link within 30 minutes. You will be asked for your password again, and then to
           add an authenticator app on your phone.
@@ -45,7 +46,7 @@ export function MfaChallengeStep({
   if (ended) {
     return (
       <div className="space-y-4 text-sm">
-        <p role="alert">This sign-in attempt has ended. Sign in with your password again.</p>
+        <Alert>This sign-in attempt has ended. Sign in with your password again.</Alert>
         <Button className="w-full" onClick={onRestart}>
           Start again
         </Button>
@@ -55,7 +56,7 @@ export function MfaChallengeStep({
 
   return (
     <div className="space-y-3">
-      <p className="text-sm text-muted-foreground">Your password was right. One more step.</p>
+      <Alert tone="success">Your password was right. One more step.</Alert>
       <CodeForm
         submitLabel="Sign in"
         onSubmit={async (factor) => {

@@ -310,6 +310,23 @@ if (!json)
     `MFA: ${mfaKeys.length} lazy chunks, none in the login load; QR encoder in ${qrFiles.join(', ')}`,
   );
 
+// ---- icons are Phosphor, imported one SVG at a time (shared/ui/icons.ts). lucide must not come back: neither as a dependency
+//   (package.json files, the lockfile) nor as code in the build.
+const ROOT = join(import.meta.dirname, '..', '..');
+for (const f of [
+  'package.json',
+  'frontend/package.json',
+  'backend/package.json',
+  'pnpm-lock.yaml',
+]) {
+  if (/lucide/i.test(readFileSync(join(ROOT, f), 'utf8')))
+    failures.push(`lucide is back: ${f} names it (icons come from shared/ui/icons.ts)`);
+}
+for (const f of new Set(allJsFiles())) {
+  if (/lucide/i.test(readFileSync(join(DIST, f), 'utf8')))
+    failures.push(`lucide code is in the build: ${f}`);
+}
+
 if (failures.length > 0) {
   console.error(`\nBUNDLE BUDGET EXCEEDED:\n  - ${failures.join('\n  - ')}`);
   process.exit(1);

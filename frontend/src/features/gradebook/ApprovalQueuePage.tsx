@@ -89,11 +89,7 @@ export function ApprovalQueuePage() {
         title="Gradebook approvals"
         description="Gradebooks that instructors submitted, the ones returned and the approved ones."
       />
-      <div
-        role="tablist"
-        aria-label="Status"
-        className="flex flex-wrap gap-2 border-b border-border"
-      >
+      <div role="tablist" aria-label="Status" className="tabs">
         {TABS.map((t) => (
           <button
             key={t.key}
@@ -101,7 +97,7 @@ export function ApprovalQueuePage() {
             role="tab"
             aria-selected={status === t.key}
             onClick={() => setStatus(t.key)}
-            className={`min-h-11 px-4 text-sm font-medium sm:min-h-9 ${status === t.key ? 'border-b-2 border-primary text-foreground' : 'text-muted-foreground'}`}
+            className="tab"
           >
             {t.label}
           </button>

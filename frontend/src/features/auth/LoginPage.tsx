@@ -4,6 +4,7 @@ import { Link, useNavigate, useSearch } from '@tanstack/react-router';
 import { lazy, Suspense, useState } from 'react';
 import { describeError } from '../../shared/api/errors';
 import { useSimpleForm } from '../../shared/forms/useSimpleForm';
+import { Alert } from '../../shared/ui/alert';
 import { BusyNotice } from '../../shared/ui/busy-notice';
 import { Button } from '../../shared/ui/button';
 import { Field } from '../../shared/ui/field';
@@ -61,13 +62,14 @@ export function LoginPage() {
   }
 
   return (
-    <AuthLayout title="Sign in">
+    <AuthLayout title="Sign in" subtitle="Welcome back. Use the email your invitation was sent to.">
       <form onSubmit={form.submit} noValidate className="space-y-4">
         <Field
           label="Email"
           type="email"
           autoComplete="username"
           inputMode="email"
+          placeholder="you@college.edu"
           error={form.errors.email}
           {...form.field('email')}
         />
@@ -78,17 +80,16 @@ export function LoginPage() {
           error={form.errors.password}
           {...form.field('password')}
         />
-        {formError && (
-          <p role="alert" className="text-sm text-danger">
-            {formError}
-          </p>
-        )}
+        {formError && <Alert>{formError}</Alert>}
         {waiting && <BusyNotice />}
         <Button type="submit" className="w-full" loading={form.submitting}>
           Sign in
         </Button>
         <p className="text-center text-sm">
-          <Link to="/forgot-password" className="text-primary underline">
+          <Link
+            to="/forgot-password"
+            className="inline-flex min-h-11 items-center font-semibold text-primary underline"
+          >
             Forgot your password?
           </Link>
         </p>

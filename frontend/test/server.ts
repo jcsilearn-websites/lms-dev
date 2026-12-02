@@ -205,6 +205,23 @@ export function mockSignedIn(me: MeResponse = adminMe) {
         streak: 0,
       }),
     ),
+    // the home page of someone who teaches, and of an administrator (the college's waiting work): nothing unless a test says
+    http.get(`${API}/me/teaching/dashboard`, () =>
+      HttpResponse.json({ timeZone: 'Asia/Kolkata', asOf: null, offerings: [] }),
+    ),
+    http.get(`${API}/privacy/erasure-requests`, () => HttpResponse.json({ items: [] })),
+    http.get(`${API}/members`, () => HttpResponse.json({ items: [], nextCursor: null })),
+    http.get(`${API}/gradebook/queue`, () => HttpResponse.json({ items: [], nextCursor: null })),
+    http.get(`${API}/reports/active-users`, () =>
+      HttpResponse.json({
+        timeZone: 'Asia/Kolkata',
+        today: '2026-11-14',
+        dau: 0,
+        wau: 0,
+        mau: 0,
+        asOf: null,
+      }),
+    ),
     // learning progress (step 8): none unless a test says otherwise
     http.get(`${API}/me/progress`, () => HttpResponse.json({ offerings: [], resume: null })),
     // "My data" (14b-1): the member's account-erasure card; not available (two colleges) unless a test says otherwise

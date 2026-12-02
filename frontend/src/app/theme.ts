@@ -1,4 +1,4 @@
-import { brandColors } from '../shared/utils/color';
+import { brandColors, PRODUCT_COLOR } from '../shared/utils/color';
 
 // Theme = light / dark / follow the system. The preference is a per-viewer convenience kept in
 // localStorage (which can be unavailable or throw: private windows, blocked storage), never required.
@@ -27,6 +27,8 @@ export function setThemePref(pref: ThemePref): void {
 
 export function applyThemePref(pref: ThemePref = getThemePref()): void {
   const root = document.documentElement;
+  // the single product-colour setting reaches the style sheet through the CSSOM (allowed by the CSP)
+  root.style.setProperty('--product', PRODUCT_COLOR);
   if (pref === 'system') root.removeAttribute('data-theme');
   else root.setAttribute('data-theme', pref);
 }

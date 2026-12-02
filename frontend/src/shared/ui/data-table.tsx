@@ -31,18 +31,18 @@ export function DataTable<T>({
   const [first, ...rest] = columns;
   if (wide) {
     return (
-      <div className="overflow-x-auto rounded-md border border-border">
+      <div className="card overflow-x-auto">
         <table className="w-full text-sm">
           <caption className="sr-only">{caption}</caption>
-          <thead className="bg-muted text-left">
+          <thead className="bg-muted text-left text-xs uppercase tracking-wide text-muted-foreground">
             <tr>
               {columns.map((c) => (
-                <th key={c.header} scope="col" className="px-3 py-2 font-medium">
+                <th key={c.header} scope="col" className="px-4 py-2.5 font-semibold">
                   {c.header}
                 </th>
               ))}
               {actions && (
-                <th scope="col" className="px-3 py-2 font-medium">
+                <th scope="col" className="px-4 py-2.5 font-semibold">
                   <span className="sr-only">Actions</span>
                 </th>
               )}
@@ -50,13 +50,13 @@ export function DataTable<T>({
           </thead>
           <tbody>
             {rows.map((row) => (
-              <tr key={rowKey(row)} className="border-t border-border">
+              <tr key={rowKey(row)} className="border-t border-border hover:bg-muted/50">
                 {columns.map((c) => (
-                  <td key={c.header} className={`px-3 py-2 align-middle ${c.className ?? ''}`}>
+                  <td key={c.header} className={`px-4 py-3 align-middle ${c.className ?? ''}`}>
                     {c.cell(row)}
                   </td>
                 ))}
-                {actions && <td className="px-3 py-2 text-right">{actions(row)}</td>}
+                {actions && <td className="px-4 py-2 text-right">{actions(row)}</td>}
               </tr>
             ))}
           </tbody>
@@ -67,13 +67,13 @@ export function DataTable<T>({
   return (
     <ul aria-label={caption} className="space-y-3">
       {rows.map((row) => (
-        <li key={rowKey(row)} className="rounded-md border border-border bg-surface p-3">
+        <li key={rowKey(row)} className="card p-4">
           {first && <div className="font-medium">{first.cell(row)}</div>}
           <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
             {rest.map((c) => (
               <div key={c.header} className="contents">
                 <dt className="text-muted-foreground">{c.header}</dt>
-                <dd>{c.cell(row)}</dd>
+                <dd className="min-w-0 break-words">{c.cell(row)}</dd>
               </div>
             ))}
           </dl>

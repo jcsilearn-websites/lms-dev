@@ -8,6 +8,8 @@ import type { Plugin } from 'vite';
 
 export const SW_DIR = join(import.meta.dirname, 'sw');
 export const EXAM_PAGE = 'features/assessments/exam/ExamPage';
+/** the signed-in frame: a lazy chunk, and the exam is drawn inside it */
+export const APP_SHELL = 'app/AppShell';
 
 export interface SwConfig {
   buildId: string;
@@ -44,7 +46,8 @@ export function precacheList(chunks: ChunkInfo[]): string[] {
     for (const dep of chunk.imports) visit(dep);
   };
   for (const c of chunks) {
-    const exam = c.facadeModuleId?.replace(/\\/g, '/').includes(EXAM_PAGE) === true;
+    const source = c.facadeModuleId?.replace(/\\/g, '/') ?? '';
+    const exam = source.includes(EXAM_PAGE) || source.includes(APP_SHELL);
     if (c.isEntry || exam) visit(c.fileName);
   }
   return [...out].sort();

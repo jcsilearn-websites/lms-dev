@@ -172,7 +172,7 @@ describe('what the navigation shows', () => {
     const { router } = renderApp('/members');
     expect(await screen.findByText('You are not in any course yet')).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/');
-    const nav = screen.getByRole('navigation', { name: 'Main' });
+    const nav = await screen.findByRole('navigation', { name: 'Main' });
     expect(nav).toHaveTextContent('Home');
     expect(nav).not.toHaveTextContent('Members');
     expect(nav).not.toHaveTextContent('Import');

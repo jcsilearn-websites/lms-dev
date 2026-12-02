@@ -121,7 +121,7 @@ export function MfaResetsPage() {
       ) : (
         <ul aria-label="Reset requests" className="space-y-3">
           {items.map((item) => (
-            <li key={item.id} className="rounded-md border border-border bg-surface p-4 text-sm">
+            <li key={item.id} className="card p-4 text-sm">
               <p className="break-words font-medium">{who(item)}</p>
               <p className="mt-1">
                 <Badge tone={TONE[item.status]}>{STATUS_TEXT[item.status]}</Badge>

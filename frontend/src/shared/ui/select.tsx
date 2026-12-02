@@ -23,7 +23,10 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
   const describedBy = [error ? errorId : null, hint ? hintId : null].filter(Boolean).join(' ');
   return (
     <div className={cn('space-y-1', className)}>
-      <label htmlFor={selectId} className={cn('block text-sm font-medium', hideLabel && 'sr-only')}>
+      <label
+        htmlFor={selectId}
+        className={cn('block text-sm font-semibold', hideLabel && 'sr-only')}
+      >
         {label}
       </label>
       <select

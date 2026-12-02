@@ -3,6 +3,8 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { useEffect, useId, useRef, useState } from 'react';
 import { describeError } from '../../shared/api/errors';
+import { Icon } from '../../shared/ui/icon';
+import { BellIcon } from '../../shared/ui/icons';
 import { toast } from '../../shared/ui/toast';
 import { useAfterLoad } from '../../shared/utils/afterLoad';
 import { createNotificationPoller, type NotificationPoller } from './notificationPoller';
@@ -118,19 +120,9 @@ export function NotificationBell({ platform = false }: { platform?: boolean }) {
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpen((o) => !o)}
-        className="relative flex min-h-11 min-w-11 items-center justify-center rounded-md border border-input sm:min-h-9 sm:min-w-9"
+        className="relative flex min-h-11 min-w-11 items-center justify-center rounded-md border border-border hover:bg-muted sm:min-h-10 sm:min-w-10"
       >
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 24 24"
-          className="h-5 w-5"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-        >
-          <path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
-          <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
-        </svg>
+        <Icon icon={BellIcon} />
         {count > 0 && (
           <span
             aria-hidden="true"
@@ -144,7 +136,7 @@ export function NotificationBell({ platform = false }: { platform?: boolean }) {
         <section
           id={panelId}
           aria-label="Latest notifications"
-          className="absolute right-0 z-40 mt-1 w-80 max-w-[calc(100vw-2rem)] rounded-md border border-border bg-surface shadow-lg"
+          className="absolute right-0 z-40 mt-1 w-80 max-w-[calc(100vw-2rem)] card shadow-lg"
         >
           <div className="flex items-center justify-between gap-2 border-b border-border px-3 py-2">
             <h2 className="text-sm font-semibold">Notifications</h2>

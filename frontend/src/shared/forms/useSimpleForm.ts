@@ -48,6 +48,14 @@ export function useSimpleForm<V extends Record<string, string>>(opts: {
     name,
     value: values[name],
     onFocus: () => void preload(),
+    // a field that was filled in and left is checked at once (an empty one only on submit: tabbing past is not a mistake)
+    onBlur: () => {
+      if (!values[name]) return;
+      void preload().then((validate) => {
+        const message = validate(values)[name];
+        if (message) setErrors((prev) => ({ ...prev, [name]: message }));
+      });
+    },
     onChange: (e: ChangeEvent<HTMLInputElement>) => {
       const value = e.target.value;
       setValues((v) => ({ ...v, [name]: value }));

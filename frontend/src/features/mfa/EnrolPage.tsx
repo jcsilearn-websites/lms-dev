@@ -4,11 +4,13 @@ import { Link, useNavigate, useSearch } from '@tanstack/react-router';
 import { type FormEvent, useState } from 'react';
 import { ApiError } from '../../shared/api/client';
 import { describeError } from '../../shared/api/errors';
+import { Alert } from '../../shared/ui/alert';
 import { Button } from '../../shared/ui/button';
 import { Field } from '../../shared/ui/field';
 import { AuthLayout } from '../auth/AuthLayout';
 import { forgetMe, meKey } from '../auth/auth.api';
 import { AuthenticatorSetup } from './AuthenticatorSetup';
+import { EnrolSteps } from './EnrolSteps';
 import { confirmEnrolment, startEnrolment } from './mfa.api';
 import { RecoveryCodes } from './RecoveryCodes';
 
@@ -35,15 +37,15 @@ export function EnrolPage() {
   if (!token || stage.name === 'ended') {
     return (
       <AuthLayout title={title}>
-        <p role="alert" className="text-sm">
+        <Alert>
           {token
             ? 'This setup has ended: the link was used, replaced or is too old. '
             : 'This link is incomplete. '}
-          <Link to="/login" className="text-primary underline">
+          <Link to="/login" className="font-semibold text-primary underline">
             Sign in
           </Link>{' '}
           to get a new one.
-        </p>
+        </Alert>
       </AuthLayout>
     );
   }
@@ -80,6 +82,7 @@ export function EnrolPage() {
 
   return (
     <AuthLayout title={title}>
+      <EnrolSteps current={stage.name === 'password' ? 0 : stage.name === 'app' ? 1 : 2} />
       {stage.name === 'password' && (
         <form onSubmit={start} noValidate className="space-y-4">
           <p className="text-sm">Enter your password to continue.</p>

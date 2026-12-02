@@ -1,6 +1,8 @@
 import type { LearnerDashboard } from '@lms/backend/contracts';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
+import { Icon } from '../../shared/ui/icon';
+import { CalendarCheckIcon, CheckCircleIcon, ExamIcon } from '../../shared/ui/icons';
 import { EmptyState, ErrorState, Skeleton } from '../../shared/ui/states';
 import { analyticsKeys, formatCollegeTime, getLearnerDashboard } from './analytics.api';
 
@@ -15,15 +17,25 @@ type Entry = LearnerDashboard['upcoming'][number];
 
 function EntryRow({ e, tz }: { e: Entry; tz: string }) {
   return (
-    <li className="flex flex-wrap items-baseline justify-between gap-x-3 border-b border-border py-2 last:border-0">
-      <Link
-        to={`/offerings/${e.offeringId}/items/${e.itemId}` as '/'}
-        className="font-medium text-primary underline"
-      >
-        {e.title}
-      </Link>
-      <span className="text-sm text-muted-foreground">
-        {e.offeringTitle} · {KIND[e.kind] ?? ''} {formatCollegeTime(e.at, tz)}
+    <li className="flex items-start gap-3 border-b border-border py-3 last:border-0">
+      <Icon
+        icon={
+          e.kind.startsWith('assessment') ? ExamIcon : e.kind ? CalendarCheckIcon : CheckCircleIcon
+        }
+        className="mt-0.5 text-primary"
+      />
+      <span className="min-w-0">
+        <Link
+          to={`/offerings/${e.offeringId}/items/${e.itemId}` as '/'}
+          className="font-semibold text-primary underline"
+        >
+          {e.title}
+        </Link>
+        <span className="block text-sm text-muted-foreground">
+          {e.offeringTitle}
+          {e.kind ? ` · ${KIND[e.kind] ?? ''} ` : ' · '}
+          {formatCollegeTime(e.at, tz)}
+        </span>
       </span>
     </li>
   );
@@ -62,7 +74,7 @@ export function LearnerDashboardSection() {
   return (
     <div className="space-y-6" data-testid="learner-dashboard">
       <section aria-labelledby="upcoming">
-        <h2 id="upcoming" className="mb-2 text-lg font-semibold">
+        <h2 id="upcoming" className="mb-3 text-lg font-bold">
           Coming up in the next 14 days
         </h2>
         {d.upcoming.length === 0 ? (
@@ -71,7 +83,7 @@ export function LearnerDashboardSection() {
             description="Deadlines, quizzes and new lessons of your courses show up here."
           />
         ) : (
-          <ul className="rounded-md border border-border bg-surface px-4">
+          <ul className="card px-4">
             {d.upcoming.map((e) => (
               <EntryRow key={`${e.kind}-${e.itemId}`} e={e} tz={d.timeZone} />
             ))}
@@ -83,10 +95,10 @@ export function LearnerDashboardSection() {
       </section>
       {d.released.length > 0 && (
         <section aria-labelledby="released">
-          <h2 id="released" className="mb-2 text-lg font-semibold">
+          <h2 id="released" className="mb-3 text-lg font-bold">
             Recently released grades
           </h2>
-          <ul className="rounded-md border border-border bg-surface px-4">
+          <ul className="card px-4">
             {d.released.map((e) => (
               <EntryRow key={`${e.kind}-${e.itemId}`} e={{ ...e, kind: '' }} tz={d.timeZone} />
             ))}
@@ -94,7 +106,7 @@ export function LearnerDashboardSection() {
         </section>
       )}
       <section aria-labelledby="week">
-        <h2 id="week" className="mb-2 text-lg font-semibold">
+        <h2 id="week" className="mb-3 text-lg font-bold">
           Your week
         </h2>
         <p className="mb-2 text-sm text-muted-foreground">

@@ -113,10 +113,7 @@ export function NotificationsPage() {
         />
       ) : (
         <>
-          <ul
-            aria-label="Notifications"
-            className="divide-y divide-border rounded-md border border-border bg-surface"
-          >
+          <ul aria-label="Notifications" className="divide-y divide-border card">
             {rows.map((n) => {
               const t = notificationText(n);
               return (

@@ -1,67 +1,114 @@
 @import "tailwindcss";
 
 /*
- * Design tokens. Every colour is a CSS variable so light/dark mode and the college's brand colour
- * only change variables, never components. Contrast (WCAG 2.1 AA) of each pair is verified in
- * test/tokens.test.ts.
+ * Design tokens (docs/ui-review/README.md). Every colour is a CSS variable so light/dark mode, the product colour and the
+ * college's brand colour only change variables, never components. Contrast (WCAG 2.1 AA) of each pair is verified in
+ * test/color.test.ts.
  *
- * The brand colour of a college is applied by src/app/theme.ts, which sets --primary-l / --primary-fg-l
- * (light) and --primary-d / --primary-fg-d (dark) only when the colour passes AA on that theme's
- * background; otherwise these stay unset and the default brand colour below is used for that theme.
+ * THE PRODUCT COLOUR is ONE setting: PRODUCT_COLOR in shared/utils/color.ts (the exact blue of the logo). app/theme.ts sets it
+ * as --product; the whole tint scale below is mixed from it. A college colour overrides the accent: src/app/theme.ts sets
+ * --primary-l / --primary-fg-l (light) and --primary-d / --primary-fg-d (dark) only when the colour passes AA on that theme's
+ * background; otherwise these stay unset and the product colour is used for that theme.
  */
+
+/* self-hosted variable fonts, Latin only, weights 400-700 (no external request: the CSP says font-src 'self').
+   Cut from the @fontsource files by brand-source/make-fonts.py. */
+@font-face {
+  font-family: "Inter Variable";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("./fonts/inter.woff2") format("woff2-variations");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+20B9, U+2122, U+2190-2193, U+2212, U+2215, U+2264-2265, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Plus Jakarta Sans Variable";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("./fonts/plus-jakarta-sans.woff2") format("woff2-variations");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+20B9, U+2122, U+2190-2193, U+2212, U+2215, U+2264-2265, U+FEFF, U+FFFD;
+}
+
 :root {
   color-scheme: light;
-  --background: #ffffff;
-  --foreground: #0f172a;
-  --muted: #f1f5f9;
-  --muted-foreground: #475569;
+  --background: #f7f8fb;
+  --foreground: #111729;
+  --muted: #eef0f7;
+  --muted-foreground: #475069;
   --surface: #ffffff;
-  --border: #e2e8f0;
-  --input-border: #64748b;
-  --primary: var(--primary-l, #2563eb);
+  --border: #e1e4ef;
+  --input-border: #6b7390;
+  --primary: var(--primary-l, var(--product));
   --primary-foreground: var(--primary-fg-l, #ffffff);
-  --danger: #b91c1c;
+  --danger: #b42318;
   --danger-foreground: #ffffff;
-  --success: #15803d;
-  --warning: #b45309;
-  --ring: var(--primary);
-  --radius: 0.5rem;
+  --success: #166534;
+  --warning: #92400e;
+  --elevation-card: 0 1px 2px rgb(16 24 40 / 0.05), 0 1px 3px rgb(16 24 40 / 0.05);
+  --elevation-pop: 0 16px 40px -12px rgb(16 24 40 / 0.25), 0 2px 8px rgb(16 24 40 / 0.08);
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
   --background: #0b1220;
-  --foreground: #e2e8f0;
-  --muted: #172033;
-  --muted-foreground: #a3b1c6;
-  --surface: #111a2c;
-  --border: #243049;
-  --input-border: #8091ab;
-  --primary: var(--primary-d, #60a5fa);
+  --foreground: #e6e9f3;
+  --muted: #1b2438;
+  --muted-foreground: #a8b3ca;
+  --surface: #131b2d;
+  --border: #28334b;
+  --input-border: #7f8cab;
+  --primary: var(--primary-d, var(--brand-300));
   --primary-foreground: var(--primary-fg-d, #0b1220);
   --danger: #f87171;
   --danger-foreground: #0b1220;
   --success: #4ade80;
   --warning: #fbbf24;
+  --elevation-card: 0 1px 2px rgb(0 0 0 / 0.35);
+  --elevation-pop: 0 18px 44px -12px rgb(0 0 0 / 0.65), 0 2px 8px rgb(0 0 0 / 0.4);
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
     --background: #0b1220;
-    --foreground: #e2e8f0;
-    --muted: #172033;
-    --muted-foreground: #a3b1c6;
-    --surface: #111a2c;
-    --border: #243049;
-    --input-border: #8091ab;
-    --primary: var(--primary-d, #60a5fa);
+    --foreground: #e6e9f3;
+    --muted: #1b2438;
+    --muted-foreground: #a8b3ca;
+    --surface: #131b2d;
+    --border: #28334b;
+    --input-border: #7f8cab;
+    --primary: var(--primary-d, var(--brand-300));
     --primary-foreground: var(--primary-fg-d, #0b1220);
     --danger: #f87171;
     --danger-foreground: #0b1220;
     --success: #4ade80;
     --warning: #fbbf24;
+    --elevation-card: 0 1px 2px rgb(0 0 0 / 0.35);
+    --elevation-pop: 0 18px 44px -12px rgb(0 0 0 / 0.65), 0 2px 8px rgb(0 0 0 / 0.4);
   }
+}
+
+/* the tint scale of the product colour (800 = the logo blue itself), and tints of whatever the accent currently is */
+:root {
+  --brand-vivid: color-mix(in srgb, var(--product), #0000ff 45%);
+  --brand-50: color-mix(in srgb, var(--brand-vivid) 5%, #ffffff);
+  --brand-100: color-mix(in srgb, var(--brand-vivid) 10%, #ffffff);
+  --brand-200: color-mix(in srgb, var(--brand-vivid) 22%, #ffffff);
+  --brand-300: color-mix(in srgb, var(--brand-vivid) 42%, #ffffff);
+  --brand-400: color-mix(in srgb, var(--brand-vivid) 58%, #ffffff);
+  --brand-500: color-mix(in srgb, var(--brand-vivid) 76%, #ffffff);
+  --brand-600: var(--brand-vivid);
+  --brand-700: color-mix(in srgb, var(--brand-vivid) 50%, var(--product));
+  --brand-800: var(--product);
+  --brand-900: color-mix(in srgb, var(--product) 72%, #000000);
+  --brand-950: color-mix(in srgb, var(--product) 45%, #000000);
+  --primary-soft: color-mix(in srgb, var(--primary) 9%, var(--surface));
+  --primary-line: color-mix(in srgb, var(--primary) 30%, var(--surface));
 }
 
 @theme inline {
@@ -74,13 +121,25 @@
   --color-input: var(--input-border);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-primary-soft: var(--primary-soft);
+  --color-primary-line: var(--primary-line);
   --color-danger: var(--danger);
   --color-danger-foreground: var(--danger-foreground);
   --color-success: var(--success);
   --color-warning: var(--warning);
-  --color-ring: var(--ring);
-  --radius-md: var(--radius);
-  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --color-ring: var(--primary);
+  --radius-sm: 0.375rem;
+  --radius-md: 0.625rem;
+  --radius-lg: 0.875rem;
+  --radius-xl: 1.25rem;
+  --shadow-card: var(--elevation-card);
+  --shadow-pop: var(--elevation-pop);
+  --font-sans:
+    "Inter Variable", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+    sans-serif;
+  --font-display:
+    "Plus Jakarta Sans Variable", "Inter Variable", system-ui, -apple-system, "Segoe UI", Roboto,
+    sans-serif;
 }
 
 @layer base {
@@ -93,9 +152,52 @@
   body {
     margin: 0;
     min-height: 100vh;
+    line-height: 1.55;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.012em;
+    line-height: 1.25;
+    text-wrap: balance;
+  }
+  /* figures line up in tables, timers and anything counted */
+  table,
+  time,
+  [role="timer"],
+  [role="grid"],
+  [role="progressbar"] {
+    font-variant-numeric: tabular-nums;
+  }
+  input[type="checkbox"],
+  input[type="radio"] {
+    width: 1.125rem;
+    height: 1.125rem;
+    flex-shrink: 0;
+    accent-color: var(--primary);
+  }
+  input[type="file"] {
+    max-width: 100%;
+    color: var(--muted-foreground);
+  }
+  input[type="file"]::file-selector-button {
+    margin-right: 0.75rem;
+    min-height: 2rem;
+    cursor: pointer;
+    border: 1px solid var(--input-border);
+    border-radius: 0.5rem;
+    background: var(--surface);
+    padding: 0.25rem 0.75rem;
+    color: var(--foreground);
+    font: inherit;
+    font-weight: 600;
+  }
+  textarea {
+    line-height: 1.5;
   }
   *:focus-visible {
-    outline: 2px solid var(--ring);
+    outline: 2px solid var(--primary);
     outline-offset: 2px;
   }
   button,
@@ -107,6 +209,15 @@
   button:disabled {
     cursor: not-allowed;
   }
+  /* motion is subtle and never on opacity or text colour (a checker sampling half-way would see a weaker contrast) */
+  button,
+  a,
+  summary {
+    transition:
+      box-shadow 150ms ease,
+      border-color 150ms ease,
+      transform 150ms ease;
+  }
   @media (prefers-reduced-motion: reduce) {
     * {
       /* biome-ignore lint/complexity/noImportantStyles: must beat any component animation for people who asked for less motion */
@@ -117,6 +228,115 @@
   }
 }
 
+@layer components {
+  /* tabs: one strip that scrolls sideways on a phone instead of wrapping or being cut off */
+  .tabs {
+    display: flex;
+    gap: 0.25rem;
+    overflow-x: auto;
+    border-bottom: 1px solid var(--border);
+    scrollbar-width: thin;
+  }
+  .tab {
+    flex-shrink: 0;
+    min-height: 2.75rem;
+    padding: 0 1rem;
+    border-bottom: 2px solid transparent;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--muted-foreground);
+  }
+  .tab:hover {
+    color: var(--foreground);
+    background: var(--muted);
+  }
+  .tab[aria-selected="true"] {
+    border-bottom-color: var(--primary);
+    color: var(--foreground);
+  }
+  .tab:focus-visible {
+    outline-offset: -2px;
+  }
+
+  /* a long list of cards: the ones far below the screen are laid out only when they come near */
+  .offscreen-lazy {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 18rem;
+  }
+
+  /* the one card surface */
+  .card {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    box-shadow: var(--elevation-card);
+  }
+  a.card:hover {
+    border-color: var(--primary-line);
+    box-shadow: var(--elevation-pop);
+  }
+  /* the product logo and mark, one picture per theme and pixel density (only the one shown is downloaded) */
+  .brand-logo,
+  .brand-mark {
+    display: inline-block;
+    flex-shrink: 0;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: contain;
+  }
+  .brand-logo {
+    aspect-ratio: 277 / 48;
+    background-image: image-set(
+      url("/brand/jcs-ilearn.png") 1x,
+      url("/brand/jcs-ilearn@2x.png") 2x
+    );
+  }
+  .brand-mark {
+    aspect-ratio: 1;
+    background-image: image-set(url("/brand/mark.png") 1x, url("/brand/mark@2x.png") 2x);
+  }
+  :root[data-theme="dark"] .brand-logo {
+    background-image: image-set(
+      url("/brand/jcs-ilearn-dark.png") 1x,
+      url("/brand/jcs-ilearn-dark@2x.png") 2x
+    );
+  }
+  :root[data-theme="dark"] .brand-mark {
+    background-image: image-set(url("/brand/mark-dark.png") 1x, url("/brand/mark-dark@2x.png") 2x);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .brand-logo {
+      background-image: image-set(
+        url("/brand/jcs-ilearn-dark.png") 1x,
+        url("/brand/jcs-ilearn-dark@2x.png") 2x
+      );
+    }
+    :root:not([data-theme="light"]) .brand-mark {
+      background-image: image-set(
+        url("/brand/mark-dark.png") 1x,
+        url("/brand/mark-dark@2x.png") 2x
+      );
+    }
+  }
+
+  /* the calm background of the public screens */
+  .auth-backdrop {
+    background:
+      radial-gradient(
+        60rem 30rem at 8% -10%,
+        color-mix(in srgb, var(--primary) 11%, transparent),
+        transparent 70%
+      ),
+      radial-gradient(
+        50rem 30rem at 105% 110%,
+        color-mix(in srgb, var(--primary) 9%, transparent),
+        transparent 70%
+      ),
+      var(--background);
+  }
+}
+
+/* the pulse animates opacity only: the browser does that off the main thread, a moving background would repaint every frame */
 @keyframes skeleton-pulse {
   50% {
     opacity: 0.5;
@@ -124,12 +344,22 @@
 }
 .skeleton {
   background: var(--muted);
-  border-radius: var(--radius);
+  border-radius: var(--radius-md);
   animation: skeleton-pulse 1.6s ease-in-out infinite;
 }
 
+@keyframes rise-in {
+  from {
+    transform: translateY(0.5rem);
+  }
+}
+.rise-in {
+  animation: rise-in 180ms ease-out;
+}
+
 dialog::backdrop {
-  background: rgb(2 6 23 / 0.6);
+  background: rgb(5 9 22 / 0.6);
+  backdrop-filter: blur(2px);
 }
 
 /* The rich-text editor (its own chunk) draws the same tree the learner's renderer does: Tailwind resets lists,

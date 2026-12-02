@@ -108,7 +108,7 @@ describe('the course outline', () => {
     );
     renderApp(`/offerings/${OFFERING_ID}`);
     expect(await screen.findByRole('heading', { name: 'Programming' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /Syllabus/ })).toHaveAttribute(
+    expect(await screen.findByRole('link', { name: /Syllabus/ })).toHaveAttribute(
       'href',
       expect.stringContaining('/items/'),
     );

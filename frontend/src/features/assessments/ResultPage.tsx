@@ -179,7 +179,7 @@ function QuestionResult({
               <li
                 key={o.id}
                 className={cn(
-                  'flex items-start gap-2 rounded-md border p-2 text-sm',
+                  'flex flex-col gap-1 rounded-md border p-3 text-sm sm:flex-row sm:items-start sm:gap-2',
                   right === true
                     ? 'border-success'
                     : picked && right === false
@@ -187,7 +187,7 @@ function QuestionResult({
                       : 'border-border',
                 )}
               >
-                <span className="min-w-24 shrink-0 text-xs font-medium">
+                <span className="shrink-0 text-xs font-semibold empty:hidden sm:min-w-24 sm:empty:block">
                   {picked ? 'Your answer' : ''}
                   {right === true
                     ? picked

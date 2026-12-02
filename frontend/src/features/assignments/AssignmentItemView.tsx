@@ -314,14 +314,20 @@ function LearnerView({
           {latePolicyText(a)}
         </p>
         {a.dueAt && (
-          <p className="mt-2 text-xs text-muted-foreground" data-testid="grace-note">
-            The clock of the server decides, not yours. If you START uploading a file before the due
-            date and hand in within {Math.round(me.graceSeconds / 60)} minutes after it, your work
-            counts as on time. If the server is busy when you press the button, the page keeps
-            trying, and the moment your request reached the server is what counts, not the moment it
-            was finally accepted, for exactly what you handed in. If you change your text, link or
-            files after that, it is a new hand-in and counts from the moment it is sent.
-          </p>
+          <details className="mt-2 text-xs text-muted-foreground">
+            <summary className="flex min-h-11 cursor-pointer items-center text-primary underline sm:min-h-8">
+              How your hand-in time is judged
+            </summary>
+            <p data-testid="grace-note">
+              The clock of the server decides, not yours. If you START uploading a file before the
+              due date and hand in within {Math.round(me.graceSeconds / 60)} minutes after it, your
+              work counts as on time. If the server is busy when you press the button, the page
+              keeps trying, and the moment your request reached the server is what counts, not the
+              moment it was finally accepted, for exactly what you handed in. If you change your
+              text, link or files after that, it is a new hand-in and counts from the moment it is
+              sent.
+            </p>
+          </details>
         )}
         {a.instructions && (
           <div className="mt-4 border-t border-border pt-4">

@@ -2,13 +2,32 @@
 
 export type ThemeName = 'light' | 'dark';
 
-/** The page background of each theme (must match the --background token in index.css). */
-export const BACKGROUNDS: Record<ThemeName, string> = { light: '#ffffff', dark: '#0b1220' };
+/**
+ * THE product colour: the blue sampled from the JCS iLearn logo. This is the ONE setting; app/theme.ts hands it to the style
+ * sheet as --product, and every tint in index.css (--brand-50 ... --brand-950) is mixed from it. A college colour overrides it.
+ */
+export const PRODUCT_COLOR = '#0d0d7d';
 
-/** The built-in brand colour per theme: both pass AA on their background (see test/tokens.test.ts). */
+/** CSS `color-mix(in srgb, a, b <share of b>)`, so that what the style sheet mixes can be known (and tested) here too. */
+export function mix(a: string, b: string, shareOfB: number): string {
+  const at = (hex: string, i: number) => Number.parseInt(hex.slice(i, i + 2), 16);
+  return `#${[1, 3, 5]
+    .map((i) => Math.round(at(a, i) * (1 - shareOfB) + at(b, i) * shareOfB))
+    .map((v) => v.toString(16).padStart(2, '0'))
+    .join('')}`;
+}
+
+/** The page background of each theme (must match the --background token in index.css). */
+export const BACKGROUNDS: Record<ThemeName, string> = { light: '#f7f8fb', dark: '#0b1220' };
+
+/** The accent without a college colour, per theme: both pass AA on their background (see test/color.test.ts). */
 export const DEFAULT_PRIMARY: Record<ThemeName, { primary: string; foreground: string }> = {
-  light: { primary: '#2563eb', foreground: '#ffffff' },
-  dark: { primary: '#60a5fa', foreground: '#0b1220' },
+  light: { primary: PRODUCT_COLOR, foreground: '#ffffff' },
+  // --brand-300 of index.css
+  dark: {
+    primary: mix(mix(PRODUCT_COLOR, '#0000ff', 0.45), '#ffffff', 0.58),
+    foreground: '#0b1220',
+  },
 };
 
 const HEX = /^#[0-9a-fA-F]{6}$/;

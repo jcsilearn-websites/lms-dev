@@ -30,10 +30,7 @@ export function ReportTableView({
   exportPath?: ((format: 'csv' | 'xlsx') => string) | undefined;
 }) {
   return (
-    <section
-      aria-labelledby={`rt-${table.id}`}
-      className="rounded-md border border-border bg-surface p-4"
-    >
+    <section aria-labelledby={`rt-${table.id}`} className="card p-4">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <h2 id={`rt-${table.id}`} className="text-lg font-semibold">
           {table.title}

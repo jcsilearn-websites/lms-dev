@@ -17,6 +17,21 @@ interface Filters {
 /** datetime-local gives "2026-10-29T10:00" in local time; the API wants an ISO instant. */
 const iso = (local: string) => (local ? new Date(local).toISOString() : undefined);
 
+const ACRONYMS: Record<string, string> = { auth: 'Sign-in', mfa: 'two-step', csv: 'CSV' };
+
+/** "auth.login_succeeded" -> "Sign-in: login succeeded". */
+export function actionWords(action: string): string {
+  const [area = '', ...rest] = action.split('.');
+  const words = (t: string) =>
+    t
+      .split('_')
+      .map((w) => ACRONYMS[w] ?? w)
+      .join(' ');
+  const head = words(area);
+  const tail = rest.map(words).join(' ');
+  return `${head.charAt(0).toUpperCase()}${head.slice(1)}${tail ? `: ${tail}` : ''}`;
+}
+
 /** The audit log (college or platform: same shape, different endpoint), filtered and keyset paged. */
 export function AuditLog({
   title,
@@ -112,7 +127,17 @@ export function AuditLog({
             rowKey={(r) => r.id}
             columns={[
               { header: 'When', cell: (r) => new Date(r.createdAt).toLocaleString() },
-              { header: 'Action', cell: (r) => <code className="text-xs">{r.action}</code> },
+              {
+                header: 'Action',
+                cell: (r) => (
+                  <span>
+                    <span className="block font-medium">{actionWords(r.action)}</span>
+                    <code className="block break-all text-xs text-muted-foreground">
+                      {r.action}
+                    </code>
+                  </span>
+                ),
+              },
               {
                 header: 'Target',
                 cell: (r) => `${r.targetType}${r.targetId ? ` ${r.targetId.slice(0, 8)}` : ''}`,

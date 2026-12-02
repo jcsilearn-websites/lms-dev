@@ -1,0 +1,192 @@
+import * as i from '../../shared/ui/icons';
+
+// What the sidebar offers. Entries are shown by PERMISSION (and, for teaching, by course participation): hiding is cosmetic,
+// the API checks every request.
+
+export interface NavItem {
+  to: string;
+  label: string;
+  icon: string;
+  /** the filled icon of the active entry */
+  active: string;
+  /** shown when the user holds this permission (undefined = everyone signed in) */
+  permission?: string;
+  /** only for people who instruct or assist in a course */
+  teaching?: true;
+}
+
+export interface NavGroup {
+  /** heading of the group; the first group has none */
+  heading?: string;
+  items: NavItem[];
+}
+
+const item = (
+  to: string,
+  label: string,
+  icon: string,
+  active: string,
+  permission?: string,
+): NavItem => ({ to, label, icon, active, ...(permission ? { permission } : {}) });
+
+export const TENANT_NAV: NavGroup[] = [
+  { items: [item('/', 'Home', i.HouseIcon, i.HouseFillIcon)] },
+  {
+    heading: 'Teaching and courses',
+    items: [
+      {
+        ...item(
+          '/teaching',
+          'Teaching dashboard',
+          i.ChalkboardTeacherIcon,
+          i.ChalkboardTeacherFillIcon,
+        ),
+        teaching: true,
+      },
+      item('/courses', 'Courses', i.BooksIcon, i.BooksFillIcon, 'course.read'),
+      item('/offerings', 'Offerings', i.CalendarBlankIcon, i.CalendarBlankFillIcon, 'course.read'),
+    ],
+  },
+  {
+    heading: 'People',
+    items: [
+      item('/members', 'Members', i.UsersThreeIcon, i.UsersThreeFillIcon, 'member.read'),
+      item('/imports', 'Import', i.UploadSimpleIcon, i.UploadSimpleFillIcon, 'import.run'),
+      item(
+        '/academics',
+        'Academic setup',
+        i.TreeStructureIcon,
+        i.TreeStructureFillIcon,
+        'academic.manage',
+      ),
+    ],
+  },
+  {
+    heading: 'Grades and insight',
+    items: [
+      item(
+        '/college-dashboard',
+        'College dashboard',
+        i.ChartBarIcon,
+        i.ChartBarFillIcon,
+        'report.view',
+      ),
+      item(
+        '/gradebooks',
+        'Gradebook approvals',
+        i.CheckSquareIcon,
+        i.CheckSquareFillIcon,
+        'gradebook.approve',
+      ),
+      item(
+        '/grade-scales',
+        'Grade scales',
+        i.GraduationCapIcon,
+        i.GraduationCapFillIcon,
+        'gradescale.manage',
+      ),
+      item(
+        '/audit',
+        'Audit log',
+        i.ClockCounterClockwiseIcon,
+        i.ClockCounterClockwiseFillIcon,
+        'audit.read',
+      ),
+    ],
+  },
+  {
+    heading: 'College settings',
+    items: [
+      item('/settings', 'College settings', i.GearSixIcon, i.GearSixFillIcon, 'tenant.manage'),
+      item(
+        '/analytics-settings',
+        'Analytics settings',
+        i.ChartLineIcon,
+        i.ChartLineFillIcon,
+        'tenant.manage',
+      ),
+      item(
+        '/settings/notifications',
+        'College notifications',
+        i.SlidersIcon,
+        i.SlidersFillIcon,
+        'notification.settings.manage',
+      ),
+      item(
+        '/settings/email',
+        'Bouncing addresses',
+        i.EnvelopeSimpleIcon,
+        i.EnvelopeSimpleFillIcon,
+        'email.suppression.manage',
+      ),
+      item(
+        '/privacy/erasure',
+        'Erasure requests',
+        i.UserMinusIcon,
+        i.UserMinusFillIcon,
+        'privacy.erasure.approve',
+      ),
+    ],
+  },
+];
+
+export const PLATFORM_NAV: NavGroup[] = [
+  {
+    heading: 'Platform',
+    items: [
+      item('/colleges', 'Colleges', i.BuildingsIcon, i.BuildingsFillIcon, 'platform.tenant.read'),
+      item('/usage', 'Usage', i.GaugeIcon, i.GaugeFillIcon, 'platform.usage.read'),
+    ],
+  },
+  {
+    heading: 'Security and compliance',
+    items: [
+      item(
+        '/account-erasures',
+        'Account erasures',
+        i.UserMinusIcon,
+        i.UserMinusFillIcon,
+        'platform.account_erasure.manage',
+      ),
+      item(
+        '/platform/mfa-resets',
+        'Two-step sign-in resets',
+        i.ShieldCheckIcon,
+        i.ShieldCheckFillIcon,
+        'platform.mfa_reset.manage',
+      ),
+      item(
+        '/platform-audit',
+        'Audit log',
+        i.ClockCounterClockwiseIcon,
+        i.ClockCounterClockwiseFillIcon,
+        'platform.audit.read',
+      ),
+    ],
+  },
+];
+
+export function visibleNav(
+  groups: NavGroup[],
+  has: (permission: string) => boolean,
+  teaches: boolean,
+): NavGroup[] {
+  return groups
+    .map((g) => ({
+      ...g,
+      items: g.items.filter(
+        (n) => (!n.permission || has(n.permission)) && (!n.teaching || teaches),
+      ),
+    }))
+    .filter((g) => g.items.length > 0);
+}
+
+/** The entry that is current for a path: the longest one that the path is, or lies under. */
+export function activeEntry(groups: NavGroup[], pathname: string): string | undefined {
+  return groups
+    .flatMap((g) => g.items.map((n) => n.to))
+    .filter((to) =>
+      to === '/' ? pathname === '/' : pathname === to || pathname.startsWith(`${to}/`),
+    )
+    .sort((a, b) => b.length - a.length)[0];
+}

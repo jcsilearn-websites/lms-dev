@@ -48,7 +48,9 @@ export function AuthenticatorSetup({
         <li>Add an account by scanning this code.</li>
         <li>Enter the 6 digits the app shows.</li>
       </ol>
-      <QrCode text={setup.otpauthUri} label="QR code for your authenticator app" />
+      <div className="mx-auto w-fit max-w-full rounded-lg border border-border bg-[#ffffff] p-2">
+        <QrCode text={setup.otpauthUri} label="QR code for your authenticator app" />
+      </div>
       <details className="text-sm">
         <summary className="min-h-11 cursor-pointer py-2 text-primary underline">
           Cannot scan the code?

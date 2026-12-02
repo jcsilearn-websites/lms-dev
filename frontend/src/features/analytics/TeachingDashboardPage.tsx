@@ -14,7 +14,7 @@ export function TeachingDashboardPage() {
     <div>
       <PageHeader
         title="Teaching"
-        description="Your offerings at a glance. Learner details are one click away."
+        description="Your courses at a glance. Learner details are one click away."
       />
       {q.isLoading ? (
         <ListSkeleton rows={4} label="Loading your offerings" />
@@ -39,7 +39,7 @@ export function TeachingDashboardPage() {
           )}
           <ul className="grid gap-3 md:grid-cols-2">
             {q.data.offerings.map((o) => (
-              <li key={o.offeringId} className="rounded-md border border-border bg-surface p-4">
+              <li key={o.offeringId} className="card p-4">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <Link
                     to={`/offerings/${o.offeringId}/dashboard` as '/'}

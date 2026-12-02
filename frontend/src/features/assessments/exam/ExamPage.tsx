@@ -273,7 +273,7 @@ function Exam({
 
   return (
     <div className="space-y-4 pb-24">
-      <header className="sticky top-0 z-10 -mx-4 flex flex-wrap items-center justify-between gap-2 border-b border-border bg-background px-4 py-2">
+      <header className="sticky top-14 z-10 -mx-4 flex lg:top-16 flex-wrap items-center justify-between gap-2 border-b border-border bg-background px-4 py-2">
         <div className="min-w-0">
           <h1 className="truncate text-lg font-semibold">{data.attempt.title}</h1>
           <p role="status" aria-live="polite" className="text-xs text-muted-foreground">
@@ -351,10 +351,7 @@ function Exam({
         ))}
       </nav>
 
-      <section
-        aria-labelledby="question-heading"
-        className="space-y-4 rounded-md border border-border bg-surface p-4"
-      >
+      <section aria-labelledby="question-heading" className="space-y-4 card p-4">
         <h2
           id="question-heading"
           tabIndex={-1}

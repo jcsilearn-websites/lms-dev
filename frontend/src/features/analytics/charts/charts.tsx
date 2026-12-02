@@ -1,4 +1,4 @@
-import { formatNumber, heatStep, niceMax, type Point, scale, ticks } from './chartMath';
+import { axisDay, formatNumber, heatStep, niceMax, type Point, scale, ticks } from './chartMath';
 
 // The small SVG charts. Colours only through the design tokens (currentColor / fill-primary ...), so light, dark and the college
 // colour work and the contrast of every pair is the one already tested. Text inside an SVG is for sighted users; the figure's
@@ -113,7 +113,7 @@ export function LineChart({
               fontSize="11"
               className="fill-muted-foreground"
             >
-              {data[i]?.label.slice(5) ?? ''}
+              {axisDay(data[i]?.label ?? '')}
             </text>
           )}
         </g>

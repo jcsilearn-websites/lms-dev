@@ -1,6 +1,9 @@
 import type { ReactNode } from 'react';
+import { ApiError } from '../api/client';
 import { describeError } from '../api/errors';
 import { Button } from './button';
+import { Icon } from './icon';
+import { TrayIcon, WarningCircleIcon } from './icons';
 
 /** Placeholder block with a fixed size, so the page does not shift when the data arrives. */
 export function Skeleton({ className = 'h-4 w-full' }: { className?: string }) {
@@ -19,19 +22,27 @@ export function ListSkeleton({ rows = 6, label = 'Loading' }: { rows?: number; l
   );
 }
 
+/** Nothing to show yet: says so, says what would put something here, and offers the way to do it. */
 export function EmptyState({
   title,
   description,
   action,
+  icon = TrayIcon,
 }: {
   title: string;
   description?: string;
   action?: ReactNode;
+  icon?: string;
 }) {
   return (
-    <div className="rounded-md border border-dashed border-border p-8 text-center">
-      <p className="font-medium">{title}</p>
-      {description && <p className="mt-1 text-sm text-muted-foreground">{description}</p>}
+    <div className="rounded-lg border border-dashed border-border bg-surface px-6 py-8 text-center">
+      <span className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-primary-soft text-primary">
+        <Icon icon={icon} size="lg" />
+      </span>
+      <p className="font-semibold">{title}</p>
+      {description && (
+        <p className="mx-auto mt-1 max-w-md text-sm text-muted-foreground">{description}</p>
+      )}
       {action && <div className="mt-4 flex justify-center">{action}</div>}
     </div>
   );
@@ -47,17 +58,32 @@ export function ErrorState({
   onRetry?: () => void;
   title?: string;
 }) {
+  // a screen that cannot be shown at all (gone, or not yours) needs a way out
+  const dead = error instanceof ApiError && (error.status === 404 || error.status === 403);
   return (
-    <div role="alert" className="rounded-md border border-danger p-6 text-center">
-      <p className="font-medium">{title}</p>
-      <p className="mt-1 text-sm text-muted-foreground">{describeError(error)}</p>
-      {onRetry && (
-        <div className="mt-4 flex justify-center">
+    <div role="alert" className="card border-danger/50 px-6 py-8 text-center">
+      <span className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-danger/10 text-danger">
+        <Icon icon={WarningCircleIcon} size="lg" />
+      </span>
+      <p className="font-semibold">{title}</p>
+      <p className="mx-auto mt-1 max-w-md text-sm text-muted-foreground">{describeError(error)}</p>
+      {dead && (
+        <p className="mx-auto mt-1 max-w-md text-sm text-muted-foreground">
+          It may have been removed, or your account may not have access to it.
+        </p>
+      )}
+      <div className="mt-4 flex flex-wrap items-center justify-center gap-4">
+        {onRetry && (
           <Button variant="secondary" onClick={onRetry}>
             Try again
           </Button>
-        </div>
-      )}
+        )}
+        {dead && (
+          <a href="/" className="text-sm font-semibold text-primary underline">
+            Go to the home page
+          </a>
+        )}
+      </div>
     </div>
   );
 }

@@ -1,82 +1,69 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { Link, Outlet, useNavigate } from '@tanstack/react-router';
-import { useState } from 'react';
+import { Outlet, useNavigate, useRouterState } from '@tanstack/react-router';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { logout } from '../features/auth/auth.api';
 import { usePermissions } from '../features/auth/useMe';
 import { EmailStatusBanner } from '../features/notifications/EmailStatusBanner';
 import { NotificationBell } from '../features/notifications/NotificationBell';
 import { useTenantInfo } from '../features/tenant/useTenantInfo';
+import { CollegeMark, ProductMark } from '../shared/ui/brand';
+import { Icon } from '../shared/ui/icon';
+import { ListIcon, XIcon } from '../shared/ui/icons';
+import { cn } from '../shared/utils/cn';
+import { useMediaQuery } from '../shared/utils/useMediaQuery';
 import { hostKind } from './host';
-import { getThemePref, setThemePref, type ThemePref } from './theme';
+import { Breadcrumbs } from './shell/Breadcrumbs';
 
-interface NavItem {
-  to: string;
-  label: string;
-  /** shown when the user holds this permission (undefined = everyone signed in) */
-  permission?: string;
-}
+const Navigation = lazy(() =>
+  import('./shell/Navigation').then((m) => ({ default: m.Navigation })),
+);
 
-const TENANT_NAV: NavItem[] = [
-  { to: '/', label: 'Home' },
-  { to: '/courses', label: 'Courses', permission: 'course.read' },
-  { to: '/offerings', label: 'Offerings', permission: 'course.read' },
-  { to: '/members', label: 'Members', permission: 'member.read' },
-  { to: '/college-dashboard', label: 'College dashboard', permission: 'report.view' },
-  { to: '/gradebooks', label: 'Gradebook approvals', permission: 'gradebook.approve' },
-  { to: '/grade-scales', label: 'Grade scales', permission: 'gradescale.manage' },
-  { to: '/academics', label: 'Academic setup', permission: 'academic.manage' },
-  { to: '/imports', label: 'Import', permission: 'import.run' },
-  { to: '/audit', label: 'Audit log', permission: 'audit.read' },
-  { to: '/settings', label: 'College settings', permission: 'tenant.manage' },
-  { to: '/analytics-settings', label: 'Analytics settings', permission: 'tenant.manage' },
-];
-
-const PLATFORM_NAV: NavItem[] = [
-  { to: '/colleges', label: 'Colleges', permission: 'platform.tenant.read' },
-  { to: '/usage', label: 'Usage', permission: 'platform.usage.read' },
-  { to: '/platform-audit', label: 'Audit log', permission: 'platform.audit.read' },
-];
-
-const navLink =
-  'flex min-h-11 items-center rounded-md px-3 text-sm font-medium hover:bg-muted sm:min-h-9 [&.active]:bg-muted [&.active]:text-primary';
-
-function ThemeChoice() {
-  const [pref, setPref] = useState<ThemePref>(getThemePref());
-  const choose = (p: ThemePref) => {
-    setThemePref(p);
-    setPref(p);
+/** The collapsed sidebar is a per-person convenience in localStorage (which can be unavailable or throw). */
+function useRail(userId: string | undefined): [boolean, () => void] {
+  const key = `lms-rail:${userId ?? ''}`;
+  const read = () => {
+    try {
+      return localStorage.getItem(key) === '1';
+    } catch {
+      return false;
+    }
   };
-  return (
-    <fieldset className="px-3 py-2">
-      <legend className="mb-1 text-xs text-muted-foreground">Theme</legend>
-      <div className="flex gap-1">
-        {(['system', 'light', 'dark'] as const).map((p) => (
-          <button
-            key={p}
-            type="button"
-            aria-pressed={pref === p}
-            onClick={() => choose(p)}
-            className="min-h-9 flex-1 rounded-md border border-input px-2 text-xs capitalize aria-pressed:bg-primary aria-pressed:text-primary-foreground"
-          >
-            {p}
-          </button>
-        ))}
-      </div>
-    </fieldset>
-  );
+  const [rail, setRail] = useState(read);
+  const toggle = () => {
+    const next = !rail;
+    setRail(next);
+    try {
+      if (next) localStorage.setItem(key, '1');
+      else localStorage.removeItem(key);
+    } catch {
+      // storage unavailable: the choice lasts for this page view
+    }
+  };
+  return [rail, toggle];
 }
 
-/** The signed-in frame: college name, navigation (permission based), user menu, sign out. */
+/** The signed-in frame: the sidebar (a drawer on small screens), a slim top bar, and the page. */
 export function AppShell() {
   const { me, has } = usePermissions();
   const info = useTenantInfo();
   const qc = useQueryClient();
   const navigate = useNavigate();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const platform = hostKind === 'admin';
+  const wide = useMediaQuery('(min-width: 1024px)');
+  const [rail, toggleRail] = useRail(me?.user.id);
+  const [drawer, setDrawer] = useState(false);
+  const dialog = useRef<HTMLDialogElement>(null);
 
-  const items = (hostKind === 'admin' ? PLATFORM_NAV : TENANT_NAV).filter(
-    (i) => !i.permission || has(i.permission),
-  );
-  const title = hostKind === 'admin' ? 'JCS iLearn platform' : (info.data?.displayName ?? ' ');
+  const title = platform ? 'JCS iLearn platform' : (info.data?.displayName ?? ' ');
+
+  const open = drawer && !wide;
+  useEffect(() => {
+    const el = dialog.current;
+    if (!el) return;
+    if (open && !el.open) el.showModal();
+    if (!open && el.open) el.close();
+  }, [open]);
 
   const signOut = async () => {
     try {
@@ -88,101 +75,97 @@ export function AppShell() {
     await navigate({ to: '/login', replace: true });
   };
 
+  const sidebar = {
+    has,
+    pathname,
+    title,
+    platform,
+    user: me?.user,
+    onSignOut: () => void signOut(),
+  };
+
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen lg:flex">
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded-md focus:bg-surface focus:p-2"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-50 focus:rounded-md focus:bg-surface focus:p-3 focus:font-semibold focus:shadow-pop"
       >
         Skip to content
       </a>
-      <header className="border-b border-border bg-surface">
-        <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-2">
-          <p className="min-w-0 flex-1 truncate text-base font-semibold">{title}</p>
-          <nav aria-label="Main" className="hidden gap-1 md:flex">
-            {items.map((i) => (
-              <Link
-                key={i.to}
-                to={i.to as '/'}
-                className={navLink}
-                activeOptions={{ exact: i.to === '/' }}
-              >
-                {i.label}
-              </Link>
-            ))}
-          </nav>
-          <NotificationBell platform={hostKind === 'admin'} />
-          <details className="relative">
-            <summary className="flex min-h-11 list-none items-center rounded-md border border-input px-3 text-sm sm:min-h-9">
-              <span className="max-w-32 truncate">{me?.user.displayName ?? 'Account'}</span>
-            </summary>
-            <div className="absolute right-0 z-40 mt-1 w-60 rounded-md border border-border bg-surface py-1 shadow-lg">
-              <p className="truncate px-3 py-2 text-xs text-muted-foreground">{me?.user.email}</p>
-              {hostKind === 'tenant' && (
-                <>
-                  <Link to={'/me' as '/'} className={navLink}>
-                    My profile
-                  </Link>
-                  <Link to={'/me/notifications' as '/'} className={navLink}>
-                    My notification settings
-                  </Link>
-                  <Link to={'/me/data' as '/'} className={navLink}>
-                    My data
-                  </Link>
-                  {has('privacy.erasure.approve') && (
-                    <Link to={'/privacy/erasure' as '/'} className={navLink}>
-                      Erasure requests
-                    </Link>
-                  )}
-                  {has('notification.settings.manage') && (
-                    // in the account menu, not the main navigation: the administrators' header is already full at 1280 px
-                    <Link to={'/settings/notifications' as '/'} className={navLink}>
-                      College notification settings
-                    </Link>
-                  )}
-                </>
-              )}
-              {hostKind === 'admin' && has('platform.account_erasure.manage') && (
-                <Link to={'/account-erasures' as '/'} className={navLink}>
-                  Account erasures
-                </Link>
-              )}
-              {hostKind === 'admin' && has('platform.mfa_reset.manage') && (
-                <Link to={'/platform/mfa-resets' as '/'} className={navLink}>
-                  Two-step sign-in resets
-                </Link>
-              )}
-              <Link to={'/me/security' as '/'} className={navLink}>
-                Sign-in security
-              </Link>
-              <ThemeChoice />
+      {wide ? (
+        <aside
+          aria-label="Sidebar"
+          className={cn(
+            'sticky top-0 z-30 h-screen shrink-0 border-r border-border',
+            rail ? 'w-[4.25rem]' : 'w-64',
+          )}
+        >
+          <Suspense fallback={null}>
+            <Navigation {...sidebar} rail={rail} onToggleRail={toggleRail} />
+          </Suspense>
+        </aside>
+      ) : (
+        // the native dialog gives the drawer its focus trap, Escape and the backdrop
+        // biome-ignore lint/a11y/useKeyWithClickEvents: <dialog> handles the keyboard itself
+        <dialog
+          ref={dialog}
+          aria-label="Menu"
+          onClose={() => setDrawer(false)}
+          onClick={(e) => {
+            if (e.target === dialog.current) setDrawer(false);
+          }}
+          className="m-0 h-dvh max-h-dvh w-[min(19rem,calc(100vw-3rem))] border-r border-border bg-surface p-0 text-foreground shadow-pop"
+        >
+          {open && (
+            <div className="relative h-full">
+              <Suspense fallback={null}>
+                <Navigation {...sidebar} rail={false} onNavigate={() => setDrawer(false)} />
+              </Suspense>
               <button
                 type="button"
-                onClick={signOut}
-                className="flex min-h-11 w-full items-center px-3 text-left text-sm hover:bg-muted sm:min-h-9"
+                aria-label="Close menu"
+                onClick={() => setDrawer(false)}
+                className="absolute right-2 top-2.5 flex min-h-11 min-w-11 items-center justify-center rounded-md bg-surface hover:bg-muted"
               >
-                Sign out
+                <Icon icon={XIcon} />
               </button>
             </div>
-          </details>
-        </div>
-        <nav aria-label="Main (mobile)" className="flex gap-1 overflow-x-auto px-4 pb-2 md:hidden">
-          {items.map((i) => (
-            <Link
-              key={i.to}
-              to={i.to as '/'}
-              className={`${navLink} shrink-0`}
-              activeOptions={{ exact: i.to === '/' }}
-            >
-              {i.label}
-            </Link>
-          ))}
-        </nav>
-      </header>
-      <EmailStatusBanner canManage={has('email.suppression.manage')} />
-      <main id="main" className="mx-auto max-w-6xl px-4 py-6">
-        <Outlet />
-      </main>
+          )}
+        </dialog>
+      )}
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="sticky top-0 z-20 flex h-14 items-center gap-2 border-b border-border bg-surface px-3 sm:gap-3 sm:px-6 lg:h-16">
+          {!wide && (
+            <>
+              <button
+                type="button"
+                aria-label="Open menu"
+                aria-expanded={drawer}
+                onClick={() => setDrawer(true)}
+                className="-ml-1 flex min-h-11 min-w-11 items-center justify-center rounded-md hover:bg-muted"
+              >
+                <Icon icon={ListIcon} size="lg" />
+              </button>
+              {platform ? (
+                <ProductMark className="h-8 w-8" />
+              ) : (
+                <CollegeMark name={title} className="h-8 w-8 text-xs" />
+              )}
+            </>
+          )}
+          <Breadcrumbs canBrowse={platform || has('course.read')} />
+          <NotificationBell platform={platform} />
+        </header>
+        <EmailStatusBanner canManage={has('email.suppression.manage')} />
+        <main
+          id="main"
+          tabIndex={-1}
+          className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 lg:py-8"
+        >
+          <Outlet />
+        </main>
+      </div>
     </div>
   );
 }

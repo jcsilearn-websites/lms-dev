@@ -255,10 +255,7 @@ export function AssignmentGradingPage() {
             <EmptyState title="Nobody here" description="No learner matches this filter." />
           ) : (
             <>
-              <ul
-                className="divide-y divide-border rounded-md border border-border bg-surface"
-                data-testid="queue"
-              >
+              <ul className="divide-y divide-border card" data-testid="queue">
                 {rows.map((r) => (
                   <li key={r.learnerKey}>
                     <button

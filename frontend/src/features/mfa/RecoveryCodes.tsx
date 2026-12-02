@@ -47,7 +47,7 @@ export function RecoveryCodes({
       </p>
       <ul
         aria-label="Recovery codes"
-        className="grid grid-cols-2 gap-2 rounded-md border border-border p-3 font-mono text-sm"
+        className="grid grid-cols-2 gap-x-4 gap-y-2 rounded-lg border border-border bg-muted p-4 text-center font-mono text-sm"
       >
         {codes.map((c) => (
           <li key={c} className="select-all">

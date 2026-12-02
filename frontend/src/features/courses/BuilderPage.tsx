@@ -379,7 +379,7 @@ function ModuleCard({
     <li
       ref={setNodeRef}
       style={{ transform: CSS.Transform.toString(transform), transition }}
-      className={`rounded-md border border-border bg-surface ${isDragging ? 'opacity-70 shadow-lg' : ''}`}
+      className={`card ${isDragging ? 'opacity-70 shadow-lg' : ''}`}
     >
       <div className="flex flex-wrap items-center gap-2 border-b border-border p-3">
         <button
@@ -428,7 +428,7 @@ function ModuleCard({
             {m.published ? 'Hide' : 'Show'}
           </Button>
           <Button
-            variant="danger"
+            variant="danger-quiet"
             aria-label={`Delete module ${m.title}`}
             onClick={() => onDialog({ type: 'delete-module', module: m })}
           >
@@ -616,7 +616,7 @@ function ItemRow({
         <Button variant="secondary" aria-label={`Edit ${item.title}`} onClick={onEdit}>
           Edit
         </Button>
-        <Button variant="danger" aria-label={`Delete ${item.title}`} onClick={onDelete}>
+        <Button variant="danger-quiet" aria-label={`Delete ${item.title}`} onClick={onDelete}>
           Delete
         </Button>
       </div>

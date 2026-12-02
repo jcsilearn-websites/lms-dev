@@ -157,7 +157,7 @@ export function BankPage() {
       ) : (
         <ul className="space-y-3">
           {items.map((q) => (
-            <li key={q.id} className="space-y-2 rounded-md border border-border bg-surface p-3">
+            <li key={q.id} className="space-y-2 card p-3">
               <div className="flex flex-wrap items-center gap-2">
                 <Badge>{TYPE_LABEL[q.type]}</Badge>
                 <Badge

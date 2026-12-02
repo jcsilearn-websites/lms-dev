@@ -138,7 +138,7 @@ export function RubricsPage() {
           description="Create one to grade an assignment by criteria."
         />
       ) : (
-        <ul className="divide-y divide-border rounded-md border border-border bg-surface">
+        <ul className="divide-y divide-border card">
           {list.data?.items.map((r) => (
             <li
               key={r.id}
@@ -161,11 +161,12 @@ export function RubricsPage() {
                   Edit
                 </Button>
                 <Button
+                  aria-label={r.archived ? `Restore ${r.title}` : `Archive ${r.title}`}
                   variant="secondary"
                   onClick={() => toggle.mutate(r)}
                   disabled={toggle.isPending}
                 >
-                  {r.archived ? `Restore ${r.title}` : `Archive ${r.title}`}
+                  {r.archived ? 'Restore' : 'Archive'}
                 </Button>
               </span>
             </li>

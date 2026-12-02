@@ -184,7 +184,7 @@ export function PeoplePage() {
               ? {
                   actions: (r: ParticipantDto) => (
                     <Button
-                      variant="danger"
+                      variant="danger-quiet"
                       aria-label={`Remove ${r.displayName}`}
                       onClick={() => setRemoving(r)}
                     >
@@ -374,7 +374,7 @@ function SectionsPanel({
                 <span className="min-w-0 flex-1">{label}</span>
                 {!archived && (
                   <Button
-                    variant="danger"
+                    variant="danger-quiet"
                     aria-label={`Remove ${label} from this course`}
                     onClick={() => setRemoving({ sectionId: s.sectionId, label })}
                   >

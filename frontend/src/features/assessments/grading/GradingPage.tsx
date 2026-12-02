@@ -53,11 +53,7 @@ export function GradingPage() {
         ← Back to the assessment
       </Link>
       <PageHeader title="Grading and results" />
-      <div
-        role="tablist"
-        aria-label="Grading"
-        className="flex flex-wrap gap-2 border-b border-border pb-2"
-      >
+      <div role="tablist" aria-label="Grading" className="tabs">
         {TABS.map(([k, label]) => (
           <button
             key={k}
@@ -67,7 +63,7 @@ export function GradingPage() {
             aria-selected={tab === k}
             aria-controls={`panel-${k}`}
             onClick={() => setTab(k)}
-            className="min-h-11 rounded-md border border-input px-3 text-sm font-medium aria-selected:bg-primary aria-selected:text-primary-foreground sm:min-h-9"
+            className="tab"
           >
             {label}
           </button>

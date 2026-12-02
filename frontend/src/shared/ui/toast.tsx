@@ -1,4 +1,6 @@
 import { useSyncExternalStore } from 'react';
+import { Icon } from './icon';
+import { CheckCircleFillIcon, WarningCircleIcon, XIcon } from './icons';
 
 // A tiny toast store (no dependency). Success toasts disappear after 5 s, errors stay until closed.
 // The container is a polite live region, so screen readers announce results of actions.
@@ -55,18 +57,22 @@ export function Toaster() {
         <div
           key={t.id}
           role={t.kind === 'error' ? 'alert' : 'status'}
-          className={`pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-md border p-3 text-sm shadow-lg bg-surface ${
+          className={`rise-in pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-lg border bg-surface p-3 text-sm shadow-pop ${
             t.kind === 'error' ? 'border-danger' : 'border-success'
           }`}
         >
+          <Icon
+            icon={t.kind === 'error' ? WarningCircleIcon : CheckCircleFillIcon}
+            className={t.kind === 'error' ? 'text-danger' : 'text-success'}
+          />
           <p className="flex-1">{t.message}</p>
           <button
             type="button"
             aria-label="Dismiss"
-            className="-m-1 min-h-8 min-w-8 rounded p-1 text-muted-foreground hover:bg-muted"
+            className="-m-1 flex min-h-8 min-w-8 items-center justify-center rounded text-muted-foreground hover:bg-muted"
             onClick={() => dismissToast(t.id)}
           >
-            ×
+            <Icon icon={XIcon} size="sm" />
           </button>
         </div>
       ))}

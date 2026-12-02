@@ -236,7 +236,7 @@ function Panel({
       </Card>
 
       <Card title="Submission">
-        <div className="mb-3 flex flex-wrap gap-2" role="tablist" aria-label="Versions">
+        <div className="tabs mb-3" role="tablist" aria-label="Versions">
           {data.submissions.map((s) => (
             <button
               key={s.id}
@@ -244,7 +244,7 @@ function Panel({
               role="tab"
               aria-selected={s.id === version?.id}
               onClick={() => setShown(s.id)}
-              className="min-h-11 rounded-md border border-input px-3 text-sm aria-selected:bg-primary aria-selected:text-primary-foreground sm:min-h-9"
+              className="tab"
             >
               Version {s.versionNo}
               {s.id === latest.id ? ' (latest)' : ''}

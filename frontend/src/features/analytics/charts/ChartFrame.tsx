@@ -29,11 +29,7 @@ export function ChartFrame({
   const id = useId();
   const [table, setTable] = useState(false);
   return (
-    <figure
-      aria-labelledby={`${id}-t`}
-      aria-describedby={`${id}-s`}
-      className="rounded-md border border-border bg-surface p-4"
-    >
+    <figure aria-labelledby={`${id}-t`} aria-describedby={`${id}-s`} className="card p-4">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <figcaption id={`${id}-t`} className="font-semibold">
           {title}

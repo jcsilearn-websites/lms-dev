@@ -27,6 +27,14 @@ export function scale(value: number, top: number, length: number): number {
   return Math.max(0, Math.min(length, (value / top) * length));
 }
 
+const MONTHS = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
+
+/** "12 Nov" for the day label "2026-11-12" (read as text: a day of the college has no time zone here). */
+export function axisDay(label: string): string {
+  const m = /^\d{4}-(\d{2})-(\d{2})$/.exec(label);
+  return m ? `${Number(m[2])} ${MONTHS[Number(m[1]) - 1]}` : label;
+}
+
 export function formatNumber(value: number, unit = ''): string {
   const rounded = Math.abs(value) >= 100 ? Math.round(value) : Math.round(value * 10) / 10;
   const text = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 1 }).format(rounded);

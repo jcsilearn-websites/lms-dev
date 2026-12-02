@@ -2,6 +2,7 @@ import { Link } from '@tanstack/react-router';
 import { useState } from 'react';
 import { describeError } from '../../shared/api/errors';
 import { useSimpleForm } from '../../shared/forms/useSimpleForm';
+import { Alert } from '../../shared/ui/alert';
 import { Button } from '../../shared/ui/button';
 import { Field } from '../../shared/ui/field';
 import { AuthLayout } from './AuthLayout';
@@ -51,11 +52,7 @@ export function ForgotPasswordPage() {
             error={form.errors.email}
             {...form.field('email')}
           />
-          {formError && (
-            <p role="alert" className="text-sm text-danger">
-              {formError}
-            </p>
-          )}
+          {formError && <Alert>{formError}</Alert>}
           <Button type="submit" className="w-full" loading={form.submitting}>
             Send the link
           </Button>

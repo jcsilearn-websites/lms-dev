@@ -111,6 +111,13 @@ runtime code lands in the browser bundle. This is enforced by dependency-cruiser
   unit test). The college colour is applied per theme only where it passes AA (`shared/utils/color.ts`).
 - **Budgets** (CI): login page initial JS <= 125 KB gzip, any route <= 150 KB (`pnpm bundle:check`); Lighthouse mobile
   performance >= 90 and accessibility >= 95 on the login page and the members list (`pnpm lighthouse`).
+- **Design system (UI pass, 2026-12; before / after screens and what is left: `docs/ui-review/README.md`)**: tokens and shared styles (`.card`, `.tabs` / `.tab`, `.brand-logo`) in
+  `index.css`; components in `shared/ui`. **The product colour is ONE setting**, `PRODUCT_COLOR` in `shared/utils/color.ts` (applied as `--product` by `app/theme.ts`; the scale is mixed
+  from it in CSS); a college colour still overrides the primary. Fonts are self-hosted (only Inter is preloaded): `src/fonts/`, cut to Latin-1 and weights 400-700 by `brand-source/make-fonts.py` from the pinned `@fontsource-variable` packages (a new character or weight outside that needs a re-run). **Icons are Phosphor**, one SVG per line in
+  `shared/ui/icons.ts`, drawn by `<Icon>`; `pnpm bundle:check` fails if lucide appears. The shell (`app/AppShell.tsx`, `app/shell/`) is a LAZY chunk (the login page has about 2 KB of its
+  budget left) and is precached by the service worker; the navigation (`shell/Navigation.tsx`) is a further chunk loaded only when SHOWN (wide screens, or the phone drawer opening).
+  **Mobile performance rules learned here**: a loading animation changes `opacity` only (a moving background cost 5-6 points); a long list below the fold gets `.offscreen-lazy`; a big first list is drawn from `useDeferredValue`; a new page gets a line in `shell/nav.ts` and `shell/Breadcrumbs.tsx`. Brand files: `frontend/public/brand/`, made by
+  `frontend/brand-source/make-brand-assets.py`. `node scripts/ui-review.mjs <phase>` (in `frontend/`) screenshots every screen per role against the demo college.
 
 ## Layer responsibilities (per module, in `backend/src/modules/<module>/`)
 

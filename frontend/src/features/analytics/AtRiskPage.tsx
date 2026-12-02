@@ -46,7 +46,7 @@ export function AtRiskPage() {
     <div className="space-y-4">
       <PageHeader
         title="Learners flagged by the rules"
-        description="Each line shows which rule fired and why. Only the staff of this offering see this."
+        description="Each line shows which rule fired and why. Only the staff of this course see this."
         actions={
           <ExportButtons
             subject="flagged learners"
@@ -67,7 +67,7 @@ export function AtRiskPage() {
         )}
       </p>
       {s && (
-        <details className="rounded-md border border-border bg-surface p-3 text-sm">
+        <details className="card p-3 text-sm">
           <summary className="cursor-pointer font-medium">
             The rules in force at this college
           </summary>
@@ -115,7 +115,7 @@ export function AtRiskPage() {
           </p>
           <ul className="space-y-3">
             {items.map((l) => (
-              <li key={l.participantId} className="rounded-md border border-border bg-surface p-4">
+              <li key={l.participantId} className="card p-4">
                 <p className="font-semibold">
                   {l.displayName}{' '}
                   <span className="text-sm font-normal text-muted-foreground">{l.email}</span>

@@ -1,6 +1,17 @@
 import type { ItemStatus, MyProgress, OutlineItem } from '@lms/backend/contracts';
 import { useQuery } from '@tanstack/react-query';
 import { Link, useParams } from '@tanstack/react-router';
+import { useDeferredValue } from 'react';
+import { Icon } from '../../shared/ui/icon';
+import {
+  CheckCircleFillIcon,
+  ClipboardTextIcon,
+  ExamIcon,
+  FileTextIcon,
+  LinkIcon,
+  LockSimpleIcon,
+  PlayCircleIcon,
+} from '../../shared/ui/icons';
 import { Badge, PageHeader } from '../../shared/ui/layout';
 import { EmptyState, ErrorState, ListSkeleton } from '../../shared/ui/states';
 import { usePermissions } from '../auth/useMe';
@@ -16,13 +27,23 @@ const KIND: Record<string, string> = {
   assessment: 'Quiz / exam',
   assignment: 'Assignment',
 };
+const KIND_ICON: Record<string, string> = {
+  text: FileTextIcon,
+  file: FileTextIcon,
+  link: LinkIcon,
+  video: PlayCircleIcon,
+  assessment: ExamIcon,
+  assignment: ClipboardTextIcon,
+};
 const linkBtn =
   'inline-flex min-h-11 items-center rounded-md border border-input bg-surface px-4 text-sm font-medium hover:bg-muted sm:min-h-9';
 
+// one formatter for the page: making one per date cost more than drawing the whole outline (measured on a slowed phone CPU)
+let dates: Intl.DateTimeFormat | undefined;
 function when(iso: string | null): string {
-  return iso
-    ? new Date(iso).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
-    : '';
+  if (!iso) return '';
+  dates ??= new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+  return dates.format(new Date(iso));
 }
 
 /**
@@ -48,7 +69,11 @@ export function OfferingPage() {
     queryFn: ({ signal }) => getMyProgress(id, signal),
     staleTime: 30_000,
   });
-  const mine: MyProgress | null = progress.data?.participant ? progress.data : null;
+  // The list below the heading is drawn in slices the browser can interrupt: drawing a long outline in one go held a
+  // phone's main thread long enough to show in its blocking time.
+  const data = useDeferredValue(outline.data);
+  const progressData = useDeferredValue(progress.data);
+  const mine: MyProgress | null = progressData?.participant ? progressData : null;
   const statusOf = new Map<string, ItemStatus>(mine?.items.map((i) => [i.itemId, i.status]));
   const moduleOf = new Map(mine?.modules.map((m) => [m.moduleId, m]));
 
@@ -68,7 +93,6 @@ export function OfferingPage() {
     );
   }
   const o = offering.data;
-  const data = outline.data;
   const staff =
     o.myParticipation === 'instructor' ||
     o.myParticipation === 'assistant' ||
@@ -131,13 +155,10 @@ export function OfferingPage() {
 
       {!mine && progress.isLoading && o.myParticipation === 'learner' && (
         // the room the progress bar will take: nothing below it moves when it arrives
-        <div aria-hidden="true" className="h-[74px] rounded-md border border-border bg-surface" />
+        <div aria-hidden="true" className="h-[74px] card" />
       )}
       {mine && (
-        <section
-          aria-label="Your progress"
-          className="rounded-md border border-border bg-surface p-4"
-        >
+        <section aria-label="Your progress" className="card p-4">
           <ProgressBar
             percent={mine.percent}
             label={`Your progress in ${o.title}`}
@@ -150,7 +171,7 @@ export function OfferingPage() {
         </section>
       )}
 
-      {outline.isError || (!data && !outline.isLoading) ? (
+      {outline.isError || (!outline.data && !outline.isLoading) ? (
         <ErrorState
           title="Could not load the content of this course"
           error={outline.error}
@@ -175,8 +196,8 @@ export function OfferingPage() {
           </p>
           <ol className="space-y-4">
             {data.modules.map((m) => (
-              <li key={m.id} className="rounded-md border border-border bg-surface">
-                <h2 className="flex flex-wrap items-center gap-2 border-b border-border p-3 text-lg font-semibold">
+              <li key={m.id} className="card offscreen-lazy">
+                <h2 className="flex flex-wrap items-center gap-2 border-b border-border px-4 py-3 text-lg font-semibold">
                   <span className="min-w-0 flex-1">{m.title}</span>
                   {!m.published && <Badge tone="warning">Hidden from learners</Badge>}
                   {m.availableFrom && <Badge>Opens {when(m.availableFrom)}</Badge>}
@@ -225,26 +246,40 @@ function ItemLine({
   );
   if (item.locked) {
     return (
-      <li className="flex flex-col gap-1 p-3">
-        <span className="font-medium">{item.title}</span>
-        <span className="text-sm">
-          <Badge>Available from {when(item.availableFrom)}</Badge>
+      <li className="flex items-start gap-3 px-4 py-3">
+        <ItemTile icon={LockSimpleIcon} />
+        <span className="flex min-w-0 flex-col gap-1">
+          <span className="font-medium">{item.title}</span>
+          <span className="text-sm">
+            <Badge>Available from {when(item.availableFrom)}</Badge>
+          </span>
         </span>
       </li>
     );
   }
   return (
-    <li className="p-3">
+    <li className="px-4 py-3">
       <Link
         to={`/offerings/${offeringId}/items/${item.id}` as '/'}
-        className="-m-1 flex min-h-11 flex-col justify-center gap-1 rounded-md p-1 hover:bg-muted"
+        className="-m-1 flex min-h-11 items-start gap-3 rounded-md p-1 hover:bg-muted"
       >
-        <span className="font-medium text-primary">{item.title}</span>
-        {meta}
-        {item.availableFrom && (
-          <span className="text-xs text-muted-foreground">Opened {when(item.availableFrom)}</span>
-        )}
+        <ItemTile
+          icon={
+            status === 'completed' ? CheckCircleFillIcon : (KIND_ICON[item.kind] ?? FileTextIcon)
+          }
+        />
+        <span className="flex min-w-0 flex-col justify-center gap-1">
+          <span className="font-medium text-primary">{item.title}</span>
+          {meta}
+          {item.availableFrom && (
+            <span className="text-xs text-muted-foreground">Opened {when(item.availableFrom)}</span>
+          )}
+        </span>
       </Link>
     </li>
   );
+}
+
+function ItemTile({ icon }: { icon: string }) {
+  return <Icon icon={icon} size="tile" />;
 }

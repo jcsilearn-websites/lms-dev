@@ -13,7 +13,6 @@ import { LoginPage } from '../features/auth/LoginPage';
 import { loadMe, meQueryOptions } from '../features/auth/useMe';
 import { setStepUpHandler } from '../shared/api/client';
 import { safeRedirect } from '../shared/utils/redirect';
-import { AppShell } from './AppShell';
 import { RouteCrash } from './ErrorBoundary';
 import { hostKind } from './host';
 import { RootLayout } from './RootLayout';
@@ -111,7 +110,8 @@ const appRoute = createRoute({
     }
     return { me };
   },
-  component: AppShell,
+  // a chunk of its own: nobody pays for the navigation on the sign-in page
+  component: lazyRouteComponent(() => import('./AppShell'), 'AppShell'),
 });
 
 /** A loader's head start on the data: never awaited, and a failure (the chunk or the request) is the page's to show. */

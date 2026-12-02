@@ -73,11 +73,7 @@ export function AcademicsPage() {
         title="Academic setup"
         description="Years, terms, departments, programs, batches and sections of your college."
       />
-      <div
-        role="tablist"
-        aria-label="Academic setup"
-        className="mb-4 flex gap-1 overflow-x-auto border-b border-border"
-      >
+      <div role="tablist" aria-label="Academic setup" className="tabs mb-4">
         {TAB_ORDER.map((k) => (
           <button
             key={k}
@@ -95,7 +91,7 @@ export function AcademicsPage() {
               if (e.key === 'ArrowLeft')
                 setTab(TAB_ORDER[(i + TAB_ORDER.length - 1) % TAB_ORDER.length] as EntityKey);
             }}
-            className="min-h-11 shrink-0 border-b-2 border-transparent px-3 text-sm font-medium aria-selected:border-primary aria-selected:text-primary sm:min-h-9"
+            className="tab"
           >
             {ENTITIES[k].tab}
           </button>

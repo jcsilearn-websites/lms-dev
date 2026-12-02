@@ -428,11 +428,7 @@ test('the preferences page turns a category off: no more email for it, the bell 
 }) => {
   test.setTimeout(90_000);
   const page = await asUser(browser, DONE);
-  await page
-    .getByRole('button', { name: 'Account' })
-    .or(page.locator('header details > summary'))
-    .first()
-    .click();
+  await page.getByRole('button', { name: /^Account:/ }).click();
   await page.getByRole('link', { name: 'My notification settings' }).click();
   await expect(page.getByRole('heading', { name: 'Notification settings' })).toBeVisible();
   const security = page.getByRole('checkbox', { name: 'Email: Account and security' });

@@ -336,7 +336,7 @@ export function GradebookGrid(props: GradebookGridProps) {
       tabIndex={0}
       onKeyDown={onKeyDown}
       onPaste={onPaste}
-      className="relative h-[70vh] min-h-72 overflow-auto rounded-md border border-border bg-surface text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+      className="relative h-[70vh] min-h-72 overflow-auto card text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
     >
       <div style={{ width: totalW, height: HEADER_H + rowV.getTotalSize(), position: 'relative' }}>
         {/* header: sticky at the top, its first cell also sticky at the left */}

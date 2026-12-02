@@ -83,10 +83,7 @@ export function PlatformUsagePage() {
               label="Billable learners of each college"
             />
           </ChartFrame>
-          <ScrollRegion
-            label="Usage of every college"
-            className="rounded-md border border-border bg-surface"
-          >
+          <ScrollRegion label="Usage of every college" className="card">
             <table className="w-full text-left text-sm">
               <caption className="sr-only">Usage of every college in {month.slice(0, 7)}</caption>
               <thead>

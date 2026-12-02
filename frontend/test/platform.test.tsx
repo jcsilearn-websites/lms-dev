@@ -35,7 +35,7 @@ describe('platform area (admin host)', () => {
     const { router } = renderApp('/');
     expect((await screen.findAllByText('Beta Institute')).length).toBeGreaterThan(0);
     expect(router.state.location.pathname).toBe('/colleges');
-    const nav = screen.getByRole('navigation', { name: 'Main' });
+    const nav = await screen.findByRole('navigation', { name: 'Main' });
     expect(nav).toHaveTextContent('Colleges');
     expect(nav).not.toHaveTextContent('Members'); // none of the college tools
     expect(tenantInfoCalled).toBe(false);

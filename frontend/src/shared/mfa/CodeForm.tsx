@@ -77,6 +77,12 @@ export function CodeForm({
         spellCheck={false}
         maxLength={recovery ? 24 : 7}
         autoFocus
+        hint={
+          recovery
+            ? 'One of the codes you saved when you set up two-step sign-in.'
+            : 'Open your authenticator app and type the 6 digits.'
+        }
+        className="[&_input]:min-h-14 [&_input]:text-center [&_input]:font-mono [&_input]:text-2xl [&_input]:tracking-[0.3em] sm:[&_input]:text-2xl"
         value={value}
         error={error ?? undefined}
         onChange={(e) => setValue(e.target.value)}

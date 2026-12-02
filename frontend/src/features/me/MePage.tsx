@@ -11,6 +11,7 @@ import { ErrorState, ListSkeleton, Skeleton } from '../../shared/ui/states';
 import { toast } from '../../shared/ui/toast';
 import { changePassword, listSessions, revokeSession } from '../auth/auth.api';
 import { usePermissions } from '../auth/useMe';
+import { deviceName } from './deviceName';
 
 const sessionsKey = ['sessions'] as const;
 
@@ -51,7 +52,7 @@ function MyProfile() {
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
           {(
             [
-              ['Type', p.profileType],
+              ['Type', p.profileType.charAt(0).toUpperCase() + p.profileType.slice(1)],
               ['Phone', p.phone],
               ['Register number', p.registerNumber],
               ['Employee id', p.employeeId],
@@ -170,8 +171,8 @@ function Sessions() {
               className="flex flex-wrap items-center justify-between gap-2 py-3 text-sm"
             >
               <span className="min-w-0">
-                <span className="block truncate font-medium">
-                  {s.userAgent ?? 'Unknown device'}
+                <span className="block truncate font-medium" title={s.userAgent ?? undefined}>
+                  {deviceName(s.userAgent)}
                 </span>
                 <span className="block text-muted-foreground">
                   {s.ip ?? 'unknown address'}, last active {new Date(s.lastSeenAt).toLocaleString()}

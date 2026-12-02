@@ -6,6 +6,8 @@ import {
   contrastRatio,
   DEFAULT_PRIMARY,
   isHexColor,
+  mix,
+  PRODUCT_COLOR,
 } from '../src/shared/utils/color';
 
 describe('contrast maths', () => {
@@ -92,9 +94,60 @@ describe('design tokens (src/index.css)', () => {
   };
   const light = block(':root {');
   const dark = block(':root[data-theme="dark"]');
-  // "#2563eb" or "var(--primary-l, #2563eb)" -> the default colour
-  const hexOf = (v: string) =>
-    /^#[0-9a-f]{6}$/i.test(v) ? v : /,\s*(#[0-9a-f]{6})\)/i.exec(v)?.[1];
+  // every custom property of the sheet outside the theme blocks (the tint scale has digits in its names)
+  const scale: Record<string, string> = {};
+  for (const m of css.matchAll(/--(brand-[a-z0-9]+):\s*([^;]+);/g)) {
+    scale[m[1] as string] = (m[2] as string).replace(/\s+/g, ' ').trim();
+  }
+  /** a colour as the browser resolves it with no college colour: hex, var(--x[, fallback]) or color-mix(in srgb, a, b N%) */
+  const hexOf = (v: string): string | undefined => {
+    if (/^#[0-9a-f]{6}$/i.test(v)) return v.toLowerCase();
+    const mixed = /^color-mix\(in srgb, (.+), (#[0-9a-f]{6}|var\(--[a-z0-9-]+\)) (\d+)%\)$/i.exec(
+      v,
+    );
+    if (mixed) {
+      const a = hexOf(mixed[1] as string);
+      const b = hexOf(mixed[2] as string);
+      return a && b ? mix(a, b, Number(mixed[3]) / 100) : undefined;
+    }
+    const plain = /^color-mix\(in srgb, (var\(--[a-z0-9-]+\)|#[0-9a-f]{6}) (\d+)%, (.+)\)$/i.exec(
+      v,
+    );
+    if (plain) {
+      const a = hexOf(plain[1] as string);
+      const b = hexOf(plain[3] as string);
+      return a && b ? mix(b, a, Number(plain[2]) / 100) : undefined;
+    }
+    const ref = /^var\(--([a-z0-9-]+)(?:,\s*(.+))?\)$/i.exec(v);
+    if (!ref) return undefined;
+    const name = ref[1] as string;
+    if (name === 'product') return PRODUCT_COLOR;
+    if (name.startsWith('primary-')) return ref[2] ? hexOf(ref[2]) : undefined; // no college colour
+    return scale[name] ? hexOf(scale[name] as string) : undefined;
+  };
+
+  it('the product colour is one setting: the sheet names it, never repeats its value, and the defaults follow it', () => {
+    expect(css.toLowerCase()).not.toContain(PRODUCT_COLOR);
+    expect(hexOf(light.primary as string)).toBe(DEFAULT_PRIMARY.light.primary);
+    expect(hexOf(dark.primary as string)).toBe(DEFAULT_PRIMARY.dark.primary);
+    expect(hexOf('var(--brand-800)')).toBe(PRODUCT_COLOR);
+  });
+
+  it('the surfaces keep text readable too (cards, muted panels)', () => {
+    for (const t of [light, dark]) {
+      for (const under of [t.surface as string, t.muted as string]) {
+        for (const token of ['foreground', 'muted-foreground', 'danger', 'success', 'warning']) {
+          expect(
+            contrastRatio(t[token] as string, under),
+            `--${token} on ${under}`,
+          ).toBeGreaterThanOrEqual(4.5);
+        }
+        expect(contrastRatio(hexOf(t.primary as string) as string, under)).toBeGreaterThanOrEqual(
+          4.5,
+        );
+      }
+    }
+  });
 
   it('the backgrounds match the ones the colour logic assumes', () => {
     expect(light.background).toBe(BACKGROUNDS.light);

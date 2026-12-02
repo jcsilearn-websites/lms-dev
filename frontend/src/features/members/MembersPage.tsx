@@ -5,6 +5,8 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Button } from '../../shared/ui/button';
 import { DataTable } from '../../shared/ui/data-table';
 import { INPUT_CLASS } from '../../shared/ui/field';
+import { Icon } from '../../shared/ui/icon';
+import { SlidersIcon } from '../../shared/ui/icons';
 import { Badge, PageHeader } from '../../shared/ui/layout';
 import { Select } from '../../shared/ui/select';
 import { EmptyState, ErrorState, ListSkeleton } from '../../shared/ui/states';
@@ -61,6 +63,9 @@ export function MembersPage() {
   const { filters, set } = useFilters();
   const { has } = usePermissions();
   const [inviting, setInviting] = useState(false);
+  // on a phone the filters are folded away (opened at once when a link arrives already filtered)
+  const chosen = FILTER_KEYS.filter((k) => k !== 'q' && filters[k]).length;
+  const [showFilters, setShowFilters] = useState(chosen > 0);
   const [q, setQ] = useState(filters.q ?? '');
 
   // search box: wait 300 ms after the last keystroke before it goes to the URL (and the API)
@@ -147,89 +152,104 @@ export function MembersPage() {
             onChange={(e) => onSearchInput(e.target.value)}
           />
         </div>
-        {sel(
-          'Role',
-          'role',
-          <>
-            <option value="">All roles</option>
-            <option value="institution_admin">Institution admin</option>
-            <option value="member">Member</option>
-          </>,
-        )}
-        {sel(
-          'Status',
-          'status',
-          <>
-            <option value="">All statuses</option>
-            <option value="active">Active</option>
-            <option value="pending">Pending</option>
-            <option value="suspended">Suspended</option>
-            <option value="removed">Removed</option>
-          </>,
-        )}
-        {sel(
-          'Profile type',
-          'profileType',
-          <>
-            <option value="">All profile types</option>
-            <option value="student">Student</option>
-            <option value="faculty">Faculty</option>
-            <option value="staff">Staff</option>
-          </>,
-        )}
-        {sel(
-          'Department',
-          'departmentId',
-          <>
-            <option value="">All departments</option>
-            {options.departments.data?.items.map((d) => (
-              <option key={d.id} value={d.id}>
-                {d.code} - {d.name}
+        <Button
+          variant="secondary"
+          className="sm:hidden"
+          aria-expanded={showFilters}
+          onClick={() => setShowFilters((v) => !v)}
+        >
+          <Icon icon={SlidersIcon} size="sm" />
+          Filters{chosen > 0 ? ` (${chosen})` : ''}
+        </Button>
+        <div className={showFilters ? 'contents' : 'hidden sm:contents'}>
+          {sel(
+            'Role',
+            'role',
+            <>
+              <option value="">All roles</option>
+              <option value="institution_admin">Institution admin</option>
+              <option value="member">Member</option>
+            </>,
+          )}
+          {sel(
+            'Status',
+            'status',
+            <>
+              <option value="">All statuses</option>
+              <option value="active">Active</option>
+              <option value="pending">Pending</option>
+              <option value="suspended">Suspended</option>
+              <option value="removed">Removed</option>
+            </>,
+          )}
+          {sel(
+            'Profile type',
+            'profileType',
+            <>
+              <option value="">All profile types</option>
+              <option value="student">Student</option>
+              <option value="faculty">Faculty</option>
+              <option value="staff">Staff</option>
+            </>,
+          )}
+          {sel(
+            'Department',
+            'departmentId',
+            <>
+              <option value="">All departments</option>
+              {options.departments.data?.items.map((d) => (
+                <option key={d.id} value={d.id}>
+                  {d.code} - {d.name}
+                </option>
+              ))}
+            </>,
+          )}
+          {sel(
+            'Program',
+            'programId',
+            <>
+              <option value="">
+                {filters.departmentId ? 'All programs' : 'Program (pick a department)'}
               </option>
-            ))}
-          </>,
-        )}
-        {sel(
-          'Program',
-          'programId',
-          <>
-            <option value="">
-              {filters.departmentId ? 'All programs' : 'Program (pick a department)'}
-            </option>
-            {options.programs.data?.items.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.code}
+              {options.programs.data?.items.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.code}
+                </option>
+              ))}
+            </>,
+            !filters.departmentId,
+          )}
+          {sel(
+            'Batch',
+            'batchId',
+            <>
+              <option value="">
+                {filters.programId ? 'All batches' : 'Batch (pick a program)'}
               </option>
-            ))}
-          </>,
-          !filters.departmentId,
-        )}
-        {sel(
-          'Batch',
-          'batchId',
-          <>
-            <option value="">{filters.programId ? 'All batches' : 'Batch (pick a program)'}</option>
-            {options.batches.data?.items.map((b) => (
-              <option key={b.id} value={b.id}>
-                {b.label}
+              {options.batches.data?.items.map((b) => (
+                <option key={b.id} value={b.id}>
+                  {b.label}
+                </option>
+              ))}
+            </>,
+            !filters.programId,
+          )}
+          {sel(
+            'Section',
+            'sectionId',
+            <>
+              <option value="">
+                {filters.batchId ? 'All sections' : 'Section (pick a batch)'}
               </option>
-            ))}
-          </>,
-          !filters.programId,
-        )}
-        {sel(
-          'Section',
-          'sectionId',
-          <>
-            <option value="">{filters.batchId ? 'All sections' : 'Section (pick a batch)'}</option>
-            {options.sections.data?.items.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.code}
-              </option>
-            ))}
-          </>,
-          !filters.batchId,
-        )}
+              {options.sections.data?.items.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.code}
+                </option>
+              ))}
+            </>,
+            !filters.batchId,
+          )}
+        </div>
       </form>
       {options.truncated && (
         <p className="mb-3 text-xs text-muted-foreground">

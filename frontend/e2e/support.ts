@@ -130,10 +130,14 @@ export async function expectAccessible(page: Page, label: string) {
   expect(bad, `accessibility violations on "${label}":\n${report}`).toEqual([]);
 }
 
-/** Opens the "Account" menu and signs out. */
+/** Signs out with the button at the foot of the sidebar (on a small screen the sidebar is the menu drawer). */
 export async function signOut(page: Page) {
-  await page.locator('header details > summary').click();
-  await page.getByRole('button', { name: 'Sign out' }).click();
+  const menu = page.getByRole('button', { name: 'Open menu' });
+  const sidebar = page.getByRole('complementary', { name: 'Sidebar' });
+  await expect(menu.or(sidebar).first()).toBeVisible();
+  if (await menu.isVisible()) await menu.click();
+  const frame = (await sidebar.isVisible()) ? sidebar : page.getByRole('dialog', { name: 'Menu' });
+  await frame.getByRole('button', { name: 'Sign out' }).click();
 }
 
 // ------------------------------------------------------------------------------------------ people

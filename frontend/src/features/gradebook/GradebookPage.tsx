@@ -186,11 +186,7 @@ export function GradebookPage() {
         isApprover={isApprover}
       />
 
-      <div
-        role="tablist"
-        aria-label="Gradebook sections"
-        className="flex gap-2 border-b border-border"
-      >
+      <div role="tablist" aria-label="Gradebook sections" className="tabs">
         {(['grid', 'settings'] as const).map((t) => (
           <button
             key={t}
@@ -200,7 +196,7 @@ export function GradebookPage() {
             aria-selected={tab === t}
             aria-controls={`panel-${t}`}
             onClick={() => setTab(t)}
-            className={`min-h-11 px-4 text-sm font-medium sm:min-h-9 ${tab === t ? 'border-b-2 border-primary text-foreground' : 'text-muted-foreground'}`}
+            className="tab"
           >
             {t === 'grid' ? 'Marks' : 'Settings'}
           </button>

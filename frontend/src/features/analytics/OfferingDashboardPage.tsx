@@ -131,7 +131,7 @@ export function OfferingDashboardPage() {
               ['Hand-ins waiting for a grade', d.backlog.submissions],
               ['Quiz attempts waiting', d.backlog.attempts],
             ].map(([label, value]) => (
-              <div key={label} className="rounded-md border border-border bg-surface p-4">
+              <div key={label} className="card p-4">
                 <p className="text-2xl font-semibold">{value}</p>
                 <p className="text-sm text-muted-foreground">{label}</p>
               </div>
@@ -144,7 +144,7 @@ export function OfferingDashboardPage() {
             {d.upcoming.length === 0 ? (
               <EmptyState title="No deadlines or quizzes in the next 14 days" />
             ) : (
-              <ul className="rounded-md border border-border bg-surface px-4">
+              <ul className="card px-4">
                 {d.upcoming.map((u) => (
                   <li
                     key={`${u.kind}-${u.itemId}`}
@@ -196,12 +196,9 @@ export function OfferingDashboardPage() {
               Assessments
             </h2>
             {d.assessments.length === 0 ? (
-              <EmptyState title="No assessments in this offering" />
+              <EmptyState title="No assessments in this course" />
             ) : (
-              <ScrollRegion
-                label="Assessment summaries"
-                className="rounded-md border border-border bg-surface"
-              >
+              <ScrollRegion label="Assessment summaries" className="card">
                 <table className="w-full text-left text-sm">
                   <caption className="sr-only">Assessment summaries</caption>
                   <thead>
@@ -281,10 +278,7 @@ export function OfferingDashboardPage() {
               </ChartFrame>
             )}
           </section>
-          <section
-            aria-labelledby="atrisk"
-            className="rounded-md border border-border bg-surface p-4"
-          >
+          <section aria-labelledby="atrisk" className="card p-4">
             <h2 id="atrisk" className="text-lg font-semibold">
               Learners flagged{' '}
               <Badge tone={d.atRiskCount > 0 ? 'warning' : 'neutral'}>{d.atRiskCount}</Badge>
