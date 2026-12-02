@@ -25,7 +25,7 @@ export function TeachingSummary() {
     <section aria-labelledby="teaching" className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 id="teaching" className="text-lg font-bold">
-          Teaching
+          Your classes
         </h2>
         <Link to={'/teaching' as '/'} className={`${more} text-sm`}>
           All teaching figures
