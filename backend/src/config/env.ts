@@ -438,7 +438,12 @@ export function assertSslPolicy(
       'DB_SSL: "no-verify" is not allowed when NODE_ENV=production (use "verify-full" with DB_SSL_CA)',
     );
   }
-  if (env.DB_SSL === 'off') {
+  // Cloud Run's Cloud SQL connection (unix socket /cloudsql/<instance>): the connector authenticates and encrypts the link itself,
+  // there is no TCP and no server certificate to verify. Only this exact form is exempt.
+  const viaCloudSqlSocket =
+    urls.length > 0 &&
+    urls.every((u) => u !== undefined && /[?&]host=(%2F|\/)cloudsql(%2F|\/)/i.test(u));
+  if (env.DB_SSL === 'off' && !viaCloudSqlSocket) {
     if (env.NODE_ENV === 'production') {
       issues.push(
         'DB_SSL: "off" is not allowed when NODE_ENV=production (use "verify-full" with DB_SSL_CA)',
