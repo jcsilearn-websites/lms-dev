@@ -19,6 +19,8 @@ export function Navigation({ has, ...sidebar }: NavigationProps) {
     queryFn: ({ signal }) => listMyCourses(undefined, signal),
     enabled: !sidebar.platform,
     staleTime: 60_000,
+    // this chunk arrives after the page: arriving must not re-ask for a list the page is just showing as failed
+    retryOnMount: false,
   });
   const courses = mine.data?.items ?? [];
   const teaches = courses.some(
