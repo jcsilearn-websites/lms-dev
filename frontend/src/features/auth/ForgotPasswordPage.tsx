@@ -53,7 +53,7 @@ export function ForgotPasswordPage() {
             {...form.field('email')}
           />
           {formError && <Alert>{formError}</Alert>}
-          <Button type="submit" className="w-full" loading={form.submitting}>
+          <Button type="submit" variant="accent" className="w-full" loading={form.submitting}>
             Send the link
           </Button>
           <p className="text-center text-sm">

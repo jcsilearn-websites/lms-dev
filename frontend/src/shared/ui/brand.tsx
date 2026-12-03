@@ -1,7 +1,40 @@
 import { cn } from '../utils/cn';
 
-// The JCS iLearn logo and mark (public/brand), and what stands for a college. The theme-dependent files are chosen in the
-// style sheet (.brand-logo / .brand-mark in index.css), so only the picture of the current theme is downloaded.
+// The JCS iLearn logo and mark (public/brand), and what stands for a college. Where the surface follows the theme, the file is
+// chosen in the style sheet (.brand-logo / .brand-mark in index.css), so only the picture of the current theme is downloaded.
+// Where the surface is always navy (sidebar, sign-in screens) the light variant is a real <img>: a browser test can tell
+// whether it arrived.
+
+const onNavy = (name: string) => ({
+  src: `/brand/${name}.png`,
+  srcSet: `/brand/${name}.png 1x, /brand/${name}@2x.png 2x`,
+});
+
+/** The logo on a navy surface. Give it a height; the width follows. */
+export function NavyLogo({ className }: { className?: string }) {
+  return (
+    <img
+      {...onNavy('jcs-ilearn-dark')}
+      alt="JCS iLearn"
+      width={277}
+      height={48}
+      className={cn('w-auto shrink-0', className)}
+    />
+  );
+}
+
+/** The mark alone on a navy surface, where the whole logo does not fit (the collapsed sidebar). */
+export function NavyMark({ className }: { className?: string }) {
+  return (
+    <img
+      {...onNavy('mark-dark')}
+      alt="JCS iLearn"
+      width={48}
+      height={48}
+      className={cn('object-contain', className)}
+    />
+  );
+}
 
 export function ProductLogo({ className }: { className?: string }) {
   return <span role="img" aria-label="JCS iLearn" className={cn('brand-logo', className)} />;
@@ -32,7 +65,7 @@ export function CollegeMark({ name, className }: { name: string; className?: str
     <span
       aria-hidden="true"
       className={cn(
-        'flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary font-display text-sm font-bold text-primary-foreground shadow-card',
+        'flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-college font-display text-sm font-bold text-college-foreground shadow-card',
         className,
       )}
     >

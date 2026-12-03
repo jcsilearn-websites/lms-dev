@@ -34,7 +34,7 @@ export function Dialog({
       onClick={(e) => {
         if (e.target === ref.current) onClose(); // click on the backdrop
       }}
-      className="m-auto w-[min(32rem,calc(100vw-2rem))] rounded-xl border border-border bg-surface p-0 text-foreground shadow-pop"
+      className="m-auto w-[min(32rem,calc(100vw-2rem))] rounded-xl border border-t-4 border-border border-t-primary bg-surface p-0 text-foreground shadow-pop"
     >
       {open && (
         <div className="rise-in space-y-4 p-5 sm:p-6">

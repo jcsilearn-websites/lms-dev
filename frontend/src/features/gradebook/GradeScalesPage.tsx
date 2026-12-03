@@ -118,7 +118,7 @@ export function GradeScalesPage() {
         {q.data?.items.map((s) => (
           <Card key={s.id} title={s.name}>
             <p className="mb-2 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-              Used by {s.offerings} offering{s.offerings === 1 ? '' : 's'}
+              Used by {s.offerings} {s.offerings === 1 ? 'class' : 'classes'}
               {s.archived && <Badge>Archived</Badge>}
             </p>
             <ul className="mb-3 text-sm tabular-nums">

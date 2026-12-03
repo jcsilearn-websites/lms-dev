@@ -84,7 +84,7 @@ export function BankPage() {
     <div className="space-y-4">
       <PageHeader
         title="Question bank"
-        description="Questions of this course, shared by all its offerings. Editing a question saves a new version: past attempts keep what they showed."
+        description="Questions of this course, shared by all its classes. Editing a question saves a new version: past attempts keep what they showed."
         actions={
           <>
             <Button variant="secondary" onClick={() => setDialog({ type: 'import' })}>

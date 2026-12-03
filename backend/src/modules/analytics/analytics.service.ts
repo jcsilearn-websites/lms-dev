@@ -138,11 +138,11 @@ export function summaryOf(id: ReportTableId, rows: Row[]): string {
         ? 'No running course needs attention: content is recent and grading is keeping up.'
         : `${n} running ${n === 1 ? 'course needs' : 'courses need'} attention. This is about the upkeep of a course (content, waiting work), not about any person.`;
     case 'gradebooks':
-      return `${n} ${n === 1 ? 'offering' : 'offerings'} and the state of ${n === 1 ? 'its gradebook' : 'their gradebooks'}.`;
+      return `${n} ${n === 1 ? 'class' : 'classes'} and the state of ${n === 1 ? 'its gradebook' : 'their gradebooks'}.`;
     case 'grading-backlog':
       return n === 0
         ? 'Nothing is waiting to be graded.'
-        : `${n} ${n === 1 ? 'offering has' : 'offerings have'} work waiting to be graded.`;
+        : `${n} ${n === 1 ? 'class has' : 'classes have'} work waiting to be graded.`;
     case 'at-risk':
       return `Learners flagged by the at-risk rules, counted per department (no names).`;
     case 'resources':

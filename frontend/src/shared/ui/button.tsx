@@ -2,13 +2,15 @@ import type { ButtonHTMLAttributes, ReactNode } from 'react';
 import { cn } from '../utils/cn';
 import { Spinner } from './spinner';
 
-type Variant = 'primary' | 'secondary' | 'danger' | 'danger-quiet' | 'ghost';
+type Variant = 'primary' | 'accent' | 'secondary' | 'danger' | 'danger-quiet' | 'ghost';
 
 const VARIANTS: Record<Variant, string> = {
   // hover darkens the colour instead of using opacity: opacity lets the page show through and
   // lowered the contrast of white-on-blue below WCAG AA (4.31:1) in the hover state
   primary:
     'bg-primary text-primary-foreground shadow-card hover:bg-[color-mix(in_srgb,var(--primary),black_10%)]',
+  // the yellow-orange: for the ONE main action of a screen, never for a row of buttons. Its text is dark navy
+  accent: 'bg-accent text-accent-foreground shadow-card hover:bg-accent-hover',
   secondary: 'border border-input bg-surface text-foreground hover:bg-muted',
   danger:
     'bg-danger text-danger-foreground shadow-card hover:bg-[color-mix(in_srgb,var(--danger),black_10%)]',

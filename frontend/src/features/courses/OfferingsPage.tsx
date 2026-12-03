@@ -77,11 +77,11 @@ export function OfferingsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Offerings"
+        title="Classes"
         description="A course taught in a term. Open one to enrol sections and assign instructors."
         actions={
           has('offering.manage') ? (
-            <Button onClick={() => setCreating(true)}>New offering</Button>
+            <Button onClick={() => setCreating(true)}>New class</Button>
           ) : undefined
         }
       />
@@ -102,23 +102,23 @@ export function OfferingsPage() {
         </Select>
       </div>
       {list.isLoading ? (
-        <ListSkeleton rows={6} label="Loading offerings" />
+        <ListSkeleton rows={6} label="Loading classes" />
       ) : list.isError ? (
         <ErrorState error={list.error} onRetry={() => void list.refetch()} />
       ) : rows.length === 0 ? (
         <EmptyState
-          title="No offerings found"
-          description="Create an offering to teach a course in a term."
+          title="No classes found"
+          description="Create a class to teach a course in a term."
           action={
             has('offering.manage') ? (
-              <Button onClick={() => setCreating(true)}>New offering</Button>
+              <Button onClick={() => setCreating(true)}>New class</Button>
             ) : undefined
           }
         />
       ) : (
         <>
           <DataTable
-            caption="Offerings"
+            caption="Classes"
             rows={rows}
             rowKey={(r) => r.id}
             columns={[
@@ -184,7 +184,7 @@ export function OfferingsPage() {
         open={!!toArchive}
         onClose={() => setToArchive(null)}
         title={toArchive ? `Archive ${toArchive.title} (${toArchive.termName})?` : 'Archive'}
-        description="An archived offering is read only and its class list is frozen."
+        description="An archived class is read only and its class list is frozen."
         confirmLabel={toArchive ? `Archive ${toArchive.courseCode}` : 'Archive'}
         pending={archive.isPending}
         onConfirm={() => toArchive && archive.mutate(toArchive)}
@@ -235,7 +235,7 @@ function NewOfferingDialog({ onClose }: { onClose: () => void }) {
     onError: (err) => toast.error(describeError(err)),
   });
   return (
-    <Dialog open onClose={onClose} title="New offering">
+    <Dialog open onClose={onClose} title="New class">
       <form onSubmit={form.handleSubmit((v) => create.mutate(v))} noValidate className="space-y-4">
         <Select label="Course" error={errors.courseId?.message} {...form.register('courseId')}>
           <option value="">Choose a course…</option>
@@ -261,7 +261,7 @@ function NewOfferingDialog({ onClose }: { onClose: () => void }) {
           {...form.register('label', { setValueAs: (v: string) => v.trim() || undefined })}
         />
         <Field
-          label="Title for this offering (optional)"
+          label="Title for this class (optional)"
           autoComplete="off"
           error={errors.titleOverride?.message}
           {...form.register('titleOverride', { setValueAs: (v: string) => v.trim() || undefined })}
@@ -271,7 +271,7 @@ function NewOfferingDialog({ onClose }: { onClose: () => void }) {
             Cancel
           </Button>
           <Button type="submit" loading={create.isPending}>
-            Create offering
+            Create class
           </Button>
         </div>
       </form>

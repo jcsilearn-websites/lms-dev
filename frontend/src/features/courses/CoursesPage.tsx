@@ -92,7 +92,7 @@ export function CoursesPage() {
     <div className="space-y-6">
       <PageHeader
         title="Courses"
-        description="The catalog of the college. A course is taught as an offering in a term."
+        description="The catalog of the college. A course is taught as a class in a term."
         actions={
           has('course.create') ? (
             <Button onClick={() => setCreating(true)}>New course</Button>
@@ -218,7 +218,7 @@ export function CoursesPage() {
         open={!!toArchive}
         onClose={() => setToArchive(null)}
         title={toArchive ? `Archive ${toArchive.code} — ${toArchive.title}?` : 'Archive'}
-        description="An archived course cannot get new offerings. It is refused while any of its offerings is not archived."
+        description="An archived course cannot get new classes. It is refused while any of its classes is not archived."
         confirmLabel={toArchive ? `Archive ${toArchive.code}` : 'Archive'}
         pending={archive.isPending}
         onConfirm={() => toArchive && archive.mutate({ course: toArchive, archived: true })}

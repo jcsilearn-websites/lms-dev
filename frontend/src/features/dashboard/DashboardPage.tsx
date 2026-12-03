@@ -110,7 +110,7 @@ export function DashboardPage() {
     {
       icon: CalendarBlankIcon,
       to: '/offerings',
-      label: 'Offerings',
+      label: 'Classes',
       hint: 'Courses taught in a term: sections and instructors',
       perm: 'course.read',
     },
@@ -204,7 +204,7 @@ export function DashboardPage() {
   );
   return (
     <div className="space-y-8">
-      <header>
+      <header className="on-navy hero-band px-5 py-5 sm:px-7 sm:py-6">
         <h1 className="text-2xl font-bold sm:text-[1.75rem]">
           Welcome{me ? `, ${me.user.displayName}` : ''}
         </h1>
@@ -233,7 +233,7 @@ export function DashboardPage() {
             to={`/offerings/${resume.offeringId}/items/${resume.itemId}` as '/'}
             className="card flex min-h-[4.25rem] items-center gap-4 border-primary-line bg-primary-soft p-4"
           >
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-accent text-accent-foreground">
               <Icon icon={resume.kind === 'video' ? PlayCircleIcon : FileTextIcon} size="lg" />
             </span>
             <span className="min-w-0 flex-1">

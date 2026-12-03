@@ -95,7 +95,7 @@ export function EnrolPage() {
             error={error ?? undefined}
             onChange={(e) => setPassword(e.target.value)}
           />
-          <Button type="submit" className="w-full" loading={busy}>
+          <Button type="submit" variant="accent" className="w-full" loading={busy}>
             Continue
           </Button>
         </form>

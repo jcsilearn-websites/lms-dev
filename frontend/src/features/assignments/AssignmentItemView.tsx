@@ -501,7 +501,12 @@ function LearnerView({
                 change anything now: a change counts from the moment it is sent, not from this one.
               </p>
             )}
-            <Button type="submit" loading={send.isPending} disabled={nothing || uploading}>
+            <Button
+              type="submit"
+              variant="accent"
+              loading={send.isPending}
+              disabled={nothing || uploading}
+            >
               {late ? `Hand in late (${me.penaltyPercentNow}% penalty)` : 'Hand in'}
             </Button>
             {uploading && (

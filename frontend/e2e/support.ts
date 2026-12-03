@@ -5,6 +5,7 @@ import {
   type BrowserContext,
   test as base,
   expect,
+  type Locator,
   type Page,
   request,
 } from '@playwright/test';
@@ -128,6 +129,19 @@ export async function expectAccessible(page: Page, label: string) {
     )
     .join('\n');
   expect(bad, `accessibility violations on "${label}":\n${report}`).toEqual([]);
+}
+
+/** The JCS iLearn logo inside `scope` is there, shown, AND its picture really arrived (a broken <img> is "visible" too). */
+export async function expectLogo(scope: Locator, where: string) {
+  const logo = scope.getByRole('img', { name: 'JCS iLearn', exact: true }).first();
+  await expect(logo, `the logo on ${where}`).toBeVisible();
+  await expect
+    .poll(
+      () =>
+        logo.evaluate((el) => el instanceof HTMLImageElement && el.complete && el.naturalWidth > 0),
+      { message: `the logo picture on ${where} did not load` },
+    )
+    .toBe(true);
 }
 
 /** Signs out with the button at the foot of the sidebar (on a small screen the sidebar is the menu drawer). */

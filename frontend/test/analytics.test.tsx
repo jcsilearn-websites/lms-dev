@@ -446,7 +446,7 @@ describe('offering dashboard', () => {
       'href',
       `/offerings/${OFFERING_ID}/at-risk`,
     );
-    expect(await screen.findByText('This offering has no videos')).toBeInTheDocument();
+    expect(await screen.findByText('This course has no videos')).toBeInTheDocument();
   });
 });
 

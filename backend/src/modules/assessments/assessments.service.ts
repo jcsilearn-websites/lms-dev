@@ -209,7 +209,7 @@ export function createAssessmentsService(deps: {
       if (!r.found) throw new AssessmentNotFoundError();
       if (!r.questionsOk)
         throw new InvalidSlotsError([
-          { path: 'slots', message: 'a question is not in the course of this offering' },
+          { path: 'slots', message: 'a question is not in the course of this class' },
         ]);
       return { slots: slots.length };
     },

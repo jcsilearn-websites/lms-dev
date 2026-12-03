@@ -10,22 +10,19 @@ export class CourseNotFoundError extends NotFoundError {
 /** Also what a member who does not take part in the offering gets: its existence is not revealed. */
 export class OfferingNotFoundError extends NotFoundError {
   constructor() {
-    super('offering_not_found', 'The offering does not exist');
+    super('offering_not_found', 'The class does not exist');
   }
 }
 
 export class ParticipantNotFoundError extends NotFoundError {
   constructor() {
-    super('participant_not_found', 'That person does not take part in this offering');
+    super('participant_not_found', 'That person does not take part in this class');
   }
 }
 
 export class OfferingSectionNotFoundError extends NotFoundError {
   constructor() {
-    super(
-      'section_not_found',
-      'The section does not exist, is archived, or is not in this offering',
-    );
+    super('section_not_found', 'The section does not exist, is archived, or is not in this class');
   }
 }
 
@@ -37,19 +34,19 @@ export class DuplicateCourseCodeError extends ConflictError {
 
 export class DuplicateOfferingError extends ConflictError {
   constructor() {
-    super('duplicate_offering', 'This course already has an offering with this label in this term');
+    super('duplicate_offering', 'This course already has a class with this label in this term');
   }
 }
 
 export class SectionAlreadyAddedError extends ConflictError {
   constructor() {
-    super('already_added', 'This section is already part of the offering');
+    super('already_added', 'This section is already part of the class');
   }
 }
 
 export class CourseHasOfferingsError extends ConflictError {
   constructor() {
-    super('has_active_children', 'Archive the offerings of this course first');
+    super('has_active_children', 'Archive the classes of this course first');
   }
 }
 
@@ -67,13 +64,13 @@ export class InvalidCourseReferenceError extends BadRequestError {
 
 export class OfferingArchivedError extends ConflictError {
   constructor() {
-    super('offering_archived', 'The offering is archived and can no longer be changed');
+    super('offering_archived', 'The class is archived and can no longer be changed');
   }
 }
 
 export class InvalidStatusChangeError extends ConflictError {
   constructor(from: string, to: string) {
-    super('invalid_status', `An offering cannot go from ${from} to ${to}`);
+    super('invalid_status', `A class cannot go from ${from} to ${to}`);
   }
 }
 

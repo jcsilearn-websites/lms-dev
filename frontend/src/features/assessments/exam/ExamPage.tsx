@@ -120,7 +120,10 @@ function Exam({
       ]),
     ),
   );
-  const [status, setStatus] = useState<SaveStatus>('saving');
+  const [saveStatus, setStatus] = useState<SaveStatus>('saving');
+  // said the moment the browser knows, not only after a save has failed (the queue keeps its own view for the sending)
+  const online = useOnline();
+  const status: SaveStatus = !online && saveStatus !== 'stopped' ? 'offline' : saveStatus;
   const [current, setCurrent] = useState(questions[0]?.position ?? 1);
   const [remaining, setRemaining] = useState(() => clock.remainingMs());
   const [warning, setWarning] = useState<WarningMinutes | null>(null);
@@ -461,6 +464,24 @@ function Exam({
       </Dialog>
     </div>
   );
+}
+
+/** What the browser reports about the connection. It can be wrong about "online", never worth trusting over a failed save. */
+function useOnline(): boolean {
+  const [online, setOnline] = useState(() => navigator.onLine !== false);
+  useEffect(() => {
+    const update = () => setOnline(navigator.onLine !== false);
+    const on = () => setOnline(true);
+    const off = () => setOnline(false);
+    update();
+    window.addEventListener('online', on);
+    window.addEventListener('offline', off);
+    return () => {
+      window.removeEventListener('online', on);
+      window.removeEventListener('offline', off);
+    };
+  }, []);
+  return online;
 }
 
 const toMap = (states: QuestionState[]): Record<number, QuestionState> =>

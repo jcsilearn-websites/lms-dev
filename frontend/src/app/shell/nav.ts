@@ -44,7 +44,7 @@ export const TENANT_NAV: NavGroup[] = [
         teaching: true,
       },
       item('/courses', 'Courses', i.BooksIcon, i.BooksFillIcon, 'course.read'),
-      item('/offerings', 'Offerings', i.CalendarBlankIcon, i.CalendarBlankFillIcon, 'course.read'),
+      item('/offerings', 'Classes', i.CalendarBlankIcon, i.CalendarBlankFillIcon, 'course.read'),
     ],
   },
   {

@@ -63,7 +63,7 @@ export function ResetPasswordPage() {
             {...form.field('newPassword')}
           />
           {formError && <Alert>{formError}</Alert>}
-          <Button type="submit" className="w-full" loading={form.submitting}>
+          <Button type="submit" variant="accent" className="w-full" loading={form.submitting}>
             Change password
           </Button>
         </form>

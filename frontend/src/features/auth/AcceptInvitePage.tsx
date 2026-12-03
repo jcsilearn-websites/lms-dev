@@ -66,7 +66,7 @@ export function AcceptInvitePage() {
             {...form.field('password')}
           />
           {formError && <Alert>{formError}</Alert>}
-          <Button type="submit" className="w-full" loading={form.submitting}>
+          <Button type="submit" variant="accent" className="w-full" loading={form.submitting}>
             Accept invitation
           </Button>
         </form>

@@ -1,0 +1,241 @@
+/*
+ * The book of the sign-in screens. Only transform and opacity move, so the work stays on the compositor. Its colours are the
+ * logo's navy and royal blue, paper tinted towards blue, and the yellow-orange on the gilded page edges and the bookmark.
+ * Sizes are in --w, the width of the open book: smaller on a phone, where one page turns and nothing floats.
+ * The padding above the book is the room a turning page rises into, so that it never passes over the logo or the words
+ * (E2E 21-brand measures every moment of the loop).
+ */
+.book-scene {
+  --w: 9rem;
+  box-sizing: border-box;
+  padding-top: 2rem;
+  display: flex;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  perspective: 1500px;
+}
+/* both keep their children in one 3D space: the scene's perspective reaches the book through the floating box */
+.book-float {
+  transform-style: preserve-3d;
+}
+.book {
+  position: relative;
+  width: var(--w);
+  height: calc(var(--w) * 0.66);
+  transform: rotateX(46deg) rotateZ(-9deg);
+  transform-style: preserve-3d;
+}
+.book > * {
+  position: absolute;
+}
+.book-shadow {
+  inset: -18% -16% -24%;
+  background: radial-gradient(closest-side, rgb(0 0 14 / 0.7), transparent);
+  transform: translateZ(-34px);
+}
+.book-cover {
+  inset: -3.5% -3%;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #2740d4, var(--navy) 45%, #08084f);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.18);
+  transform: translateZ(-20px);
+}
+/* the block of pages: the sheets below show at the lower edge, every other one gilded */
+.book-sheet {
+  inset: 0;
+  border-radius: 4px;
+}
+.book-sheet-1 {
+  background: #f4f6ff;
+  transform: translateZ(-16px);
+}
+.book-sheet-2 {
+  background: var(--accent);
+  transform: translateZ(-13px);
+}
+.book-sheet-3 {
+  background: #dde3fa;
+  transform: translateZ(-10px);
+}
+.book-sheet-4 {
+  background: var(--accent);
+  transform: translateZ(-7px);
+}
+.book-sheet-5 {
+  background: #dde3fa;
+  transform: translateZ(-4px);
+}
+.book-sheet-6 {
+  background: #c98f00;
+  transform: translateZ(-2px);
+}
+.book-page {
+  top: 0;
+  bottom: 0;
+  width: 50%;
+}
+.book-page svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.book-left {
+  left: 0;
+  border-radius: 4px 0 0 4px;
+  background: linear-gradient(90deg, #f8f9ff 62%, #e6eaff 88%, #b9c1ee);
+}
+.book-right {
+  left: 50%;
+  border-radius: 0 4px 4px 0;
+  background: linear-gradient(270deg, #fbfcff 62%, #e9edff 88%, #bcc4ef);
+}
+.art-ink {
+  fill: var(--navy);
+}
+.art-line {
+  fill: #b4bde6;
+}
+.art-box {
+  fill: #e4e9fd;
+}
+.art-bar {
+  fill: var(--product);
+}
+.art-mark {
+  fill: var(--accent);
+}
+.art-ring {
+  fill: none;
+  stroke: var(--product);
+  stroke-width: 5;
+}
+.art-check {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.book-ribbon {
+  top: 62%;
+  left: 52%;
+  width: 4.5%;
+  height: 56%;
+  background: linear-gradient(90deg, #d99a00, var(--accent) 50%, #ffc94a);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 90%, 0 100%);
+  transform: translateZ(1px);
+}
+/*
+ * A page in the air: hinged at the spine, drawn only while it turns. The turning box moves and its two faces fade: opacity on
+ * the box itself would flatten its 3D, and the front would then show through, mirrored, where the back belongs.
+ */
+.book-turn {
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 50%;
+  transform: translateZ(2px);
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  animation: book-turn 9s cubic-bezier(0.5, 0.05, 0.3, 1) infinite;
+}
+.book-turn .book-page {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  backface-visibility: hidden;
+  opacity: 0;
+  animation: book-turn-show 9s linear infinite;
+  animation-delay: inherit;
+}
+.book-turn .book-back {
+  transform: rotateY(180deg);
+}
+.book-turn-1 {
+  animation-delay: 2.5s;
+}
+.book-turn-2 {
+  animation-delay: 5.5s;
+}
+.book-turn-3 {
+  animation-delay: 8.5s;
+}
+@keyframes book-turn {
+  0%,
+  1% {
+    transform: translateZ(2px) rotateY(0deg);
+  }
+  28%,
+  100% {
+    transform: translateZ(2px) rotateY(-180deg);
+  }
+}
+@keyframes book-turn-show {
+  0% {
+    opacity: 0;
+  }
+  1%,
+  28% {
+    opacity: 1;
+  }
+  31%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes book-float {
+  50% {
+    transform: translateY(-0.6rem);
+  }
+}
+
+/* on a phone: a small book with a single turning page, so the form stays the focus */
+.book-turn-2,
+.book-turn-3 {
+  display: none;
+}
+@media (min-width: 1024px) {
+  .book-scene {
+    --w: min(26rem, 33vw);
+    padding-top: 5.5rem;
+  }
+  .book-float {
+    animation: book-float 10s ease-in-out infinite;
+  }
+  .book-turn-2,
+  .book-turn-3 {
+    display: block;
+  }
+}
+
+/* nobody is looking */
+.book-scene[data-paused] * {
+  animation-play-state: paused;
+}
+
+/* a still, open book */
+@media (prefers-reduced-motion: reduce) {
+  .book-scene * {
+    /* biome-ignore lint/complexity/noImportantStyles: nothing of the book moves for someone who asked for less motion */
+    animation: none !important;
+  }
+}
+
+/* a real video, when public/brand has one: behind everything, under a navy veil that keeps the white text readable */
+.login-video {
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+}
+.login-video video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.login-video::after {
+  position: absolute;
+  inset: 0;
+  background: rgb(6 6 60 / 0.74);
+  content: "";
+}

@@ -39,7 +39,7 @@ function VideoDropOff({ offeringId }: { offeringId: string }) {
     enabled: itemId !== '',
   });
   if (outline.isLoading) return <ListSkeleton rows={2} label="Loading videos" />;
-  if (videos.length === 0) return <EmptyState title="This offering has no videos" />;
+  if (videos.length === 0) return <EmptyState title="This course has no videos" />;
   const v = q.data;
   const mm = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
   return (
@@ -97,7 +97,7 @@ export function OfferingDashboardPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Offering dashboard"
+        title="Course dashboard"
         actions={
           <>
             <Link to={`/offerings/${id}/at-risk` as '/'} className="text-sm text-primary underline">
@@ -284,8 +284,8 @@ export function OfferingDashboardPage() {
               <Badge tone={d.atRiskCount > 0 ? 'warning' : 'neutral'}>{d.atRiskCount}</Badge>
             </h2>
             <p className="mt-1 text-sm text-muted-foreground">
-              Flagged by the college's rules, each with its evidence. Only the staff of this
-              offering see the list.
+              Flagged by the college's rules, each with its evidence. Only the staff of this course
+              see the list.
             </p>
             <Link
               to={`/offerings/${id}/at-risk` as '/'}

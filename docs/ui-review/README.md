@@ -10,6 +10,52 @@ light and dark.
 - Take them again with `node scripts/ui-review.mjs <before|after>` in `frontend/` (needs PostgreSQL and ffmpeg). It seeds
   the demo college into a fresh `lms_e2e`, so the dev database is not touched.
 
+## Palette pass (2026-12)
+
+The whole portal is in the blue family of the JCS iLearn logo, with one warm yellow-orange accent. Screens before and
+after (sign-in, two-step screens, sidebar, each role's home, course, exam, gradebook, dashboards, platform; 1280 px and
+360 px, light and dark): `palette/before/` and `palette/after/`. Take a subset with a filter on the file name:
+`UI_SCREENS='^auth--' node scripts/ui-review.mjs palette/after` in `frontend/`.
+
+### Where the colours come from
+
+| Use                                         | Colour    | Source                                                          |
+| ------------------------------------------- | --------- | --------------------------------------------------------------- |
+| Navy: sidebar, top bar, banner, sign-in     | `#0d0d7d` | sampled from the lettering of the logo (darkest pixels #090d70) |
+| Royal blue: `PRODUCT_COLOR`, buttons, links | `#1025ac` | sampled from the bright end of the logo's blue gradient         |
+| Yellow-orange accent                        | `#f5b000` | the requested value, **not sampled**                            |
+
+The website screenshot named in the request (`frontend/images/jcsilearn-site.png`) is not in the repository, and no logo
+file contains any yellow or orange. If the website's accent differs, change `--accent` and `--accent-hover` in
+`frontend/src/index.css` (the contrast tests in `test/color.test.ts` read them).
+
+### Rules
+
+- The accent is small: the one main action of a page (`<Button variant="accent">`: sign in, the two-step buttons, "Start",
+  "Hand in"), the marker of the current page in the sidebar, the unread badge, the highlighted value of a chart (with a
+  diamond or an outline, so colour is never the only sign). Text on it is navy. Never a large area.
+- Navy areas carry the class `on-navy`, which redefines the tokens inside them; components need no second set of classes.
+- A college colour replaces the royal blue (buttons, links, the college monogram). Navy and the accent stay. A college
+  colour that fails AA on a theme is not applied there.
+
+### The sign-in background
+
+A book drawn with CSS 3D transforms and inline SVG (`features/auth/scenery/`), a lazy chunk loaded after the first
+paint. Only `transform` and `opacity` move; it pauses when the tab is hidden, stands still under reduced motion, and is
+small with one turning page on a phone.
+
+### Using a real video instead
+
+1. Put `login-bg.mp4` and / or `login-bg.webm` in `frontend/public/brand/` (both: the browser takes WebM first). Keep it
+   short, silent and small (a few MB); it loops.
+2. Add a poster, `login-bg-poster.jpg`, `.webp` or `.png`, in the same folder. The build fails without one.
+3. Rebuild (`pnpm build`). The files are detected at build time (`frontend/login-video.ts`); nothing else changes.
+
+The video plays only on screens at least 1,024 px wide, without reduced motion, reduced data or data saver; everyone else
+gets the CSS book. It is muted, loops, plays inline, pauses in a hidden tab and has a navy veil so the text keeps its
+contrast. It is served from the app's own origin, so the content security policy is unchanged. The production web image
+and any CDN must serve the new files like the other `/brand/` files. Delete the files and rebuild to go back to the book.
+
 ## What changes on every screen
 
 | Weak before                                                                            | Changed                                                                                                                                                                                                                      |
@@ -89,10 +135,12 @@ light and dark.
    backend change.
 2. A college colour that fails AA on the dark theme is replaced there by the product colour (existing rule; the settings
    page says so).
-3. Some wording still says "offering" (navigation, "Offering dashboard", a few messages the API writes).
-4. Audit targets are shortened ids ("user 01a23857"), not names.
-5. The learner's sidebar is short; notification settings and My data are in the account menu.
-6. Phones: the question numbers of a long exam scroll sideways; the notification preference table is tight; the rich-text
+3. Audit targets are shortened ids ("user 01a23857"), not names.
+4. The learner's sidebar is short; notification settings and My data are in the account menu.
+5. Phones: the question numbers of a long exam scroll sideways; the notification preference table is tight; the rich-text
    toolbar of the builders wraps over several rows; the gradebook grid is a scrolling grid.
-7. The "My data" erasure explanation is long (the wording is deliberate; counsel should see it before it is shortened).
-8. The exam says "offline" when a save fails, not the instant the connection drops.
+6. The "My data" erasure explanation is long (the wording is deliberate; counsel should see it before it is shortened).
+
+Fixed in the palette pass: the screens say "course" or "class" where they said "offering" (the usage export's column
+headings, the "download my data" CSV column, the API's OpenAPI summaries and the permission descriptions still use the
+internal word), and the exam says "offline" as soon as the browser reports it, not only after a save fails.

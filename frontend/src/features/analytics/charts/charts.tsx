@@ -6,7 +6,22 @@ import { axisDay, formatNumber, heatStep, niceMax, type Point, scale, ticks } fr
 
 const W = 640;
 const H = 220;
-const M = { l: 44, r: 12, t: 12, b: 30 };
+const M = { l: 44, r: 12, t: 16, b: 30 };
+
+/**
+ * The ONE highlight of a chart (the highest bar, the latest point): yellow-orange, and told apart without colour by a diamond
+ * and by its dark outline. Everything else is the blue of the product (or the college).
+ */
+function Diamond({ x, y }: { x: number; y: number }) {
+  return (
+    <path
+      d={`M${x} ${y - 6}l5 6-5 6-5-6z`}
+      className="fill-accent stroke-foreground"
+      strokeWidth={1.25}
+      data-highlight
+    />
+  );
+}
 
 function Axis({ top, unit }: { top: number; unit: string }) {
   return (
@@ -41,6 +56,8 @@ export function BarChart({
   const slot = data.length ? plotW / data.length : plotW;
   const bar = Math.max(2, slot * 0.7);
   const every = Math.max(1, Math.ceil(data.length / 8));
+  const highest = Math.max(0, ...data.map((d) => d.value));
+  const peak = data.length > 1 && highest > 0 ? data.findIndex((d) => d.value === highest) : -1;
   return (
     <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label} className="h-auto w-full">
       <Axis top={top} unit={unit} />
@@ -49,7 +66,16 @@ export function BarChart({
         const x = M.l + i * slot + (slot - bar) / 2;
         return (
           <g key={d.label}>
-            <rect x={x} y={H - M.b - h} width={bar} height={h} rx={2} className="fill-primary" />
+            <rect
+              x={x}
+              y={H - M.b - h}
+              width={bar}
+              height={h}
+              rx={2}
+              className={i === peak ? 'fill-accent stroke-foreground' : 'fill-primary'}
+              strokeWidth={i === peak ? 1.25 : 0}
+            />
+            {i === peak && <Diamond x={x + bar / 2} y={H - M.b - h - 8} />}
             {i % every === 0 && (
               <text
                 x={x + bar / 2}
@@ -102,8 +128,10 @@ export function LineChart({
       )}
       {xy.map(([x, y], i) => (
         <g key={data[i]?.label}>
-          {(data.length <= 31 || i === xy.length - 1) && (
-            <circle cx={x} cy={y} r={2.5} className="fill-primary" />
+          {i === xy.length - 1 ? (
+            <Diamond x={x} y={y} />
+          ) : (
+            data.length <= 31 && <circle cx={x} cy={y} r={2.5} className="fill-primary" />
           )}
           {i % every === 0 && (
             <text

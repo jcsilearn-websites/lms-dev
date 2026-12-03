@@ -17,7 +17,7 @@ export function TeachingDashboardPage() {
         description="Your courses at a glance. Learner details are one click away."
       />
       {q.isLoading ? (
-        <ListSkeleton rows={4} label="Loading your offerings" />
+        <ListSkeleton rows={4} label="Loading your classes" />
       ) : q.isError ? (
         <ErrorState
           title="Could not load the teaching dashboard"
@@ -26,7 +26,7 @@ export function TeachingDashboardPage() {
         />
       ) : !q.data || q.data.offerings.length === 0 ? (
         <EmptyState
-          title="You do not teach or assist in a published offering"
+          title="You do not teach or assist in a published class"
           description="When you are added to one, it appears here."
         />
       ) : (

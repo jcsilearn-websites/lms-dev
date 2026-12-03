@@ -189,7 +189,7 @@ describe('report tables', () => {
     );
     expect(summaryOf('course-health', [])).toContain('No running course needs attention');
     expect(summaryOf('grading-backlog', [{}, {}])).toBe(
-      '2 offerings have work waiting to be graded.',
+      '2 classes have work waiting to be graded.',
     );
   });
 

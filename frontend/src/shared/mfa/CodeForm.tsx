@@ -87,7 +87,7 @@ export function CodeForm({
         error={error ?? undefined}
         onChange={(e) => setValue(e.target.value)}
       />
-      <Button type="submit" className="w-full" loading={busy}>
+      <Button type="submit" variant="accent" className="w-full" loading={busy}>
         {submitLabel}
       </Button>
       <p className="text-center text-sm">

@@ -126,7 +126,7 @@ export function NotificationBell({ platform = false }: { platform?: boolean }) {
         {count > 0 && (
           <span
             aria-hidden="true"
-            className="absolute -right-1.5 -top-1.5 min-w-5 rounded-full bg-danger px-1 text-center text-xs font-semibold leading-5 text-danger-foreground"
+            className="absolute -right-1.5 -top-1.5 min-w-5 rounded-full bg-accent px-1 text-center text-xs font-bold leading-5 text-accent-foreground"
           >
             {countLabel(count)}
           </span>

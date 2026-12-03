@@ -82,7 +82,7 @@ export function LoginPage() {
         />
         {formError && <Alert>{formError}</Alert>}
         {waiting && <BusyNotice />}
-        <Button type="submit" className="w-full" loading={form.submitting}>
+        <Button type="submit" variant="accent" className="w-full" loading={form.submitting}>
           Sign in
         </Button>
         <p className="text-center text-sm">

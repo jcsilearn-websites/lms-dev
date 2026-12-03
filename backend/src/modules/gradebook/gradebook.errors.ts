@@ -8,7 +8,7 @@ import {
 
 export class GradebookNotFoundError extends NotFoundError {
   constructor() {
-    super('gradebook_not_found', 'This offering has no gradebook');
+    super('gradebook_not_found', 'This class has no gradebook');
   }
 }
 
@@ -66,7 +66,7 @@ export class SelfApprovalError extends ForbiddenError {
 
 export class LearnerNotInClassError extends NotFoundError {
   constructor() {
-    super('learner_not_found', 'This learner is not in the class of the offering');
+    super('learner_not_found', 'This learner is not in this class');
   }
 }
 

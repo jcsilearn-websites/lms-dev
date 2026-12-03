@@ -240,7 +240,7 @@ export function GradebookPage() {
           {grid.isSuccess && rows.length === 0 && (
             <EmptyState
               title="No learners"
-              description="Nobody is enrolled as a learner in this offering (or in this section) yet."
+              description="Nobody is enrolled as a learner in this class (or in this section) yet."
             />
           )}
           {cfg.items.length === 0 && grid.isSuccess && rows.length > 0 && (

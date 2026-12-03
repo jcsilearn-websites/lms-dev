@@ -96,7 +96,7 @@ export function AppShell() {
         <aside
           aria-label="Sidebar"
           className={cn(
-            'sticky top-0 z-30 h-screen shrink-0 border-r border-border',
+            'on-navy sticky top-0 z-30 h-screen shrink-0 border-r border-border',
             rail ? 'w-[4.25rem]' : 'w-64',
           )}
         >
@@ -114,7 +114,7 @@ export function AppShell() {
           onClick={(e) => {
             if (e.target === dialog.current) setDrawer(false);
           }}
-          className="m-0 h-dvh max-h-dvh w-[min(19rem,calc(100vw-3rem))] border-r border-border bg-surface p-0 text-foreground shadow-pop"
+          className="on-navy m-0 h-dvh max-h-dvh w-[min(19rem,calc(100vw-3rem))] border-r border-border bg-surface p-0 text-foreground shadow-pop"
         >
           {open && (
             <div className="relative h-full">
@@ -135,7 +135,7 @@ export function AppShell() {
       )}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 flex h-14 items-center gap-2 border-b border-border bg-surface px-3 sm:gap-3 sm:px-6 lg:h-16">
+        <header className="on-navy sticky top-0 z-20 flex h-14 items-center gap-2 border-b border-border bg-surface px-3 sm:gap-3 sm:px-6 lg:h-16">
           {!wide && (
             <>
               <button

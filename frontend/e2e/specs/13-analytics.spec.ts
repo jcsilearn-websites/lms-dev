@@ -178,7 +178,7 @@ test('the instructor: teaching dashboard, offering dashboard and the flagged lea
   await expectAccessible(page, 'teaching dashboard (light)');
 
   await card.getByRole('link', { name: 'Insights' }).click();
-  await expect(page.getByRole('heading', { name: 'Offering dashboard' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Course dashboard' })).toBeVisible();
   await expect(page.getByText('Hand-ins waiting for a grade')).toBeVisible();
   await expect(page.getByRole('link', { name: 'See who and why' })).toBeVisible();
   await accessibleEverywhere(page, 'offering dashboard');

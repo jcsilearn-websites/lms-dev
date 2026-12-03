@@ -10,7 +10,7 @@ export interface Crumb {
 const TOP: Record<string, string> = {
   members: 'Members',
   courses: 'Courses',
-  offerings: 'Offerings',
+  offerings: 'Classes',
   teaching: 'Teaching',
   academics: 'Academic setup',
   imports: 'Import',
@@ -57,10 +57,7 @@ export function crumbsFor(pathname: string, canBrowse: boolean): Crumb[] {
   if (fixed) return [{ label: fixed }];
   const [first = '', id, third, fourth, fifth, sixth] = path.slice(1).split('/');
   if (first === 'offerings' && id) {
-    const base: Crumb[] = [
-      ...home,
-      ...(canBrowse ? [{ label: 'Offerings', to: '/offerings' }] : []),
-    ];
+    const base: Crumb[] = [...home, ...(canBrowse ? [{ label: 'Classes', to: '/offerings' }] : [])];
     if (!third) return [...base, { label: 'Course' }];
     const course: Crumb = { label: 'Course', to: `/offerings/${id}` };
     if (third === 'attempts')

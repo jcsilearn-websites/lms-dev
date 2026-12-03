@@ -106,7 +106,7 @@ export function RubricsPage() {
   return (
     <div className="space-y-4">
       <Link to={'/offerings' as '/'} className="text-sm text-primary underline">
-        ← Offerings
+        ← Classes
       </Link>
       <PageHeader
         title="Rubrics"

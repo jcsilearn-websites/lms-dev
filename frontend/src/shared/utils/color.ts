@@ -3,10 +3,12 @@
 export type ThemeName = 'light' | 'dark';
 
 /**
- * THE product colour: the blue sampled from the JCS iLearn logo. This is the ONE setting; app/theme.ts hands it to the style
- * sheet as --product, and every tint in index.css (--brand-50 ... --brand-950) is mixed from it. A college colour overrides it.
+ * THE product colour: the royal blue sampled from the lettering of the JCS iLearn logo (the bright end of its gradient). This is
+ * the ONE setting; app/theme.ts hands it to the style sheet as --product, and every tint in index.css (--brand-50 ... --brand-950)
+ * is mixed from it. A college colour overrides it. The logo's dark navy (--navy) and the yellow-orange accent (--accent) are fixed
+ * tokens of the sheet: no college changes them.
  */
-export const PRODUCT_COLOR = '#0d0d7d';
+export const PRODUCT_COLOR = '#1025ac';
 
 /** CSS `color-mix(in srgb, a, b <share of b>)`, so that what the style sheet mixes can be known (and tested) here too. */
 export function mix(a: string, b: string, shareOfB: number): string {
@@ -18,15 +20,15 @@ export function mix(a: string, b: string, shareOfB: number): string {
 }
 
 /** The page background of each theme (must match the --background token in index.css). */
-export const BACKGROUNDS: Record<ThemeName, string> = { light: '#f7f8fb', dark: '#0b1220' };
+export const BACKGROUNDS: Record<ThemeName, string> = { light: '#f1f4fc', dark: '#070924' };
 
 /** The accent without a college colour, per theme: both pass AA on their background (see test/color.test.ts). */
 export const DEFAULT_PRIMARY: Record<ThemeName, { primary: string; foreground: string }> = {
   light: { primary: PRODUCT_COLOR, foreground: '#ffffff' },
   // --brand-300 of index.css
   dark: {
-    primary: mix(mix(PRODUCT_COLOR, '#0000ff', 0.45), '#ffffff', 0.58),
-    foreground: '#0b1220',
+    primary: mix('#ffffff', mix(PRODUCT_COLOR, '#2f6bff', 0.45), 0.42),
+    foreground: BACKGROUNDS.dark,
   },
 };
 
@@ -85,8 +87,8 @@ export function brandColors(hex: string | null | undefined): Record<ThemeName, T
     }
     const primary = hex.toLowerCase();
     const onWhite = contrastRatio(primary, '#ffffff');
-    const onDark = contrastRatio(primary, '#0b1220');
-    const foreground = onWhite >= onDark ? '#ffffff' : '#0b1220';
+    const onDark = contrastRatio(primary, BACKGROUNDS.dark);
+    const foreground = onWhite >= onDark ? '#ffffff' : BACKGROUNDS.dark;
     const readable = Math.max(onWhite, onDark) >= AA_TEXT;
     out[theme] =
       readable && contrastRatio(primary, BACKGROUNDS[theme]) >= AA_TEXT

@@ -2,7 +2,7 @@ import { AppError, NotFoundError } from '../../core/errors';
 
 export class VideoItemNotFoundError extends NotFoundError {
   constructor() {
-    super('video_item_not_found', 'This video does not exist in this offering');
+    super('video_item_not_found', 'This video does not exist in this course');
   }
 }
 

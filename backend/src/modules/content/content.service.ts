@@ -386,7 +386,7 @@ export function createContentService(deps: {
       },
     ) {
       if (targetId === sourceId)
-        throw new CopyNotPossibleError('An offering cannot be copied into itself');
+        throw new CopyNotPossibleError('A class cannot be copied into itself');
       const target = spec(ctx, targetId, 'course.publish');
       const source: AccessSpec = {
         ...spec(ctx, sourceId, 'course.edit'),
@@ -455,7 +455,7 @@ export function createContentService(deps: {
     /** What a copy would do (the terms, the proposed shift, the dates of every assessment and assignment): nothing is written. */
     async copyPreview(ctx: RequestContext, targetId: string, sourceId: string) {
       if (targetId === sourceId)
-        throw new CopyNotPossibleError('An offering cannot be copied into itself');
+        throw new CopyNotPossibleError('A class cannot be copied into itself');
       const target = spec(ctx, targetId, 'course.publish');
       const source: AccessSpec = {
         ...spec(ctx, sourceId, 'course.edit'),

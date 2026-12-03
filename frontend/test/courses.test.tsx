@@ -80,7 +80,7 @@ describe('My courses (home)', () => {
     renderApp('/');
     const nav = await screen.findByRole('navigation', { name: 'Main' });
     expect(nav).toHaveTextContent('Courses');
-    expect(nav).toHaveTextContent('Offerings');
+    expect(nav).toHaveTextContent('Classes');
   });
 });
 
@@ -149,7 +149,7 @@ describe('the course outline', () => {
           {
             error: {
               code: 'offering_not_found',
-              message: 'The offering does not exist',
+              message: 'The class does not exist',
               requestId: 'r',
             },
           },
@@ -161,7 +161,7 @@ describe('the course outline', () => {
           {
             error: {
               code: 'offering_not_found',
-              message: 'The offering does not exist',
+              message: 'The class does not exist',
               requestId: 'r',
             },
           },
@@ -171,7 +171,7 @@ describe('the course outline', () => {
     );
     renderApp(`/offerings/${OFFERING_ID}`);
     expect(await screen.findByText('Could not open this course')).toBeInTheDocument();
-    expect(screen.getByText('The offering does not exist')).toBeInTheDocument();
+    expect(screen.getByText('The class does not exist')).toBeInTheDocument();
   });
 });
 
@@ -234,7 +234,8 @@ describe('an item', () => {
     );
     const { container } = renderApp(`/offerings/${OFFERING_ID}/items/${full.id}`);
     expect(await screen.findByText('<img src=x onerror=alert(1)>')).toBeInTheDocument();
-    expect(container.querySelector('img')).toBeNull();
+    // the only pictures on the page are the product's own (the logo in the shell): nothing came from the text
+    expect(container.querySelector('img:not([src^="/brand/"])')).toBeNull();
     expect(container.querySelector('script')).toBeNull();
     expect(screen.queryByText('ignored')).toBeNull();
     expect(screen.getByText('bad').closest('a')).toBeNull(); // the javascript: link is dropped, the text stays
@@ -362,7 +363,7 @@ describe('the builder', () => {
           {
             error: {
               code: 'offering_archived',
-              message: 'The offering is archived and can no longer be changed',
+              message: 'The class is archived and can no longer be changed',
               requestId: 'r',
             },
           },
@@ -374,7 +375,7 @@ describe('the builder', () => {
     await screen.findByRole('heading', { name: 'Module 1' });
     await user.click(screen.getByRole('button', { name: 'Move Third up' }));
     expect(
-      await screen.findByText('The offering is archived and can no longer be changed'),
+      await screen.findByText('The class is archived and can no longer be changed'),
     ).toBeInTheDocument();
     const order = screen.getAllByText(/^(First|Second|Third)$/).map((e) => e.textContent);
     expect(order).toEqual(['First', 'Second', 'Third']); // back where it was
@@ -512,7 +513,7 @@ describe('the offerings page', () => {
     );
     const { user } = renderApp('/offerings');
     await user.click(
-      (await screen.findAllByRole('button', { name: 'New offering' }))[0] as HTMLElement,
+      (await screen.findAllByRole('button', { name: 'New class' }))[0] as HTMLElement,
     );
     const dialog = await screen.findByRole('dialog');
     await waitFor(() =>
@@ -526,7 +527,7 @@ describe('the offerings page', () => {
       within(dialog).getByLabelText('Term'),
       within(dialog).getByRole('option', { name: 'Semester 1' }),
     );
-    await user.click(within(dialog).getByRole('button', { name: 'Create offering' }));
+    await user.click(within(dialog).getByRole('button', { name: 'Create class' }));
     await waitFor(() => expect(created).toBeDefined());
     expect(created).toMatchObject({
       courseId: course().id,

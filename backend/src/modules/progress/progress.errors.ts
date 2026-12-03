@@ -26,6 +26,6 @@ export class WrongCompletionRuleError extends ConflictError {
 
 export class LearnerNotFoundError extends NotFoundError {
   constructor() {
-    super('learner_not_found', 'This learner does not take part in the offering');
+    super('learner_not_found', 'This learner does not take part in the class');
   }
 }

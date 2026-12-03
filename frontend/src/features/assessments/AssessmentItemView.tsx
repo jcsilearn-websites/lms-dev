@@ -144,12 +144,12 @@ function LearnerView({
           {me.activeAttemptId ? (
             <Link
               to={`/offerings/${offeringId}/attempts/${me.activeAttemptId}/take` as '/'}
-              className="inline-flex min-h-11 items-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground sm:min-h-9"
+              className="inline-flex min-h-11 items-center rounded-md bg-accent px-4 text-sm font-semibold text-accent-foreground hover:bg-accent-hover sm:min-h-9"
             >
               Continue your attempt
             </Link>
           ) : me.canStart ? (
-            <Button loading={start.isPending} onClick={() => start.mutate()}>
+            <Button variant="accent" loading={start.isPending} onClick={() => start.mutate()}>
               {me.attemptsUsed === 0 ? 'Start' : 'Start another attempt'}
             </Button>
           ) : (

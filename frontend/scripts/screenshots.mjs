@@ -375,7 +375,7 @@ await withStack(
             await t2.pg.getByText('Waiting to be graded').first().waitFor();
             await t2.snapFull('dashboard-teaching');
             await t2.pg.goto(`${origin('e2e-one')}/offerings/${demo.offeringId}/dashboard`);
-            await t2.pg.getByRole('heading', { name: 'Offering dashboard' }).waitFor();
+            await t2.pg.getByRole('heading', { name: 'Course dashboard' }).waitFor();
             await t2.pg.getByText('Hand-ins waiting for a grade').waitFor();
             await t2.pg.getByRole('img', { name: /completed every required item/ }).waitFor();
             await t2.snapFull('dashboard-offering');

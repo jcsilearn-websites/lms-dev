@@ -3,13 +3,13 @@ import { pgConstraint, pgErrorCode } from '../../db/pg-errors';
 
 export class ModuleNotFoundError extends NotFoundError {
   constructor() {
-    super('module_not_found', 'The module does not exist in this offering');
+    super('module_not_found', 'The module does not exist in this course');
   }
 }
 
 export class ItemNotFoundError extends NotFoundError {
   constructor() {
-    super('item_not_found', 'The item does not exist in this offering');
+    super('item_not_found', 'The item does not exist in this course');
   }
 }
 
@@ -48,7 +48,7 @@ export class InvalidFileError extends BadRequestError {
 
 export class InvalidVideoError extends BadRequestError {
   constructor() {
-    super('invalid_video', 'Choose a video of this offering that has finished processing');
+    super('invalid_video', 'Choose a video of this course that has finished processing');
   }
 }
 
@@ -72,7 +72,7 @@ export class CopyKeyReusedError extends ConflictError {
 
 export class CopyInProgressError extends ConflictError {
   constructor() {
-    super('copy_in_progress', 'A copy into this offering is still running');
+    super('copy_in_progress', 'A copy into this course is still running');
   }
 }
 

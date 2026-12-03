@@ -1,7 +1,7 @@
 import type { OfferingDto } from '@lms/backend/contracts';
 import { Link } from '@tanstack/react-router';
 import { type FocusEvent, type MouseEvent, useEffect, useId, useRef, useState } from 'react';
-import { CollegeMark, PoweredBy, ProductLogo, ProductMark } from '../../shared/ui/brand';
+import { CollegeMark, NavyLogo, NavyMark, PoweredBy, ProductMark } from '../../shared/ui/brand';
 import { Icon } from '../../shared/ui/icon';
 import * as i from '../../shared/ui/icons';
 import { cn } from '../../shared/utils/cn';
@@ -276,30 +276,32 @@ export function Sidebar(p: SidebarProps) {
     <div className="flex h-full min-h-0 flex-col bg-surface">
       <div
         className={cn(
-          'flex h-16 shrink-0 items-center gap-3 border-b border-border px-3',
+          'flex h-14 shrink-0 items-center border-b border-border px-3 lg:h-16',
           rail && 'justify-center px-0',
         )}
       >
-        {platform ? (
-          <>
-            {rail ? <ProductMark className="h-9 w-9" /> : <ProductLogo className="h-7" />}
-            <span className="sr-only">{title}</span>
-          </>
-        ) : (
-          <>
-            <CollegeMark name={title} />
-            <p
-              className={cn(
-                'line-clamp-2 min-w-0 font-display text-sm font-bold leading-tight',
-                rail && 'sr-only',
-              )}
-              title={title}
-            >
-              {title}
-            </p>
-          </>
-        )}
+        {rail ? <NavyMark className="h-9 w-9" /> : <NavyLogo className="h-7" />}
+        {platform && <span className="sr-only">{title}</span>}
       </div>
+      {!platform && (
+        <div
+          className={cn(
+            'flex shrink-0 items-center gap-3 border-b border-border px-3 py-2.5',
+            rail && 'justify-center px-0',
+          )}
+        >
+          <CollegeMark name={title} className="ring-1 ring-white/50" />
+          <p
+            className={cn(
+              'line-clamp-2 min-w-0 font-display text-sm font-bold leading-tight',
+              rail && 'sr-only',
+            )}
+            title={title}
+          >
+            {title}
+          </p>
+        </div>
+      )}
 
       <nav
         aria-label="Main"
@@ -334,13 +336,13 @@ export function Sidebar(p: SidebarProps) {
                         row,
                         'relative font-medium hover:bg-muted',
                         on &&
-                          "bg-primary-soft font-semibold before:absolute before:inset-y-2 before:left-0 before:w-1 before:rounded-full before:bg-primary before:content-[''] hover:bg-primary-soft",
+                          "bg-primary-soft font-semibold before:absolute before:inset-y-2 before:left-0 before:w-1 before:rounded-full before:bg-accent before:content-[''] hover:bg-primary-soft",
                         rail && 'justify-center px-0',
                       )}
                     >
                       <Icon
                         icon={on ? item.active : item.icon}
-                        className={on ? 'text-primary' : 'text-muted-foreground'}
+                        className={on ? 'text-accent' : 'text-muted-foreground'}
                       />
                       <span className={rail ? 'sr-only' : 'truncate'}>{item.label}</span>
                     </Link>

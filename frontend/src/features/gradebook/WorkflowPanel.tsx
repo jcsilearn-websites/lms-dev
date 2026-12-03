@@ -29,7 +29,7 @@ const STATUS_TONE: Record<GradebookStatus, 'neutral' | 'success' | 'warning' | '
 };
 export const REASON_TEXT: Record<ExcludedLearner['reason'], string> = {
   removed_from_college: 'Removed from the college',
-  removed_from_offering: 'Removed from this offering by an administrator',
+  removed_from_offering: 'Removed from this class by an administrator',
   left_the_class: 'No longer in the class (left the section)',
 };
 

@@ -109,7 +109,7 @@ export function AnalyticsSettingsPage() {
           every list.
         </p>
         <Check
-          label="Behind on required items (uses each offering's own days setting)"
+          label="Behind on required items (uses each class's own days setting)"
           checked={r.behindEnabled}
           onChange={(v) => setRisk({ behindEnabled: v })}
         />

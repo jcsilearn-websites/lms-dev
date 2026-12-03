@@ -5,10 +5,14 @@
  * college's brand colour only change variables, never components. Contrast (WCAG 2.1 AA) of each pair is verified in
  * test/color.test.ts.
  *
- * THE PRODUCT COLOUR is ONE setting: PRODUCT_COLOR in shared/utils/color.ts (the exact blue of the logo). app/theme.ts sets it
- * as --product; the whole tint scale below is mixed from it. A college colour overrides the accent: src/app/theme.ts sets
+ * THE PRODUCT COLOUR is ONE setting: PRODUCT_COLOR in shared/utils/color.ts (the royal blue of the logo's lettering). app/theme.ts
+ * sets it as --product; the whole tint scale below is mixed from it. A college colour overrides the primary: src/app/theme.ts sets
  * --primary-l / --primary-fg-l (light) and --primary-d / --primary-fg-d (dark) only when the colour passes AA on that theme's
  * background; otherwise these stay unset and the product colour is used for that theme.
+ *
+ * Beside it, two fixed colours that no college changes: --navy (the dark end of the logo's lettering: sidebar, top bar, sign-in
+ * screens) and --accent (warm yellow-orange, used SPARINGLY and never as a large area: a page's one main action, the marker of
+ * the current page, small highlights; its text is always dark navy).
  */
 
 /* self-hosted variable fonts, Latin only, weights 400-700 (no external request: the CSP says font-src 'self').
@@ -36,15 +40,21 @@
 
 :root {
   color-scheme: light;
-  --background: #f7f8fb;
-  --foreground: #111729;
-  --muted: #eef0f7;
-  --muted-foreground: #475069;
+  --background: #f1f4fc;
+  --foreground: #0c1040;
+  --muted: #e6ebf9;
+  --muted-foreground: #424b74;
   --surface: #ffffff;
-  --border: #e1e4ef;
-  --input-border: #6b7390;
+  --border: #d5ddf2;
+  --input-border: #646f9e;
   --primary: var(--primary-l, var(--product));
   --primary-foreground: var(--primary-fg-l, #ffffff);
+  --navy: #0d0d7d;
+  --navy-deep: #06063c;
+  --navy-surface: #0d0d7d;
+  --accent: #f5b000;
+  --accent-hover: #ffc233;
+  --accent-foreground: #0d0d7d;
   --danger: #b42318;
   --danger-foreground: #ffffff;
   --success: #166534;
@@ -55,17 +65,18 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --background: #0b1220;
-  --foreground: #e6e9f3;
-  --muted: #1b2438;
-  --muted-foreground: #a8b3ca;
-  --surface: #131b2d;
-  --border: #28334b;
-  --input-border: #7f8cab;
+  --background: #070924;
+  --foreground: #e9ecfc;
+  --muted: #1b2159;
+  --muted-foreground: #b2bbe6;
+  --surface: #101443;
+  --border: #2b3375;
+  --input-border: #7d89c8;
   --primary: var(--primary-d, var(--brand-300));
-  --primary-foreground: var(--primary-fg-d, #0b1220);
+  --primary-foreground: var(--primary-fg-d, #070924);
+  --navy-surface: #0b0b58;
   --danger: #f87171;
-  --danger-foreground: #0b1220;
+  --danger-foreground: #070924;
   --success: #4ade80;
   --warning: #fbbf24;
   --elevation-card: 0 1px 2px rgb(0 0 0 / 0.35);
@@ -75,17 +86,18 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --background: #0b1220;
-    --foreground: #e6e9f3;
-    --muted: #1b2438;
-    --muted-foreground: #a8b3ca;
-    --surface: #131b2d;
-    --border: #28334b;
-    --input-border: #7f8cab;
+    --background: #070924;
+    --foreground: #e9ecfc;
+    --muted: #1b2159;
+    --muted-foreground: #b2bbe6;
+    --surface: #101443;
+    --border: #2b3375;
+    --input-border: #7d89c8;
     --primary: var(--primary-d, var(--brand-300));
-    --primary-foreground: var(--primary-fg-d, #0b1220);
+    --primary-foreground: var(--primary-fg-d, #070924);
+    --navy-surface: #0b0b58;
     --danger: #f87171;
-    --danger-foreground: #0b1220;
+    --danger-foreground: #070924;
     --success: #4ade80;
     --warning: #fbbf24;
     --elevation-card: 0 1px 2px rgb(0 0 0 / 0.35);
@@ -93,9 +105,9 @@
   }
 }
 
-/* the tint scale of the product colour (800 = the logo blue itself), and tints of whatever the accent currently is */
+/* the tint scale of the product colour (800 = the logo blue itself), and tints of whatever the primary currently is */
 :root {
-  --brand-vivid: color-mix(in srgb, var(--product), #0000ff 45%);
+  --brand-vivid: color-mix(in srgb, var(--product), #2f6bff 45%);
   --brand-50: color-mix(in srgb, var(--brand-vivid) 5%, #ffffff);
   --brand-100: color-mix(in srgb, var(--brand-vivid) 10%, #ffffff);
   --brand-200: color-mix(in srgb, var(--brand-vivid) 22%, #ffffff);
@@ -109,6 +121,9 @@
   --brand-950: color-mix(in srgb, var(--product) 45%, #000000);
   --primary-soft: color-mix(in srgb, var(--primary) 9%, var(--surface));
   --primary-line: color-mix(in srgb, var(--primary) 30%, var(--surface));
+  /* a college's own tile keeps the college colour also where a navy area redefines --primary */
+  --college: var(--primary);
+  --college-foreground: var(--primary-foreground);
 }
 
 @theme inline {
@@ -128,6 +143,12 @@
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-ring: var(--primary);
+  --color-navy: var(--navy);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-college: var(--college);
+  --color-college-foreground: var(--college-foreground);
   --radius-sm: 0.375rem;
   --radius-md: 0.625rem;
   --radius-lg: 0.875rem;
@@ -275,6 +296,39 @@
     border-color: var(--primary-line);
     box-shadow: var(--elevation-pop);
   }
+  /*
+   * A navy area (sidebar, top bar, home banner, the hero of the sign-in screens): the SAME token names with the values that read
+   * on navy, in both themes, so every component placed inside needs no variant of its own.
+   */
+  .on-navy {
+    color-scheme: dark;
+    --background: var(--navy-surface);
+    --surface: var(--navy-surface);
+    --foreground: #ffffff;
+    --muted: #23278f;
+    --muted-foreground: #c8cffa;
+    --border: #2f349c;
+    --input-border: #99a3e6;
+    --primary: #c3ceff;
+    --primary-foreground: #0d0d7d;
+    --primary-soft: #1e2290;
+    --primary-line: #5159c4;
+    --danger: #ffb4ac;
+    --danger-foreground: #3d0703;
+    --success: #86efac;
+    --warning: #ffd36b;
+    color: var(--foreground);
+  }
+  .on-navy *:focus-visible {
+    outline-color: var(--accent);
+  }
+  /* the banner at the top of a home screen */
+  .hero-band {
+    border-radius: var(--radius-xl);
+    border-bottom: 4px solid var(--accent);
+    background: linear-gradient(115deg, var(--navy-deep), var(--navy) 55%, var(--product));
+  }
+
   /* the product logo and mark, one picture per theme and pixel density (only the one shown is downloaded) */
   .brand-logo,
   .brand-mark {
@@ -295,12 +349,15 @@
     aspect-ratio: 1;
     background-image: image-set(url("/brand/mark.png") 1x, url("/brand/mark@2x.png") 2x);
   }
+  /* on a navy area (.on-navy) the picture is always the light variant */
+  .on-navy .brand-logo,
   :root[data-theme="dark"] .brand-logo {
     background-image: image-set(
       url("/brand/jcs-ilearn-dark.png") 1x,
       url("/brand/jcs-ilearn-dark@2x.png") 2x
     );
   }
+  .on-navy .brand-mark,
   :root[data-theme="dark"] .brand-mark {
     background-image: image-set(url("/brand/mark-dark.png") 1x, url("/brand/mark-dark@2x.png") 2x);
   }
@@ -319,21 +376,53 @@
     }
   }
 
-  /* the calm background of the public screens */
-  .auth-backdrop {
+  /* the deep navy stage of the public screens; the moving picture on it is a chunk of its own (features/auth/scenery) */
+  .auth-stage {
+    isolation: isolate;
+    min-height: 100vh;
     background:
       radial-gradient(
-        60rem 30rem at 8% -10%,
-        color-mix(in srgb, var(--primary) 11%, transparent),
-        transparent 70%
+        48rem 34rem at 22% 68%,
+        color-mix(in srgb, var(--product) 70%, transparent),
+        transparent 72%
       ),
-      radial-gradient(
-        50rem 30rem at 105% 110%,
-        color-mix(in srgb, var(--primary) 9%, transparent),
-        transparent 70%
-      ),
-      var(--background);
+      linear-gradient(160deg, var(--navy) 0%, var(--navy-deep) 62%, #03031f 100%);
   }
+  /* room for the picture is held from the first paint: it arrives later and moves nothing */
+  .auth-scene {
+    height: 8rem;
+    width: 100%;
+  }
+  @media (min-width: 1024px) {
+    .auth-scene {
+      height: 28rem;
+    }
+  }
+}
+
+/*
+ * The sign-in panel: solid, with larger labels and inputs and a heavier focus ring. Outside the layers on purpose, so that it
+ * wins over the size utilities of the shared field and button (the large code input keeps its own size).
+ */
+.auth-panel {
+  border-top: 4px solid var(--accent);
+  box-shadow: 0 24px 60px -18px rgb(0 0 12 / 0.65);
+}
+.auth-panel label {
+  font-size: 0.9375rem;
+}
+.auth-panel input:not([type="checkbox"], [type="radio"], [name="secondFactor"]) {
+  min-height: 3rem;
+  font-size: 1rem;
+}
+.auth-panel button[type="submit"] {
+  min-height: 3rem;
+  font-size: 1rem;
+}
+.auth-panel input:focus-visible,
+.auth-panel button:focus-visible,
+.auth-panel a:focus-visible {
+  outline-width: 3px;
 }
 
 /* the pulse animates opacity only: the browser does that off the main thread, a moving background would repaint every frame */
@@ -358,7 +447,7 @@
 }
 
 dialog::backdrop {
-  background: rgb(5 9 22 / 0.6);
+  background: rgb(4 4 40 / 0.65);
   backdrop-filter: blur(2px);
 }
 

@@ -140,13 +140,13 @@ test('an administrator creates a course without a department, an offering, an in
   await expectAccessible(page, 'courses');
 
   // ---- the offering
-  await page.getByRole('link', { name: 'Offerings' }).first().click();
-  await expect(page.getByRole('heading', { name: 'Offerings' })).toBeVisible();
-  await page.getByRole('button', { name: 'New offering' }).first().click();
-  const od = page.getByRole('dialog', { name: 'New offering' });
+  await page.getByRole('link', { name: 'Classes' }).first().click();
+  await expect(page.getByRole('heading', { name: 'Classes' })).toBeVisible();
+  await page.getByRole('button', { name: 'New class' }).first().click();
+  const od = page.getByRole('dialog', { name: 'New class' });
   await od.getByLabel('Course').selectOption({ label: `${COURSE} — ${TITLE}` });
   await od.getByLabel('Term').selectOption({ label: 'E2E Semester 1' });
-  await od.getByRole('button', { name: 'Create offering' }).click();
+  await od.getByRole('button', { name: 'Create class' }).click();
   await expect(page.getByText(/Created Introduction to testing for E2E Semester 1/)).toBeVisible();
   await page.getByRole('link', { name: new RegExp(`${COURSE} — ${TITLE}`) }).click();
   await expect(page.getByRole('heading', { name: TITLE })).toBeVisible();
@@ -392,7 +392,7 @@ test('every new screen passes the accessibility check in the light and dark them
     await signInAsAdmin(page, COLLEGE);
     for (const [path, heading] of [
       ['/courses', 'Courses'],
-      ['/offerings', 'Offerings'],
+      ['/offerings', 'Classes'],
       [`/offerings/${offeringId}/people`, 'People and sections'],
     ] as const) {
       await page.goto(`${originOf(COLLEGE)}${path}`);

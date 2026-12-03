@@ -31,7 +31,7 @@ export function PlatformUsagePage() {
     <div className="space-y-6">
       <PageHeader
         title="Usage by college"
-        description="Per month: billable learners, video watched, estimated video GB, storage and offerings. Aggregates only."
+        description="Per month: billable learners, video watched, estimated video GB, storage and classes. Aggregates only."
         actions={
           <ExportButtons
             subject={`usage of ${month.slice(0, 7)}`}
@@ -96,7 +96,7 @@ export function PlatformUsagePage() {
                     'Video hours',
                     'Video GB (est.)',
                     'Storage GB',
-                    'Offerings',
+                    'Classes',
                     'Members',
                   ].map((h) => (
                     <th

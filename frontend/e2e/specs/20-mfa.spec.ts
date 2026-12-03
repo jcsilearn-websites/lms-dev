@@ -7,6 +7,7 @@ import {
   createMember,
   expect,
   expectAccessible,
+  expectLogo,
   mailLink,
   mailsTo,
   PASSWORD,
@@ -104,6 +105,7 @@ async function enrol(
 ): Promise<Person> {
   await password(page, who);
   await expect(page.getByRole('heading', { name: 'Check your email' })).toBeVisible();
+  await expectLogo(page.getByRole('banner'), 'the "check your email" screen');
   if (options.checks) await accessibleEverywhere(page, 'check your email');
   await page.goto(await enrolLink(who.email));
   await expect(page.getByRole('heading', { name: 'Set up two-step sign-in' })).toBeVisible();
@@ -139,6 +141,7 @@ async function enrol(
 async function codeStep(page: Page, p: Person, code: string) {
   await password(page, p);
   await expect(page.getByRole('heading', { name: 'Two-step sign-in' })).toBeVisible();
+  await expectLogo(page.getByRole('banner'), 'the two-step code screen');
   await page.getByLabel('Code from your authenticator app').fill(code);
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
 }

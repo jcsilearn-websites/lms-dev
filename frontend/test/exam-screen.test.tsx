@@ -176,6 +176,22 @@ describe('the exam screen', () => {
     expect(localStorage.getItem(queueKey(ATTEMPT))).toBeNull();
   });
 
+  it('says it is offline as soon as the browser reports it, with nothing waiting to be sent', async () => {
+    const { saves } = mockExam();
+    renderApp(`/offerings/${OFFERING_ID}/attempts/${ATTEMPT}/take`);
+    await screen.findByText('Capital of France?');
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Saved'));
+    const before = saves.length;
+    window.dispatchEvent(new Event('offline'));
+    await waitFor(() =>
+      expect(screen.getByRole('status')).toHaveTextContent('Offline — answers will sync'),
+    );
+    expect(screen.getByText(/You are offline\. Keep answering/)).toBeInTheDocument();
+    expect(saves).toHaveLength(before); // no failed save was needed to find out
+    window.dispatchEvent(new Event('online'));
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Saved'));
+  });
+
   it('restores what this device kept after a reload and sends it BEFORE saying "Saved"', async () => {
     localStorage.setItem(
       queueKey(ATTEMPT),

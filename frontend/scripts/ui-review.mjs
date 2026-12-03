@@ -4,7 +4,9 @@
 //
 //   node scripts/ui-review.mjs <before|after>     -> docs/ui-review/<before|after>/<role>--<screen>--<width>-<theme>.jpg
 //   UI_ONLY=auth,learner ...                      only these roles (auth | admin | instructor | assistant | learner | platform)
+//   UI_SCREENS=<regex>                            only the screenshots whose name (role--screen) matches
 //   E2E_SKIP_BUILD=1                              reuse dist/
+// <before|after> may be a sub-folder, e.g. palette/before.
 
 import { createHmac } from 'node:crypto';
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -18,6 +20,8 @@ const SLUG = 'demo-e2e';
 const STATE_DIR = join(FRONTEND, '.e2e-tmp', 'demo');
 const ONLY = (process.env.UI_ONLY ?? '').split(',').filter(Boolean);
 const wants = (role) => ONLY.length === 0 || ONLY.includes(role);
+const SCREENS = process.env.UI_SCREENS ? new RegExp(process.env.UI_SCREENS) : null;
+const kept = (name) => !SCREENS || SCREENS.test(name);
 
 const VARIANTS = [
   { id: '1280-light', viewport: { width: 1280, height: 800 }, scheme: 'light' },
@@ -72,6 +76,7 @@ async function settle(page) {
 }
 
 async function shot(page, variant, name) {
+  if (!kept(name)) return;
   await settle(page);
   const size = await page.evaluate(() => ({
     width: document.documentElement.scrollWidth,
@@ -92,7 +97,7 @@ async function shot(page, variant, name) {
 /** Opens each [name, path, prepare?] in the page and shoots it. A screen that fails is reported, not fatal. */
 async function tour(page, origin, variant, role, screens) {
   for (const [name, path, prepare] of screens) {
-    if (!path) continue;
+    if (!path || !kept(`${role}--${name}`)) continue;
     try {
       await page.goto(`${origin}${path}`);
       await settle(page);
@@ -253,6 +258,7 @@ await withStack(
     }
 
     const shellScreens = (role) => async (page, variant) => {
+      if (!kept(`${role}--menu`)) return;
       try {
         await page.goto(`${origin}/`);
         await settle(page);

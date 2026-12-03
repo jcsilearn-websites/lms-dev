@@ -154,6 +154,54 @@ describe('design tokens (src/index.css)', () => {
     expect(dark.background).toBe(BACKGROUNDS.dark);
   });
 
+  it('the yellow-orange carries dark navy text, also while hovered, and stands out on navy', () => {
+    for (const under of [light.accent as string, light['accent-hover'] as string]) {
+      expect(contrastRatio(light['accent-foreground'] as string, under)).toBeGreaterThanOrEqual(
+        4.5,
+      );
+    }
+    expect(light['accent-foreground']).toBe(light.navy);
+    // the marker of the current page and the focus ring on navy (non-text contrast, 3:1)
+    for (const t of [light, dark]) {
+      expect(
+        contrastRatio(light.accent as string, t['navy-surface'] as string),
+      ).toBeGreaterThanOrEqual(3);
+    }
+  });
+
+  it('navy areas (sidebar, top bar, home banner, sign-in) read in both themes', () => {
+    const navy = block('.on-navy {');
+    const surfaces = [
+      light['navy-surface'] as string,
+      dark['navy-surface'] as string,
+      light['navy-deep'] as string,
+      navy.muted as string,
+      navy['primary-soft'] as string,
+      PRODUCT_COLOR, // the bright end of the home banner
+    ];
+    for (const under of surfaces) {
+      for (const token of [
+        'foreground',
+        'muted-foreground',
+        'primary',
+        'danger',
+        'success',
+        'warning',
+      ]) {
+        expect(
+          contrastRatio(navy[token] as string, under),
+          `--${token} on ${under}`,
+        ).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+    expect(
+      contrastRatio(navy['primary-foreground'] as string, navy.primary as string),
+    ).toBeGreaterThanOrEqual(4.5);
+    expect(
+      contrastRatio(navy['input-border'] as string, light['navy-surface'] as string),
+    ).toBeGreaterThanOrEqual(3);
+  });
+
   for (const [name, t] of [
     ['light', light],
     ['dark', dark],
