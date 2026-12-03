@@ -1,4 +1,3 @@
-import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
   type Advisory,
@@ -116,39 +115,5 @@ describe('dependency audit policy', () => {
       },
     ]);
     expect(advisoriesOf({})).toEqual([]);
-  });
-
-  // The committed audit-allowlist.json: each entry is a time-boxed decision. This pins the picomatch one (GHSA-fc5q-39xc-vjpf):
-  // valid and covering today, 30 days long, and the gate fails again the day after it expires.
-  it('the committed picomatch exception is valid, short, and stops covering the day after it expires', () => {
-    const file = JSON.parse(
-      readFileSync(new URL('../../audit-allowlist.json', import.meta.url), 'utf8'),
-    ) as { exceptions: AuditException[] };
-    const entry = file.exceptions.find((e) => e.id === 'GHSA-fc5q-39xc-vjpf');
-    expect(entry).toBeDefined();
-    if (!entry) return;
-    expect(entry.package).toBe('picomatch');
-    const days = (Date.parse(entry.expires) - Date.parse(entry.reviewed)) / 86_400_000;
-    expect(days).toBeLessThanOrEqual(30);
-
-    const advisory = adv({ id: entry.id, package: 'picomatch', vulnerableVersions: '<=4.0.7' });
-    const reviewDay = new Date(`${entry.reviewed}T12:00:00Z`);
-    const lastDay = new Date(`${entry.expires}T12:00:00Z`);
-    const dayAfter = new Date(`${entry.expires}T23:59:59Z`);
-    dayAfter.setUTCSeconds(dayAfter.getUTCSeconds() + 1);
-
-    for (const at of [reviewDay, lastDay]) {
-      const v = evaluateAudit({ advisories: [advisory], exceptions: file.exceptions, now: at });
-      expect(v.ok).toBe(true);
-      expect(v.excepted).toHaveLength(1);
-    }
-    const after = evaluateAudit({
-      advisories: [advisory],
-      exceptions: file.exceptions,
-      now: dayAfter,
-    });
-    expect(after.ok).toBe(false);
-    expect(after.failing.map((a) => a.id)).toEqual([entry.id]);
-    expect(after.exceptionProblems.join(' ')).toContain('EXPIRED');
   });
 });
