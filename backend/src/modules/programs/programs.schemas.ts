@@ -1,6 +1,7 @@
 import {
   BatchEnrolInputSchema,
   BatchEnrolResultSchema,
+  BatchEvaluateResultSchema,
   BatchInputSchema,
   BatchLearnerPageSchema,
   BatchLearnerParamsSchema,
@@ -11,8 +12,12 @@ import {
   BatchTrainerInputSchema,
   BatchTrainerResultSchema,
   COMMON_ERRORS,
+  TrainingPageQuerySchema as EvalPageQuerySchema,
+  EvaluationPageSchema,
+  EvaluationSchema,
   ProgramDetailSchema,
   ProgramInputSchema,
+  ProgramLearnerParamsSchema,
   ProgramPageSchema,
   ProgramParamsSchema,
   ProgramPatchSchema,
@@ -156,4 +161,31 @@ export const removeTrainerSchema = {
   summary: 'Remove a trainer from a batch',
   params: BatchLearnerParamsSchema,
   response: { 204: { type: 'null' }, ...COMMON_ERRORS },
+};
+
+export const evaluateSchema = {
+  tags,
+  summary:
+    'Evaluate one learner against the completion rules now (stores a snapshot with a reason per rule)',
+  params: ProgramLearnerParamsSchema,
+  response: { 200: EvaluationSchema, ...COMMON_ERRORS },
+};
+export const latestEvaluationSchema = {
+  tags,
+  summary: 'The latest stored evaluation of a learner',
+  params: ProgramLearnerParamsSchema,
+  response: { 200: EvaluationSchema, ...COMMON_ERRORS },
+};
+export const listEvaluationsSchema = {
+  tags,
+  summary: 'The evaluation history of a learner, newest first (keyset)',
+  params: ProgramLearnerParamsSchema,
+  querystring: EvalPageQuerySchema,
+  response: { 200: EvaluationPageSchema, ...COMMON_ERRORS },
+};
+export const evaluateBatchSchema = {
+  tags,
+  summary: 'Queue the evaluation of every active learner of a batch',
+  params: BatchParamsSchema,
+  response: { 202: BatchEvaluateResultSchema, ...COMMON_ERRORS },
 };

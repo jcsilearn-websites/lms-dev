@@ -98,5 +98,25 @@ export function createProgramsRoutes(deps: {
       { config: manage, schema: s.removeTrainerSchema },
       c.removeTrainer,
     );
+    app.post(
+      '/training-programs/:programId/learners/:membershipId/evaluate',
+      { config: manage, schema: s.evaluateSchema },
+      c.evaluate,
+    );
+    app.get(
+      '/training-programs/:programId/learners/:membershipId/evaluation',
+      { config: read, schema: s.latestEvaluationSchema },
+      c.latestEvaluation,
+    );
+    app.get(
+      '/training-programs/:programId/learners/:membershipId/evaluations',
+      { config: read, schema: s.listEvaluationsSchema },
+      c.listEvaluations,
+    );
+    app.post(
+      '/training-batches/:batchId/evaluate',
+      { config: manage, schema: s.evaluateBatchSchema },
+      c.evaluateBatch,
+    );
   };
 }

@@ -171,6 +171,7 @@ import {
 } from './modules/profiles';
 import {
   createProgramsController,
+  createProgramsHandlers,
   createProgramsRepository,
   createProgramsService,
 } from './modules/programs';
@@ -1098,7 +1099,12 @@ export function createModules(db: Database, config: ModulesConfig) {
   );
   const programsService = traced(
     'programs',
-    createProgramsService({ db, programsRepo: createProgramsRepository(), auditService }),
+    createProgramsService({
+      db,
+      programsRepo: createProgramsRepository(),
+      auditService,
+      jobsService,
+    }),
   );
   const skillsService = traced(
     'skills',
@@ -1159,6 +1165,7 @@ export function createModules(db: Database, config: ModulesConfig) {
       analyticsService,
       refresh: { everyMs: config.analytics.rollupEveryMs },
     }),
+    ...createProgramsHandlers({ programsService }),
     ...createSkillsHandlers({
       skillsService,
       refresh: { everyMs: config.analytics.rollupEveryMs },

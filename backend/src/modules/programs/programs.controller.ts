@@ -8,6 +8,7 @@ import type {
   BatchPatchSchema,
   BatchTrainerInputSchema,
   ProgramInputSchema,
+  ProgramLearnerParamsSchema,
   ProgramParamsSchema,
   ProgramPatchSchema,
   ProgramSkillsInputSchema,
@@ -28,6 +29,7 @@ type P = { Params: Static<typeof ProgramParamsSchema> };
 type S = { Params: Static<typeof StageParamsSchema> };
 type B = { Params: Static<typeof BatchParamsSchema> };
 type L = { Params: Static<typeof BatchLearnerParamsSchema> };
+type PL = { Params: Static<typeof ProgramLearnerParamsSchema> };
 type Page = { Querystring: Static<typeof TrainingPageQuerySchema> };
 
 export function createProgramsController(deps: { programsService: ProgramsService }) {
@@ -166,6 +168,37 @@ export function createProgramsController(deps: { programsService: ProgramsServic
       );
       return reply.code(204).send();
     },
+    evaluate: async (request: FastifyRequest<PL>) =>
+      as<never>(
+        await svc.evaluate(
+          contextFrom(request),
+          request.params.programId,
+          request.params.membershipId,
+        ),
+      ),
+    latestEvaluation: async (request: FastifyRequest<PL>) =>
+      as<never>(
+        await svc.latestEvaluation(
+          contextFrom(request),
+          request.params.programId,
+          request.params.membershipId,
+        ),
+      ),
+    listEvaluations: async (request: FastifyRequest<PL & Page>) =>
+      as<never>(
+        await svc.evaluations(
+          contextFrom(request),
+          request.params.programId,
+          request.params.membershipId,
+          request.query,
+        ),
+      ),
+    evaluateBatch: async (request: FastifyRequest<B>, reply: FastifyReply) =>
+      reply
+        .code(202)
+        .send(
+          as<never>(await svc.requestBatchEvaluation(contextFrom(request), request.params.batchId)),
+        ),
   };
 }
 export type ProgramsController = ReturnType<typeof createProgramsController>;

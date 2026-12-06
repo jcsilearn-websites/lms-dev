@@ -415,3 +415,30 @@ export const WeakSkillsPageSchema = Type.Object({
   ),
   nextCursor: Nullable(Type.String()),
 });
+
+// ------------------------------------------------------------------ completion evaluation (ADR 0028)
+export const EvaluationRuleSchema = Type.Object(
+  {
+    rule: Type.String(),
+    passed: Type.Boolean(),
+    required: Type.Any(),
+    actual: Type.Any(),
+    reason: Type.String(),
+  },
+  { additionalProperties: true },
+);
+export const EvaluationSchema = Type.Object({
+  evaluationId: Id,
+  evaluatedAt: DateTime,
+  eligible: Type.Boolean(),
+  level: Nullable(Type.String()),
+  overall: Nullable(
+    Type.Object({ num: Type.String(), den: Type.String(), percent: Type.Number() }),
+  ),
+  rules: Type.Array(EvaluationRuleSchema),
+  // true when the learner's data had not changed since the previous snapshot (nothing new was written)
+  unchanged: Type.Optional(Type.Boolean()),
+});
+export const EvaluationPageSchema = page(EvaluationSchema);
+export const BatchEvaluateResultSchema = Type.Object({ queued: Type.Boolean() });
+export const ProgramLearnerParamsSchema = Type.Object({ programId: Id, membershipId: Id });

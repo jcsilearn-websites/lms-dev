@@ -50,3 +50,21 @@ export class InvalidProgramError extends BadRequestError {
     super('invalid_program', 'The program is not valid', details);
   }
 }
+export class LearnerNotEnrolledError extends NotFoundError {
+  constructor() {
+    super(
+      'learner_not_enrolled',
+      'This person is not an active learner of a batch of this program',
+    );
+  }
+}
+export class LearnerNotActiveError extends ConflictError {
+  constructor() {
+    super('learner_not_active', 'This member is removed or suspended and cannot be evaluated');
+  }
+}
+export class EvaluationNotFoundError extends NotFoundError {
+  constructor() {
+    super('evaluation_not_found', 'This learner has not been evaluated yet');
+  }
+}

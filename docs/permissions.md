@@ -416,6 +416,7 @@ Every route declares exactly one of `config.permission`, `config.authenticated` 
 | POST | `/api/terms/:id/unarchive` | `academic.manage` |
 | GET | `/api/training-batches/:batchId` | `training.read` |
 | PATCH | `/api/training-batches/:batchId` | `training.manage` |
+| POST | `/api/training-batches/:batchId/evaluate` | `training.manage` |
 | GET | `/api/training-batches/:batchId/learners` | `training.read` |
 | POST | `/api/training-batches/:batchId/learners` | `training.manage` |
 | DELETE | `/api/training-batches/:batchId/learners/:membershipId` | `training.manage` |
@@ -429,6 +430,9 @@ Every route declares exactly one of `config.permission`, `config.authenticated` 
 | PATCH | `/api/training-programs/:programId` | `training.manage` |
 | GET | `/api/training-programs/:programId/batches` | `training.read` |
 | POST | `/api/training-programs/:programId/batches` | `training.manage` |
+| POST | `/api/training-programs/:programId/learners/:membershipId/evaluate` | `training.manage` |
+| GET | `/api/training-programs/:programId/learners/:membershipId/evaluation` | `training.read` |
+| GET | `/api/training-programs/:programId/learners/:membershipId/evaluations` | `training.read` |
 | GET | `/api/training-programs/:programId/learners/:membershipId/skills` | `training.read` |
 | PUT | `/api/training-programs/:programId/skills` | `training.manage` |
 | POST | `/api/training-programs/:programId/stages` | `training.manage` |

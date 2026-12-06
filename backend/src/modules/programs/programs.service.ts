@@ -7,12 +7,16 @@ import { newId } from '../../core/uuid';
 import type { Database } from '../../db/client';
 import { isUniqueViolation, pgConstraint } from '../../db/pg-errors';
 import type { AuditService } from '../audit';
+import type { JobsService } from '../jobs';
 import {
   BatchClosedError,
   BatchLearnerNotFoundError,
   BatchNameTakenError,
   BatchNotFoundError,
+  EvaluationNotFoundError,
   InvalidProgramError,
+  LearnerNotActiveError,
+  LearnerNotEnrolledError,
   ProgramCodeTakenError,
   ProgramHasBatchesError,
   ProgramNotFoundError,
@@ -23,12 +27,42 @@ import type { ProgramsRepository, Row } from './programs.repository';
 
 const uniq = (ids: string[]) => [...new Set(ids)];
 
+function evaluationOf(r: Row) {
+  if (r.result === 'program_not_found') throw new ProgramNotFoundError();
+  if (r.result === 'not_enrolled') throw new LearnerNotEnrolledError();
+  if (r.result === 'not_active') throw new LearnerNotActiveError();
+  const o = r.overall as { num: unknown; den: unknown; percent: unknown } | null;
+  return {
+    evaluationId: String(r.evaluationId),
+    evaluatedAt: new Date(r.evaluatedAt as string).toISOString(),
+    eligible: r.eligible === true,
+    level: (r.level as string | null) ?? null,
+    overall: o ? { num: String(o.num), den: String(o.den), percent: Number(o.percent) } : null,
+    rules: r.rules as never,
+    unchanged: r.unchanged === true,
+  };
+}
+function snapshotOf(x: Row) {
+  return {
+    evaluationId: String(x.id),
+    evaluatedAt: new Date(x.evaluated_at as string | Date).toISOString(),
+    eligible: x.eligible === true,
+    level: (x.level as string | null) ?? null,
+    overall:
+      x.den == null ? null : { num: String(x.num), den: String(x.den), percent: Number(x.percent) },
+    rules: x.rules as never,
+  };
+}
+
 export function createProgramsService(deps: {
   db: Pick<Database, 'withTenant'>;
   programsRepo: ProgramsRepository;
   auditService: Pick<AuditService, 'recordIn'>;
+  jobsService: Pick<JobsService, 'enqueue'>;
+  clock?: () => Date;
 }) {
-  const { db, programsRepo: repo, auditService: audit } = deps;
+  const { db, programsRepo: repo, auditService: audit, jobsService: jobs } = deps;
+  const clock = deps.clock ?? (() => new Date());
 
   const need = (ctx: RequestContext, permission: 'training.read' | 'training.manage'): string => {
     if (!ctx.tenantId || !can(ctx, permission)) throw new ForbiddenError();
@@ -583,6 +617,104 @@ export function createProgramsService(deps: {
         (rows as Row[]).map((r) => ({ ...r, id: r.membershipId as string })),
         page.limit,
       );
+    },
+
+    // ------------------------------------------------------------------ completion evaluation
+    /** Evaluates one learner now and stores the snapshot (nothing new is written when the data has not changed). */
+    async evaluate(ctx: RequestContext, programId: string, membershipId: string, now?: Date) {
+      const t = need(ctx, 'training.manage');
+      return db.withTenant(t, async (tx) => {
+        const r = await repo.evaluate(tx, t, programId, membershipId, now ?? clock());
+        return evaluationOf(r);
+      });
+    },
+
+    async latestEvaluation(ctx: RequestContext, programId: string, membershipId: string) {
+      const t = need(ctx, 'training.read');
+      return db.withTenant(t, async (tx) => {
+        if (!(await repo.getProgram(tx, t, programId))) throw new ProgramNotFoundError();
+        const rows = await repo.evaluations(tx, t, programId, membershipId, 1, null);
+        const x = rows[0];
+        if (!x) throw new EvaluationNotFoundError();
+        return snapshotOf(x);
+      });
+    },
+
+    async evaluations(
+      ctx: RequestContext,
+      programId: string,
+      membershipId: string,
+      q: { limit?: number | undefined; after?: string | undefined },
+    ) {
+      const t = need(ctx, 'training.read');
+      const page = normalizePage({ limit: q.limit, after: q.after });
+      return db.withTenant(t, async (tx) => {
+        if (!(await repo.getProgram(tx, t, programId))) throw new ProgramNotFoundError();
+        const rows = await repo.evaluations(
+          tx,
+          t,
+          programId,
+          membershipId,
+          page.limit,
+          page.after ?? null,
+        );
+        const built = buildPage(
+          rows.map((x) => ({ ...snapshotOf(x), id: String(x.id) })),
+          page.limit,
+        );
+        return {
+          items: built.items.map(({ id: _id, ...rest }) => rest),
+          nextCursor: built.nextCursor,
+        };
+      });
+    },
+
+    /** Queues the evaluation of every active learner of a batch (a job: a batch can have thousands of learners). Audited in the same transaction. */
+    async requestBatchEvaluation(ctx: RequestContext, batchId: string) {
+      const t = need(ctx, 'training.manage');
+      return db.withTenant(t, async (tx) => {
+        const b = await repo.getBatch(tx, t, batchId);
+        if (!b) throw new BatchNotFoundError();
+        await jobs.enqueue(tx, {
+          queue: 'programs.evaluate_batch',
+          tenantId: t,
+          payload: { batchId },
+          singletonKey: `programs.evaluate_batch:${batchId}`,
+        });
+        await record(tx, ctx, t, 'batch.evaluate', 'training_batch', batchId);
+        return { queued: true };
+      });
+    },
+
+    /** The job: walks the batch's learners in chunks, one transaction per chunk. Re-running writes only what changed. */
+    async evaluateBatch(
+      tenantId: string,
+      batchId: string,
+      opts: { signal?: AbortSignal; chunk?: number; now?: Date } = {},
+    ): Promise<{ evaluated: number; changed: number }> {
+      const chunk = opts.chunk ?? 200;
+      const now = opts.now ?? clock();
+      let after: string | null = null;
+      let evaluated = 0;
+      let changed = 0;
+      for (;;) {
+        if (opts.signal?.aborted) break;
+        const done = await db.withTenant(tenantId, async (tx) => {
+          const b = await repo.getBatch(tx, tenantId, batchId);
+          if (!b) return null;
+          const ids = await repo.batchLearnerIds(tx, tenantId, batchId, after, chunk);
+          const pid = String((b as Row).programId);
+          for (const m of ids) {
+            const r = await repo.evaluate(tx, tenantId, pid, m, now);
+            evaluated++;
+            if (r.result === 'ok' && r.unchanged !== true) changed++;
+          }
+          return ids;
+        });
+        if (!done || done.length < chunk) break;
+        after = done[done.length - 1] ?? null;
+      }
+      return { evaluated, changed };
     },
   };
 }

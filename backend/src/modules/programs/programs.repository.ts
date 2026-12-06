@@ -431,6 +431,50 @@ export function createProgramsRepository() {
          ORDER BY bl.membership_id LIMIT ${limit + 1}`);
       return r.rows;
     },
+    // ---- completion evaluation (the definer function decides; the snapshots are append-only)
+    async evaluate(
+      tx: Executor,
+      t: string,
+      programId: string,
+      membershipId: string,
+      now: Date,
+    ): Promise<Row> {
+      const r = await tx.execute(
+        sql`SELECT lms.program_evaluate(${t}::uuid, ${programId}::uuid, ${membershipId}::uuid, ${now.toISOString()}::timestamptz) AS r`,
+      );
+      return (r.rows[0]?.r ?? { result: 'program_not_found' }) as Row;
+    },
+    async evaluations(
+      tx: Executor,
+      t: string,
+      programId: string,
+      membershipId: string,
+      limit: number,
+      after: string | null,
+    ): Promise<Row[]> {
+      const r = await tx.execute(sql`
+        SELECT e.id, e.evaluated_at, e.eligible, e.level, trim_scale(e.overall_num)::text AS num, trim_scale(e.overall_den)::text AS den,
+               lms.round_frac(e.overall_num * 100, e.overall_den, 'half_up', 2)::float8 AS percent, e.rules
+          FROM lms.program_evaluations e
+         WHERE e.tenant_id = ${t}::uuid AND e.program_id = ${programId}::uuid AND e.membership_id = ${membershipId}::uuid
+           AND (${after}::uuid IS NULL OR e.id < ${after}::uuid)
+         ORDER BY e.id DESC LIMIT ${limit + 1}`);
+      return r.rows;
+    },
+    /** the membership ids of a batch's active learners after a cursor (the batch job walks them in chunks) */
+    async batchLearnerIds(
+      tx: Executor,
+      t: string,
+      batchId: string,
+      after: string | null,
+      limit: number,
+    ): Promise<string[]> {
+      const r = await tx.execute(sql`SELECT bl.membership_id FROM lms.batch_learners bl
+        WHERE bl.tenant_id = ${t}::uuid AND bl.batch_id = ${batchId}::uuid AND bl.status = 'active'
+          AND (${after}::uuid IS NULL OR bl.membership_id > ${after}::uuid)
+        ORDER BY bl.membership_id LIMIT ${limit}`);
+      return r.rows.map((x) => String(x.membership_id));
+    },
   };
 }
 export type ProgramsRepository = ReturnType<typeof createProgramsRepository>;
