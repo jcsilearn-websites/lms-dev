@@ -1,0 +1,356 @@
+import { type Static, type TSchema, Type } from '@sinclair/typebox';
+
+const Id = Type.String({ format: 'uuid' });
+const DateTime = Type.String({ format: 'date-time' });
+const Nullable = <T extends TSchema>(t: T) => Type.Union([Type.Null(), t]);
+
+// Training programs, batches, skills and unlock rules (step 15, ADR 0028). "program" / "batch" of the ACADEMIC structure already
+// exist (academics.ts); these are the TRAINING ones.
+
+export const TrainingPageQuerySchema = Type.Object({
+  limit: Type.Optional(Type.Integer({ minimum: 1, maximum: 100 })),
+  after: Type.Optional(Id),
+});
+const page = <T extends TSchema>(item: T) =>
+  Type.Object({ items: Type.Array(item), nextCursor: Nullable(Type.String()) });
+
+// ------------------------------------------------------------------ skills
+export const SkillSchema = Type.Object({
+  id: Id,
+  key: Type.String(),
+  name: Type.String(),
+  description: Type.String(),
+  origin: Type.Union([
+    Type.Literal('tenant'),
+    Type.Literal('platform_default'),
+    Type.Literal('package'),
+  ]),
+  archived: Type.Boolean(),
+});
+export type SkillDto = Static<typeof SkillSchema>;
+export const SkillPageSchema = page(SkillSchema);
+export const SkillParamsSchema = Type.Object({ skillId: Id });
+export const SkillListQuerySchema = Type.Object({
+  limit: Type.Optional(Type.Integer({ minimum: 1, maximum: 100 })),
+  after: Type.Optional(Id),
+  includeArchived: Type.Optional(Type.Boolean()),
+});
+export const SkillInputSchema = Type.Object(
+  {
+    key: Type.String({ pattern: '^[a-z][a-z0-9_]{1,39}$' }),
+    name: Type.String({ minLength: 1, maxLength: 100 }),
+    description: Type.Optional(Type.String({ maxLength: 1000 })),
+  },
+  { additionalProperties: false },
+);
+export const SkillPatchSchema = Type.Object(
+  {
+    name: Type.Optional(Type.String({ minLength: 1, maxLength: 100 })),
+    description: Type.Optional(Type.String({ maxLength: 1000 })),
+    archived: Type.Optional(Type.Boolean()),
+  },
+  { additionalProperties: false, minProperties: 1 },
+);
+export const SkillDefaultsResultSchema = Type.Object({
+  created: Type.Integer(),
+  total: Type.Integer(),
+});
+
+export const SKILL_TARGET_KINDS = ['question', 'assessment_item', 'rubric_criterion'] as const;
+export const SkillTargetKindSchema = Type.Union(SKILL_TARGET_KINDS.map((k) => Type.Literal(k)));
+export const SkillTagTargetSchema = Type.Object(
+  {
+    targetKind: SkillTargetKindSchema,
+    targetId: Id,
+    /** only for `rubric_criterion`: the criterion id inside the rubric (`targetId` is the rubric) */
+    criterionKey: Type.Optional(Type.String({ minLength: 1, maxLength: 40 })),
+  },
+  { additionalProperties: false },
+);
+export const SkillTagsInputSchema = Type.Composite([
+  SkillTagTargetSchema,
+  Type.Object({
+    tags: Type.Array(
+      Type.Object(
+        { skillId: Id, weight: Type.Integer({ minimum: 1, maximum: 100 }) },
+        { additionalProperties: false },
+      ),
+      { maxItems: 10 },
+    ),
+  }),
+]);
+export const SkillTagsQuerySchema = Type.Object({
+  targetKind: SkillTargetKindSchema,
+  targetId: Id,
+  criterionKey: Type.Optional(Type.String({ minLength: 1, maxLength: 40 })),
+});
+export const SkillTagsSchema = Type.Object({
+  targetKind: SkillTargetKindSchema,
+  targetId: Id,
+  criterionKey: Nullable(Type.String()),
+  tags: Type.Array(
+    Type.Object({ skillId: Id, key: Type.String(), name: Type.String(), weight: Type.Integer() }),
+  ),
+});
+
+// ------------------------------------------------------------------ programs
+export const ProgramParamsSchema = Type.Object({ programId: Id });
+export const StageParamsSchema = Type.Object({ programId: Id, stageId: Id });
+
+export const LevelThresholdSchema = Type.Object(
+  {
+    name: Type.String({ minLength: 1, maxLength: 40 }),
+    minPercent: Type.Number({ minimum: 0, maximum: 100, multipleOf: 0.01 }),
+  },
+  { additionalProperties: false },
+);
+export const CompletionRulesSchema = Type.Object(
+  {
+    minLearningPercent: Type.Optional(Type.Number({ minimum: 0, maximum: 100, multipleOf: 0.01 })),
+    mandatoryItemIds: Type.Optional(Type.Array(Id, { maxItems: 50 })),
+    practicalItemIds: Type.Optional(Type.Array(Id, { maxItems: 50 })),
+    finalPassed: Type.Optional(Type.Boolean()),
+    minFinalPercent: Type.Optional(Type.Number({ minimum: 0, maximum: 100, multipleOf: 0.01 })),
+  },
+  { additionalProperties: false },
+);
+export type CompletionRules = Static<typeof CompletionRulesSchema>;
+
+export const ProgramInputSchema = Type.Object(
+  {
+    requestKey: Id,
+    code: Type.String({ pattern: '^[A-Z0-9][A-Z0-9._-]{0,29}$' }),
+    title: Type.String({ minLength: 1, maxLength: 200 }),
+    description: Type.Optional(Type.String({ maxLength: 5000 })),
+    durationWeeks: Type.Optional(Type.Integer({ minimum: 1, maximum: 520 })),
+  },
+  { additionalProperties: false },
+);
+export const ProgramPatchSchema = Type.Object(
+  {
+    title: Type.Optional(Type.String({ minLength: 1, maxLength: 200 })),
+    description: Type.Optional(Type.String({ maxLength: 5000 })),
+    durationWeeks: Type.Optional(Type.Integer({ minimum: 1, maximum: 520 })),
+    status: Type.Optional(
+      Type.Union([Type.Literal('draft'), Type.Literal('active'), Type.Literal('archived')]),
+    ),
+    completionRules: Type.Optional(CompletionRulesSchema),
+    levelThresholds: Type.Optional(Type.Array(LevelThresholdSchema, { minItems: 1, maxItems: 6 })),
+    finalItemId: Type.Optional(Nullable(Id)),
+    requirePlatformApproval: Type.Optional(Type.Boolean()),
+    showScoresInVerification: Type.Optional(Type.Boolean()),
+  },
+  { additionalProperties: false, minProperties: 1 },
+);
+export const ProgramSkillInputSchema = Type.Object(
+  {
+    skillId: Id,
+    levels: Type.Array(LevelThresholdSchema, { minItems: 1, maxItems: 8 }),
+    minPercent: Type.Optional(
+      Nullable(Type.Number({ minimum: 0, maximum: 100, multipleOf: 0.01 })),
+    ),
+  },
+  { additionalProperties: false },
+);
+export const ProgramSkillsInputSchema = Type.Object(
+  { skills: Type.Array(ProgramSkillInputSchema, { maxItems: 30 }) },
+  { additionalProperties: false },
+);
+
+export const StageInputSchema = Type.Object(
+  {
+    title: Type.String({ minLength: 1, maxLength: 200 }),
+    milestoneItemId: Type.Optional(Nullable(Id)),
+    offeringIds: Type.Optional(Type.Array(Id, { maxItems: 20 })),
+  },
+  { additionalProperties: false },
+);
+export const StagePatchSchema = Type.Object(
+  {
+    title: Type.Optional(Type.String({ minLength: 1, maxLength: 200 })),
+    milestoneItemId: Type.Optional(Nullable(Id)),
+  },
+  { additionalProperties: false, minProperties: 1 },
+);
+export const StageOfferingsInputSchema = Type.Object(
+  { offeringIds: Type.Array(Id, { maxItems: 20 }) },
+  { additionalProperties: false },
+);
+export const StageReorderInputSchema = Type.Object(
+  { stageIds: Type.Array(Id, { minItems: 1, maxItems: 20 }) },
+  { additionalProperties: false },
+);
+
+export const ProgramSummarySchema = Type.Object({
+  id: Id,
+  code: Type.String(),
+  title: Type.String(),
+  status: Type.String(),
+  durationWeeks: Type.Integer(),
+  stageCount: Type.Integer(),
+  batchCount: Type.Integer(),
+  origin: Type.String(),
+  createdAt: DateTime,
+});
+export const ProgramPageSchema = page(ProgramSummarySchema);
+export const TrainingProgramListQuerySchema = Type.Object({
+  limit: Type.Optional(Type.Integer({ minimum: 1, maximum: 100 })),
+  after: Type.Optional(Id),
+  status: Type.Optional(
+    Type.Union([Type.Literal('draft'), Type.Literal('active'), Type.Literal('archived')]),
+  ),
+});
+export const ProgramDetailSchema = Type.Object({
+  id: Id,
+  code: Type.String(),
+  title: Type.String(),
+  description: Type.String(),
+  status: Type.String(),
+  durationWeeks: Type.Integer(),
+  completionRules: CompletionRulesSchema,
+  levelThresholds: Type.Array(LevelThresholdSchema),
+  finalItemId: Nullable(Id),
+  requirePlatformApproval: Type.Boolean(),
+  showScoresInVerification: Type.Boolean(),
+  origin: Type.String(),
+  packageCode: Nullable(Type.String()),
+  packageVersion: Nullable(Type.Integer()),
+  stages: Type.Array(
+    Type.Object({
+      id: Id,
+      position: Type.Integer(),
+      title: Type.String(),
+      milestoneItemId: Nullable(Id),
+      offerings: Type.Array(
+        Type.Object({ offeringId: Id, courseCode: Type.String(), title: Type.String() }),
+      ),
+    }),
+  ),
+  skills: Type.Array(
+    Type.Object({
+      skillId: Id,
+      key: Type.String(),
+      name: Type.String(),
+      levels: Type.Array(LevelThresholdSchema),
+      minPercent: Nullable(Type.Number()),
+    }),
+  ),
+  createdAt: DateTime,
+  updatedAt: DateTime,
+});
+export type ProgramDetail = Static<typeof ProgramDetailSchema>;
+
+// ------------------------------------------------------------------ batches
+export const BatchParamsSchema = Type.Object({ batchId: Id });
+export const BatchLearnerParamsSchema = Type.Object({ batchId: Id, membershipId: Id });
+export const BatchInputSchema = Type.Object(
+  {
+    requestKey: Id,
+    name: Type.String({ minLength: 1, maxLength: 120 }),
+    startDate: Type.String({ format: 'date' }),
+  },
+  { additionalProperties: false },
+);
+export const BatchPatchSchema = Type.Object(
+  {
+    name: Type.Optional(Type.String({ minLength: 1, maxLength: 120 })),
+    startDate: Type.Optional(Type.String({ format: 'date' })),
+    status: Type.Optional(
+      Type.Union([Type.Literal('planned'), Type.Literal('running'), Type.Literal('closed')]),
+    ),
+  },
+  { additionalProperties: false, minProperties: 1 },
+);
+export const TrainingBatchSchema = Type.Object({
+  id: Id,
+  programId: Id,
+  name: Type.String(),
+  startDate: Type.String({ format: 'date' }),
+  status: Type.String(),
+  learnerCount: Type.Integer(),
+  trainerCount: Type.Integer(),
+  createdAt: DateTime,
+});
+export type TrainingBatchDto = Static<typeof TrainingBatchSchema>;
+export const BatchPageSchema = page(TrainingBatchSchema);
+export const MAX_BATCH_ENROL = 500;
+export const BatchEnrolInputSchema = Type.Object(
+  { membershipIds: Type.Array(Id, { minItems: 1, maxItems: MAX_BATCH_ENROL }) },
+  { additionalProperties: false },
+);
+export const BatchEnrolResultSchema = Type.Object({
+  enrolled: Type.Integer(),
+  alreadyEnrolled: Type.Integer(),
+  participationsCreated: Type.Integer(),
+  refused: Type.Array(
+    Type.Object({
+      membershipId: Id,
+      reason: Type.Union([Type.Literal('not_a_member'), Type.Literal('not_active')]),
+    }),
+  ),
+});
+export const BatchTrainerInputSchema = Type.Object(
+  {
+    membershipId: Id,
+    participation: Type.Union([Type.Literal('instructor'), Type.Literal('assistant')]),
+  },
+  { additionalProperties: false },
+);
+export const BatchTrainerResultSchema = Type.Object({ participationsCreated: Type.Integer() });
+export const BatchRemoveResultSchema = Type.Object({ participationsClosed: Type.Integer() });
+export const BatchLearnerSchema = Type.Object({
+  membershipId: Id,
+  name: Type.String(),
+  email: Type.String(),
+  status: Type.String(),
+  enrolledAt: DateTime,
+});
+export const BatchLearnerPageSchema = page(BatchLearnerSchema);
+
+// ------------------------------------------------------------------ unlock rules (offering scope)
+export const UnlockOfferingParamsSchema = Type.Object({ id: Id });
+export const UnlockRuleParamsSchema = Type.Object({ id: Id, ruleId: Id });
+export const UnlockOverrideParamsSchema = Type.Object({ id: Id, overrideId: Id });
+export const UnlockRuleInputSchema = Type.Object(
+  {
+    targetKind: Type.Union([Type.Literal('module'), Type.Literal('item')]),
+    targetId: Id,
+    ruleKind: Type.Union([
+      Type.Literal('after_complete'),
+      Type.Literal('min_score'),
+      Type.Literal('date'),
+    ]),
+    refItemId: Type.Optional(Id),
+    minPercent: Type.Optional(Type.Number({ minimum: 0, maximum: 100, multipleOf: 0.01 })),
+    unlockAt: Type.Optional(DateTime),
+  },
+  { additionalProperties: false },
+);
+export const UnlockRuleSchema = Type.Object({
+  id: Id,
+  targetKind: Type.String(),
+  targetId: Id,
+  ruleKind: Type.String(),
+  refItemId: Nullable(Id),
+  minPercent: Nullable(Type.Number()),
+  unlockAt: Nullable(DateTime),
+  createdAt: DateTime,
+});
+export const UnlockRuleListSchema = Type.Object({ items: Type.Array(UnlockRuleSchema) });
+export const UnlockOverrideInputSchema = Type.Object(
+  {
+    participantId: Id,
+    targetKind: Type.Union([Type.Literal('module'), Type.Literal('item')]),
+    targetId: Id,
+    reason: Type.String({ minLength: 3, maxLength: 500 }),
+  },
+  { additionalProperties: false },
+);
+export const UnlockOverrideSchema = Type.Object({
+  id: Id,
+  participantId: Id,
+  targetKind: Type.String(),
+  targetId: Id,
+  grantedAt: DateTime,
+  revokedAt: Nullable(DateTime),
+});

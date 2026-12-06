@@ -50,6 +50,9 @@ export const ACCOUNT_ROLE_PERMISSIONS: Readonly<Record<AccountRole, ReadonlySet<
     'notification.settings.manage',
     'email.suppression.manage',
     'privacy.erasure.approve',
+    'training.read',
+    'training.manage',
+    'skill.manage',
   ]),
   // every active member reads the academic structure and their own profile; `profile_type`
   // (student / faculty / staff) is only a LABEL and grants nothing

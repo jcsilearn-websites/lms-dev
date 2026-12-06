@@ -30,6 +30,18 @@ const U = '00000000-0000-7000-8000-000000000000';
 /** Bodies for the routes that need one (valid, so validation never hides the authorization answer). */
 const BODIES: Record<string, unknown> = {
   'PATCH /offerings/:id': { label: 'x' },
+  'POST /offerings/:id/unlock-rules': {
+    targetKind: 'item',
+    targetId: U,
+    ruleKind: 'date',
+    unlockAt: '2030-01-01T00:00:00.000Z',
+  },
+  'POST /offerings/:id/unlock-overrides': {
+    participantId: U,
+    targetKind: 'item',
+    targetId: U,
+    reason: 'a reason',
+  },
   'POST /offerings/:id/sections': { sectionId: U },
   'POST /offerings/:id/participants': { userId: U, participation: 'learner' },
   'PATCH /offerings/:id/participants/:participantId': { participation: 'learner' },

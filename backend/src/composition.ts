@@ -170,6 +170,11 @@ import {
   createProfilesService,
 } from './modules/profiles';
 import {
+  createProgramsController,
+  createProgramsRepository,
+  createProgramsService,
+} from './modules/programs';
+import {
   createProgressController,
   createProgressHandlers,
   createProgressRepository,
@@ -200,6 +205,11 @@ import {
   type SessionsConfig,
 } from './modules/sessions';
 import {
+  createSkillsController,
+  createSkillsRepository,
+  createSkillsService,
+} from './modules/skills';
+import {
   createTenantsController,
   createTenantsHandlers,
   createTenantsPlatformRepository,
@@ -208,6 +218,11 @@ import {
   createTenantsService,
   type TenantCacheOptions,
 } from './modules/tenants';
+import {
+  createUnlockController,
+  createUnlockRepository,
+  createUnlockService,
+} from './modules/unlock';
 import {
   createUsageController,
   createUsageHandlers,
@@ -1080,6 +1095,18 @@ export function createModules(db: Database, config: ModulesConfig) {
     'rubrics',
     createRubricsService({ db, rubricsRepo: createRubricsRepository() }),
   );
+  const programsService = traced(
+    'programs',
+    createProgramsService({ db, programsRepo: createProgramsRepository(), auditService }),
+  );
+  const skillsService = traced(
+    'skills',
+    createSkillsService({ db, skillsRepo: createSkillsRepository(), auditService }),
+  );
+  const unlockService = traced(
+    'unlock',
+    createUnlockService({ db, unlockRepo: createUnlockRepository(), auditService }),
+  );
   const gradebookService = traced(
     'gradebook',
     createGradebookService({
@@ -1204,6 +1231,18 @@ export function createModules(db: Database, config: ModulesConfig) {
     gradebook: {
       service: gradebookService,
       controller: createGradebookController({ gradebookService }),
+    },
+    unlock: {
+      service: unlockService,
+      controller: createUnlockController({ unlockService }),
+    },
+    skills: {
+      service: skillsService,
+      controller: createSkillsController({ skillsService }),
+    },
+    programs: {
+      service: programsService,
+      controller: createProgramsController({ programsService }),
     },
     rubrics: {
       service: rubricsService,

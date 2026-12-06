@@ -1,0 +1,436 @@
+import { type SQL, sql } from 'drizzle-orm';
+import type { Executor } from '../../db/client';
+
+// SQL only. Every function takes the transaction the service opened (row-level security limits it to the college).
+export type Row = Record<string, unknown>;
+const j = (v: unknown): SQL => sql`${JSON.stringify(v)}::jsonb`;
+const arr = (ids: string[]): SQL => sql`${`{${ids.join(',')}}`}::uuid[]`;
+
+const detailJson = sql`jsonb_build_object(
+  'id', p.id, 'code', p.code, 'title', p.title, 'description', p.description, 'status', p.status,
+  'durationWeeks', p.duration_weeks, 'completionRules', p.completion_rules, 'levelThresholds', p.level_thresholds,
+  'finalItemId', p.final_item_id, 'requirePlatformApproval', p.require_platform_approval,
+  'showScoresInVerification', p.show_scores_in_verification, 'origin', p.origin,
+  'packageCode', p.package_code, 'packageVersion', p.package_version,
+  'stages', coalesce((SELECT jsonb_agg(jsonb_build_object(
+      'id', s.id, 'position', s.position, 'title', s.title, 'milestoneItemId', s.milestone_item_id,
+      'offerings', coalesce((SELECT jsonb_agg(jsonb_build_object('offeringId', so.offering_id, 'courseCode', c.code,
+                                    'title', coalesce(o.title_override, c.title)) ORDER BY c.code, so.offering_id)
+                               FROM lms.stage_offerings so
+                               JOIN lms.course_offerings o ON o.tenant_id = so.tenant_id AND o.id = so.offering_id
+                               JOIN lms.courses c ON c.tenant_id = o.tenant_id AND c.id = o.course_id
+                              WHERE so.tenant_id = s.tenant_id AND so.stage_id = s.id), '[]'::jsonb)
+    ) ORDER BY s.position) FROM lms.training_stages s WHERE s.tenant_id = p.tenant_id AND s.program_id = p.id), '[]'::jsonb),
+  'skills', coalesce((SELECT jsonb_agg(jsonb_build_object('skillId', ps.skill_id, 'key', k.key, 'name', k.name,
+                                  'levels', ps.levels, 'minPercent', ps.min_percent) ORDER BY k.key)
+                        FROM lms.program_skills ps
+                        JOIN lms.skills k ON k.tenant_id = ps.tenant_id AND k.id = ps.skill_id
+                       WHERE ps.tenant_id = p.tenant_id AND ps.program_id = p.id), '[]'::jsonb),
+  'createdAt', p.created_at, 'updatedAt', p.updated_at)`;
+
+const batchJson = (b: SQL): SQL => sql`jsonb_build_object(
+  'id', ${b}.id, 'programId', ${b}.program_id, 'name', ${b}.name, 'startDate', ${b}.start_date, 'status', ${b}.status,
+  'learnerCount', (SELECT count(*) FROM lms.batch_learners bl
+                    WHERE bl.tenant_id = ${b}.tenant_id AND bl.batch_id = ${b}.id AND bl.status = 'active')::integer,
+  'trainerCount', (SELECT count(*) FROM lms.batch_trainers bt
+                    WHERE bt.tenant_id = ${b}.tenant_id AND bt.batch_id = ${b}.id AND bt.status = 'active')::integer,
+  'createdAt', ${b}.created_at)`;
+
+export function createProgramsRepository() {
+  return {
+    // ------------------------------------------------------------ programs
+    /** Inserts; a repeated request key inserts nothing (the caller then reads the stored row). */
+    async insertProgram(
+      tx: Executor,
+      t: string,
+      n: {
+        id: string;
+        code: string;
+        title: string;
+        description: string;
+        durationWeeks: number;
+        requestKey: string;
+        userId: string;
+      },
+    ): Promise<boolean> {
+      const r = await tx.execute(sql`
+        INSERT INTO lms.training_programs (id, tenant_id, code, title, description, duration_weeks, request_key, created_by)
+        VALUES (${n.id}::uuid, ${t}::uuid, ${n.code}, ${n.title}, ${n.description}, ${n.durationWeeks}, ${n.requestKey}::uuid, ${n.userId}::uuid)
+        ON CONFLICT (tenant_id, request_key) DO NOTHING RETURNING id`);
+      return r.rows.length > 0;
+    },
+    async programByRequestKey(
+      tx: Executor,
+      t: string,
+      key: string,
+    ): Promise<{ id: string; createdBy: string } | null> {
+      const r = await tx.execute(sql`SELECT id, created_by AS "createdBy" FROM lms.training_programs
+        WHERE tenant_id = ${t}::uuid AND request_key = ${key}::uuid`);
+      return (r.rows[0] as { id: string; createdBy: string } | undefined) ?? null;
+    },
+    async lockProgram(
+      tx: Executor,
+      t: string,
+      id: string,
+    ): Promise<{ id: string; status: string } | null> {
+      const r = await tx.execute(sql`SELECT id, status FROM lms.training_programs
+        WHERE tenant_id = ${t}::uuid AND id = ${id}::uuid FOR NO KEY UPDATE`);
+      return (r.rows[0] as { id: string; status: string } | undefined) ?? null;
+    },
+    async getProgram(tx: Executor, t: string, id: string): Promise<Row | null> {
+      const r = await tx.execute(sql`SELECT ${detailJson} AS j FROM lms.training_programs p
+        WHERE p.tenant_id = ${t}::uuid AND p.id = ${id}::uuid`);
+      return (r.rows[0]?.j as Row | undefined) ?? null;
+    },
+    async listPrograms(
+      tx: Executor,
+      t: string,
+      f: { status: string | null; limit: number; after: string | null },
+    ): Promise<Row[]> {
+      const r = await tx.execute(sql`
+        SELECT jsonb_build_object('id', p.id, 'code', p.code, 'title', p.title, 'status', p.status,
+                 'durationWeeks', p.duration_weeks, 'origin', p.origin, 'createdAt', p.created_at,
+                 'stageCount', (SELECT count(*) FROM lms.training_stages s WHERE s.tenant_id = p.tenant_id AND s.program_id = p.id)::integer,
+                 'batchCount', (SELECT count(*) FROM lms.training_batches b WHERE b.tenant_id = p.tenant_id AND b.program_id = p.id)::integer) AS j,
+               p.id
+          FROM lms.training_programs p
+         WHERE p.tenant_id = ${t}::uuid AND (${f.status}::text IS NULL OR p.status = ${f.status})
+           AND (${f.after}::uuid IS NULL OR p.id < ${f.after}::uuid)
+         ORDER BY p.id DESC LIMIT ${f.limit + 1}`);
+      return r.rows.map((x) => ({ ...(x.j as Row), id: x.id }));
+    },
+    async updateProgram(
+      tx: Executor,
+      t: string,
+      id: string,
+      patch: Record<string, unknown>,
+    ): Promise<void> {
+      const set: SQL[] = [sql`updated_at = now()`];
+      const col: Record<string, string> = {
+        title: 'title',
+        description: 'description',
+        durationWeeks: 'duration_weeks',
+        status: 'status',
+        finalItemId: 'final_item_id',
+        requirePlatformApproval: 'require_platform_approval',
+        showScoresInVerification: 'show_scores_in_verification',
+      };
+      for (const [k, c] of Object.entries(col)) {
+        if (patch[k] !== undefined) set.push(sql`${sql.raw(c)} = ${patch[k]}`);
+      }
+      if (patch.completionRules !== undefined)
+        set.push(sql`completion_rules = ${j(patch.completionRules)}`);
+      if (patch.levelThresholds !== undefined)
+        set.push(sql`level_thresholds = ${j(patch.levelThresholds)}`);
+      await tx.execute(sql`UPDATE lms.training_programs SET ${sql.join(set, sql`, `)}
+        WHERE tenant_id = ${t}::uuid AND id = ${id}::uuid`);
+    },
+    /** How many of these items are of this kind AND in an offering of the program. */
+    async countItemsInProgram(
+      tx: Executor,
+      t: string,
+      programId: string,
+      ids: string[],
+      kind: string,
+    ): Promise<number> {
+      if (ids.length === 0) return 0;
+      const r = await tx.execute(sql`SELECT count(*)::integer AS n FROM lms.content_items i
+        WHERE i.tenant_id = ${t}::uuid AND i.id = ANY (${arr(ids)}) AND i.kind = ${kind} AND i.deleted_at IS NULL
+          AND EXISTS (SELECT 1 FROM lms.stage_offerings so WHERE so.tenant_id = i.tenant_id
+                        AND so.program_id = ${programId}::uuid AND so.offering_id = i.offering_id)`);
+      return Number(r.rows[0]?.n ?? 0);
+    },
+    async countItemsInStage(tx: Executor, t: string, stageId: string, id: string): Promise<number> {
+      const r = await tx.execute(sql`SELECT count(*)::integer AS n FROM lms.content_items i
+        WHERE i.tenant_id = ${t}::uuid AND i.id = ${id}::uuid AND i.kind = 'assessment' AND i.deleted_at IS NULL
+          AND EXISTS (SELECT 1 FROM lms.stage_offerings so WHERE so.tenant_id = i.tenant_id
+                        AND so.stage_id = ${stageId}::uuid AND so.offering_id = i.offering_id)`);
+      return Number(r.rows[0]?.n ?? 0);
+    },
+    async countSkills(tx: Executor, t: string, ids: string[]): Promise<number> {
+      if (ids.length === 0) return 0;
+      const r = await tx.execute(sql`SELECT count(*)::integer AS n FROM lms.skills
+        WHERE tenant_id = ${t}::uuid AND id = ANY (${arr(ids)}) AND archived_at IS NULL`);
+      return Number(r.rows[0]?.n ?? 0);
+    },
+    async countOfferings(tx: Executor, t: string, ids: string[]): Promise<number> {
+      if (ids.length === 0) return 0;
+      const r = await tx.execute(sql`SELECT count(*)::integer AS n FROM lms.course_offerings
+        WHERE tenant_id = ${t}::uuid AND id = ANY (${arr(ids)}) AND status <> 'archived'`);
+      return Number(r.rows[0]?.n ?? 0);
+    },
+    async replaceProgramSkills(
+      tx: Executor,
+      t: string,
+      programId: string,
+      skills: { skillId: string; levels: unknown; minPercent: number | null }[],
+    ): Promise<void> {
+      await tx.execute(
+        sql`DELETE FROM lms.program_skills WHERE tenant_id = ${t}::uuid AND program_id = ${programId}::uuid`,
+      );
+      if (skills.length === 0) return;
+      await tx.execute(sql`INSERT INTO lms.program_skills (tenant_id, program_id, skill_id, levels, min_percent)
+        SELECT ${t}::uuid, ${programId}::uuid, x.skill_id, x.levels, x.min_percent
+          FROM jsonb_to_recordset(${j(skills)}) AS x(skill_id uuid, levels jsonb, min_percent numeric)`);
+    },
+
+    // ------------------------------------------------------------ stages
+    async insertStage(
+      tx: Executor,
+      t: string,
+      n: { id: string; programId: string; title: string; milestoneItemId: string | null },
+    ): Promise<void> {
+      await tx.execute(sql`INSERT INTO lms.training_stages (id, tenant_id, program_id, position, title, milestone_item_id)
+        SELECT ${n.id}::uuid, ${t}::uuid, ${n.programId}::uuid,
+               coalesce((SELECT max(position) FROM lms.training_stages
+                          WHERE tenant_id = ${t}::uuid AND program_id = ${n.programId}::uuid), 0) + 1,
+               ${n.title}, ${n.milestoneItemId}::uuid`);
+    },
+    async stageExists(
+      tx: Executor,
+      t: string,
+      programId: string,
+      stageId: string,
+    ): Promise<boolean> {
+      const r = await tx.execute(sql`SELECT 1 FROM lms.training_stages
+        WHERE tenant_id = ${t}::uuid AND program_id = ${programId}::uuid AND id = ${stageId}::uuid`);
+      return r.rows.length > 0;
+    },
+    async updateStage(
+      tx: Executor,
+      t: string,
+      stageId: string,
+      patch: { title?: string; milestoneItemId?: string | null },
+    ): Promise<void> {
+      const set: SQL[] = [];
+      if (patch.title !== undefined) set.push(sql`title = ${patch.title}`);
+      if (patch.milestoneItemId !== undefined)
+        set.push(sql`milestone_item_id = ${patch.milestoneItemId}::uuid`);
+      if (set.length === 0) return;
+      await tx.execute(sql`UPDATE lms.training_stages SET ${sql.join(set, sql`, `)}
+        WHERE tenant_id = ${t}::uuid AND id = ${stageId}::uuid`);
+    },
+    async stageIds(tx: Executor, t: string, programId: string): Promise<string[]> {
+      const r = await tx.execute(sql`SELECT id FROM lms.training_stages
+        WHERE tenant_id = ${t}::uuid AND program_id = ${programId}::uuid ORDER BY position`);
+      return r.rows.map((x) => x.id as string);
+    },
+    async reorderStages(tx: Executor, t: string, programId: string, ids: string[]): Promise<void> {
+      await tx.execute(sql`UPDATE lms.training_stages s SET position = x.pos
+        FROM unnest(${arr(ids)}) WITH ORDINALITY AS x(id, pos)
+        WHERE s.tenant_id = ${t}::uuid AND s.program_id = ${programId}::uuid AND s.id = x.id`);
+    },
+    async deleteStage(tx: Executor, t: string, programId: string, stageId: string): Promise<void> {
+      await tx.execute(
+        sql`DELETE FROM lms.stage_offerings WHERE tenant_id = ${t}::uuid AND stage_id = ${stageId}::uuid`,
+      );
+      await tx.execute(sql`DELETE FROM lms.training_stages
+        WHERE tenant_id = ${t}::uuid AND program_id = ${programId}::uuid AND id = ${stageId}::uuid`);
+      // keep positions 1..n without gaps
+      await tx.execute(sql`UPDATE lms.training_stages s SET position = x.pos
+        FROM (SELECT id, row_number() OVER (ORDER BY position)::smallint AS pos FROM lms.training_stages
+               WHERE tenant_id = ${t}::uuid AND program_id = ${programId}::uuid) x
+        WHERE s.tenant_id = ${t}::uuid AND s.id = x.id`);
+    },
+    /** Replaces the offerings of a stage; returns the number of offerings that belong to ANOTHER stage of the program. */
+    async replaceStageOfferings(
+      tx: Executor,
+      t: string,
+      programId: string,
+      stageId: string,
+      ids: string[],
+    ): Promise<number> {
+      const taken = await tx.execute(sql`SELECT count(*)::integer AS n FROM lms.stage_offerings
+        WHERE tenant_id = ${t}::uuid AND program_id = ${programId}::uuid AND stage_id <> ${stageId}::uuid
+          AND offering_id = ANY (${arr(ids)})`);
+      if (Number(taken.rows[0]?.n ?? 0) > 0) return Number(taken.rows[0]?.n);
+      await tx.execute(sql`DELETE FROM lms.stage_offerings
+        WHERE tenant_id = ${t}::uuid AND stage_id = ${stageId}::uuid AND NOT (offering_id = ANY (${arr(ids)}))`);
+      await tx.execute(sql`INSERT INTO lms.stage_offerings (tenant_id, program_id, stage_id, offering_id)
+        SELECT ${t}::uuid, ${programId}::uuid, ${stageId}::uuid, x FROM unnest(${arr(ids)}) AS x
+        ON CONFLICT DO NOTHING`);
+      return 0;
+    },
+    async applyProgram(
+      tx: Executor,
+      t: string,
+      programId: string,
+      memberships: string[] | null,
+    ): Promise<number> {
+      const r = await tx.execute(sql`SELECT lms.program_apply(${t}::uuid, ${programId}::uuid,
+        ${memberships === null ? sql`NULL::uuid[]` : arr(memberships)}) AS n`);
+      return Number(r.rows[0]?.n ?? 0);
+    },
+    async batchCount(tx: Executor, t: string, programId: string): Promise<number> {
+      const r = await tx.execute(sql`SELECT count(*)::integer AS n FROM lms.training_batches
+        WHERE tenant_id = ${t}::uuid AND program_id = ${programId}::uuid`);
+      return Number(r.rows[0]?.n ?? 0);
+    },
+
+    // ------------------------------------------------------------ batches
+    async insertBatch(
+      tx: Executor,
+      t: string,
+      n: {
+        id: string;
+        programId: string;
+        name: string;
+        startDate: string;
+        requestKey: string;
+        userId: string;
+      },
+    ): Promise<boolean> {
+      const r =
+        await tx.execute(sql`INSERT INTO lms.training_batches (id, tenant_id, program_id, name, start_date, request_key, created_by)
+        VALUES (${n.id}::uuid, ${t}::uuid, ${n.programId}::uuid, ${n.name}, ${n.startDate}::date, ${n.requestKey}::uuid, ${n.userId}::uuid)
+        ON CONFLICT (tenant_id, request_key) DO NOTHING RETURNING id`);
+      return r.rows.length > 0;
+    },
+    async batchByRequestKey(
+      tx: Executor,
+      t: string,
+      key: string,
+    ): Promise<{ id: string; createdBy: string; programId: string } | null> {
+      const r = await tx.execute(sql`SELECT id, created_by AS "createdBy", program_id AS "programId"
+        FROM lms.training_batches WHERE tenant_id = ${t}::uuid AND request_key = ${key}::uuid`);
+      return (
+        (r.rows[0] as { id: string; createdBy: string; programId: string } | undefined) ?? null
+      );
+    },
+    async getBatch(tx: Executor, t: string, id: string): Promise<Row | null> {
+      const r = await tx.execute(sql`SELECT ${batchJson(sql`b`)} AS j FROM lms.training_batches b
+        WHERE b.tenant_id = ${t}::uuid AND b.id = ${id}::uuid`);
+      return (r.rows[0]?.j as Row | undefined) ?? null;
+    },
+    /** Locks the batch row (enrolment of one batch is serialised) and says which program it runs. */
+    async lockBatch(
+      tx: Executor,
+      t: string,
+      id: string,
+    ): Promise<{ id: string; programId: string; status: string } | null> {
+      const r =
+        await tx.execute(sql`SELECT id, program_id AS "programId", status FROM lms.training_batches
+        WHERE tenant_id = ${t}::uuid AND id = ${id}::uuid FOR NO KEY UPDATE`);
+      return (r.rows[0] as { id: string; programId: string; status: string } | undefined) ?? null;
+    },
+    async listBatches(
+      tx: Executor,
+      t: string,
+      programId: string,
+      limit: number,
+      after: string | null,
+    ): Promise<Row[]> {
+      const r =
+        await tx.execute(sql`SELECT ${batchJson(sql`b`)} AS j, b.id FROM lms.training_batches b
+        WHERE b.tenant_id = ${t}::uuid AND b.program_id = ${programId}::uuid AND (${after}::uuid IS NULL OR b.id < ${after}::uuid)
+        ORDER BY b.id DESC LIMIT ${limit + 1}`);
+      return r.rows.map((x) => ({ ...(x.j as Row), id: x.id }));
+    },
+    async updateBatch(
+      tx: Executor,
+      t: string,
+      id: string,
+      patch: { name?: string; startDate?: string; status?: string },
+    ): Promise<void> {
+      const set: SQL[] = [sql`updated_at = now()`];
+      if (patch.name !== undefined) set.push(sql`name = ${patch.name}`);
+      if (patch.startDate !== undefined) set.push(sql`start_date = ${patch.startDate}::date`);
+      if (patch.status !== undefined) set.push(sql`status = ${patch.status}`);
+      await tx.execute(sql`UPDATE lms.training_batches SET ${sql.join(set, sql`, `)}
+        WHERE tenant_id = ${t}::uuid AND id = ${id}::uuid`);
+    },
+    /** Which of the requested memberships exist, and with which status. */
+    async memberStatuses(tx: Executor, t: string, ids: string[]): Promise<Map<string, string>> {
+      const r = await tx.execute(sql`SELECT id, status::text AS status FROM lms.tenant_memberships
+        WHERE tenant_id = ${t}::uuid AND id = ANY (${arr(ids)})`);
+      return new Map(r.rows.map((x) => [x.id as string, x.status as string]));
+    },
+    /** Adds (or brings back) learners; returns how many rows are new and how many came back. */
+    async addBatchLearners(
+      tx: Executor,
+      t: string,
+      batchId: string,
+      programId: string,
+      ids: string[],
+    ): Promise<{ added: number; restored: number }> {
+      if (ids.length === 0) return { added: 0, restored: 0 };
+      const r = await tx.execute(sql`
+        WITH prev AS (SELECT membership_id, status FROM lms.batch_learners
+                       WHERE tenant_id = ${t}::uuid AND batch_id = ${batchId}::uuid AND membership_id = ANY (${arr(ids)})),
+        up AS (INSERT INTO lms.batch_learners (tenant_id, batch_id, program_id, membership_id)
+               SELECT ${t}::uuid, ${batchId}::uuid, ${programId}::uuid, x FROM unnest(${arr(ids)}) AS x
+               ON CONFLICT (tenant_id, batch_id, membership_id)
+               DO UPDATE SET status = 'active', removed_at = NULL, enrolled_at = now()
+                 WHERE lms.batch_learners.status = 'removed'
+               RETURNING membership_id)
+        SELECT (SELECT count(*) FROM up WHERE membership_id NOT IN (SELECT membership_id FROM prev))::integer AS added,
+               (SELECT count(*) FROM up WHERE membership_id IN (SELECT membership_id FROM prev))::integer AS restored`);
+      return { added: Number(r.rows[0]?.added ?? 0), restored: Number(r.rows[0]?.restored ?? 0) };
+    },
+    async removeBatchLearner(
+      tx: Executor,
+      t: string,
+      batchId: string,
+      membershipId: string,
+    ): Promise<Row | null> {
+      const r = await tx.execute(
+        sql`SELECT lms.batch_learner_remove(${t}::uuid, ${batchId}::uuid, ${membershipId}::uuid) AS j`,
+      );
+      return (r.rows[0]?.j as Row | null) ?? null;
+    },
+    async upsertBatchTrainer(
+      tx: Executor,
+      t: string,
+      batchId: string,
+      programId: string,
+      membershipId: string,
+      participation: string,
+    ): Promise<void> {
+      await tx.execute(sql`INSERT INTO lms.batch_trainers (tenant_id, batch_id, program_id, membership_id, participation)
+        VALUES (${t}::uuid, ${batchId}::uuid, ${programId}::uuid, ${membershipId}::uuid, ${participation}::lms.participation_type)
+        ON CONFLICT (tenant_id, batch_id, membership_id)
+        DO UPDATE SET status = 'active', participation = EXCLUDED.participation`);
+    },
+    async removeBatchTrainer(
+      tx: Executor,
+      t: string,
+      batchId: string,
+      membershipId: string,
+    ): Promise<boolean> {
+      const r = await tx.execute(sql`UPDATE lms.batch_trainers SET status = 'removed'
+        WHERE tenant_id = ${t}::uuid AND batch_id = ${batchId}::uuid AND membership_id = ${membershipId}::uuid AND status = 'active'
+        RETURNING 1`);
+      if (r.rows.length === 0) return false;
+      // the trainer no longer teaches in the program's offerings unless another active trainer row of theirs needs them
+      await tx.execute(sql`UPDATE lms.course_participants cp SET status = 'removed', removed_reason = 'manual', updated_at = now()
+        WHERE cp.tenant_id = ${t}::uuid AND cp.membership_id = ${membershipId}::uuid AND cp.status = 'active'
+          AND cp.participation IN ('instructor', 'assistant') AND cp.source = 'manual'
+          AND EXISTS (SELECT 1 FROM lms.training_batches b JOIN lms.stage_offerings so
+                        ON so.tenant_id = b.tenant_id AND so.program_id = b.program_id
+                       WHERE b.tenant_id = cp.tenant_id AND b.id = ${batchId}::uuid AND so.offering_id = cp.offering_id)
+          AND NOT EXISTS (SELECT 1 FROM lms.batch_trainers bt JOIN lms.stage_offerings so2
+                            ON so2.tenant_id = bt.tenant_id AND so2.program_id = bt.program_id
+                           WHERE bt.tenant_id = cp.tenant_id AND bt.membership_id = cp.membership_id AND bt.status = 'active'
+                             AND so2.offering_id = cp.offering_id)`);
+      return true;
+    },
+    /** The class list of a batch; names go through the identity view (an erased member shows only the pseudonym). */
+    async listBatchLearners(
+      tx: Executor,
+      t: string,
+      batchId: string,
+      limit: number,
+      after: string | null,
+    ): Promise<Row[]> {
+      const r = await tx.execute(sql`
+        SELECT bl.membership_id AS "membershipId", u.display_name AS name, u.email, bl.status, bl.enrolled_at AS "enrolledAt"
+          FROM lms.batch_learners bl
+          JOIN lms.member_identity u ON u.tenant_id = bl.tenant_id AND u.membership_id = bl.membership_id
+         WHERE bl.tenant_id = ${t}::uuid AND bl.batch_id = ${batchId}::uuid AND bl.status = 'active'
+           AND (${after}::uuid IS NULL OR bl.membership_id > ${after}::uuid)
+         ORDER BY bl.membership_id LIMIT ${limit + 1}`);
+      return r.rows;
+    },
+  };
+}
+export type ProgramsRepository = ReturnType<typeof createProgramsRepository>;

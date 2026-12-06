@@ -115,6 +115,16 @@ import {
   erasureRequests,
 } from '../src/modules/privacy/privacy.model';
 import { memberProfiles, profileType } from '../src/modules/profiles/profiles.model';
+import {
+  batchLearners,
+  batchTrainers,
+  programEvaluations,
+  programSkills,
+  stageOfferings,
+  trainingBatches,
+  trainingPrograms,
+  trainingStages,
+} from '../src/modules/programs/programs.model';
 import { itemProgress } from '../src/modules/progress/progress.model';
 import {
   questionFiles,
@@ -127,7 +137,15 @@ import {
 import { rateLimitCounters } from '../src/modules/ratelimit/ratelimit.model';
 import { rubrics, rubricVersions } from '../src/modules/rubrics/rubrics.model';
 import { sessions } from '../src/modules/sessions/sessions.model';
+import {
+  learnerSkillScores,
+  skillDirty,
+  skillRollupState,
+  skills,
+  skillTags,
+} from '../src/modules/skills/skills.model';
 import { tenantSettings, tenantStatus, tenants } from '../src/modules/tenants/tenants.model';
+import { unlockOverrides, unlockRules } from '../src/modules/unlock/unlock.model';
 import { users } from '../src/modules/users/users.model';
 import { videoAssets, videoCaptions } from '../src/modules/video/video.model';
 
@@ -211,6 +229,21 @@ const schema = {
   assignmentFeedbackFiles,
   rubrics,
   rubricVersions,
+  skills,
+  skillTags,
+  trainingPrograms,
+  programSkills,
+  trainingStages,
+  stageOfferings,
+  trainingBatches,
+  batchLearners,
+  batchTrainers,
+  unlockRules,
+  unlockOverrides,
+  skillDirty,
+  learnerSkillScores,
+  skillRollupState,
+  programEvaluations,
   gradeScales,
   gradeScaleBands,
   gradebooks,

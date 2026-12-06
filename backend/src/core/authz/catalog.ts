@@ -16,6 +16,7 @@ export const PERMISSION_GROUPS = {
   import: ['import.run'],
   notification: ['notification.settings.manage', 'email.suppression.manage'],
   privacy: ['privacy.erasure.approve'],
+  training: ['training.read', 'training.manage', 'skill.manage'],
   course: [
     'course.read',
     'course.create',
@@ -144,6 +145,11 @@ export const PERMISSION_DESCRIPTIONS: Readonly<Record<Permission, string>> = {
     'Reset the second factor of a person who lost it: file, approve (a third person), reject or cancel (admin host)',
   'platform.account_erasure.manage':
     'File, approve (a different platform administrator than the one who filed it), reject or cancel the erasure of a global account that has no active membership (admin host)',
+  'training.read': 'See training programs, stages, batches and their learners',
+  'training.manage':
+    'Create and change training programs (stages, completion rules, levels) and batches; enrol learners and trainers in a batch',
+  'skill.manage':
+    'Create skills, copy the platform default skills, tag questions, assessments and rubric criteria with skills',
   'privacy.erasure.approve':
     "Approve, reject or cancel a member's request to be erased from the college (never your own)",
 };

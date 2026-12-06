@@ -36,6 +36,10 @@ Account roles are `platform_admin` (admin host only), `institution_admin` and `m
 | `email.suppression.manage` |  | yes |  |  |  |  | See and clear bouncing email addresses of the college's members |
 | **privacy** | | | | | | | |
 | `privacy.erasure.approve` |  | yes |  |  |  |  | Approve, reject or cancel a member's request to be erased from the college (never your own) |
+| **training** | | | | | | | |
+| `training.read` |  | yes |  |  |  |  | See training programs, stages, batches and their learners |
+| `training.manage` |  | yes |  |  |  |  | Create and change training programs (stages, completion rules, levels) and batches; enrol learners and trainers in a batch |
+| `skill.manage` |  | yes |  |  |  |  | Create skills, copy the platform default skills, tag questions, assessments and rubric criteria with skills |
 | **course** | | | | | | | |
 | `course.read` |  | yes |  |  |  |  | View the course catalog of the college |
 | `course.create` |  | yes |  |  |  |  | Create courses |
@@ -77,7 +81,7 @@ Account roles are `platform_admin` (admin host only), `institution_admin` and `m
 | `platform.account_erasure.manage` | yes |  |  |  |  |  | File, approve (a different platform administrator than the one who filed it), reject or cancel the erasure of a global account that has no active membership (admin host) |
 | `platform.mfa_reset.manage` | yes |  |  |  |  |  | Reset the second factor of a person who lost it: file, approve (a third person), reject or cancel (admin host) |
 
-55 permissions. Notes:
+58 permissions. Notes:
 
 - An institution admin has read-only `content.view` on every course of the college but edits, publishes, creates assessments and grades only as a participant of that course.
 - "in the offering": the permission comes from the caller's participation in that offering (instructor, assistant or learner), or, for read access, from an account-level permission. The route only requires a session; the service answers 404 to a member who does not participate (offerings cannot be enumerated) and 403 to a participant without the permission.
@@ -329,6 +333,12 @@ Every route declares exactly one of `config.permission`, `config.authenticated` 
 | GET | `/api/offerings/:id/sections` | `participant.read` in the offering |
 | POST | `/api/offerings/:id/sections` | `offering.manage` in the offering |
 | DELETE | `/api/offerings/:id/sections/:sectionId` | `offering.manage` in the offering |
+| GET | `/api/offerings/:id/unlock-overrides` | `offering.manage` in the offering |
+| POST | `/api/offerings/:id/unlock-overrides` | `offering.manage` in the offering |
+| DELETE | `/api/offerings/:id/unlock-overrides/:overrideId` | `offering.manage` in the offering |
+| GET | `/api/offerings/:id/unlock-rules` | `participant.read` in the offering |
+| POST | `/api/offerings/:id/unlock-rules` | `course.edit` in the offering |
+| DELETE | `/api/offerings/:id/unlock-rules/:ruleId` | `course.edit` in the offering |
 | POST | `/api/offerings/:id/unpublish` | `course.publish` in the offering |
 | POST | `/api/offerings/:id/videos` | `course.edit` in the offering |
 | GET | `/api/offerings/:id/videos/:itemId/engagement` | `progress.view_class` in the offering |
@@ -387,6 +397,12 @@ Every route declares exactly one of `config.permission`, `config.authenticated` 
 | POST | `/api/sections/:id/archive` | `academic.manage` |
 | POST | `/api/sections/:id/unarchive` | `academic.manage` |
 | POST | `/api/sections/move` | `profile.manage` |
+| GET | `/api/skill-tags` | `training.read` |
+| PUT | `/api/skill-tags` | `skill.manage` |
+| GET | `/api/skills` | `training.read` |
+| POST | `/api/skills` | `skill.manage` |
+| PATCH | `/api/skills/:skillId` | `skill.manage` |
+| POST | `/api/skills/defaults` | `skill.manage` |
 | GET | `/api/storage/download/:token` | public |
 | PUT | `/api/storage/upload/:token` | public |
 | PATCH | `/api/tenant/branding` | `tenant.manage` |
@@ -398,6 +414,25 @@ Every route declares exactly one of `config.permission`, `config.authenticated` 
 | PATCH | `/api/terms/:id` | `academic.manage` |
 | POST | `/api/terms/:id/archive` | `academic.manage` |
 | POST | `/api/terms/:id/unarchive` | `academic.manage` |
+| GET | `/api/training-batches/:batchId` | `training.read` |
+| PATCH | `/api/training-batches/:batchId` | `training.manage` |
+| GET | `/api/training-batches/:batchId/learners` | `training.read` |
+| POST | `/api/training-batches/:batchId/learners` | `training.manage` |
+| DELETE | `/api/training-batches/:batchId/learners/:membershipId` | `training.manage` |
+| POST | `/api/training-batches/:batchId/trainers` | `training.manage` |
+| DELETE | `/api/training-batches/:batchId/trainers/:membershipId` | `training.manage` |
+| GET | `/api/training-programs` | `training.read` |
+| POST | `/api/training-programs` | `training.manage` |
+| GET | `/api/training-programs/:programId` | `training.read` |
+| PATCH | `/api/training-programs/:programId` | `training.manage` |
+| GET | `/api/training-programs/:programId/batches` | `training.read` |
+| POST | `/api/training-programs/:programId/batches` | `training.manage` |
+| PUT | `/api/training-programs/:programId/skills` | `training.manage` |
+| POST | `/api/training-programs/:programId/stages` | `training.manage` |
+| DELETE | `/api/training-programs/:programId/stages/:stageId` | `training.manage` |
+| PATCH | `/api/training-programs/:programId/stages/:stageId` | `training.manage` |
+| PUT | `/api/training-programs/:programId/stages/:stageId/offerings` | `training.manage` |
+| POST | `/api/training-programs/:programId/stages/reorder` | `training.manage` |
 | GET | `/api/video/play/:token/:assetId/*` | any signed-in user |
 | GET | `/health/live` | public |
 | GET | `/health/ready` | public |

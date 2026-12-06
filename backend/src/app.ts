@@ -40,11 +40,14 @@ import { createNotificationsRoutes } from './modules/notifications';
 import { createClientErrorRoutes, createCspReportRoutes, createMetricsRoutes } from './modules/ops';
 import { createPrivacyRoutes } from './modules/privacy';
 import { createProfilesRoutes } from './modules/profiles';
+import { createProgramsRoutes } from './modules/programs';
 import { createProgressRoutes } from './modules/progress';
 import { createQuestionsRoutes } from './modules/questions';
 import { createRubricsRoutes } from './modules/rubrics';
 import { createSessionsRoutes } from './modules/sessions';
+import { createSkillsRoutes } from './modules/skills';
 import { createTenantsRoutes } from './modules/tenants';
+import { createUnlockRoutes } from './modules/unlock';
 import { createUsageRoutes } from './modules/usage';
 import { createUsersRoutes } from './modules/users';
 import { createPlaybackRoutes, createVideoRoutes, createVideoUploadRoutes } from './modules/video';
@@ -213,6 +216,9 @@ export function buildApp({ env, db, logger, emailProvider, now, passwordHasher }
         createQuestionsRoutes({ questionsController: modules.questions.controller }),
       );
       void api.register(createRubricsRoutes({ rubricsController: modules.rubrics.controller }));
+      void api.register(createProgramsRoutes({ programsController: modules.programs.controller }));
+      void api.register(createSkillsRoutes({ skillsController: modules.skills.controller }));
+      void api.register(createUnlockRoutes({ unlockController: modules.unlock.controller }));
       void api.register(
         createGradebookRoutes({ gradebookController: modules.gradebook.controller }),
       );

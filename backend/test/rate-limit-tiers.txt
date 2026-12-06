@@ -13,12 +13,17 @@ DELETE /api/offerings/:id/items/:itemId/progress/complete  ->  default
 DELETE /api/offerings/:id/modules/:moduleId  ->  default
 DELETE /api/offerings/:id/participants/:participantId  ->  default
 DELETE /api/offerings/:id/sections/:sectionId  ->  default
+DELETE /api/offerings/:id/unlock-overrides/:overrideId  ->  default
+DELETE /api/offerings/:id/unlock-rules/:ruleId  ->  default
 DELETE /api/offerings/:id/videos/:videoId  ->  default
 DELETE /api/offerings/:id/videos/:videoId/captions/:language  ->  default
 DELETE /api/platform/email/suppressions/:id  ->  default
 DELETE /api/programs/:id  ->  default
 DELETE /api/sections/:id  ->  default
 DELETE /api/terms/:id  ->  default
+DELETE /api/training-batches/:batchId/learners/:membershipId  ->  default
+DELETE /api/training-batches/:batchId/trainers/:membershipId  ->  default
+DELETE /api/training-programs/:programId/stages/:stageId  ->  default
 GET /api/academic-years  ->  default
 GET /api/academic-years/:id  ->  default
 GET /api/analytics/settings  ->  default
@@ -120,6 +125,8 @@ GET /api/offerings/:id/progress/class  ->  default
 GET /api/offerings/:id/progress/class.csv  ->  default
 GET /api/offerings/:id/progress/learners/:participantId  ->  default
 GET /api/offerings/:id/sections  ->  default
+GET /api/offerings/:id/unlock-overrides  ->  default
+GET /api/offerings/:id/unlock-rules  ->  default
 GET /api/offerings/:id/videos/:itemId/engagement  ->  default
 GET /api/offerings/:id/videos/:videoId  ->  default
 GET /api/offerings/:id/videos/:videoId/upload  ->  default
@@ -141,10 +148,17 @@ GET /api/reports/:table/export  ->  default
 GET /api/reports/active-users  ->  default
 GET /api/sections  ->  default
 GET /api/sections/:id  ->  default
+GET /api/skill-tags  ->  default
+GET /api/skills  ->  default
 GET /api/storage/download/:token  ->  custom 120 per 1 minute
 GET /api/tenant/info  ->  default
 GET /api/terms  ->  default
 GET /api/terms/:id  ->  default
+GET /api/training-batches/:batchId  ->  default
+GET /api/training-batches/:batchId/learners  ->  default
+GET /api/training-programs  ->  default
+GET /api/training-programs/:programId  ->  default
+GET /api/training-programs/:programId/batches  ->  default
 GET /api/video/play/:token/:assetId/*  ->  custom 3000 per 1 minute
 GET /docs  ->  default
 GET /docs/json  ->  default
@@ -175,8 +189,12 @@ PATCH /api/offerings/:id/videos/:videoId/upload  ->  custom 1200 per 1 minute
 PATCH /api/platform/tenants/:id  ->  default
 PATCH /api/programs/:id  ->  default
 PATCH /api/sections/:id  ->  default
+PATCH /api/skills/:skillId  ->  default
 PATCH /api/tenant/branding  ->  default
 PATCH /api/terms/:id  ->  default
+PATCH /api/training-batches/:batchId  ->  default
+PATCH /api/training-programs/:programId  ->  default
+PATCH /api/training-programs/:programId/stages/:stageId  ->  default
 POST /api/academic-years  ->  default
 POST /api/academic-years/:id/archive  ->  default
 POST /api/academic-years/:id/set-current  ->  default
@@ -265,6 +283,8 @@ POST /api/offerings/:id/modules/:moduleId/move  ->  default
 POST /api/offerings/:id/participants  ->  default
 POST /api/offerings/:id/publish  ->  default
 POST /api/offerings/:id/sections  ->  default
+POST /api/offerings/:id/unlock-overrides  ->  default
+POST /api/offerings/:id/unlock-rules  ->  default
 POST /api/offerings/:id/unpublish  ->  default
 POST /api/offerings/:id/videos  ->  default
 POST /api/offerings/:id/videos/:videoId/captions  ->  default
@@ -292,9 +312,17 @@ POST /api/sections  ->  default
 POST /api/sections/:id/archive  ->  default
 POST /api/sections/:id/unarchive  ->  default
 POST /api/sections/move  ->  default
+POST /api/skills  ->  default
+POST /api/skills/defaults  ->  default
 POST /api/terms  ->  default
 POST /api/terms/:id/archive  ->  default
 POST /api/terms/:id/unarchive  ->  default
+POST /api/training-batches/:batchId/learners  ->  default
+POST /api/training-batches/:batchId/trainers  ->  default
+POST /api/training-programs  ->  default
+POST /api/training-programs/:programId/batches  ->  default
+POST /api/training-programs/:programId/stages  ->  default
+POST /api/training-programs/:programId/stages/reorder  ->  default
 PUT /api/courses/:courseId/questions/:questionId  ->  default
 PUT /api/courses/:courseId/rubrics/:rubricId  ->  default
 PUT /api/grade-scales/:scaleId  ->  default
@@ -316,4 +344,7 @@ PUT /api/offerings/:id/items/:itemId/assignment/grading/learners/:learnerKey/gra
 PUT /api/offerings/:id/items/:itemId/assignment/grading/learners/:learnerKey/penalty-waiver  ->  default
 PUT /api/offerings/:id/items/:itemId/assignment/rubric  ->  default
 PUT /api/platform/tenants/:id/email-sender  ->  default
+PUT /api/skill-tags  ->  default
 PUT /api/storage/upload/:token  ->  custom 60 per 1 minute
+PUT /api/training-programs/:programId/skills  ->  default
+PUT /api/training-programs/:programId/stages/:stageId/offerings  ->  default

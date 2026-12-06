@@ -48,13 +48,32 @@ function posCte(
        AND EXISTS (SELECT 1 FROM ${t} s WHERE s.tenant_id = a.tenant_id AND s.id = a.id AND ${scope}))`;
 }
 
-/** The effective opening time and lock of an item (alias i, its module m) for the caller. */
-const lockOf = (staff: SQL): SQL => sql`
+/**
+ * The effective opening time and lock of an item (alias i, its module mo) for the caller. A learner is locked by the date AND by
+ * the unlock rules of step 15 (`lms.unlock_blocked`: prerequisite, score, date; an administrator's override opens it for one
+ * learner). The same verdict stands in `lms.learner_item_access`, so a direct request is refused like a hidden one.
+ */
+const lockOf = (staff: SQL, a?: AccessSpec): SQL => sql`
   SELECT greatest(i.available_from, mo.available_from) AS eff,
-         (NOT ${staff} AND greatest(i.available_from, mo.available_from) > now()) AS locked`;
+         (NOT ${staff} AND (greatest(i.available_from, mo.available_from) > now()
+            ${
+              a
+                ? sql`OR lms.unlock_blocked(i.tenant_id,
+                      (SELECT p.id FROM lms.course_participants p
+                         JOIN lms.tenant_memberships mm ON mm.tenant_id = p.tenant_id AND mm.id = p.membership_id
+                        WHERE p.tenant_id = i.tenant_id AND p.offering_id = i.offering_id AND mm.user_id = ${a.userId}::uuid
+                          AND p.participation = 'learner' AND p.status = 'active' LIMIT 1),
+                      i.id, i.module_id, now()) IS NOT NULL`
+                : sql``
+            })) AS locked`;
 
 /** One item as JSON for the caller (alias i: item, m: module, f: file). */
-const itemJson = (staff: SQL, withBody: boolean, from: SQL = sql`lms.content_items`): SQL => sql`
+const itemJson = (
+  staff: SQL,
+  withBody: boolean,
+  from: SQL = sql`lms.content_items`,
+  a?: AccessSpec,
+): SQL => sql`
   SELECT jsonb_build_object(
     'id', i.id, 'moduleId', i.module_id, 'kind', i.kind, 'title', i.title, 'published', i.published,
     'required', i.required, 'completion', i.completion,
@@ -73,7 +92,7 @@ const itemJson = (staff: SQL, withBody: boolean, from: SQL = sql`lms.content_ite
     JOIN lms.content_modules mo ON mo.tenant_id = i.tenant_id AND mo.id = i.module_id
     LEFT JOIN lms.files f ON f.tenant_id = i.tenant_id AND f.id = i.file_id AND f.status = 'ready'
     LEFT JOIN lms.video_assets vd ON vd.tenant_id = i.tenant_id AND vd.id = i.video_asset_id
-    CROSS JOIN LATERAL (${lockOf(staff)}) l`;
+    CROSS JOIN LATERAL (${lockOf(staff, a)}) l`;
 
 /** The recorded answer of one copy request (lms.offering_copy_requests). */
 export interface CopyRecord {
@@ -123,7 +142,7 @@ export function createContentRepository() {
                                  WHERE ip.tenant_id = m.tenant_id AND ci.module_id = m.id)),
                 'items', coalesce((
                   SELECT jsonb_agg(x.j ORDER BY x.pos) FROM (
-                    ${itemJson(staff, false)}
+                    ${itemJson(staff, false, sql`lms.content_items`, a)}
                     WHERE i.tenant_id = ${a.tenantId}::uuid AND i.module_id = m.id AND i.deleted_at IS NULL
                       AND (${staff} OR i.published)) x), '[]'::jsonb)) AS j
                 FROM lms.content_modules m
@@ -145,7 +164,7 @@ export function createContentRepository() {
         WITH ${accessCte(a)}
         SELECT (SELECT to_jsonb(acc) FROM acc) AS acc,
                (SELECT x.j FROM (
-                  ${itemJson(staff, true)}
+                  ${itemJson(staff, true, sql`lms.content_items`, a)}
                   WHERE i.tenant_id = ${a.tenantId}::uuid AND i.offering_id = ${a.offeringId}::uuid
                     AND i.id = ${itemId}::uuid AND i.deleted_at IS NULL AND mo.deleted_at IS NULL
                     AND EXISTS (SELECT 1 FROM acc WHERE acc.visible AND acc.allowed)
@@ -169,7 +188,7 @@ export function createContentRepository() {
                     FROM lms.content_items i
                     JOIN lms.content_modules mo ON mo.tenant_id = i.tenant_id AND mo.id = i.module_id
                     JOIN lms.files f ON f.tenant_id = i.tenant_id AND f.id = i.file_id AND f.status = 'ready'
-                    CROSS JOIN LATERAL (${lockOf(staff)}) l
+                    CROSS JOIN LATERAL (${lockOf(staff, a)}) l
                    WHERE i.tenant_id = ${a.tenantId}::uuid AND i.offering_id = ${a.offeringId}::uuid
                      AND i.id = ${itemId}::uuid AND i.deleted_at IS NULL AND mo.deleted_at IS NULL
                     AND EXISTS (SELECT 1 FROM acc WHERE acc.visible AND acc.allowed)
@@ -203,7 +222,7 @@ export function createContentRepository() {
                     FROM lms.content_items i
                     JOIN lms.content_modules mo ON mo.tenant_id = i.tenant_id AND mo.id = i.module_id
                     JOIN lms.video_assets va ON va.tenant_id = i.tenant_id AND va.id = i.video_asset_id
-                    CROSS JOIN LATERAL (${lockOf(staff)}) l
+                    CROSS JOIN LATERAL (${lockOf(staff, a)}) l
                    WHERE i.tenant_id = ${a.tenantId}::uuid AND i.offering_id = ${a.offeringId}::uuid
                      AND i.id = ${itemId}::uuid AND i.deleted_at IS NULL AND mo.deleted_at IS NULL
                     AND EXISTS (SELECT 1 FROM acc WHERE acc.visible AND acc.allowed)

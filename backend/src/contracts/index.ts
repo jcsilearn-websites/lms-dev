@@ -22,4 +22,5 @@ export * from './progress';
 export * from './questions';
 export * from './roles';
 export * from './tenant';
+export * from './training';
 export * from './video';

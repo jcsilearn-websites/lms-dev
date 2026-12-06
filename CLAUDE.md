@@ -1334,11 +1334,9 @@ Only what is NOT already in the sections above, the ADRs (`docs/adr/`), `docs/be
   205, E2E 41, lint, typecheck, `bundle:check`, Lighthouse, gitleaks. **Latest full verification (end of step 11c): backend 1,500 + 65 serial
   (1 skipped), frontend 303, E2E 60, lint, typecheck, `bundle:check`, Lighthouse (all budgets), gitleaks, `docs:permissions --check`. Step 12 and 13 verification:
   see the step reports. Do not start the next step unasked.**
-- **Working agreement**: the owner commits and pushes. Never stage, commit, push or rewrite history. At the end of a step give a
-  commit plan with EXACT `git add` commands per commit (full paths or directories, every changed file covered exactly once, checked
-  with a script against `git status`) and the commit messages; a file that mixes two commits (e.g. CLAUDE.md) is split with a patch
-  for `git apply --cached`, not by guessing. Delete your helper scripts and benchmark dumps before the plan (`git status` must show
-  only intended files). Commit messages end with the attribution line the harness gives.
+- **Working agreement** (changed by the owner, 2026-12-07): Claude Code commits and pushes to main itself, after local verification, and watches CI with `gh` until
+  every job is green (fixing failures at the root cause: never weaken or skip a test, never widen an allowlist, never lower a budget). It never leaves the owner a commit plan. One or two
+  commits per part, each ending with the attribution line the harness gives; never rewrite pushed history; delete helper scripts and benchmark dumps first (`git status` must show only intended files).
 - **Verification habit**: affected tests while working, ONE full run at the end of a step (backend `pnpm test`, frontend vitest, `pnpm
   e2e`, `pnpm build` + `pnpm bundle:check`, `pnpm lighthouse`, `pnpm screenshots`, `pnpm secrets:scan`, `pnpm docs:permissions
   --check`). These are CPU heavy: never run two at once. Every new endpoint gets a query-budget test and a matrix row.
