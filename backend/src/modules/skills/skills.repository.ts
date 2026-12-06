@@ -115,6 +115,101 @@ export function createSkillsRepository() {
         ORDER BY k.key`);
       return r.rows;
     },
+    // ---- the rollup (system job: no tenant context; the definer functions do the work)
+    async rollupTenants(tx: Executor): Promise<string[]> {
+      const r = await tx.execute(sql`SELECT tenant_id FROM lms.skill_rollup_tenants()`);
+      return r.rows.map((x) => String(x.tenant_id));
+    },
+    async rollupRun(tx: Executor, t: string, now: Date, max: number): Promise<number> {
+      const r = await tx.execute(
+        sql`SELECT lms.skill_rollup_run(${t}::uuid, ${now.toISOString()}::timestamptz, ${max}::integer) AS n`,
+      );
+      return Number(r.rows[0]?.n ?? 0);
+    },
+    // ---- reports: the stored scores only
+    async programExists(tx: Executor, t: string, id: string): Promise<boolean> {
+      const r = await tx.execute(
+        sql`SELECT 1 FROM lms.training_programs WHERE tenant_id = ${t}::uuid AND id = ${id}::uuid`,
+      );
+      return r.rows.length > 0;
+    },
+    async batchExists(tx: Executor, t: string, id: string): Promise<boolean> {
+      const r = await tx.execute(
+        sql`SELECT 1 FROM lms.training_batches WHERE tenant_id = ${t}::uuid AND id = ${id}::uuid`,
+      );
+      return r.rows.length > 0;
+    },
+    async asOf(tx: Executor, t: string): Promise<string | null> {
+      const r = await tx.execute(
+        sql`SELECT last_run_at FROM lms.skill_rollup_state WHERE tenant_id = ${t}::uuid`,
+      );
+      const v = r.rows[0]?.last_run_at;
+      return v ? new Date(v as string | Date).toISOString() : null;
+    },
+    async learnerSkills(tx: Executor, t: string, programId: string, membershipId: string) {
+      const r = await tx.execute(sql`
+        SELECT ps.skill_id, k.key, k.name, trim_scale(coalesce(s.num, 0))::text AS num, trim_scale(coalesce(s.den, 0))::text AS den,
+               coalesce(s.evidence, 0) AS evidence,
+               lms.round_frac(s.num * 100, s.den, 'half_up', 1)::float8 AS percent,
+               (SELECT l->>'name' FROM jsonb_array_elements(ps.levels) l
+                 WHERE s.den > 0 AND s.num * 100 >= (l->>'minPercent')::numeric * s.den
+                 ORDER BY (l->>'minPercent')::numeric DESC LIMIT 1) AS level,
+               ps.min_percent::float8 AS min_percent,
+               coalesce(s.den > 0 AND ps.min_percent IS NOT NULL AND s.num * 100 < ps.min_percent * s.den, false) AS below
+          FROM lms.program_skills ps
+          JOIN lms.skills k ON k.tenant_id = ps.tenant_id AND k.id = ps.skill_id
+          LEFT JOIN lms.learner_skill_scores s ON s.tenant_id = ps.tenant_id AND s.program_id = ps.program_id
+                AND s.skill_id = ps.skill_id AND s.membership_id = ${membershipId}::uuid
+         WHERE ps.tenant_id = ${t}::uuid AND ps.program_id = ${programId}::uuid
+         ORDER BY k.key`);
+      return r.rows;
+    },
+    async batchSkills(tx: Executor, t: string, batchId: string) {
+      const r = await tx.execute(sql`
+        WITH b AS (SELECT program_id FROM lms.training_batches WHERE tenant_id = ${t}::uuid AND id = ${batchId}::uuid),
+        l AS (SELECT bl.membership_id FROM lms.batch_learners bl
+               WHERE bl.tenant_id = ${t}::uuid AND bl.batch_id = ${batchId}::uuid AND bl.status = 'active')
+        SELECT ps.skill_id, k.key, k.name, ps.min_percent::float8 AS min_percent,
+               (SELECT count(*) FROM l)::integer AS learners,
+               count(s.den) FILTER (WHERE s.den > 0)::integer AS with_evidence,
+               lms.round_frac(sum(s.num) FILTER (WHERE s.den > 0) * 100, sum(s.den) FILTER (WHERE s.den > 0), 'half_up', 1)::float8 AS percent,
+               count(*) FILTER (WHERE s.den > 0 AND ps.min_percent IS NOT NULL AND s.num * 100 < ps.min_percent * s.den)::integer AS below
+          FROM b JOIN lms.program_skills ps ON ps.tenant_id = ${t}::uuid AND ps.program_id = b.program_id
+          JOIN lms.skills k ON k.tenant_id = ps.tenant_id AND k.id = ps.skill_id
+          LEFT JOIN l ON true
+          LEFT JOIN lms.learner_skill_scores s ON s.tenant_id = ps.tenant_id AND s.program_id = ps.program_id
+                AND s.skill_id = ps.skill_id AND s.membership_id = l.membership_id
+         GROUP BY ps.skill_id, k.key, k.name, ps.min_percent
+         ORDER BY k.key`);
+      return r.rows;
+    },
+    /** learners of a batch with at least one skill below its minimum, keyset on the membership id */
+    async weakSkills(
+      tx: Executor,
+      t: string,
+      batchId: string,
+      limit: number,
+      after: string | null,
+    ) {
+      const r = await tx.execute(sql`
+        WITH b AS (SELECT program_id FROM lms.training_batches WHERE tenant_id = ${t}::uuid AND id = ${batchId}::uuid),
+        pg AS (SELECT bl.membership_id FROM lms.batch_learners bl
+                WHERE bl.tenant_id = ${t}::uuid AND bl.batch_id = ${batchId}::uuid AND bl.status = 'active'
+                  AND (${after}::uuid IS NULL OR bl.membership_id > ${after}::uuid))
+        SELECT pg.membership_id, u.display_name, w.weak
+          FROM pg JOIN lms.member_identity u ON u.tenant_id = ${t}::uuid AND u.membership_id = pg.membership_id
+          CROSS JOIN LATERAL (
+            SELECT coalesce(jsonb_agg(jsonb_build_object('skillId', ps.skill_id, 'key', k.key, 'name', k.name,
+                     'percent', lms.round_frac(s.num * 100, s.den, 'half_up', 1), 'minPercent', ps.min_percent) ORDER BY k.key), '[]'::jsonb) AS weak
+              FROM b JOIN lms.program_skills ps ON ps.tenant_id = ${t}::uuid AND ps.program_id = b.program_id AND ps.min_percent IS NOT NULL
+              JOIN lms.skills k ON k.tenant_id = ps.tenant_id AND k.id = ps.skill_id
+              JOIN lms.learner_skill_scores s ON s.tenant_id = ps.tenant_id AND s.program_id = ps.program_id
+                   AND s.skill_id = ps.skill_id AND s.membership_id = pg.membership_id
+             WHERE s.den > 0 AND s.num * 100 < ps.min_percent * s.den OFFSET 0) w
+         WHERE jsonb_array_length(w.weak) > 0
+         ORDER BY pg.membership_id LIMIT ${limit + 1}`);
+      return r.rows;
+    },
   };
 }
 export type SkillsRepository = ReturnType<typeof createSkillsRepository>;

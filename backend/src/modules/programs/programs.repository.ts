@@ -116,7 +116,7 @@ export function createProgramsRepository() {
         showScoresInVerification: 'show_scores_in_verification',
       };
       for (const [k, c] of Object.entries(col)) {
-        if (patch[k] !== undefined) set.push(sql`${sql.raw(c)} = ${patch[k]}`);
+        if (patch[k] !== undefined) set.push(sql`${sql.identifier(c)} = ${patch[k]}`);
       }
       if (patch.completionRules !== undefined)
         set.push(sql`completion_rules = ${j(patch.completionRules)}`);
@@ -170,8 +170,8 @@ export function createProgramsRepository() {
       );
       if (skills.length === 0) return;
       await tx.execute(sql`INSERT INTO lms.program_skills (tenant_id, program_id, skill_id, levels, min_percent)
-        SELECT ${t}::uuid, ${programId}::uuid, x.skill_id, x.levels, x.min_percent
-          FROM jsonb_to_recordset(${j(skills)}) AS x(skill_id uuid, levels jsonb, min_percent numeric)`);
+        SELECT ${t}::uuid, ${programId}::uuid, x."skillId", x.levels, x."minPercent"
+          FROM jsonb_to_recordset(${j(skills)}) AS x("skillId" uuid, levels jsonb, "minPercent" numeric)`);
     },
 
     // ------------------------------------------------------------ stages

@@ -354,3 +354,64 @@ export const UnlockOverrideSchema = Type.Object({
   grantedAt: DateTime,
   revokedAt: Nullable(DateTime),
 });
+
+// ------------------------------------------------------------------ skill reports (read the stored scores, never recompute)
+const SkillScoreSchema = Type.Object({
+  skillId: Id,
+  key: Type.String(),
+  name: Type.String(),
+  // exact: num / den; the percent is rounded ONCE (half up, one decimal); null while there is no evidence
+  num: Type.String(),
+  den: Type.String(),
+  evidence: Type.Integer(),
+  percent: Nullable(Type.Number()),
+  level: Nullable(Type.String()),
+  minPercent: Nullable(Type.Number()),
+  belowMinimum: Type.Boolean(),
+});
+export const LearnerSkillsParamsSchema = Type.Object({ programId: Id, membershipId: Id });
+export const LearnerSkillsSchema = Type.Object({
+  programId: Id,
+  membershipId: Id,
+  asOf: Nullable(DateTime),
+  skills: Type.Array(SkillScoreSchema),
+});
+export const BatchSkillsSchema = Type.Object({
+  batchId: Id,
+  asOf: Nullable(DateTime),
+  learners: Type.Integer(),
+  skills: Type.Array(
+    Type.Object({
+      skillId: Id,
+      key: Type.String(),
+      name: Type.String(),
+      learnersWithEvidence: Type.Integer(),
+      percent: Nullable(Type.Number()),
+      minPercent: Nullable(Type.Number()),
+      belowMinimum: Type.Integer(),
+    }),
+  ),
+});
+export const WeakSkillsQuerySchema = Type.Object({
+  limit: Type.Optional(Type.Integer({ minimum: 1, maximum: 100 })),
+  after: Type.Optional(Id),
+});
+export const WeakSkillsPageSchema = Type.Object({
+  asOf: Nullable(DateTime),
+  items: Type.Array(
+    Type.Object({
+      membershipId: Id,
+      displayName: Type.String(),
+      weak: Type.Array(
+        Type.Object({
+          skillId: Id,
+          key: Type.String(),
+          name: Type.String(),
+          percent: Type.Number(),
+          minPercent: Type.Number(),
+        }),
+      ),
+    }),
+  ),
+  nextCursor: Nullable(Type.String()),
+});

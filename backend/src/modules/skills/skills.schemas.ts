@@ -1,5 +1,9 @@
 import {
+  BatchParamsSchema,
+  BatchSkillsSchema,
   COMMON_ERRORS,
+  LearnerSkillsParamsSchema,
+  LearnerSkillsSchema,
   SkillDefaultsResultSchema,
   SkillInputSchema,
   SkillListQuerySchema,
@@ -10,6 +14,8 @@ import {
   SkillTagsInputSchema,
   SkillTagsQuerySchema,
   SkillTagsSchema,
+  WeakSkillsPageSchema,
+  WeakSkillsQuerySchema,
 } from '../../contracts';
 
 const tags = ['skills'];
@@ -49,4 +55,26 @@ export const setTagsSchema = {
     'Replace the skill tags (with weights) of a question, assessment item or rubric criterion',
   body: SkillTagsInputSchema,
   response: { 200: SkillTagsSchema, ...COMMON_ERRORS },
+};
+
+export const learnerSkillsSchema = {
+  tags,
+  summary:
+    "One learner's stored skill scores in a training program (exact num / den, rounded once for display)",
+  params: LearnerSkillsParamsSchema,
+  response: { 200: LearnerSkillsSchema, ...COMMON_ERRORS },
+};
+export const batchSkillsSchema = {
+  tags,
+  summary:
+    'The skills of a batch: pooled percent, learners with evidence and learners below the minimum',
+  params: BatchParamsSchema,
+  response: { 200: BatchSkillsSchema, ...COMMON_ERRORS },
+};
+export const weakSkillsSchema = {
+  tags,
+  summary: 'Learners of a batch with a skill below its minimum, and which skills (keyset)',
+  params: BatchParamsSchema,
+  querystring: WeakSkillsQuerySchema,
+  response: { 200: WeakSkillsPageSchema, ...COMMON_ERRORS },
 };

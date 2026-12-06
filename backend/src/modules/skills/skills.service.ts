@@ -6,6 +6,7 @@ import { newId } from '../../core/uuid';
 import type { Database } from '../../db/client';
 import { isUniqueViolation, pgConstraint } from '../../db/pg-errors';
 import type { AuditService } from '../audit';
+import { BatchNotFoundError, ProgramNotFoundError } from '../programs';
 import {
   InvalidSkillTagsError,
   SkillKeyTakenError,
@@ -15,11 +16,15 @@ import {
 import type { Row, SkillsRepository } from './skills.repository';
 
 export function createSkillsService(deps: {
-  db: Pick<Database, 'withTenant'>;
+  db: Pick<Database, 'withTenant' | 'withoutTenant'>;
   skillsRepo: SkillsRepository;
   auditService: Pick<AuditService, 'recordIn'>;
+  config?: { rollupBatch: number };
+  clock?: () => Date;
 }) {
   const { db, skillsRepo: repo, auditService: audit } = deps;
+  const rollupBatch = deps.config?.rollupBatch ?? 200;
+  const clock = deps.clock ?? (() => new Date());
   const need = (ctx: RequestContext, p: 'training.read' | 'skill.manage'): string => {
     if (!ctx.tenantId || !can(ctx, p)) throw new ForbiddenError();
     return ctx.tenantId;
@@ -117,6 +122,123 @@ export function createSkillsService(deps: {
           metadata: { fields: Object.keys(p) },
         });
         return (await repo.get(tx, t, id)) as Row;
+      });
+    },
+
+    // ------------------------------------------------------------------ rollup (worker) and reports
+    /**
+     * Refreshes the colleges with change marks (and, once per local day, everyone with an active batch). Idempotent: it recomputes the
+     * marked learners from the source and deletes only the marks it claimed, so a second run (or two workers) changes nothing.
+     */
+    async refreshRollups(opts: { signal?: AbortSignal; maxBatches?: number; now?: Date } = {}) {
+      const maxBatches = opts.maxBatches ?? 20;
+      const tenants = await db.withoutTenant((c) => repo.rollupTenants(c));
+      let batches = 0;
+      let remaining = 0;
+      for (const tenantId of tenants) {
+        for (let i = 0; i < maxBatches; i++) {
+          if (opts.signal?.aborted) return { tenants: tenants.length, batches, remaining };
+          const left = await db.withoutTenant((c) =>
+            repo.rollupRun(c, tenantId, opts.now ?? clock(), rollupBatch),
+          );
+          batches++;
+          if (left === 0) break;
+          if (i === maxBatches - 1) remaining += left;
+        }
+      }
+      return { tenants: tenants.length, batches, remaining };
+    },
+    /** tests and the benchmark: refresh one college until nothing is left */
+    async refreshTenant(tenantId: string, now?: Date): Promise<number> {
+      let batches = 0;
+      for (;;) {
+        const left = await db.withoutTenant((c) =>
+          repo.rollupRun(c, tenantId, now ?? clock(), rollupBatch),
+        );
+        batches++;
+        if (left === 0 || batches > 10_000) return batches;
+      }
+    },
+
+    async learnerSkills(ctx: RequestContext, programId: string, membershipId: string) {
+      const t = need(ctx, 'training.read');
+      return db.withTenant(t, async (tx) => {
+        if (!(await repo.programExists(tx, t, programId))) throw new ProgramNotFoundError();
+        const [asOf, rows] = await Promise.all([
+          repo.asOf(tx, t),
+          repo.learnerSkills(tx, t, programId, membershipId),
+        ]);
+        return {
+          programId,
+          membershipId,
+          asOf,
+          skills: rows.map((x) => ({
+            skillId: String(x.skill_id),
+            key: String(x.key),
+            name: String(x.name),
+            num: String(x.num),
+            den: String(x.den),
+            evidence: Number(x.evidence),
+            percent: x.percent === null ? null : Number(x.percent),
+            level: (x.level as string | null) ?? null,
+            minPercent: x.min_percent === null ? null : Number(x.min_percent),
+            belowMinimum: x.below === true,
+          })),
+        };
+      });
+    },
+
+    async batchSkills(ctx: RequestContext, batchId: string) {
+      const t = need(ctx, 'training.read');
+      return db.withTenant(t, async (tx) => {
+        if (!(await repo.batchExists(tx, t, batchId))) throw new BatchNotFoundError();
+        const asOf = await repo.asOf(tx, t);
+        const rows = await repo.batchSkills(tx, t, batchId);
+        return {
+          batchId,
+          asOf,
+          learners: Number(rows[0]?.learners ?? 0),
+          skills: rows.map((x) => ({
+            skillId: String(x.skill_id),
+            key: String(x.key),
+            name: String(x.name),
+            learnersWithEvidence: Number(x.with_evidence),
+            percent: x.percent === null ? null : Number(x.percent),
+            minPercent: x.min_percent === null ? null : Number(x.min_percent),
+            belowMinimum: Number(x.below),
+          })),
+        };
+      });
+    },
+
+    async weakSkills(
+      ctx: RequestContext,
+      batchId: string,
+      q: { limit?: number | undefined; after?: string | undefined },
+    ) {
+      const t = need(ctx, 'training.read');
+      const page = normalizePage({ limit: q.limit, after: q.after });
+      return db.withTenant(t, async (tx) => {
+        if (!(await repo.batchExists(tx, t, batchId))) throw new BatchNotFoundError();
+        const asOf = await repo.asOf(tx, t);
+        const rows = await repo.weakSkills(tx, t, batchId, page.limit, page.after ?? null);
+        const built = buildPage(
+          rows.map((x) => ({
+            id: String(x.membership_id),
+            name: String(x.display_name),
+            weak: x.weak,
+          })),
+          page.limit,
+        );
+        return {
+          asOf,
+          items: built.items.map((x) => ({
+            membershipId: x.id,
+            displayName: x.name,
+            weak: x.weak as never,
+          })),
+          nextCursor: built.nextCursor,
+        };
       });
     },
 

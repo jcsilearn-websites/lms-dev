@@ -206,6 +206,7 @@ import {
 } from './modules/sessions';
 import {
   createSkillsController,
+  createSkillsHandlers,
   createSkillsRepository,
   createSkillsService,
 } from './modules/skills';
@@ -1101,7 +1102,12 @@ export function createModules(db: Database, config: ModulesConfig) {
   );
   const skillsService = traced(
     'skills',
-    createSkillsService({ db, skillsRepo: createSkillsRepository(), auditService }),
+    createSkillsService({
+      db,
+      skillsRepo: createSkillsRepository(),
+      auditService,
+      config: { rollupBatch: config.analytics.rollupBatch },
+    }),
   );
   const unlockService = traced(
     'unlock',
@@ -1151,6 +1157,10 @@ export function createModules(db: Database, config: ModulesConfig) {
     ...createProgressHandlers(),
     ...createAnalyticsHandlers({
       analyticsService,
+      refresh: { everyMs: config.analytics.rollupEveryMs },
+    }),
+    ...createSkillsHandlers({
+      skillsService,
       refresh: { everyMs: config.analytics.rollupEveryMs },
     }),
     ...createUsageHandlers({

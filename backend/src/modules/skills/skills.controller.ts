@@ -1,12 +1,15 @@
 import type { Static } from '@sinclair/typebox';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import type {
+  BatchParamsSchema,
+  LearnerSkillsParamsSchema,
   SkillInputSchema,
   SkillListQuerySchema,
   SkillParamsSchema,
   SkillPatchSchema,
   SkillTagsInputSchema,
   SkillTagsQuerySchema,
+  WeakSkillsQuerySchema,
 } from '../../contracts';
 import { contextFrom } from '../../core/context';
 import type { SkillsService } from './skills.service';
@@ -30,6 +33,25 @@ export function createSkillsController(deps: { skillsService: SkillsService }) {
         Body: Static<typeof SkillPatchSchema>;
       }>,
     ) => as<never>(await svc.patch(contextFrom(request), request.params.skillId, request.body)),
+    learnerSkills: async (
+      request: FastifyRequest<{ Params: Static<typeof LearnerSkillsParamsSchema> }>,
+    ) =>
+      as<never>(
+        await svc.learnerSkills(
+          contextFrom(request),
+          request.params.programId,
+          request.params.membershipId,
+        ),
+      ),
+    batchSkills: async (request: FastifyRequest<{ Params: Static<typeof BatchParamsSchema> }>) =>
+      as<never>(await svc.batchSkills(contextFrom(request), request.params.batchId)),
+    weakSkills: async (
+      request: FastifyRequest<{
+        Params: Static<typeof BatchParamsSchema>;
+        Querystring: Static<typeof WeakSkillsQuerySchema>;
+      }>,
+    ) =>
+      as<never>(await svc.weakSkills(contextFrom(request), request.params.batchId, request.query)),
     getTags: async (
       request: FastifyRequest<{ Querystring: Static<typeof SkillTagsQuerySchema> }>,
     ) => as<never>(await svc.getTags(contextFrom(request), request.query)),

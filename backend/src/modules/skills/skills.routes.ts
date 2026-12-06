@@ -14,6 +14,21 @@ export function createSkillsRoutes(deps: {
     app.post('/skills', { config: manage, schema: s.createSchema }, c.create);
     app.post('/skills/defaults', { config: manage, schema: s.defaultsSchema }, c.defaults);
     app.patch('/skills/:skillId', { config: manage, schema: s.patchSchema }, c.patch);
+    app.get(
+      '/training-programs/:programId/learners/:membershipId/skills',
+      { config: read, schema: s.learnerSkillsSchema },
+      c.learnerSkills,
+    );
+    app.get(
+      '/training-batches/:batchId/skills',
+      { config: read, schema: s.batchSkillsSchema },
+      c.batchSkills,
+    );
+    app.get(
+      '/training-batches/:batchId/weak-skills',
+      { config: read, schema: s.weakSkillsSchema },
+      c.weakSkills,
+    );
     app.get('/skill-tags', { config: read, schema: s.getTagsSchema }, c.getTags);
     app.put('/skill-tags', { config: manage, schema: s.setTagsSchema }, c.setTags);
   };
