@@ -66,6 +66,7 @@ jobs:
         if: env.ROLLBACK != 'true'
         env:
           SERVICE_WORKER: ${{ vars.VITE_SERVICE_WORKER || 'off' }}
+          DOMAIN: ${{ vars.DOMAIN }}
         run: |
           gcloud auth configure-docker "$REGION-docker.pkg.dev" --quiet
           repo="$REGION-docker.pkg.dev/$PROJECT/lms"
@@ -74,7 +75,7 @@ jobs:
             docker push "$repo/$target:$TAG"
           done
           docker build -f infra/docker/frontend.Dockerfile --build-arg BUILD_ID="$TAG" \
-            --build-arg VITE_SERVICE_WORKER="$SERVICE_WORKER" -t "$repo/web:$TAG" .
+            --build-arg VITE_SERVICE_WORKER="$SERVICE_WORKER" \n            --build-arg VITE_COMMON_LOGIN_HOSTS="$DOMAIN" -t "$repo/web:$TAG" .
           docker push "$repo/web:$TAG"
       - name: Migrate and deploy
         run: |

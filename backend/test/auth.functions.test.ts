@@ -34,6 +34,7 @@ afterAll(async () => {
 });
 
 const AUTH_FUNCTIONS = [
+  'auth_handoff_exchange',
   'auth_resolve_tenant',
   'auth_find_login',
   'auth_record_login_failure',
@@ -88,6 +89,24 @@ const MFA_APP_FUNCTIONS = [
   'mfa_stepup_accept',
   'mfa_stepup_attempt',
   'mfa_stepup_recovery',
+];
+/** Common sign-in (0074): what the application may call, and the internal helpers it may not. */
+const COMMON_APP_FUNCTIONS = [
+  'common_challenge_create',
+  'common_choose',
+  'common_colleges',
+  'common_enrol_link_requested',
+  'common_login_begin',
+  'common_recovery_use',
+  'common_ticket_direct',
+  'common_totp_accept',
+  'common_totp_attempt',
+];
+const COMMON_INTERNAL_FUNCTIONS = [
+  'common_admin_tenant',
+  'common_may_sign_in',
+  'common_password_accepted',
+  'common_ticket_insert',
 ];
 const MFA_INTERNAL_FUNCTIONS = [
   'mfa_audit',
@@ -490,17 +509,24 @@ describe('the second-factor functions are hardened', () => {
               has_function_privilege('lms_app', p.oid, 'EXECUTE') AS app,
               EXISTS (SELECT 1 FROM aclexplode(coalesce(p.proacl, acldefault('f', p.proowner))) a WHERE a.grantee = 0) AS anyone
          FROM pg_proc p JOIN pg_roles r ON r.oid = p.proowner
-        WHERE p.pronamespace = 'lms'::regnamespace AND (p.proname LIKE 'mfa\\_%' OR p.proname = 'session_insert')`,
+        WHERE p.pronamespace = 'lms'::regnamespace AND (p.proname LIKE 'mfa\\_%' OR p.proname LIKE 'common_%' OR p.proname = 'session_insert')`,
     );
     expect(rows.map((r) => r.proname).sort()).toEqual(
-      [...MFA_APP_FUNCTIONS, ...MFA_INTERNAL_FUNCTIONS].sort(),
+      [
+        ...MFA_APP_FUNCTIONS,
+        ...MFA_INTERNAL_FUNCTIONS,
+        ...COMMON_APP_FUNCTIONS,
+        ...COMMON_INTERNAL_FUNCTIONS,
+      ].sort(),
     );
     for (const r of rows) {
       expect(r.prosecdef, r.proname).toBe(true);
       expect(r.mine, r.proname).toBe(true);
       expect(r.config, r.proname).toContain('search_path=lms, pg_temp');
       expect(r.anyone, `${r.proname} is executable by PUBLIC`).toBe(false);
-      expect(r.app, r.proname).toBe(MFA_APP_FUNCTIONS.includes(r.proname));
+      expect(r.app, r.proname).toBe(
+        MFA_APP_FUNCTIONS.includes(r.proname) || COMMON_APP_FUNCTIONS.includes(r.proname),
+      );
     }
   });
 });

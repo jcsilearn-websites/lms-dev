@@ -122,6 +122,7 @@ export function buildApp({ env, db, logger, emailProvider, now, passwordHasher }
   registerUploads(app, { maxBytes: env.IMPORT_MAX_BYTES });
   registerAuthContext(app, {
     baseDomain: modules.config.baseDomain,
+    commonHosts: modules.config.commonLoginHosts,
     cookieName: modules.config.cookie.name,
     tenantResolver: modules.tenants.service,
     sessionResolver: modules.sessions.service,

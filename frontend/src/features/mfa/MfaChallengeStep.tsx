@@ -1,7 +1,6 @@
-import type { MeResponse } from '@lms/backend/contracts';
 import { useState } from 'react';
 import { ApiError } from '../../shared/api/client';
-import { CodeForm } from '../../shared/mfa/CodeForm';
+import { CodeForm, type SecondFactor } from '../../shared/mfa/CodeForm';
 import { Alert } from '../../shared/ui/alert';
 import { BusyNotice } from '../../shared/ui/busy-notice';
 import { Button } from '../../shared/ui/button';
@@ -16,11 +15,16 @@ export function MfaChallengeStep({
   email,
   onSignedIn,
   onRestart,
+  verify,
 }: {
   step: 'totp' | 'enrol_email';
   email: string;
-  onSignedIn: (me: MeResponse) => Promise<void>;
+  // the college page hands over a MeResponse, the common page the list of colleges (the component is lazy: no generics survive)
+  // biome-ignore lint/suspicious/noExplicitAny: see above
+  onSignedIn: (result: any) => Promise<void>;
   onRestart: () => void;
+  /** the common sign-in page sends the code to its own route; the default is the college / admin one */
+  verify?: (factor: SecondFactor, onBusy: (busy: unknown) => void) => Promise<unknown>;
 }) {
   const [ended, setEnded] = useState(false);
   const [waiting, setWaiting] = useState(false);
@@ -60,7 +64,13 @@ export function MfaChallengeStep({
       <CodeForm
         submitLabel="Sign in"
         onSubmit={async (factor) => {
-          await onSignedIn(await verifySecondFactor(factor, (busy) => setWaiting(!!busy)));
+          const onBusy = (busy: unknown) => setWaiting(!!busy);
+          await onSignedIn(
+            await (verify ?? (verifySecondFactor as unknown as NonNullable<typeof verify>))(
+              factor,
+              onBusy,
+            ),
+          );
         }}
         onError={(err) => {
           if (err instanceof ApiError && err.code === 'mfa_challenge_invalid') {

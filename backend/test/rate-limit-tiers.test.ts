@@ -44,7 +44,11 @@ beforeAll(async () => {
         );
       }
       if (hooks.includes('signInPerIp')) {
-        parts.push('sign-in per address (attempts and failures) and e-mail');
+        parts.push(
+          hooks.includes('perEmail')
+            ? 'sign-in per address (attempts and failures) and e-mail'
+            : 'sign-in per address (attempts)',
+        );
       }
       if (hooks.includes('perIp')) {
         parts.push(hooks.includes('perEmail') ? 'auth per address and e-mail' : 'auth per address');

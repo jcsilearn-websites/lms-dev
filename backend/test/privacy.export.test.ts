@@ -643,3 +643,30 @@ describe('query budgets', () => {
     expect(dl.n).toBeLessThanOrEqual(3);
   });
 });
+
+// ------------------------------------------------------------------------------------------------------------------ common sign-in
+describe('the archive after a common sign-in', () => {
+  it('holds no handoff code, nonce, ticket or session token of the sign-in that led to it', async () => {
+    await reset();
+    const browser = new TestClient(t, 'localhost');
+    ok(await browser.post('/auth/common/login', { email: lena.email, password: TEST_PASSWORD }));
+    const ticket = browser.cookie('cl') as string;
+    const chosen = ok(await browser.post('/auth/common/choose', { tenantId: A.tenantId }));
+    const url = new URL(chosen.redirectUrl);
+    const code = url.searchParams.get('code') as string;
+    const nonce = new URLSearchParams(url.hash.slice(1)).get('n') as string;
+    const college = new TestClient(t, A.host);
+    ok(await college.post('/auth/handoff/exchange', { code, nonce }));
+    const id = ok(await request(college)).export.id as string;
+    expect(await run(A.tenantId, id)).toEqual({ built: 1 });
+    const row = (await exports_('WHERE id = $1', [id]))[0];
+    const text = Object.values(readZip(await stored(row.storage_key)))
+      .map((b) => b.toString('utf8'))
+      .join('\n');
+    for (const secret of [code, nonce, ticket, college.sessionToken as string]) {
+      expect(secret).toBeTruthy();
+      expect(text.includes(secret)).toBe(false);
+    }
+    expect(text).not.toMatch(/handoff/i);
+  });
+});

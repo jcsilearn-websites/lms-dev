@@ -23,6 +23,7 @@ GET /api/academic-years  ->  default
 GET /api/academic-years/:id  ->  default
 GET /api/analytics/settings  ->  default
 GET /api/audit  ->  default
+GET /api/auth/common/colleges  ->  default + sign-in per address (attempts)
 GET /api/auth/me  ->  default
 GET /api/auth/sessions  ->  default
 GET /api/batches  ->  default
@@ -180,6 +181,10 @@ POST /api/academic-years  ->  default
 POST /api/academic-years/:id/archive  ->  default
 POST /api/academic-years/:id/set-current  ->  default
 POST /api/academic-years/:id/unarchive  ->  default
+POST /api/auth/common/choose  ->  default + sign-in per address (attempts)
+POST /api/auth/common/login  ->  default + sign-in per address (attempts and failures) and e-mail
+POST /api/auth/common/mfa/verify  ->  default + auth per address
+POST /api/auth/handoff/exchange  ->  default + sign-in per address (attempts)
 POST /api/auth/invites  ->  default
 POST /api/auth/invites/accept  ->  default + auth per address
 POST /api/auth/login  ->  default + sign-in per address (attempts and failures) and e-mail

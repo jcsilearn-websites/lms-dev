@@ -44,6 +44,8 @@ import {
 } from '../src/modules/assignments/assignments.model';
 import { auditLog, platformAuditLog } from '../src/modules/audit/audit.model';
 import {
+  authCommonTickets,
+  authHandoffCodes,
   authMfaChallenges,
   authTokenPurpose,
   authTokens,
@@ -144,6 +146,8 @@ const schema = {
   authTokens,
   userMfa,
   userMfaRecoveryCodes,
+  authCommonTickets,
+  authHandoffCodes,
   authMfaChallenges,
   mfaResetRequests,
   sessions,

@@ -515,6 +515,13 @@ const NOT_IN_MATRIX: Record<string, string> = {
   'POST /auth/mfa/verify': 'public',
   'POST /auth/mfa/enrol/start': 'public',
   'POST /auth/mfa/enrol/confirm': 'public',
+  // common sign-in (docs/adr/0027-common-login.md): public by design, the password / ticket cookie / one-time code is the authority;
+  // every case (wrong host, no ticket, replay, other college) is in test/common-login.test.ts
+  'POST /auth/common/login': 'public (test/common-login.test.ts)',
+  'POST /auth/common/mfa/verify': 'public (test/common-login.test.ts)',
+  'GET /auth/common/colleges': 'public, ticket cookie (test/common-login.test.ts)',
+  'POST /auth/common/choose': 'public, ticket cookie (test/common-login.test.ts)',
+  'POST /auth/handoff/exchange': 'public, one-time code (test/common-login.test.ts)',
   'GET /health/live': 'public',
   'GET /health/ready': 'public',
   'GET /metrics': 'public + bearer token (test/observability.test.ts)',

@@ -38,7 +38,7 @@ export function AuthLayout({
 }) {
   const info = useTenantInfo();
   const painted = usePainted();
-  const admin = hostKind === 'admin';
+  const plain = hostKind !== 'tenant'; // the platform and the common sign-in page belong to no college
   const name = info.data?.displayName;
   return (
     <div className="auth-stage">
@@ -59,8 +59,10 @@ export function AuthLayout({
         <main className="mx-auto flex w-full max-w-md flex-col gap-4">
           <div className="card auth-panel rise-in rounded-xl px-5 py-7 sm:px-8 sm:py-8">
             <div className="mb-6 text-center">
-              {admin ? (
-                <p className="text-sm font-semibold text-muted-foreground">JCS iLearn platform</p>
+              {plain ? (
+                <p className="text-sm font-semibold text-muted-foreground">
+                  {hostKind === 'admin' ? 'JCS iLearn platform' : 'JCS iLearn'}
+                </p>
               ) : (
                 // fixed height: no layout shift when the college name arrives
                 <div className="flex min-h-[5.5rem] flex-col items-center gap-2.5">
@@ -82,7 +84,7 @@ export function AuthLayout({
             </div>
             {children}
           </div>
-          {!admin && <PoweredBy className="on-navy" />}
+          {!plain && <PoweredBy className="on-navy" />}
         </main>
       </div>
     </div>

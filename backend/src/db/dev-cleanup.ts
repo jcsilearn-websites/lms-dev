@@ -66,6 +66,7 @@ export async function deleteTenantCascade(client: pg.Client, tenantId: string): 
     'notify_scan_state',
     'email_outbox',
     'auth_mfa_challenges',
+    'auth_handoff_codes',
     'assignment_feedback_files',
     'assignment_grades',
     'assignment_uploads',

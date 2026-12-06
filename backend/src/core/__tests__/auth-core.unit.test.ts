@@ -48,6 +48,33 @@ describe('parseHost / buildOrigin', () => {
   });
 });
 
+describe('the common sign-in host', () => {
+  const common = ['example.com', 'app.example.com'];
+  it('is decided before the tenant rules, may be the apex or a name under the base domain, and carries no slug', () => {
+    expect(parseHost('example.com', 'example.com', common)).toEqual({
+      kind: 'common',
+      portSuffix: '',
+    });
+    expect(parseHost('APP.example.com:8443', 'example.com', common)).toEqual({
+      kind: 'common',
+      portSuffix: ':8443',
+    });
+    expect(parseHost('localhost:5173', 'localhost', ['localhost'])).toEqual({
+      kind: 'common',
+      portSuffix: ':5173',
+    });
+  });
+  it('leaves colleges and the admin host alone, and the apex is no host without the setting', () => {
+    expect(parseHost('alpha.example.com', 'example.com', common).kind).toBe('tenant');
+    expect(parseHost('admin.example.com', 'example.com', common).kind).toBe('admin');
+    expect(parseHost('example.com', 'example.com').kind).toBe('none');
+    expect(parseHost('evil.com', 'example.com', common).kind).toBe('none');
+  });
+  it('never builds a link origin', () => {
+    expect(buildOrigin({ kind: 'common', portSuffix: '' }, 'example.com', true)).toBeNull();
+  });
+});
+
 describe('email normalisation', () => {
   it('trims and lowercases; rejects junk', () => {
     expect(normalizeEmail('  Ada@Example.COM ')).toBe('ada@example.com');

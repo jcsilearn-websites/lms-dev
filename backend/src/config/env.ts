@@ -135,6 +135,11 @@ const authFields = {
     description:
       'Tenant hosts are <slug>.<APP_BASE_DOMAIN>; the admin area is admin.<APP_BASE_DOMAIN>',
   }),
+  // Common sign-in page (docs/adr/0027-common-login.md): comma-separated HOSTNAMES (no port, no scheme) that serve it, e.g. the apex or
+  // app.<APP_BASE_DOMAIN>. Unset: `localhost,127.0.0.1` outside production, none (the page is off) in production.
+  COMMON_LOGIN_HOSTS: Type.Optional(
+    Type.String({ pattern: '^[a-z0-9.-]+(,[a-z0-9.-]+)*$', maxLength: 500 }),
+  ),
   COOKIE_SECURE: Type.Optional(Type.Boolean()),
   SESSION_IDLE_DAYS: Type.Number({ minimum: 0.01, default: 7 }),
   SESSION_ABSOLUTE_DAYS: Type.Number({ minimum: 0.01, default: 30 }),
@@ -652,11 +657,18 @@ export function assertAuthPolicy(
     NOTIFY_SIGNING_SECRET?: string | undefined;
     STORAGE_SIGNING_SECRET?: string | undefined;
     SIGNING_KEYS?: string | undefined;
+    APP_BASE_DOMAIN?: string | undefined;
+    COMMON_LOGIN_HOSTS?: string | undefined;
   },
   source: Record<string, string | undefined>,
 ): void {
   const provider = emailProviderOf(env);
   const issues: string[] = [];
+  // the common sign-in host must not be the platform admin host (platform administrators sign in there only)
+  const base = (env.APP_BASE_DOMAIN ?? source.APP_BASE_DOMAIN ?? 'localhost').toLowerCase();
+  for (const h of (env.COMMON_LOGIN_HOSTS ?? '').split(',').map((x) => x.trim().toLowerCase())) {
+    if (h === `admin.${base}`) issues.push('COMMON_LOGIN_HOSTS: must not contain the admin host');
+  }
   if (provider === 'file' && !env.MAIL_FILE)
     issues.push('MAIL_FILE: required when EMAIL_PROVIDER=file');
   if (provider === 'smtp' && !env.SMTP_HOST)
@@ -691,6 +703,18 @@ export function assertAuthPolicy(
       issues.push('EMAIL_FROM_DEFAULT: required when NODE_ENV=production');
   }
   if (issues.length > 0) throw new EnvError(issues);
+}
+
+/** The hostnames of the common sign-in page (see COMMON_LOGIN_HOSTS). */
+export function commonLoginHostsOf(
+  env: Pick<ApiEnv, 'NODE_ENV'> & { COMMON_LOGIN_HOSTS?: string | undefined },
+): string[] {
+  const raw =
+    env.COMMON_LOGIN_HOSTS ?? (env.NODE_ENV === 'production' ? '' : 'localhost,127.0.0.1');
+  return raw
+    .split(',')
+    .map((h) => h.trim().toLowerCase())
+    .filter(Boolean);
 }
 
 /** Session cookie settings: Secure everywhere except local development/test. */

@@ -223,3 +223,46 @@ describe('two-factor sign-in leaves nothing secret in a log (step 14c)', () => {
     }
   });
 });
+
+describe('common sign-in leaves no code, nonce, ticket or password in a log', () => {
+  it('the password step, the choice and the exchange (and a refused replay)', async () => {
+    const B = await createAuthFixture(owner, 'log-common');
+    const app = makeApp({ logLevel: 'debug', env: { TENANT_CACHE_TTL_MS: '3600000' } });
+    try {
+      await app.app.ready();
+      const browser = new TestClient(app, 'localhost');
+      await browser.post('/auth/common/login', {
+        email: B.memberEmail,
+        password: SENTINELS.wrongPassword,
+      });
+      ok(
+        await browser.post('/auth/common/login', { email: B.memberEmail, password: TEST_PASSWORD }),
+      );
+      const ticket = browser.cookie('cl') as string;
+      const chosen = ok(await browser.post('/auth/common/choose', { tenantId: B.tenantId }));
+      const url = new URL(chosen.redirectUrl);
+      const code = url.searchParams.get('code') as string;
+      const nonce = new URLSearchParams(url.hash.slice(1)).get('n') as string;
+      const college = new TestClient(app, B.host);
+      ok(await college.post('/auth/handoff/exchange', { code, nonce }));
+      await college.post('/auth/handoff/exchange', { code, nonce });
+      await app.app.modules.background.drain();
+
+      const text = app.logs.map((l) => JSON.stringify(l)).join('\n');
+      expect(text).toContain('/auth/common/choose');
+      for (const secret of [
+        code,
+        nonce,
+        ticket,
+        TEST_PASSWORD,
+        SENTINELS.wrongPassword,
+        B.memberEmail,
+        ...college.cookies.values(),
+      ]) {
+        expect(text.includes(secret), `a log line holds ${secret.slice(0, 6)}...`).toBe(false);
+      }
+    } finally {
+      await app.close();
+    }
+  });
+});

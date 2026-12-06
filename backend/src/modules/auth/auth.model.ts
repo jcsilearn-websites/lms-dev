@@ -93,3 +93,27 @@ export const authMfaChallenges = lms.table('auth_mfa_challenges', {
   expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
   usedAt: timestamp('used_at', { withTimezone: true }),
 });
+
+// common sign-in (migration 0074, docs/adr/0027-common-login.md): global, no tenant, no grant for lms_app (definer functions only)
+export const authCommonTickets = lms.table('auth_common_tickets', {
+  id: uuid('id').primaryKey(),
+  tokenHash: bytea('token_hash').notNull(),
+  userId: uuid('user_id').notNull(),
+  mfaVerifiedAt: timestamp('mfa_verified_at', { withTimezone: true }),
+  ip: inet('ip'),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull(),
+  expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+  usedAt: timestamp('used_at', { withTimezone: true }),
+});
+
+export const authHandoffCodes = lms.table('auth_handoff_codes', {
+  id: uuid('id').primaryKey(),
+  codeHash: bytea('code_hash').notNull(),
+  nonceHash: bytea('nonce_hash').notNull(),
+  userId: uuid('user_id').notNull(),
+  tenantId: uuid('tenant_id').notNull(),
+  mfaVerifiedAt: timestamp('mfa_verified_at', { withTimezone: true }),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull(),
+  expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+  usedAt: timestamp('used_at', { withTimezone: true }),
+});

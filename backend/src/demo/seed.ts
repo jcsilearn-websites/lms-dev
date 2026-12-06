@@ -14,7 +14,9 @@ import {
   INSTRUCTORS,
   LEARNER_NAMES,
   localPart,
+  SECOND_COLLEGE,
 } from './data';
+import { assertDemoTarget } from './guard';
 import {
   type Browser,
   type DemoOptions,
@@ -47,6 +49,8 @@ export interface SeedResult {
   url: string;
   emails: { admin: string; instructors: string[]; assistant: string; learner: string };
   tenantId: string;
+  /** the second demo college: the first learner belongs to both (the common sign-in's picker) */
+  secondSlug: string;
 }
 
 /** What a learner is like, by their place in the list (0 = the one the walkthrough signs in as). */
@@ -794,6 +798,25 @@ export async function seedDemo(opts: SeedOptions): Promise<SeedResult> {
     const tenantId = newId();
     const people = await insertPeople(owner, opts.slug, tenantId, password);
 
+    // the second college and the shared person: the common sign-in page shows a picker for them
+    const secondSlug = `${opts.slug}${SECOND_COLLEGE.suffix}`;
+    assertDemoTarget(secondSlug, [env.DATABASE_URL, env.DATABASE_APP_URL], env);
+    if ((await owner.query('SELECT 1 FROM lms.tenants WHERE slug = $1', [secondSlug])).rowCount) {
+      throw new Error(`the college ${secondSlug} already exists: run pnpm demo:reset`);
+    }
+    const shared = people.learners[0] as Person;
+    const secondId = newId();
+    await owner.query('INSERT INTO lms.tenants (id, slug, name) VALUES ($1, $2, $3)', [
+      secondId,
+      secondSlug,
+      SECOND_COLLEGE.name,
+    ]);
+    await owner.query(
+      `INSERT INTO lms.tenant_memberships (id, tenant_id, user_id, role, status)
+       VALUES (lms.uuid_v7(), $1, $2, 'member', 'active')`,
+      [secondId, shared.userId],
+    );
+
     log("> the administrator's two-step sign-in, academic structure");
     const admin = runtime.browser();
     const mfa = await enrolAdmin(runtime, tenantId, admin, people.admin.email, password);
@@ -874,6 +897,7 @@ export async function seedDemo(opts: SeedOptions): Promise<SeedResult> {
       importFile,
       url: runtime.url,
       tenantId,
+      secondSlug,
       emails: {
         admin: people.admin.email,
         instructors: people.instructors.map((p) => p.email),
@@ -899,7 +923,7 @@ export function signInSheet(r: SeedResult): string {
     `Instructor         ${r.emails.instructors[0]}   Data Structures`,
     `Instructor         ${r.emails.instructors[1]}   Engineering Mechanics`,
     `Assistant          ${r.emails.assistant}   Data Structures`,
-    `Learner            ${r.emails.learner}`,
+    `Learner            ${r.emails.learner}   (also a member of ${r.secondSlug}: the common sign-in shows a picker)`,
     '',
     "The admin's authenticator secret (add it to an authenticator app, type TOTP, 6 digits, 30 s):",
     `  ${s.adminTotpSecret}`,

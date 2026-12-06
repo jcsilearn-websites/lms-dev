@@ -65,6 +65,8 @@ export function registerAuthContext(
   app: FastifyInstance,
   deps: {
     baseDomain: string;
+    /** hostnames of the common sign-in page (COMMON_LOGIN_HOSTS): no tenant, no session */
+    commonHosts?: readonly string[];
     cookieName: string;
     tenantResolver: TenantResolver;
     sessionResolver: SessionResolver;
@@ -85,10 +87,16 @@ export function registerAuthContext(
   app.decorateRequest('hostInfo', null as never);
 
   app.addHook('onRequest', async (request, reply) => {
-    request.hostInfo = parseHost(request.host, deps.baseDomain);
+    request.hostInfo = parseHost(request.host, deps.baseDomain, deps.commonHosts);
     const info = request.hostInfo;
     // probes and non-tenant hosts carry no tenant/session context
-    if (info.kind === 'none' || /^(\/api)?\/health(\/|\?|$)/.test(request.url)) return;
+    // the common host never resolves a session (its cookies are never trusted: it only issues tickets)
+    if (
+      info.kind === 'none' ||
+      info.kind === 'common' ||
+      /^(\/api)?\/health(\/|\?|$)/.test(request.url)
+    )
+      return;
 
     if (info.kind === 'tenant') {
       const tenant = await deps.tenantResolver.resolveBySlug(info.slug);

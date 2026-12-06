@@ -584,3 +584,34 @@ describe('round-trip budgets: bulk import', () => {
     await owner.query("UPDATE lms.import_jobs SET status = 'cancelled' WHERE id = $1", [id]);
   });
 });
+
+describe('round-trip budgets: common sign-in (docs/adr/0027-common-login.md)', () => {
+  it('password step, the list, the choice and the exchange', async () => {
+    const c = new TestClient(t, 'localhost');
+    const login = await measure(() =>
+      c.post('/auth/common/login', { email: A.memberEmail, password: TEST_PASSWORD }),
+    );
+    budget('POST /auth/common/login (no second step)', login, COMMON_BUDGET.login);
+    const colleges = await measure(() => c.get('/auth/common/colleges'));
+    budget('GET /auth/common/colleges', colleges, COMMON_BUDGET.colleges);
+    const chosen = await (async () => {
+      let res: Awaited<ReturnType<typeof c.post>> | undefined;
+      const s = await measure(async () => {
+        res = await c.post('/auth/common/choose', { tenantId: A.tenantId });
+      });
+      budget('POST /auth/common/choose', s, COMMON_BUDGET.choose);
+      return res as NonNullable<typeof res>;
+    })();
+    const url = new URL(chosen.json().redirectUrl);
+    const code = url.searchParams.get('code') as string;
+    const nonce = new URLSearchParams(url.hash.slice(1)).get('n') as string;
+    const college = new TestClient(t, A.host);
+    const exch = await measure(() => college.post('/auth/handoff/exchange', { code, nonce }));
+    budget('POST /auth/handoff/exchange', exch, COMMON_BUDGET.exchange);
+    // a wrong code costs one call, like any refused sign-in
+    const bad = await measure(() => college.post('/auth/handoff/exchange', { code, nonce }));
+    budget('POST /auth/handoff/exchange (refused)', bad, COMMON_BUDGET.exchange);
+  });
+});
+
+const COMMON_BUDGET = { login: 3, colleges: 1, choose: 1, exchange: 2 };

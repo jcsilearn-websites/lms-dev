@@ -70,6 +70,11 @@ const ALLOWED: Record<string, string> = {
     'GLOBAL, platform administrators only: shows the account of each reset request (no college member list; a pseudonym once erased)',
   mfa_reset_mail:
     'internal: reads only the platform administrator flag, to choose the host of the security mail',
+  // common sign-in (0074): about the ONE person signing in, never a list of members
+  common_may_sign_in:
+    'internal: reads only the platform administrator and erased flags of the person signing in',
+  common_login_begin:
+    'common sign-in: the account and its credentials (the college is not known yet)',
   mfa_break_glass: 'owner connection only: finds the ONE account of the break glass by its address',
 };
 // The platform area (admin host). REVIEWED one by one (step 14b-1): none of them lists the members of one college. The only

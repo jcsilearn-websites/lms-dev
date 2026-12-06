@@ -44,6 +44,9 @@ export default defineConfig({
   build: { sourcemap: false, target: 'es2023', manifest: true },
   test: {
     environment: 'jsdom',
+    // the default page is a COLLEGE's (the bare `localhost` is the common sign-in host, docs/adr/0027-common-login.md); a file picks another with the
+    // `@vitest-environment-options` pragma (platform.test.tsx: admin.localhost, common-login.test.tsx: localhost)
+    environmentOptions: { jsdom: { url: 'http://alpha.localhost:3000/' } },
     setupFiles: ['./test/setup.ts'],
     include: ['test/**/*.test.{ts,tsx}', 'src/**/*.test.{ts,tsx}'],
     exclude: ['e2e/**', 'node_modules/**'],

@@ -54,7 +54,7 @@ const memberDto = (m: Member) => ({
 
 /** The admin host's port (development) so the emailed link keeps working locally. */
 const scopeOf = (request: FastifyRequest) => ({
-  portSuffix: request.hostInfo.kind === 'none' ? '' : request.hostInfo.portSuffix,
+  portSuffix: 'portSuffix' in request.hostInfo ? request.hostInfo.portSuffix : '',
 });
 
 export function createTenantsController(deps: {

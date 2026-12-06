@@ -34,9 +34,13 @@ sent**: a running worker took the e-mail.
 | Assistant         | `karthik.iyer`                    | Data Structures                       |
 | Learner           | `ananya.krishnan`                 | The learner of the script (one of 30) |
 
-All accounts have the same password. Two courses with lectures (30-second placeholder clips), readings, quizzes, assignments with
+All accounts have the same password. A **second small college**, Coastal Institute of Technology (Demo) at `http://demo-nilgiri-two.localhost:5173`, has
+one member: `ananya.krishnan@demo-nilgiri.example`, the learner of the script, who therefore belongs to both colleges. Two courses with lectures (30-second placeholder clips), readings, quizzes, assignments with
 rubrics and gradebooks; 30 days of activity; 11 learners flagged in Data Structures; the CS201 gradebook waiting for approval; ME101
 hand-ins waiting to be graded; five new students to import in `.demo/demo-nilgiri-new-students.csv`.
+
+**The common sign-in page.** `http://localhost:5173/login` (no college in the address) signs a person in and then takes them to their college: Ananya sees a
+picker with both colleges, Dr. Raghavan gives the two-step code and goes straight to Nilgiri. Each college's own address and page work as before.
 
 ### A2. Two-step sign-in in the demo
 

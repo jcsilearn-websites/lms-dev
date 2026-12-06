@@ -1,11 +1,15 @@
 import { Outlet } from '@tanstack/react-router';
-import { useEffect } from 'react';
-import { TenantNotFound } from '../features/tenant/TenantNotFound';
+import { lazy, Suspense, useEffect } from 'react';
 import { useTenantInfo } from '../features/tenant/useTenantInfo';
 import { ApiError } from '../shared/api/client';
 import { Toaster } from '../shared/ui/toast';
 import { hostKind } from './host';
 import { applyBrandColor } from './theme';
+
+// a college that does not exist is the rare case: its screen is a chunk of its own, off the sign-in page's budget
+const TenantNotFound = lazy(() =>
+  import('../features/tenant/TenantNotFound').then((m) => ({ default: m.TenantNotFound })),
+);
 
 /**
  * Wraps every route: applies the college branding (colour + page title), shows the friendly 404 for a
@@ -27,7 +31,13 @@ export function RootLayout() {
     hostKind === 'tenant' && info.error instanceof ApiError && info.error.status === 404;
   return (
     <>
-      {missing ? <TenantNotFound /> : <Outlet />}
+      {missing ? (
+        <Suspense fallback={null}>
+          <TenantNotFound />
+        </Suspense>
+      ) : (
+        <Outlet />
+      )}
       <Toaster />
     </>
   );

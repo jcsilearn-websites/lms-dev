@@ -4,6 +4,8 @@ locals {
   common_env = merge({
     NODE_ENV           = "production"
     APP_BASE_DOMAIN    = var.domain
+    # the common sign-in page lives on the apex (docs/adr/0027-common-login.md); the web image is built with the same value
+    COMMON_LOGIN_HOSTS = var.domain
     DB_SSL             = "verify-full"
     DB_SSL_CA          = "/secrets/db/server-ca.pem"
     DB_POOL_MAX        = tostring(var.db_pool_max)

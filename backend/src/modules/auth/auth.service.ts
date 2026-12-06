@@ -16,6 +16,8 @@ import {
 } from '../memberships';
 import type { SessionsService } from '../sessions';
 import type { UsersService } from '../users';
+import type { CommonLoginRepository } from './auth.common.repository';
+import type { CommonLoginService } from './auth.common.service';
 import {
   InvalidCredentialsError,
   InvalidCurrentPasswordError,
@@ -111,15 +113,81 @@ export function createAuthService(deps: {
    * person who has a factor (auth_login_complete): leaving it out can only fail closed.
    */
   secondFactor?: Pick<MfaService, 'enforced' | 'afterPassword'>;
+  /** The common sign-in page (docs/adr/0027-common-login.md). Without it the page refuses everybody. */
+  commonLogin?: {
+    repo: Pick<CommonLoginRepository, 'loginBegin'>;
+    service: Pick<CommonLoginService, 'afterPassword'>;
+    enforced: boolean;
+  };
 }) {
   const { db, authRepo, hasher, securityMail, background, sessionsService, usersService } = deps;
-  const { membershipsService, auditService, secondFactor } = deps;
+  const { membershipsService, auditService, secondFactor, commonLogin } = deps;
   const config: AuthConfig = { ...DEFAULT_AUTH_CONFIG, ...deps.config };
   // Per instance, an optimisation only (the database decides): a logical clock and "user -> the tick at
   // which this instance saw the account get locked". A request that started before that tick read a stale
   // lockout; one that started after it reads the real one from the database.
   let lockClock = 0;
   const lockSeen = new Map<string, number>();
+
+  /**
+   * The password step shared by the college / admin sign-in and the common one: a verification always runs (a dummy hash for an
+   * unknown email), a failure is counted in ONE statement BEFORE the 401 is returned, parallel guesses behind a lock are dropped.
+   * Returns when the password is right AND this person may sign in here; every other outcome is the same InvalidCredentialsError.
+   */
+  async function verifyPassword(a: {
+    password: string;
+    begin: { userId: string | null; passwordHash: string | null; lockedUntil: Date | null };
+    startedAt: number;
+    tenantId: string | null;
+    allowedHere: boolean;
+    reason: string;
+    client: ClientInfo;
+  }): Promise<void> {
+    const { begin } = a;
+    // a reset of the second factor invalidates the password: the stored value is not a hash, so the account answers (and
+    // takes the time) like an unknown one until a new password is chosen
+    const known =
+      begin.userId !== null && begin.passwordHash !== null && !begin.passwordHash.startsWith('!');
+    // A guess that read the account before another guess locked it, and only now gets its hashing slot,
+    // is dropped without argon2 work (it counts as "while locked": not counted, never a success).
+    const lockedMeanwhile = () =>
+      known && (lockSeen.get(begin.userId as string) ?? 0) > a.startedAt;
+    const passwordOk = known
+      ? await hasher.verify(begin.passwordHash as string, a.password, lockedMeanwhile)
+      : await hasher.verifyDummy(a.password);
+    const locked =
+      (!!begin.lockedUntil && begin.lockedUntil.getTime() > Date.now()) || lockedMeanwhile();
+
+    if (!known || !passwordOk || locked || !a.allowedHere) {
+      if (known && !locked) {
+        const userId = begin.userId as string;
+        const wrongPassword = !passwordOk;
+        // Counted BEFORE the 401 goes out (one statement, row-locked in the database): a client that has
+        // an answer has also been counted, so it cannot out-run the bookkeeping. Only wrong passwords
+        // count towards the lockout; attempts while locked are ignored.
+        const failed = await db.withoutTenant((exec) =>
+          authRepo.loginFailed(exec, {
+            userId,
+            tenantId: a.tenantId,
+            countAttempt: wrongPassword,
+            reason: wrongPassword ? 'bad_password' : a.reason,
+            maxAttempts: config.maxAttempts,
+            baseSeconds: config.lockBaseSeconds,
+            maxSeconds: config.lockMaxSeconds,
+            ip: a.client.ip,
+            auditId: newId(),
+            lockAuditId: newId(),
+          }),
+        );
+        if (failed.justLocked) {
+          lockSeen.delete(userId);
+          lockSeen.set(userId, ++lockClock);
+          if (lockSeen.size > 1000) lockSeen.delete(lockSeen.keys().next().value as string);
+        }
+      }
+      throw new InvalidCredentialsError();
+    }
+  }
 
   return {
     /**
@@ -147,52 +215,15 @@ export function createAuthService(deps: {
         throw new NotFoundError('tenant_not_found', 'Tenant not found');
       }
 
-      // a reset of the second factor invalidates the password: the stored value is not a hash, so the account answers (and
-      // takes the time) like an unknown one until a new password is chosen
-      const known =
-        begin.userId !== null && begin.passwordHash !== null && !begin.passwordHash.startsWith('!');
-      // A guess that read the account before another guess locked it, and only now gets its hashing slot,
-      // is dropped without argon2 work (it counts as "while locked": not counted, never a success).
-      const lockedMeanwhile = () =>
-        known && (lockSeen.get(begin.userId as string) ?? 0) > startedAt;
-      const passwordOk = known
-        ? await hasher.verify(begin.passwordHash as string, input.password, lockedMeanwhile)
-        : await hasher.verifyDummy(input.password);
-      const locked =
-        (!!begin.lockedUntil && begin.lockedUntil.getTime() > Date.now()) || lockedMeanwhile();
-      const allowedHere = input.tenant
-        ? begin.membershipStatus === 'active'
-        : begin.isPlatformAdmin;
-
-      if (!known || !passwordOk || locked || !allowedHere) {
-        if (known && !locked) {
-          const userId = begin.userId as string;
-          const wrongPassword = !passwordOk;
-          // Counted BEFORE the 401 goes out (one statement, row-locked in the database): a client that has
-          // an answer has also been counted, so it cannot out-run the bookkeeping. Only wrong passwords
-          // count towards the lockout; attempts while locked are ignored.
-          const failed = await db.withoutTenant((exec) =>
-            authRepo.loginFailed(exec, {
-              userId,
-              tenantId,
-              countAttempt: wrongPassword,
-              reason: wrongPassword ? 'bad_password' : 'no_membership',
-              maxAttempts: config.maxAttempts,
-              baseSeconds: config.lockBaseSeconds,
-              maxSeconds: config.lockMaxSeconds,
-              ip: input.client.ip,
-              auditId: newId(),
-              lockAuditId: newId(),
-            }),
-          );
-          if (failed.justLocked) {
-            lockSeen.delete(userId);
-            lockSeen.set(userId, ++lockClock);
-            if (lockSeen.size > 1000) lockSeen.delete(lockSeen.keys().next().value as string);
-          }
-        }
-        throw new InvalidCredentialsError();
-      }
+      await verifyPassword({
+        password: input.password,
+        begin,
+        startedAt,
+        tenantId,
+        allowedHere: input.tenant ? begin.membershipStatus === 'active' : begin.isPlatformAdmin,
+        reason: 'no_membership',
+        client: input.client,
+      });
 
       const userId = begin.userId as string;
       // transparent rehash when the stored hash uses older parameters (rare: its own statement)
@@ -235,6 +266,49 @@ export function createAuthService(deps: {
           isPlatformAdmin: begin.isPlatformAdmin,
         }),
       };
+    },
+
+    /**
+     * Sign-in on the COMMON host: the same password step (lockout, timing, a hash always verified), no college, no session. A platform
+     * administrator is refused exactly like a wrong password. After the password: a challenge (an enrolled person), the enrolment link
+     * (an administrator who has not enrolled) or a ticket (everybody else); which colleges the person has is decided only after that.
+     */
+    async loginCommon(input: {
+      email: string;
+      password: string;
+      client: ClientInfo;
+    }): Promise<
+      | { kind: 'challenge'; step: 'totp'; challengeToken: string }
+      | { kind: 'challenge'; step: 'enrol_email' }
+      | { kind: 'ticket'; ticketToken: string }
+    > {
+      if (!commonLogin) throw new InvalidCredentialsError();
+      const email = normalizeEmail(input.email);
+      const startedAt = ++lockClock;
+      const begin = await db.withoutTenant((exec) => commonLogin.repo.loginBegin(exec, email));
+      await verifyPassword({
+        password: input.password,
+        begin,
+        startedAt,
+        tenantId: null,
+        allowedHere: !begin.isPlatformAdmin,
+        reason: 'platform_admin_on_common_host',
+        client: input.client,
+      });
+      const userId = begin.userId as string;
+      if (hasher.needsRehash(begin.passwordHash as string)) {
+        const newHash = await hasher.hash(input.password);
+        await db.withoutTenant((exec) => authRepo.setPassword(exec, userId, newHash));
+      }
+      const next = await commonLogin.service.afterPassword({
+        userId,
+        enrolled: begin.mfaEnrolled,
+        mustEnrol: commonLogin.enforced && begin.adminTenant !== null,
+        client: input.client,
+      });
+      if (!next) throw new InvalidCredentialsError(); // changed in the meantime
+      if (next.step === 'ticket') return { kind: 'ticket', ticketToken: next.ticketToken };
+      return { kind: 'challenge', ...next };
     },
 
     /** Revokes the current session and audits it in one statement (see lms.auth_logout). */

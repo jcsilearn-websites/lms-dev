@@ -1,6 +1,8 @@
 import { rmSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { deleteTenantCascade } from '../db/dev-cleanup';
+import { SECOND_COLLEGE } from './data';
+import { DEMO_SLUG } from './guard';
 import { type DemoOptions, openOwner } from './runtime';
 
 // Removes a demo college completely: every row of it (including the histories the application itself may never delete: this is
@@ -8,6 +10,14 @@ import { type DemoOptions, openOwner } from './runtime';
 // The guard of openOwner applies: never production, never an unlisted host, only a `demo-` slug.
 
 export async function removeDemo(opts: DemoOptions): Promise<boolean> {
+  const first = await removeCollege(opts);
+  // the second college of the common sign-in (the shared person goes with the last one that holds them)
+  const second = `${opts.slug}${SECOND_COLLEGE.suffix}`;
+  const other = DEMO_SLUG.test(second) ? await removeCollege({ ...opts, slug: second }) : false;
+  return first || other;
+}
+
+async function removeCollege(opts: DemoOptions): Promise<boolean> {
   const env = opts.env ?? process.env;
   const owner = await openOwner(opts);
   try {

@@ -1,4 +1,12 @@
 // Public interface of the auth module: the ONLY file other modules (and the composition root) may import.
+
+export { type CommonLoginRepository, createCommonLoginRepository } from './auth.common.repository';
+export {
+  COMMON_TICKET_TTL_SECONDS,
+  type CommonLoginService,
+  createCommonLoginService,
+  HANDOFF_CODE_TTL_SECONDS,
+} from './auth.common.service';
 export {
   type AuthController,
   createAuthController,

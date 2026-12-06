@@ -77,6 +77,28 @@ const acceptRoute = createRoute({
   ),
 });
 
+// the common sign-in page (main address only) and the landing of its handoff (college hosts only): lazy chunks, off the entry's budget
+const commonLoginRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/login',
+  component: lazyRouteComponent(
+    () => import('../features/auth/CommonLoginPage'),
+    'CommonLoginPage',
+  ),
+});
+const commonIndexRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/',
+  beforeLoad: () => {
+    throw redirect({ to: '/login' });
+  },
+});
+const handoffRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/auth/handoff',
+  component: lazyRouteComponent(() => import('../features/auth/HandoffPage'), 'HandoffPage'),
+});
+
 // the page behind the e-mailed two-step sign-in link: public (the link AND the password decide), also while signed in
 const mfaEnrolRoute = createRoute({
   getParentRoute: () => rootRoute,
@@ -473,6 +495,7 @@ const publicRoutes = [
   acceptRoute,
   unsubscribeRoute,
   mfaEnrolRoute,
+  handoffRoute,
 ];
 
 /**
@@ -480,6 +503,8 @@ const publicRoutes = [
  * must never be built side by side: the one built last would silently replace the other's children.
  */
 function buildRouteTree() {
+  // the main address: one sign-in page and nothing else (no session ever lives there)
+  if (hostKind === 'common') return rootRoute.addChildren([commonLoginRoute, commonIndexRoute]);
   const children =
     hostKind === 'admin'
       ? [

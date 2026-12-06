@@ -364,6 +364,27 @@ describe('seeding again and resetting', () => {
     expect(await rowsOf(first.tenantId)).toEqual(before);
   });
 
+  it('makes a second college with the first learner in both (the common sign-in picker)', async () => {
+    expect(first.secondSlug).toBe(`${SLUG}-two`);
+    const rows = await owner.query(
+      `SELECT t.slug, tm.role::text AS role, tm.status::text AS status
+         FROM lms.tenant_memberships tm JOIN lms.tenants t ON t.id = tm.tenant_id
+         JOIN lms.users u ON u.id = tm.user_id
+        WHERE u.email = $1 ORDER BY t.slug`,
+      [first.emails.learner],
+    );
+    expect(rows.rows).toEqual([
+      { slug: SLUG, role: 'member', status: 'active' },
+      { slug: `${SLUG}-two`, role: 'member', status: 'active' },
+    ]);
+    // nobody else is in it
+    const members = await owner.query(
+      `SELECT count(*)::int AS n FROM lms.tenant_memberships tm JOIN lms.tenants t ON t.id = tm.tenant_id WHERE t.slug = $1`,
+      [`${SLUG}-two`],
+    );
+    expect(members.rows[0].n).toBe(1);
+  });
+
   it('attaches a real file to a lecture item', async () => {
     const before = await owner.query(
       `SELECT video_asset_id FROM lms.content_items WHERE tenant_id = $1 AND title = $2`,
@@ -402,6 +423,10 @@ describe('seeding again and resetting', () => {
     ]);
     expect(left.rows[0].n).toBe(0);
     expect(await removeDemo({ slug: SLUG, env })).toBe(false);
+    // the second college went with it
+    expect(
+      (await owner.query('SELECT 1 FROM lms.tenants WHERE slug = $1', [`${SLUG}-two`])).rowCount,
+    ).toBe(0);
 
     const second = await seedDemo({ slug: SLUG, env, password: PASSWORD, log: () => {} });
     expect(second.tenantId).not.toBe(first.tenantId);

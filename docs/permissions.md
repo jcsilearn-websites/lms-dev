@@ -100,6 +100,11 @@ Every route declares exactly one of `config.permission`, `config.authenticated` 
 | GET | `/api/analytics/settings` | `report.view` |
 | PATCH | `/api/analytics/settings` | `tenant.manage` |
 | GET | `/api/audit` | `audit.read` |
+| POST | `/api/auth/common/choose` | public |
+| GET | `/api/auth/common/colleges` | public |
+| POST | `/api/auth/common/login` | public |
+| POST | `/api/auth/common/mfa/verify` | public |
+| POST | `/api/auth/handoff/exchange` | public |
 | POST | `/api/auth/invites` | `member.invite` + step-up (for an institution admin invite) |
 | POST | `/api/auth/invites/accept` | public |
 | POST | `/api/auth/login` | public |

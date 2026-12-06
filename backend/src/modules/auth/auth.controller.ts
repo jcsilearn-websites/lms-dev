@@ -3,7 +3,9 @@ import type { FastifyReply, FastifyRequest } from 'fastify';
 import type {
   AcceptInviteRequestSchema,
   ChangePasswordRequestSchema,
+  CommonChooseRequestSchema,
   ForgotPasswordRequestSchema,
+  HandoffExchangeRequestSchema,
   InviteRequestSchema,
   LoginRequestSchema,
   MemberParamsSchema,
@@ -17,6 +19,7 @@ import type {
 import { clientInfo, contextFrom } from '../../core/context';
 import { NotFoundError } from '../../core/errors';
 import { buildOrigin } from '../../core/host';
+import { COMMON_TICKET_TTL_SECONDS, type CommonLoginService } from './auth.common.service';
 import { MfaLockedError } from './auth.errors';
 import {
   MFA_CHALLENGE_TTL_SECONDS,
@@ -38,10 +41,13 @@ export function createAuthController(deps: {
   authService: AuthService;
   mfaService: MfaService;
   mfaResetService: MfaResetService;
+  commonLogin: CommonLoginService;
   cookie: SessionCookieConfig;
   baseDomain: string;
+  /** development only (APP_PUBLIC_PORT): the port of the college hosts in a handoff address; production URLs have none */
+  publicPort?: number | undefined;
 }) {
-  const { authService, mfaService, mfaResetService, cookie, baseDomain } = deps;
+  const { authService, mfaService, mfaResetService, commonLogin, cookie, baseDomain } = deps;
 
   const cookieOptions = {
     httpOnly: true,
@@ -58,6 +64,19 @@ export function createAuthController(deps: {
     request.cookies[challengeName];
   const setChallenge = (reply: FastifyReply, token: string, seconds: number) =>
     reply.setCookie(challengeName, token, { ...challengeOptions, maxAge: seconds });
+
+  // the ticket of a common sign-in (after the password and any second step, before a college is chosen): host-only, never cross-site
+  const ticketName = cookie.secure ? '__Host-cl' : 'cl';
+  const ticketOptions = { ...cookieOptions, sameSite: 'strict' as const };
+  const setTicket = (reply: FastifyReply, token: string) =>
+    reply.setCookie(ticketName, token, { ...ticketOptions, maxAge: COMMON_TICKET_TTL_SECONDS });
+
+  /** The last step of a common sign-in: a ticket (NOT a session) and the colleges the person may choose from. */
+  async function ticketIssued(reply: FastifyReply, ticketToken: string) {
+    setTicket(reply, ticketToken);
+    reply.clearCookie(challengeName, challengeOptions);
+    return { step: 'select' as const, colleges: await commonLogin.colleges(ticketToken) };
+  }
 
   const tenantOf = (request: FastifyRequest) =>
     request.tenant ? { id: request.tenant.id, slug: request.tenant.slug } : null;
@@ -114,6 +133,93 @@ export function createAuthController(deps: {
       }
       reply.setCookie(cookie.name, result.token, { ...cookieOptions, expires: result.expiresAt });
       return result.me;
+    },
+
+    // ---- the common sign-in page (docs/adr/0027-common-login.md): the common host only; no session is ever created here
+    commonLogin: async (
+      request: FastifyRequest<{ Body: Static<typeof LoginRequestSchema> }>,
+      reply: FastifyReply,
+    ) => {
+      const result = await authService.loginCommon({
+        email: request.body.email,
+        password: request.body.password,
+        client: clientInfo(request),
+      });
+      if (result.kind === 'challenge') {
+        if (result.step === 'totp') {
+          setChallenge(reply, result.challengeToken, MFA_CHALLENGE_TTL_SECONDS);
+        }
+        reply.status(202);
+        return { step: result.step };
+      }
+      return ticketIssued(reply, result.ticketToken);
+    },
+
+    commonVerify: async (
+      request: FastifyRequest<{ Body: Static<typeof MfaVerifyRequestSchema> }>,
+      reply: FastifyReply,
+    ) =>
+      withRetryAfter(reply, async () => {
+        const { ticketToken } = await commonLogin.verify({
+          challengeToken: challengeOf(request),
+          code: request.body.code,
+          recoveryCode: request.body.recoveryCode,
+          client: clientInfo(request),
+        });
+        return ticketIssued(reply, ticketToken);
+      }),
+
+    commonColleges: async (request: FastifyRequest) => ({
+      step: 'select' as const,
+      colleges: await commonLogin.colleges(request.cookies[ticketName]),
+    }),
+
+    commonChoose: async (
+      request: FastifyRequest<{ Body: Static<typeof CommonChooseRequestSchema> }>,
+      reply: FastifyReply,
+    ) => {
+      const chosen = await commonLogin.choose({
+        ticketToken: request.cookies[ticketName],
+        tenantId: request.body.tenantId,
+        client: clientInfo(request),
+      });
+      reply.clearCookie(ticketName, ticketOptions);
+      // The target is built ONLY from the college's registered slug (answered by the database) and the configured base domain:
+      // nothing of the request reaches it. The nonce is in the fragment: no server ever receives it.
+      const origin = buildOrigin(
+        {
+          kind: 'tenant',
+          slug: chosen.slug,
+          portSuffix: deps.publicPort ? `:${deps.publicPort}` : '',
+        },
+        baseDomain,
+        cookie.secure,
+      );
+      if (!origin) throw new NotFoundError('college_not_found', 'College not found');
+      return { redirectUrl: `${origin}/auth/handoff?code=${chosen.code}#n=${chosen.nonce}` };
+    },
+
+    /** On a college host: the one-time code (and the nonce) for a normal session on THIS host. */
+    handoffExchange: async (
+      request: FastifyRequest<{ Body: Static<typeof HandoffExchangeRequestSchema> }>,
+      reply: FastifyReply,
+    ) => {
+      const tenant = request.tenant;
+      if (!tenant) throw new NotFoundError('tenant_not_found', 'Tenant not found');
+      const result = await commonLogin.exchange({
+        code: request.body.code,
+        nonce: request.body.nonce,
+        tenantId: tenant.id,
+        client: clientInfo(request),
+      });
+      const s = result.signedIn;
+      reply.setCookie(cookie.name, result.token, { ...cookieOptions, expires: s.expiresAt });
+      return meResponse({
+        user: { id: s.userId, email: s.email, displayName: s.displayName },
+        tenant: { id: tenant.id, slug: tenant.slug },
+        role: s.role,
+        isPlatformAdmin: s.isPlatformAdmin,
+      });
     },
 
     mfaVerify: async (

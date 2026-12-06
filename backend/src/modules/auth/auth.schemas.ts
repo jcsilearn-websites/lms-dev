@@ -4,7 +4,11 @@ import {
   AckSchema,
   ChangePasswordRequestSchema,
   COMMON_ERRORS,
+  CommonChooseRequestSchema,
+  CommonChooseResponseSchema,
+  CommonColleges,
   ForgotPasswordRequestSchema,
+  HandoffExchangeRequestSchema,
   InviteRequestSchema,
   LoginChallengeSchema,
   LoginRequestSchema,
@@ -184,4 +188,42 @@ export const resendInviteRouteSchema = {
   summary: 'Send a new invite email to a member who has not accepted yet (voids the old token)',
   params: MemberParamsSchema,
   response: { 200: AckSchema, ...COMMON_ERRORS },
+};
+
+// ---- the common sign-in page (docs/adr/0027-common-login.md)
+export const commonLoginRouteSchema = {
+  tags,
+  summary:
+    'Common sign-in: email + password on the main address (no session; answers the colleges, or the next step)',
+  body: LoginRequestSchema,
+  response: { 200: CommonColleges, 202: LoginChallengeSchema, ...COMMON_ERRORS },
+};
+
+export const commonVerifyRouteSchema = {
+  tags,
+  summary: 'Common sign-in, second step: a code of the authenticator app, or a recovery code',
+  body: MfaVerifyRequestSchema,
+  response: { 200: CommonColleges, ...COMMON_ERRORS },
+};
+
+export const commonCollegesRouteSchema = {
+  tags,
+  summary:
+    'The colleges the authenticated person may enter (needs the ticket of a finished common sign-in)',
+  response: { 200: CommonColleges, ...COMMON_ERRORS },
+};
+
+export const commonChooseRouteSchema = {
+  tags,
+  summary: 'Choose a college: answers the address on the college host with a one-time handoff code',
+  body: CommonChooseRequestSchema,
+  response: { 200: CommonChooseResponseSchema, ...COMMON_ERRORS },
+};
+
+export const handoffExchangeRouteSchema = {
+  tags,
+  summary:
+    'On a college host: exchange the one-time handoff code for a session cookie on this host',
+  body: HandoffExchangeRequestSchema,
+  response: { 200: MeResponseSchema, ...COMMON_ERRORS },
 };

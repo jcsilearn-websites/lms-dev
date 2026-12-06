@@ -1,12 +1,17 @@
 import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox';
-import { requireKnownHost } from '../../core/auth-guards';
+import { requireCommonHost, requireKnownHost, requireTenantHost } from '../../core/auth-guards';
 import { type AuthRateLimitConfig, createAuthRateLimits } from '../../core/auth-rate-limit';
 import type { StrictLimiter } from '../../core/rate-limit';
 import type { AuthController } from './auth.controller';
 import {
   acceptInviteRouteSchema,
   changeRouteSchema,
+  commonChooseRouteSchema,
+  commonCollegesRouteSchema,
+  commonLoginRouteSchema,
+  commonVerifyRouteSchema,
   forgotRouteSchema,
+  handoffExchangeRouteSchema,
   inviteRouteSchema,
   loginRouteSchema,
   logoutRouteSchema,
@@ -64,6 +69,61 @@ export function createAuthRoutes(deps: {
       '/auth/me',
       { config: { authenticated: true }, schema: meRouteSchema },
       authController.me,
+    );
+
+    // ---- common sign-in (docs/adr/0027-common-login.md): the common host only. Same limits as sign-in (a lab of learners signs in at
+    // once; failures per address and per e-mail are held by the same counters); the second step like every code route.
+    app.post(
+      '/auth/common/login',
+      {
+        config: { public: true },
+        onRequest: [limit.admitHashing, limit.signInPerIp],
+        preHandler: [requireCommonHost, limit.perEmail],
+        onError: [limit.signInFailed],
+        schema: commonLoginRouteSchema,
+      },
+      authController.commonLogin,
+    );
+    app.post(
+      '/auth/common/mfa/verify',
+      {
+        config: { public: true },
+        onRequest: [limit.perIp],
+        preHandler: [requireCommonHost],
+        schema: commonVerifyRouteSchema,
+      },
+      authController.commonVerify,
+    );
+    app.get(
+      '/auth/common/colleges',
+      {
+        config: { public: true },
+        onRequest: [limit.signInPerIp],
+        preHandler: [requireCommonHost],
+        schema: commonCollegesRouteSchema,
+      },
+      authController.commonColleges,
+    );
+    app.post(
+      '/auth/common/choose',
+      {
+        config: { public: true },
+        onRequest: [limit.signInPerIp],
+        preHandler: [requireCommonHost],
+        schema: commonChooseRouteSchema,
+      },
+      authController.commonChoose,
+    );
+    // on a COLLEGE host: the code is the authority (256 bits, one statement, used once); the same per-address allowance as sign-in
+    app.post(
+      '/auth/handoff/exchange',
+      {
+        config: { public: true },
+        onRequest: [limit.signInPerIp],
+        preHandler: [requireTenantHost],
+        schema: handoffExchangeRouteSchema,
+      },
+      authController.handoffExchange,
     );
 
     // two-factor sign-in (step 14c). Public: the challenge cookie (or the emailed token) is the authority; the same

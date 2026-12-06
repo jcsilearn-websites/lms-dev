@@ -6,6 +6,12 @@ export const COLLEGE = {
   primaryColor: '#0f5c4d',
 };
 
+/** A second, tiny college (no courses) whose only purpose is the common sign-in: the walkthrough's first learner belongs to it as well. */
+export const SECOND_COLLEGE = {
+  suffix: '-two',
+  name: 'Coastal Institute of Technology (Demo)',
+};
+
 export const ADMIN = { local: 'principal', name: 'Dr. Meena Raghavan' };
 export const INSTRUCTORS = [
   { local: 'arjun.nair', name: 'Prof. Arjun Nair' },

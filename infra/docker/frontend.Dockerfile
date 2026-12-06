@@ -16,7 +16,9 @@ COPY frontend frontend
 COPY infra/docker/nginx-headers.mjs infra/docker/
 ARG BUILD_ID=dev
 ARG VITE_SERVICE_WORKER=off
-ENV BUILD_ID=$BUILD_ID VITE_SERVICE_WORKER=$VITE_SERVICE_WORKER
+# the host of the common sign-in page (the apex): must equal COMMON_LOGIN_HOSTS of the API (docs/adr/0027-common-login.md)
+ARG VITE_COMMON_LOGIN_HOSTS=
+ENV BUILD_ID=$BUILD_ID VITE_SERVICE_WORKER=$VITE_SERVICE_WORKER VITE_COMMON_LOGIN_HOSTS=$VITE_COMMON_LOGIN_HOSTS
 RUN cd frontend && ./node_modules/.bin/vite build
 # the security headers come from the ONE policy of the application (backend/src/contracts/csp.ts)
 RUN node infra/docker/nginx-headers.mjs > /app/security-headers.conf

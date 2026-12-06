@@ -67,6 +67,10 @@ it). `smtp` and `sendgrid` are the real providers and the only ones allowed in p
 `pnpm test` runs the unit and database tests in parallel (one database per worker: `lms_test_1 ... _N`, N = CPU cores - 1,
 `TEST_DB_WORKERS` overrides), then the few files that must run alone. `REMOTE_DB=1` selects the slow-remote-database profile.
 
+**One sign-in page for everybody**: open `http://localhost:5173` (or `/login`): the main address has no college. Sign in there and you are taken to your
+college (a person in several colleges chooses). A college's own address, `http://<slug>.localhost:5173`, keeps its own sign-in page. In production the main address is the apex of
+`APP_BASE_DOMAIN`: set `COMMON_LOGIN_HOSTS` on the API / worker and `VITE_COMMON_LOGIN_HOSTS` at web build time (docs/adr/0027-common-login.md, docs/production-config.md).
+
 ## Documentation index
 
 Engineering rules live in [CLAUDE.md](CLAUDE.md). Everything else is in `docs/`:
@@ -182,7 +186,7 @@ the Vite proxy do locally (route `/api/*` to the API, the rest to the SPA):
   its caches at the next page load (an exam in progress is never interrupted; it waits). To ship WITHOUT a worker, build with `VITE_SERVICE_WORKER=off`: the application
   never registers one and the build emits a retiring `/sw.js` that removes workers installed earlier. A deploy check should fetch `/sw.js` and `/sw-control.json` and compare
   their `Cache-Control` with the two values above.
-- Wildcard certificate and wildcard DNS for `*.<APP_BASE_DOMAIN>` (tenants) plus `admin.<APP_BASE_DOMAIN>`.
+- Wildcard certificate and wildcard DNS for `*.<APP_BASE_DOMAIN>` (tenants) plus `admin.<APP_BASE_DOMAIN>`, and the **apex** `<APP_BASE_DOMAIN>` itself for the common sign-in page (same load balancer, same URL map: `/api/*` to the API, the rest to the SPA; the API's `COMMON_LOGIN_HOSTS` and the web build's `VITE_COMMON_LOGIN_HOSTS` name it). Cookies stay host-only: the common host never holds a session.
 - **File storage (course files)**: production uses `STORAGE_DRIVER=gcs` (a bucket per environment, uniform bucket-level
   access, no public objects). The API hands out V4 signed URLs (IAM `signBlob`, no key anywhere); the browser uploads and
   downloads straight from `storage.googleapis.com`, so the bucket needs its CORS rule and the SPA's CSP names that origin

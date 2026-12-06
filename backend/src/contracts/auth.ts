@@ -185,3 +185,38 @@ export const SessionListSchema = Type.Object({
   nextCursor: Type.Union([Type.String(), Type.Null()]),
 });
 export type SessionList = Static<typeof SessionListSchema>;
+
+// ---- common sign-in (docs/adr/0027-common-login.md)
+
+/** A college the signed-in person may enter (active member of an active college). The colour is the college's own. */
+export const CommonCollegeSchema = Type.Object({
+  id: Uuid,
+  slug: Type.String(),
+  displayName: Type.String(),
+  primaryColor: Type.String(),
+});
+export type CommonCollege = Static<typeof CommonCollegeSchema>;
+
+/**
+ * 200 of the last step of a common sign-in (the password, or the code after it): the person is fully authenticated, NO session
+ * exists, and a ticket cookie lets them choose one of these colleges (none, one or several).
+ */
+export const CommonColleges = Type.Object({
+  step: Type.Literal('select'),
+  colleges: Type.Array(CommonCollegeSchema),
+});
+export type CommonColleges = Static<typeof CommonColleges>;
+
+export const CommonChooseRequestSchema = Type.Object({ tenantId: Uuid });
+export type CommonChooseRequest = Static<typeof CommonChooseRequestSchema>;
+
+/** The address on the chosen college's own host. `#n=<nonce>` is in the fragment, so no server ever receives it. */
+export const CommonChooseResponseSchema = Type.Object({ redirectUrl: Type.String() });
+export type CommonChooseResponse = Static<typeof CommonChooseResponseSchema>;
+
+/** POST /auth/handoff/exchange on a college host: the one-time code (query) and the nonce (fragment). */
+export const HandoffExchangeRequestSchema = Type.Object({
+  code: Type.String({ pattern: '^[A-Za-z0-9_-]{43}$' }),
+  nonce: Type.String({ pattern: '^[A-Za-z0-9_-]{43}$' }),
+});
+export type HandoffExchangeRequest = Static<typeof HandoffExchangeRequestSchema>;

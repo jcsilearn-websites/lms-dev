@@ -79,6 +79,9 @@ describe('tables reachable only through SECURITY DEFINER functions', () => {
       'user_mfa',
       'user_mfa_recovery_codes',
       'auth_mfa_challenges',
+      // common sign-in (0074): the tickets and one-time handoff codes
+      'auth_common_tickets',
+      'auth_handoff_codes',
       // step 14c part 2: resets of a lost second factor (global, no tenant)
       'mfa_reset_requests',
       // step 14b-1 part 4: the account erasure requests (global, no tenant)

@@ -1,5 +1,5 @@
 import type { ApiEnv, WorkerEnv } from './config/env';
-import { cookieSettings, emailProviderOf } from './config/env';
+import { commonLoginHostsOf, cookieSettings, emailProviderOf } from './config/env';
 import { signingFromEnv } from './config/signing';
 import type { AuthContext } from './core/auth-context';
 import type { AuthRateLimitConfig } from './core/auth-rate-limit';
@@ -82,6 +82,8 @@ import {
   createAuthHandlers,
   createAuthRepository,
   createAuthService,
+  createCommonLoginRepository,
+  createCommonLoginService,
   createMfaRepository,
   createMfaResetRepository,
   createMfaResetService,
@@ -263,6 +265,8 @@ export interface ModulesConfig {
   tenantCache: TenantCacheOptions;
   passwordHashConcurrency: number;
   baseDomain: string;
+  /** hostnames of the common sign-in page (COMMON_LOGIN_HOSTS) */
+  commonLoginHosts: string[];
   cookie: { name: string; secure: boolean };
   purge: PurgeConfig;
   jobs: JobsConfig;
@@ -442,6 +446,7 @@ export function modulesConfigFromEnv(
     | 'IMPORT_RETENTION_DAYS'
     | 'INVITE_RATE_PER_SECOND'
     | 'APP_PUBLIC_PORT'
+    | 'COMMON_LOGIN_HOSTS'
     | 'STORAGE_DRIVER'
     | 'STORAGE_LOCAL_DIR'
     | 'STORAGE_SIGNING_SECRET'
@@ -600,6 +605,7 @@ export function modulesConfigFromEnv(
     },
     publicPort: env.APP_PUBLIC_PORT,
     baseDomain: env.APP_BASE_DOMAIN,
+    commonLoginHosts: commonLoginHostsOf(env),
     cookie: cookieSettings(env),
     email: {
       provider: emailProvider ?? emailProviderFromEnv(env, logger),
@@ -852,10 +858,30 @@ export function createModules(db: Database, config: ModulesConfig) {
       ...(config.now ? { now: config.now } : {}),
     }),
   );
+  const commonLoginRepo = createCommonLoginRepository();
+  const commonLoginService = traced(
+    'commonLogin',
+    createCommonLoginService({
+      db,
+      commonRepo: commonLoginRepo,
+      crypto: config.mfa.keys.length > 0 ? createMfaCrypto(config.mfa.keys) : null,
+      config: {
+        enforced: config.mfa.enforced,
+        sessionIdleSeconds: config.sessions.idleSeconds,
+        sessionAbsoluteSeconds: config.sessions.absoluteSeconds,
+      },
+      ...(config.now ? { now: config.now } : {}),
+    }),
+  );
   const authService = traced(
     'auth',
     createAuthService({
       secondFactor: mfaService,
+      commonLogin: {
+        repo: commonLoginRepo,
+        service: commonLoginService,
+        enforced: config.mfa.enforced,
+      },
       db,
       authRepo: createAuthRepository(),
       hasher,
@@ -1244,8 +1270,10 @@ export function createModules(db: Database, config: ModulesConfig) {
         authService,
         mfaService,
         mfaResetService,
+        commonLogin: commonLoginService,
         cookie: config.cookie,
         baseDomain: config.baseDomain,
+        publicPort: config.publicPort,
       }),
     },
   };

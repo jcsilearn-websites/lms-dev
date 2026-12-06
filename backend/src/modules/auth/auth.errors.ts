@@ -130,3 +130,10 @@ const MFA_RESET_MESSAGES = {
   mfa_reset_expired: 'This request was not decided in time and has expired',
   mfa_reset_too_late: 'This request can no longer be cancelled',
 } as const;
+
+/** The ticket or the handoff code of a common sign-in is not good (any more): unknown, used, expired, another college, wrong nonce. */
+export class HandoffInvalidError extends UnauthorizedError {
+  constructor() {
+    super('handoff_invalid', 'This sign-in has ended or was already used: sign in again');
+  }
+}
