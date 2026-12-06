@@ -14,6 +14,8 @@ export function Logo({ className, small = false }: { className?: string; small?:
         src="/brand/jcs-ilearn.png"
         srcSet={small ? undefined : '/brand/jcs-ilearn.png 1x, /brand/jcs-ilearn@2x.png 2x'}
         alt="JCS iLearn"
+        fetchPriority={small ? 'low' : undefined}
+        decoding="async"
         width={323}
         height={56}
         className={cn('w-auto shrink-0', className)}
@@ -29,6 +31,8 @@ export function LogoMark({ className, label = false }: { className?: string; lab
       <img
         src="/brand/mark.png"
         alt={label ? 'JCS iLearn' : ''}
+        fetchPriority="low"
+        decoding="async"
         width={48}
         height={48}
         className={cn('object-contain', className)}
