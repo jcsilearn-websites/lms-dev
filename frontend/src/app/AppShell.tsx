@@ -6,7 +6,7 @@ import { usePermissions } from '../features/auth/useMe';
 import { EmailStatusBanner } from '../features/notifications/EmailStatusBanner';
 import { NotificationBell } from '../features/notifications/NotificationBell';
 import { useTenantInfo } from '../features/tenant/useTenantInfo';
-import { CollegeMark, ProductMark } from '../shared/ui/brand';
+import { CollegeMark, LogoMark } from '../shared/ui/brand';
 import { Icon } from '../shared/ui/icon';
 import { ListIcon, XIcon } from '../shared/ui/icons';
 import { cn } from '../shared/utils/cn';
@@ -148,7 +148,7 @@ export function AppShell() {
                 <Icon icon={ListIcon} size="lg" />
               </button>
               {platform ? (
-                <ProductMark className="h-8 w-8" />
+                <LogoMark label className="h-8 w-8" />
               ) : (
                 <CollegeMark name={title} className="h-8 w-8 text-xs" />
               )}

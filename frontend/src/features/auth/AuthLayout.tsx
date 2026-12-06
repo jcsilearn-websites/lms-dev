@@ -1,10 +1,10 @@
 import { lazy, type ReactNode, Suspense, useEffect, useState } from 'react';
 import { hostKind } from '../../app/host';
-import { CollegeMark, NavyLogo, PoweredBy } from '../../shared/ui/brand';
+import { CollegeMark, Logo, PoweredBy } from '../../shared/ui/brand';
 import { Skeleton } from '../../shared/ui/states';
 import { useTenantInfo } from '../tenant/useTenantInfo';
 
-// the moving picture is never worth an error screen: if its chunk cannot be fetched, the navy background stays plain
+// the moving picture is never worth an error screen: if its chunk cannot be fetched, the still picture (the poster) stays
 const Scenery = lazy(() => import('./scenery/AuthScenery').catch(() => ({ default: () => null })));
 
 /** True once the browser has had a chance to paint the form. */
@@ -24,7 +24,7 @@ function usePainted(): boolean {
 }
 
 /**
- * Frame of the public screens, on a deep navy stage: the JCS iLearn logo and an open book, and beside them (below them on a
+ * Frame of the public screens, on a light stage (a blue-and-white gradient with the picture of an open book): the original logo and the tagline in dark navy, and beside them (below them on a
  * phone) a solid panel saying who this is (the college, or the platform) above the form.
  */
 export function AuthLayout({
@@ -43,18 +43,16 @@ export function AuthLayout({
   return (
     <div className="auth-stage">
       <div className="mx-auto grid min-h-screen w-full max-w-6xl content-center items-center gap-4 px-4 py-6 lg:grid-cols-[minmax(0,1fr)_28rem] lg:gap-14 lg:px-8">
-        <header className="on-navy flex min-w-0 flex-col items-center gap-3 lg:items-start">
-          <NavyLogo className="h-10 lg:h-14" />
+        <header className="auth-copy flex min-w-0 flex-col items-center gap-3 lg:items-start lg:self-start lg:pt-6">
+          <Logo className="h-10 lg:h-14" />
           <p className="hidden max-w-md font-display text-xl font-semibold lg:block">
             Courses, assessments and grades for your college, in one place.
           </p>
-          <div className="auth-scene" aria-hidden="true">
-            {painted && (
-              <Suspense fallback={null}>
-                <Scenery />
-              </Suspense>
-            )}
-          </div>
+          {painted && (
+            <Suspense fallback={null}>
+              <Scenery />
+            </Suspense>
+          )}
         </header>
         <main className="mx-auto flex w-full max-w-md flex-col gap-4">
           <div className="card auth-panel rise-in rounded-xl px-5 py-7 sm:px-8 sm:py-8">
@@ -84,7 +82,7 @@ export function AuthLayout({
             </div>
             {children}
           </div>
-          {!plain && <PoweredBy className="on-navy" />}
+          {!plain && <PoweredBy className="auth-copy" />}
         </main>
       </div>
     </div>

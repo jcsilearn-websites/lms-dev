@@ -1,48 +1,40 @@
 import { cn } from '../utils/cn';
 
-// The JCS iLearn logo and mark (public/brand), and what stands for a college. Where the surface follows the theme, the file is
-// chosen in the style sheet (.brand-logo / .brand-mark in index.css), so only the picture of the current theme is downloaded.
-// Where the surface is always navy (sidebar, sign-in screens) the light variant is a real <img>: a browser test can tell
-// whether it arrived.
+// The JCS iLearn logo and mark (public/brand): THE ORIGINAL ARTWORK, never recoloured, tinted, inverted or filtered (docs/ui-review/login-v2/).
+// On a light surface it stands as it is. On a dark one (a navy area, `.on-navy`, or the dark theme) the style sheet puts it on a small white
+// rounded plate (`.logo-plate`): the markup is the same everywhere, only the plate appears. A real <img>, so a browser test can tell
+// that the right file arrived.
 
-const onNavy = (name: string) => ({
-  src: `/brand/${name}.png`,
-  srcSet: `/brand/${name}.png 1x, /brand/${name}@2x.png 2x`,
-});
-
-/** The logo on a navy surface. Give it a height; the width follows. */
-export function NavyLogo({ className }: { className?: string }) {
+/** The logo. Give it a height; the width follows. */
+export function Logo({ className }: { className?: string }) {
   return (
-    <img
-      {...onNavy('jcs-ilearn-dark')}
-      alt="JCS iLearn"
-      width={277}
-      height={48}
-      className={cn('w-auto shrink-0', className)}
-    />
+    <span className="logo-plate">
+      <img
+        src="/brand/jcs-ilearn.png"
+        srcSet="/brand/jcs-ilearn.png 1x, /brand/jcs-ilearn@2x.png 2x"
+        alt="JCS iLearn"
+        width={323}
+        height={56}
+        className={cn('w-auto shrink-0', className)}
+      />
+    </span>
   );
 }
 
-/** The mark alone on a navy surface, where the whole logo does not fit (the collapsed sidebar). */
-export function NavyMark({ className }: { className?: string }) {
+/** The gear-and-checkmark mark alone (the collapsed sidebar, small places): decorative unless it is the only name. */
+export function LogoMark({ className, label = false }: { className?: string; label?: boolean }) {
   return (
-    <img
-      {...onNavy('mark-dark')}
-      alt="JCS iLearn"
-      width={48}
-      height={48}
-      className={cn('object-contain', className)}
-    />
+    <span className="logo-plate">
+      <img
+        src="/brand/mark.png"
+        srcSet="/brand/mark.png 1x, /brand/mark@2x.png 2x"
+        alt={label ? 'JCS iLearn' : ''}
+        width={48}
+        height={48}
+        className={cn('object-contain', className)}
+      />
+    </span>
   );
-}
-
-export function ProductLogo({ className }: { className?: string }) {
-  return <span role="img" aria-label="JCS iLearn" className={cn('brand-logo', className)} />;
-}
-
-/** The gear-and-checkmark mark alone: decorative. */
-export function ProductMark({ className }: { className?: string }) {
-  return <span aria-hidden="true" className={cn('brand-mark', className)} />;
 }
 
 const SKIP = new Set(['of', 'the', 'and', 'for', 'at', '&']);
@@ -83,7 +75,7 @@ export function PoweredBy({ className }: { className?: string }) {
         className,
       )}
     >
-      <ProductMark className="h-4 w-4" />
+      <LogoMark className="h-4 w-4" />
       powered by JCS iLearn
     </p>
   );

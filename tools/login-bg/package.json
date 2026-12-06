@@ -1,0 +1,13 @@
+{
+  "name": "login-bg-tool",
+  "version": "0.0.0",
+  "private": true,
+  "description": "DEV-ONLY: renders the sign-in background (an open 3D book) offline. Not part of the application or the pnpm workspace.",
+  "type": "module",
+  "scripts": {
+    "render": "node render.mjs"
+  },
+  "dependencies": {
+    "three": "0.170.0"
+  }
+}

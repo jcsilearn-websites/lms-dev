@@ -10,7 +10,7 @@ import {
 } from '../support';
 
 // The JCS iLearn brand where it must be seen: the sign-in page (on a college and on the platform), the top of the sidebar (wide,
-// collapsed, and in the phone's menu), the favicon; and the sign-in page itself, with its book, at 1280 px and 360 px, light and dark.
+// collapsed, and in the phone's menu), the favicon; and the sign-in page itself, with its picture, at 1280 px and 360 px, light and dark.
 
 const COLLEGE = 'e2e-one';
 
@@ -24,14 +24,14 @@ async function openSignIn(page: Page) {
 
 for (const width of [1280, 360] as const) {
   for (const scheme of ['light', 'dark'] as const) {
-    test(`sign-in page at ${width} px, ${scheme}: logo, book, a usable form, accessible`, async ({
+    test(`sign-in page at ${width} px, ${scheme}: logo, picture, a usable form, accessible`, async ({
       page,
     }) => {
       await page.setViewportSize({ width, height: width === 360 ? 780 : 800 });
       await page.emulateMedia({ colorScheme: scheme });
       await openSignIn(page);
       await expectLogo(page.getByRole('banner'), 'the sign-in page');
-      await expect(page.getByTestId('book-scene')).toBeVisible();
+      await expect(page.locator('.auth-stage')).toBeVisible();
       // the whole form is on the first screen
       for (const control of [
         page.getByLabel('Email'),
@@ -49,70 +49,48 @@ for (const width of [1280, 360] as const) {
   }
 }
 
-test('the book turns its pages, and stands still for someone who asked for less motion', async ({
+test('the sign-in logo is the original file, on the light surface, with no filter', async ({
   page,
 }) => {
-  const moving = () =>
-    page.getByTestId('book-scene').evaluate((el) => el.getAnimations({ subtree: true }).length);
-  await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await page.goto(`${originOf(COLLEGE)}/login`);
-  await expect(page.getByTestId('book-scene')).toBeVisible();
-  await expect.poll(moving).toBeGreaterThan(0);
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await expect.poll(moving).toBe(0);
+  await openSignIn(page);
+  const logo = page.getByRole('banner').getByRole('img', { name: 'JCS iLearn', exact: true });
+  await expect(logo).toHaveAttribute('src', '/brand/jcs-ilearn.png');
+  expect(await logo.evaluate((el) => (el as HTMLImageElement).srcset)).toContain(
+    '/brand/jcs-ilearn@2x.png',
+  );
+  // the original is in the repo; the served copy has its dimensions (optimised, same pixels)
+  expect(await logo.evaluate((el) => (el as HTMLImageElement).naturalWidth)).toBe(323);
+  for (const gone of ['jcs-ilearn-dark.png', 'mark-dark.png']) {
+    const type = await page.evaluate(
+      async (u) => (await fetch(u)).headers.get('content-type') ?? '',
+      `/brand/${gone}`,
+    );
+    expect(type, gone).not.toContain('image/png');
+  }
 });
 
-for (const [width, height] of [
-  [1024, 700],
-  [1280, 800],
-  [360, 780],
-] as const) {
-  test(`a turning page never passes over the logo, the words or the form at ${width} px`, async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width, height });
-    await page.emulateMedia({ reducedMotion: 'no-preference' });
-    await openSignIn(page);
-    const scene = page.getByTestId('book-scene');
-    await expect(scene).toBeVisible();
-    // every tenth of a second of three loops, the faces that can be seen against what is written around the book
-    const room = await scene.evaluate((el) => {
-      const animations = el.getAnimations({ subtree: true });
-      const written = [...document.querySelectorAll('header img, header p')].filter(
-        (e) => e.getClientRects().length > 0,
-      );
-      const textBottom = Math.max(...written.map((e) => e.getBoundingClientRect().bottom));
-      const formTop = document.querySelector('main .auth-panel')?.getBoundingClientRect();
-      let top = Number.POSITIVE_INFINITY;
-      let bottom = Number.NEGATIVE_INFINITY;
-      let seen = 0;
-      for (let time = 0; time < 30_000; time += 100) {
-        for (const a of animations) {
-          a.pause();
-          a.currentTime = time;
-        }
-        for (const face of el.querySelectorAll('.book-turn .book-page')) {
-          if (getComputedStyle(face).opacity === '0' || face.getClientRects().length === 0)
-            continue;
-          const box = face.getBoundingClientRect();
-          seen += 1;
-          top = Math.min(top, box.top);
-          bottom = Math.max(bottom, box.bottom);
-        }
-      }
-      // stacked on a phone: the form starts under the book; side by side on a wide screen
-      const stacked = window.innerWidth < 1024;
-      return {
-        seen,
-        aboveText: top - textBottom,
-        aboveForm: stacked && formTop ? formTop.top - bottom : 0,
-      };
-    });
-    expect(room.seen).toBeGreaterThan(0);
-    expect(room.aboveText).toBeGreaterThanOrEqual(0);
-    expect(room.aboveForm).toBeGreaterThanOrEqual(0);
-  });
-}
+test('the background video: wide screens only, never with reduced motion, a poster on a phone', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto(`${originOf(COLLEGE)}/login`);
+  const video = page.locator('.login-video video');
+  await expect(video).toHaveCount(1);
+  await expect(video).toHaveJSProperty('muted', true);
+  await expect(video).toHaveJSProperty('loop', true);
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.reload();
+  await expect(page.locator('.auth-stage')).toBeVisible();
+  await expect(page.locator('.login-video video')).toHaveCount(0);
+
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.setViewportSize({ width: 360, height: 780 });
+  await page.reload();
+  await expect(page.locator('.auth-stage')).toBeVisible();
+  await expect(page.locator('.login-video video')).toHaveCount(0);
+});
 
 test('the platform sign-in page shows the logo', async ({ page }) => {
   await page.goto(`${originOf('admin')}/login`);

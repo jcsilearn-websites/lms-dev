@@ -142,6 +142,13 @@ export async function expectLogo(scope: Locator, where: string) {
       { message: `the logo picture on ${where} did not load` },
     )
     .toBe(true);
+  // the ORIGINAL artwork only: the full logo or the gear-and-checkmark mark, never a recoloured copy, and no CSS filter on it
+  const src = (await logo.getAttribute('src')) ?? '';
+  expect(src, `the logo file on ${where}`).toMatch(/^\/brand\/(jcs-ilearn|mark)\.png$/);
+  expect(
+    await logo.evaluate((el) => getComputedStyle(el).filter),
+    `a filter on the logo on ${where}`,
+  ).toBe('none');
 }
 
 /** Signs out with the button at the foot of the sidebar (on a small screen the sidebar is the menu drawer). */

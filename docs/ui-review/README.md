@@ -38,23 +38,23 @@ file contains any yellow or orange. If the website's accent differs, change `--a
 - A college colour replaces the royal blue (buttons, links, the college monogram). Navy and the accent stay. A college
   colour that fails AA on a theme is not applied there.
 
-### The sign-in background
+### The sign-in background (login v2, screenshots in `login-v2/`)
 
-A book drawn with CSS 3D transforms and inline SVG (`features/auth/scenery/`), a lazy chunk loaded after the first
-paint. Only `transform` and `opacity` move; it pauses when the tab is hidden, stands still under reduced motion, and is
-small with one turning page on a phone.
+A light, airy blue-and-white stage. The picture is an open 3D book (curved page stacks, navy cover, royal-blue spine, yellow-orange ribbon, twelve
+unique LMS page designs) rendered OFFLINE by `tools/login-bg/` (three.js, deterministic frame stepping, ffmpeg; README there) into
+`frontend/public/brand/login-bg.webm`, `login-bg.mp4`, `login-bg-poster.webp` and `login-bg-poster-sm.webp`. Nothing of the tool is in the frontend bundle.
 
-### Using a real video instead
+- The poster is the stage's CSS background from the first paint (the LCP image, preloaded in `index.html`; phones get the small one).
+- The video (`features/auth/scenery`, lazy after first paint, `frontend/login-video.ts` finds the files at build time; the build fails without a poster)
+  plays only on screens at least 1,024 px wide, without reduced motion, reduced data or data saver; muted, looping, inline, paused in a hidden tab.
+- It is served from the app's own origin (CSP unchanged). Delete the files and rebuild: the stage keeps its gradient.
+- The CSS 3D book of the first version was removed: the rendered one is the better picture and costs the page no JavaScript.
 
-1. Put `login-bg.mp4` and / or `login-bg.webm` in `frontend/public/brand/` (both: the browser takes WebM first). Keep it
-   short, silent and small (a few MB); it loops.
-2. Add a poster, `login-bg-poster.jpg`, `.webp` or `.png`, in the same folder. The build fails without one.
-3. Rebuild (`pnpm build`). The files are detected at build time (`frontend/login-video.ts`); nothing else changes.
+### The logo
 
-The video plays only on screens at least 1,024 px wide, without reduced motion, reduced data or data saver; everyone else
-gets the CSS book. It is muted, loops, plays inline, pauses in a hidden tab and has a navy veil so the text keeps its
-contrast. It is served from the app's own origin, so the content security policy is unchanged. The production web image
-and any CDN must serve the new files like the other `/brand/` files. Delete the files and rebuild to go back to the book.
+Only the ORIGINAL artwork (`brand-source/jcs-ilearn-logo-transparent.png`: dark blue lettering, grey gear and checkmark), optimised in `public/brand/` with the same
+pixels and colours (`brand-source/make-brand-assets.py`). No recoloured variant exists. It stands bare on light surfaces; on a dark surface (the navy sidebar, the dark
+theme) it sits on a small white rounded plate (`.logo-plate` in `index.css`). Never a CSS filter, tint or invert (E2E `21-brand.spec.ts` checks the file and `filter: none`).
 
 ## What changes on every screen
 

@@ -2,13 +2,13 @@
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { act, render, screen } from '@testing-library/react';
+import { act, render } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { findLoginVideo } from '../login-video';
 import AuthScenery from '../src/features/auth/scenery/AuthScenery';
 import { videoAllowed } from '../src/features/auth/scenery/videoAllowed';
 
-// The picture behind the sign-in screens: the CSS book, or a video the build found; paused while nobody looks.
+// The picture behind the sign-in screens: a video the build found over the still poster; paused while nobody looks.
 
 const setHidden = (hidden: boolean) => {
   Object.defineProperty(document, 'visibilityState', {
@@ -40,16 +40,6 @@ afterEach(() => {
 });
 
 describe('sign-in scenery', () => {
-  it('draws the book and holds it still while the tab is hidden', () => {
-    render(<AuthScenery video={null} />);
-    const book = screen.getByTestId('book-scene');
-    expect(book).not.toHaveAttribute('data-paused');
-    setHidden(true);
-    expect(book).toHaveAttribute('data-paused');
-    setHidden(false);
-    expect(book).not.toHaveAttribute('data-paused');
-  });
-
   it('plays a video only on a wide screen without a wish for less data or motion', () => {
     expect(videoAllowed(win([WIDE]))).toBe(true);
     expect(videoAllowed(win([WIDE], false))).toBe(true);
@@ -72,34 +62,19 @@ describe('sign-in scenery', () => {
     expect(play).toHaveBeenCalled();
     setHidden(true);
     expect(pause).toHaveBeenCalled();
-    expect(screen.queryByTestId('book-scene')).toBeNull();
   });
 
-  it('falls back to the book where a video is not wanted', () => {
+  it('draws nothing where a video is not wanted: the poster behind the page stays', () => {
     vi.stubGlobal('matchMedia', () => ({ matches: false }));
     const { container } = render(<AuthScenery video={video} />);
     expect(container.querySelector('video')).toBeNull();
-    expect(screen.getByTestId('book-scene')).toBeInTheDocument();
+    expect(container.firstChild).toBeNull();
   });
 
-  it('only moves transform and opacity, and holds everything still for reduced motion', () => {
-    const css = readFileSync('src/features/auth/scenery/scenery.css', 'utf8');
-    for (const frames of css.matchAll(/@keyframes [a-z-]+ \{([\s\S]*?)\n\}/g)) {
-      const props = [...(frames[1] as string).matchAll(/^\s+([a-z-]+):/gm)].map((m) => m[1]);
-      expect(props.length).toBeGreaterThan(0);
-      expect(props.filter((p) => p !== 'transform' && p !== 'opacity')).toEqual([]);
-    }
-    expect(css).toMatch(/prefers-reduced-motion: reduce[\s\S]*animation: none !important/);
-  });
-
-  it('never fades the turning page itself: that would flatten it and show its front mirrored', () => {
-    const css = readFileSync('src/features/auth/scenery/scenery.css', 'utf8');
-    const turning = css.match(/^\.book-turn \{([^}]*)\}/m)?.[1] ?? '';
-    expect(turning).toContain('transform-style: preserve-3d');
-    expect(turning).not.toMatch(/opacity/);
-    const frames = css.match(/@keyframes book-turn \{([\s\S]*?)\n\}/)?.[1] ?? '';
-    expect(frames).toContain('rotateY');
-    expect(frames).not.toMatch(/opacity/);
+  it('the stage is a still poster from the first paint (no script), in light colours', () => {
+    const css = readFileSync('src/index.css', 'utf8');
+    expect(css).toMatch(/\.auth-stage[\s\S]*?url\("\/brand\/login-bg-poster-sm\.webp"\)/);
+    expect(readFileSync('index.html', 'utf8')).toContain('/brand/login-bg-poster');
   });
 
   it('the build looks for the video files and insists on a poster', () => {

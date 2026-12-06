@@ -1,10 +1,10 @@
 import { type ReactNode, useEffect, useRef, useState } from 'react';
-import { Book } from './Book';
 import { videoAllowed } from './videoAllowed';
 import './scenery.css';
 
-// The picture behind the sign-in screens: a chunk of its own, asked for after the first paint (AuthLayout), so the form never
-// waits for it. A video when the build found one (login-video.ts) and this device should have it; otherwise the CSS book.
+// The moving picture behind the sign-in screens: a chunk of its own, asked for after the first paint (AuthLayout), so the form never
+// waits for it. A video when the build found one (login-video.ts) and this device should have it (wide screen, no reduced motion, no data
+// saver); otherwise nothing is drawn here and the still poster, which is the stage's background from the first paint, stays.
 
 function useTabHidden(): boolean {
   const [hidden, setHidden] = useState(() => document.visibilityState === 'hidden');
@@ -20,7 +20,7 @@ export default function AuthScenery({ video = __LOGIN_VIDEO__ }): ReactNode {
   const paused = useTabHidden();
   const [allowed] = useState(() => video !== null && videoAllowed());
   if (video && allowed) return <BackgroundVideo video={video} paused={paused} />;
-  return <Book paused={paused} />;
+  return null;
 }
 
 function BackgroundVideo({

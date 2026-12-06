@@ -1,7 +1,7 @@
 import type { OfferingDto } from '@lms/backend/contracts';
 import { Link } from '@tanstack/react-router';
 import { type FocusEvent, type MouseEvent, useEffect, useId, useRef, useState } from 'react';
-import { CollegeMark, NavyLogo, NavyMark, PoweredBy, ProductMark } from '../../shared/ui/brand';
+import { CollegeMark, Logo, LogoMark, PoweredBy } from '../../shared/ui/brand';
 import { Icon } from '../../shared/ui/icon';
 import * as i from '../../shared/ui/icons';
 import { cn } from '../../shared/utils/cn';
@@ -280,7 +280,7 @@ export function Sidebar(p: SidebarProps) {
           rail && 'justify-center px-0',
         )}
       >
-        {rail ? <NavyMark className="h-9 w-9" /> : <NavyLogo className="h-7" />}
+        {rail ? <LogoMark label className="h-7 w-7" /> : <Logo className="h-7" />}
         {platform && <span className="sr-only">{title}</span>}
       </div>
       {!platform && (
@@ -392,7 +392,7 @@ export function Sidebar(p: SidebarProps) {
         {!platform && !rail && <PoweredBy className="pb-1 pt-1" />}
         {!platform && rail && (
           <p className="flex justify-center pb-1" title="powered by JCS iLearn">
-            <ProductMark className="h-5 w-5" />
+            <LogoMark className="h-5 w-5" />
             <span className="sr-only">powered by JCS iLearn</span>
           </p>
         )}

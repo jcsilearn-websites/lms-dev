@@ -12,6 +12,7 @@
       "!**/node_modules",
       "!**/.turbo",
       "!pnpm-lock.yaml",
+      "!tools/login-bg",
       "!docs/permissions.md",
       "!frontend/src/features/courses/editor/tiptap-base.css"
     ]

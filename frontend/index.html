@@ -19,6 +19,9 @@
       type="font/woff2"
       crossorigin
     />
+    <!-- the sign-in picture: the poster is the largest paint of the login page, so it is asked for at once (phones get the small one) -->
+    <link rel="preload" href="/brand/login-bg-poster-sm.webp" as="image" type="image/webp" media="(max-width: 1023px)" />
+    <link rel="preload" href="/brand/login-bg-poster.webp" as="image" type="image/webp" media="(min-width: 1024px)" />
   </head>
   <body>
     <div id="root"></div>

@@ -329,74 +329,72 @@
     background: linear-gradient(115deg, var(--navy-deep), var(--navy) 55%, var(--product));
   }
 
-  /* the product logo and mark, one picture per theme and pixel density (only the one shown is downloaded) */
-  .brand-logo,
-  .brand-mark {
-    display: inline-block;
+  /* The logo is always the original artwork. On a light surface it stands bare; on a dark one (a navy area or the dark theme) it sits on a
+     small white rounded plate. Never a filter, a tint or another file. */
+  .logo-plate {
+    display: inline-flex;
     flex-shrink: 0;
-    background-position: center;
-    background-repeat: no-repeat;
-    background-size: contain;
+    align-items: center;
+    justify-content: center;
+    line-height: 0;
   }
-  .brand-logo {
-    aspect-ratio: 277 / 48;
-    background-image: image-set(
-      url("/brand/jcs-ilearn.png") 1x,
-      url("/brand/jcs-ilearn@2x.png") 2x
-    );
-  }
-  .brand-mark {
-    aspect-ratio: 1;
-    background-image: image-set(url("/brand/mark.png") 1x, url("/brand/mark@2x.png") 2x);
-  }
-  /* on a navy area (.on-navy) the picture is always the light variant */
-  .on-navy .brand-logo,
-  :root[data-theme="dark"] .brand-logo {
-    background-image: image-set(
-      url("/brand/jcs-ilearn-dark.png") 1x,
-      url("/brand/jcs-ilearn-dark@2x.png") 2x
-    );
-  }
-  .on-navy .brand-mark,
-  :root[data-theme="dark"] .brand-mark {
-    background-image: image-set(url("/brand/mark-dark.png") 1x, url("/brand/mark-dark@2x.png") 2x);
+  .on-navy .logo-plate,
+  :root[data-theme="dark"] .logo-plate {
+    border-radius: 0.625rem;
+    background: #ffffff;
+    padding: 0.3rem 0.55rem;
+    box-shadow: 0 1px 2px rgb(0 0 20 / 0.25);
   }
   @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) .brand-logo {
-      background-image: image-set(
-        url("/brand/jcs-ilearn-dark.png") 1x,
-        url("/brand/jcs-ilearn-dark@2x.png") 2x
-      );
-    }
-    :root:not([data-theme="light"]) .brand-mark {
-      background-image: image-set(
-        url("/brand/mark-dark.png") 1x,
-        url("/brand/mark-dark@2x.png") 2x
-      );
+    :root:not([data-theme="light"]) .logo-plate {
+      border-radius: 0.625rem;
+      background: #ffffff;
+      padding: 0.3rem 0.55rem;
+      box-shadow: 0 1px 2px rgb(0 0 20 / 0.25);
     }
   }
+  /* the sign-in screens keep their light stage in every theme: the logo is bare there */
+  :root:root .auth-stage .logo-plate {
+    background: transparent;
+    padding: 0;
+    box-shadow: none;
+  }
 
-  /* the deep navy stage of the public screens; the moving picture on it is a chunk of its own (features/auth/scenery) */
+  /* The stage of the public screens: light and airy (white to soft sky blue, a hint of navy and royal blue) so the ORIGINAL logo and the navy
+     words are clearly readable. The still picture of the open book (the poster, the LCP image) is the background from the first paint; a video of
+     the same scene is laid over it after the first paint on wide screens (features/auth/scenery). The gradient below is what shows while the
+     poster arrives and if it never does. */
   .auth-stage {
     isolation: isolate;
     min-height: 100vh;
-    background:
-      radial-gradient(
-        48rem 34rem at 22% 68%,
-        color-mix(in srgb, var(--product) 70%, transparent),
-        transparent 72%
-      ),
-      linear-gradient(160deg, var(--navy) 0%, var(--navy-deep) 62%, #03031f 100%);
-  }
-  /* room for the picture is held from the first paint: it arrives later and moves nothing */
-  .auth-scene {
-    height: 8rem;
-    width: 100%;
+    background-color: #e9f2ff;
+    background-image:
+      url("/brand/login-bg-poster-sm.webp"),
+      radial-gradient(40rem 28rem at 14% 82%, rgb(36 72 200 / 0.14), transparent 70%),
+      radial-gradient(34rem 26rem at 92% 6%, rgb(13 13 125 / 0.09), transparent 70%),
+      linear-gradient(160deg, #ffffff 0%, #eaf3ff 48%, #cfe3fb 100%);
+    background-position:
+      30% 60%,
+      center,
+      center,
+      center;
+    background-repeat: no-repeat;
+    background-size: cover, auto, auto, auto;
   }
   @media (min-width: 1024px) {
-    .auth-scene {
-      height: 28rem;
+    .auth-stage {
+      background-image:
+        url("/brand/login-bg-poster.webp"),
+        radial-gradient(40rem 28rem at 14% 82%, rgb(36 72 200 / 0.14), transparent 70%),
+        radial-gradient(34rem 26rem at 92% 6%, rgb(13 13 125 / 0.09), transparent 70%),
+        linear-gradient(160deg, #ffffff 0%, #eaf3ff 48%, #cfe3fb 100%);
+      background-position: center, center, center, center;
     }
+  }
+  /* words on the light stage: always dark navy, in every theme (the tokens flip in the dark theme, this does not) */
+  .auth-copy,
+  .auth-copy * {
+    color: var(--navy-deep);
   }
 }
 
