@@ -603,7 +603,8 @@ export function modulesConfigFromEnv(
         cdnKey: env.VIDEO_CDN_KEY ?? '',
       },
     },
-    publicPort: env.APP_PUBLIC_PORT,
+    // development: the Vite dev server's port when nothing is set (an e-mailed link or a redirect without it lands on port 80); the request's own port wins where there is a request
+    publicPort: env.APP_PUBLIC_PORT ?? (env.NODE_ENV === 'development' ? 5173 : undefined),
     baseDomain: env.APP_BASE_DOMAIN,
     commonLoginHosts: commonLoginHostsOf(env),
     cookie: cookieSettings(env),

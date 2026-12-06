@@ -10,12 +10,33 @@
 
 import { spawn, spawnSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
+import net from 'node:net';
 import { join } from 'node:path';
 
 export const FRONTEND = join(import.meta.dirname, '..');
 export const ROOT = join(FRONTEND, '..');
 export const WEB_PORT = 4173;
 export const API_PORT = 3100;
+const STATIC_WEB_PORT = WEB_PORT;
+const STATIC_API_PORT = API_PORT;
+/** the ports of `pnpm dev` */
+export const DEV_WEB_PORT = 5173;
+export const DEV_API_PORT = 3000;
+
+async function portInUse(port) {
+  for (const host of ['127.0.0.1', '::1']) {
+    const busy = await new Promise((resolve) => {
+      const socket = net.connect({ port, host });
+      socket.once('connect', () => {
+        socket.destroy();
+        resolve(true);
+      });
+      socket.once('error', () => resolve(false));
+    });
+    if (busy) return true;
+  }
+  return false;
+}
 /** the second instance of the two-factor spec: the same database and build, with MFA_ENFORCEMENT=required */
 export const MFA_WEB_PORT = 4175;
 const MFA_API_PORT = 3101;
@@ -31,7 +52,21 @@ export function run(cmd, args, opts = {}) {
  * `prepare(serviceEnv)` runs after the database is ready and BEFORE any service starts (data that must be made while no
  * worker is claiming jobs: the demo college).
  */
-export async function withStack(fn, { extraMembers = 0, mfa = false, prepare } = {}) {
+export async function withStack(fn, { extraMembers = 0, mfa = false, prepare, dev = false } = {}) {
+  // `dev`: the SAME hosts and ports as `pnpm dev` (web = the Vite dev server on 5173, API 3000), no APP_PUBLIC_PORT (a developer's .env has
+  // none: a link or a redirect that needs the port must get it from the request), two-step sign-in as in the product's default. The
+  // other mode uses 4173 / 3100 and sets APP_PUBLIC_PORT, which HID a missing port in the common sign-in handoff.
+  const WEB_PORT = dev ? DEV_WEB_PORT : STATIC_WEB_PORT;
+  const API_PORT = dev ? DEV_API_PORT : STATIC_API_PORT;
+  if (dev) {
+    for (const port of [DEV_WEB_PORT, DEV_API_PORT]) {
+      if (await portInUse(port)) {
+        throw new Error(
+          `port ${port} is in use: stop \`pnpm dev\` before the dev-hosts run (it must use the real dev ports)`,
+        );
+      }
+    }
+  }
   // ---- 1. database
   console.log('> preparing the E2E database (lms_e2e)');
   const prep = run('pnpm', ['--filter', '@lms/backend', 'exec', 'tsx', 'test/e2e-prepare.ts'], {
@@ -52,7 +87,7 @@ export async function withStack(fn, { extraMembers = 0, mfa = false, prepare } =
   writeFileSync(MAIL_FILE, '');
 
   // ---- 2. build
-  if (!process.env.E2E_SKIP_BUILD) {
+  if (!dev && !process.env.E2E_SKIP_BUILD) {
     console.log('> building the SPA');
     const build = run('pnpm', ['--filter', '@lms/frontend', 'exec', 'vite', 'build'], {
       stdio: 'inherit',
@@ -70,7 +105,7 @@ export async function withStack(fn, { extraMembers = 0, mfa = false, prepare } =
     DATABASE_APP_URL: db.appUrl,
     DB_SSL: db.ssl,
     APP_BASE_DOMAIN: 'localhost',
-    APP_PUBLIC_PORT: String(WEB_PORT),
+    ...(dev ? {} : { APP_PUBLIC_PORT: String(WEB_PORT) }),
     EMAIL_PROVIDER: 'file',
     MAIL_FILE,
     EMAIL_FROM_DEFAULT: 'no-reply@notify.localhost',
@@ -85,7 +120,7 @@ export async function withStack(fn, { extraMembers = 0, mfa = false, prepare } =
     RATE_LIMIT_LOGIN_PER_EMAIL: '1000',
     // the default is `required`: the specs, Lighthouse, the screenshots and the load-test smoke sign administrators in with a
     // password alone. A SECOND API instance with `required` serves the two-factor spec (20-mfa.spec.ts).
-    MFA_ENFORCEMENT: 'off',
+    MFA_ENFORCEMENT: dev ? 'required' : 'off',
     TENANT_CACHE_TTL_MS: '500',
     // the worker polls fast so the import test does not wait for the idle back-off
     JOB_POLL_INTERVAL_MS: '200',
@@ -156,18 +191,26 @@ export async function withStack(fn, { extraMembers = 0, mfa = false, prepare } =
     console.log('> starting the API, the worker and the web server');
     start('api', 'pnpm', ['--filter', '@lms/backend', 'exec', 'tsx', 'src/server.ts']);
     start('worker', 'pnpm', ['--filter', '@lms/backend', 'exec', 'tsx', 'src/worker.ts']);
-    start(
-      'web',
-      process.execPath,
-      [
-        join(FRONTEND, 'scripts', 'serve.mjs'),
-        '--port',
-        String(WEB_PORT),
-        '--api',
-        `http://127.0.0.1:${API_PORT}`,
-      ],
-      false,
-    );
+    if (dev) {
+      // the real development server, as `pnpm dev` starts it: its proxy keeps the Host header (vite.config.ts)
+      start('web', 'pnpm', ['--filter', '@lms/frontend', 'exec', 'vite'], isWindows, {
+        ...serviceEnv,
+        VITE_DEV_API_TARGET: `http://127.0.0.1:${API_PORT}`,
+      });
+    } else {
+      start(
+        'web',
+        process.execPath,
+        [
+          join(FRONTEND, 'scripts', 'serve.mjs'),
+          '--port',
+          String(WEB_PORT),
+          '--api',
+          `http://127.0.0.1:${API_PORT}`,
+        ],
+        false,
+      );
+    }
     if (mfa) {
       // an API where administrators MUST use two-step sign-in, behind its own web server (cookies of the two never meet:
       // every browser context of the spec talks to one of them only). The one worker serves both.

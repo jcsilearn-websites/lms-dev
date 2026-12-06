@@ -11,6 +11,7 @@
     "test": "vitest run",
     "e2e": "node scripts/e2e.mjs",
     "e2e:demo": "node scripts/e2e-demo.mjs",
+    "e2e:dev-hosts": "node scripts/e2e-dev-hosts.mjs",
     "bundle:check": "node scripts/check-bundle-size.mjs",
     "lighthouse": "node scripts/lighthouse.mjs",
     "screenshots": "node scripts/screenshots.mjs",

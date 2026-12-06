@@ -46,6 +46,7 @@
     "secrets:scan": "gitleaks git --redact --no-banner --config .gitleaks.toml",
     "e2e": "pnpm --filter @lms/frontend run e2e",
     "e2e:demo": "pnpm --filter @lms/frontend run e2e:demo",
+    "e2e:dev-hosts": "pnpm --filter @lms/frontend run e2e:dev-hosts",
     "bundle:check": "pnpm --filter @lms/frontend run bundle:check",
     "lighthouse": "pnpm --filter @lms/frontend run lighthouse",
     "screenshots": "pnpm --filter @lms/frontend run screenshots"

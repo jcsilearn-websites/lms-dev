@@ -144,6 +144,26 @@ describe('the happy paths', () => {
     expect((await common().get('/auth/me')).statusCode).toBe(401);
   });
 
+  it('the address of the college keeps the port of the common host the person is on (development: localhost:5173), and has none without one', async () => {
+    const A = await college();
+    // behind the dev proxy the Host header is the browser's own: the college is on the same port. APP_PUBLIC_PORT is unset here (as in a
+    // developer's .env): the port must come from the request.
+    const dev = new TestClient(t, 'localhost:5173');
+    expect((await signIn(dev, A.memberEmail)).statusCode).toBe(200);
+    const withPort = handoff(await choose(dev, A.tenantId));
+    expect(withPort.url.origin).toBe(`http://${A.slug}.localhost:5173`);
+    // another port, and the same code is NOT for the other port's host: only the numeric port is taken from the request
+    const other = new TestClient(t, 'localhost:8080');
+    expect((await signIn(other, A.memberEmail)).statusCode).toBe(200);
+    expect(handoff(await choose(other, A.tenantId)).url.origin).toBe(
+      `http://${A.slug}.localhost:8080`,
+    );
+    // no port in the Host (production behind the load balancer): none in the address
+    const plain = common();
+    expect((await signIn(plain, A.memberEmail)).statusCode).toBe(200);
+    expect(handoff(await choose(plain, A.tenantId)).url.origin).toBe(`http://${A.slug}.localhost`);
+  });
+
   it('a person in two colleges sees both (sorted), picks one, and gets only that one', async () => {
     const A = await college();
     const B = await college();

@@ -185,12 +185,15 @@ export function createAuthController(deps: {
       });
       reply.clearCookie(ticketName, ticketOptions);
       // The target is built ONLY from the college's registered slug (answered by the database) and the configured base domain:
-      // nothing of the request reaches it. The nonce is in the fragment: no server ever receives it.
+      // nothing of the request reaches it except the NUMERIC port of the common host the person is on (the Host header, validated by
+      // parseHost): in development the browser's own port (5173) is the college's port too, behind the proxy there is none in the Host
+      // (production: https, no port). APP_PUBLIC_PORT is only the fallback. The nonce is in the fragment: no server ever receives it.
+      const ownPort = 'portSuffix' in request.hostInfo ? request.hostInfo.portSuffix : '';
       const origin = buildOrigin(
         {
           kind: 'tenant',
           slug: chosen.slug,
-          portSuffix: deps.publicPort ? `:${deps.publicPort}` : '',
+          portSuffix: ownPort || (deps.publicPort ? `:${deps.publicPort}` : ''),
         },
         baseDomain,
         cookie.secure,
