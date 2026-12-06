@@ -6,12 +6,13 @@ import { cn } from '../utils/cn';
 // that the right file arrived.
 
 /** The logo. Give it a height; the width follows. */
-export function Logo({ className }: { className?: string }) {
+/** `small` (shown 28-40 px high): the 323 px file is already about twice its size, so no 2x file is fetched (50 KB saved on every app page). */
+export function Logo({ className, small = false }: { className?: string; small?: boolean }) {
   return (
     <span className="logo-plate">
       <img
         src="/brand/jcs-ilearn.png"
-        srcSet="/brand/jcs-ilearn.png 1x, /brand/jcs-ilearn@2x.png 2x"
+        srcSet={small ? undefined : '/brand/jcs-ilearn.png 1x, /brand/jcs-ilearn@2x.png 2x'}
         alt="JCS iLearn"
         width={323}
         height={56}
@@ -27,7 +28,6 @@ export function LogoMark({ className, label = false }: { className?: string; lab
     <span className="logo-plate">
       <img
         src="/brand/mark.png"
-        srcSet="/brand/mark.png 1x, /brand/mark@2x.png 2x"
         alt={label ? 'JCS iLearn' : ''}
         width={48}
         height={48}

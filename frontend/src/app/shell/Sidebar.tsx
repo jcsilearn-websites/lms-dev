@@ -280,7 +280,7 @@ export function Sidebar(p: SidebarProps) {
           rail && 'justify-center px-0',
         )}
       >
-        {rail ? <LogoMark label className="h-7 w-7" /> : <Logo className="h-7" />}
+        {rail ? <LogoMark label className="h-7 w-7" /> : <Logo small className="h-7" />}
         {platform && <span className="sr-only">{title}</span>}
       </div>
       {!platform && (

@@ -74,7 +74,7 @@ describe('sign-in scenery', () => {
   it('the stage is a still poster from the first paint (no script), in light colours', () => {
     const css = readFileSync('src/index.css', 'utf8');
     expect(css).toMatch(/\.auth-stage[\s\S]*?url\("\/brand\/login-bg-poster-sm\.webp"\)/);
-    expect(readFileSync('index.html', 'utf8')).toContain('/brand/login-bg-poster');
+    expect(readFileSync('index.html', 'utf8')).not.toContain('login-bg-poster'); // a preload would cost every other page its bandwidth
   });
 
   it('the build looks for the video files and insists on a poster', () => {

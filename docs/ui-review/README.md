@@ -44,7 +44,7 @@ A light, airy blue-and-white stage. The picture is an open 3D book (curved page 
 unique LMS page designs) rendered OFFLINE by `tools/login-bg/` (three.js, deterministic frame stepping, ffmpeg; README there) into
 `frontend/public/brand/login-bg.webm`, `login-bg.mp4`, `login-bg-poster.webp` and `login-bg-poster-sm.webp`. Nothing of the tool is in the frontend bundle.
 
-- The poster is the stage's CSS background from the first paint (the LCP image, preloaded in `index.html`; phones get the small one).
+- The poster is the stage's CSS background from the first paint (phones get the small one; NOT preloaded: a preload in index.html cost every other page ~230 ms of LCP).
 - The video (`features/auth/scenery`, lazy after first paint, `frontend/login-video.ts` finds the files at build time; the build fails without a poster)
   plays only on screens at least 1,024 px wide, without reduced motion, reduced data or data saver; muted, looping, inline, paused in a hidden tab.
 - It is served from the app's own origin (CSP unchanged). Delete the files and rebuild: the stage keeps its gradient.
