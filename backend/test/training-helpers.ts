@@ -1,3 +1,4 @@
+// biome-ignore-all lint/style/noNonNullAssertion: test fixtures: the arrays hold what the setup just created
 import { randomUUID } from 'node:crypto';
 import type { Exam } from './assessments-helpers';
 import {

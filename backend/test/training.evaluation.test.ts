@@ -2,7 +2,7 @@
 import type pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { makeApp, type TestApp } from './app';
-import { type Exam, exam } from './assessments-helpers';
+import { exam } from './assessments-helpers';
 import type { TestClient } from './client';
 import {
   doc,
