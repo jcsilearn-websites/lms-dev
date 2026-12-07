@@ -18,6 +18,7 @@ const LEARNERS = Number(process.env.TRAINING_BENCH_LEARNERS ?? 5000);
 const RUNS = Number(process.env.TRAINING_BENCH_RUNS ?? 5);
 const QUARTERS = 4;
 const ITEMS_PER_QUARTER = 15;
+const QUESTIONS_PER_QUIZ = 10;
 const CHUNK = 200;
 
 const median = (xs: number[]) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)] ?? 0;
@@ -137,6 +138,30 @@ async function main(): Promise<void> {
           WHERE a.tenant_id = $1 AND a.item_id = $2`,
         [tenantId, quiz],
       );
+      // ten questions answered by every attempt: the rows skill evidence is computed from (without them the rollup measures nothing)
+      const questions: { id: string; version: string }[] = [];
+      for (let n = 0; n < QUESTIONS_PER_QUIZ; n++) {
+        const q2 = { id: newId(), version: newId() };
+        questions.push(q2);
+        await owner.query(
+          `INSERT INTO lms.questions (id, tenant_id, course_id, current_version_id, created_by) VALUES ($1, $2, $3, $4, $5)`,
+          [q2.id, tenantId, courseId, q2.version, admin],
+        );
+        await owner.query(
+          `INSERT INTO lms.question_versions (id, tenant_id, question_id, version, type, presentation, answer_key, created_by)
+           VALUES ($1, $2, $3, 1, 'true_false', '{"stem":"x"}', '{"value":true}', $4)`,
+          [q2.version, tenantId, q2.id, admin],
+        );
+      }
+      await owner.query(
+        `INSERT INTO lms.attempt_questions (tenant_id, attempt_id, position, assessment_item_id, question_id, question_version_id,
+                                            scored_version_id, points, score)
+         SELECT a.tenant_id, a.id, x.n, a.assessment_item_id, x.id, x.version, x.version, 1, (random() < 0.6)::int
+           FROM lms.attempts a
+          CROSS JOIN unnest($3::uuid[], $4::uuid[]) WITH ORDINALITY AS x(id, version, n)
+          WHERE a.tenant_id = $1 AND a.assessment_item_id = $2`,
+        [tenantId, quiz, questions.map((x) => x.id), questions.map((x) => x.version)],
+      );
     }
     // the rollup rows the monitor reads (the analytics job writes them in production): one per learner and offering, 10 % of them behind
     await owner.query(
@@ -209,7 +234,7 @@ async function main(): Promise<void> {
     if (process.env.TRAINING_BENCH_KEEP === '1')
       say(`KEEP: tenant ${tenantId} program ${programId} batch ${batchId}`);
     say(
-      `\n=== ${LEARNERS} learners, ${QUARTERS} quarters x ${ITEMS_PER_QUARTER} required items + 1 quiz, 6 skills ===`,
+      `\n=== ${LEARNERS} learners, ${QUARTERS} quarters x ${ITEMS_PER_QUARTER} required items + 1 quiz of ${QUESTIONS_PER_QUIZ} questions, 6 skills ===`,
     );
 
     const timeApp = async (label: string, sql: string, params: unknown[], runs = RUNS) => {
@@ -278,6 +303,36 @@ async function main(): Promise<void> {
           `${`batch job: ${memberships.length} learners evaluated, ${CHUNK} per transaction`.padEnd(66)} ${r2(performance.now() - t0)} ms`,
         );
       }
+      // enrolment (migration 0083 changed both functions): each run is rolled back
+      await timeApp(
+        'enrolment: program_apply over the whole batch, nothing to add',
+        'SELECT lms.program_apply($1, $2, NULL)',
+        [tenantId, programId],
+      );
+      {
+        const t: number[] = [];
+        for (let i = 0; i < RUNS; i++) {
+          await app.query('BEGIN');
+          await app.query(`SELECT set_config('app.tenant_id', $1, true)`, [tenantId]);
+          await app.query(
+            `UPDATE lms.course_participants SET status = 'removed', removed_reason = 'manual' WHERE tenant_id = $1`,
+            [tenantId],
+          );
+          const t0 = performance.now();
+          await app.query('SELECT lms.program_apply($1, $2, NULL)', [tenantId, programId]);
+          t.push(performance.now() - t0);
+          await app.query('ROLLBACK');
+        }
+        say(
+          `${'enrolment: program_apply brings back every participation'.padEnd(66)} median ${r2(median(t)).toString().padStart(9)} ms   (runs: ${t.map((x) => Math.round(x)).join(', ')})`,
+        );
+      }
+      await timeApp(
+        'enrolment: one learner removed from the batch',
+        'SELECT lms.batch_learner_remove($1, $2, $3)',
+        [tenantId, batchId, memberships[0]],
+        20,
+      );
       await timeApp(
         'monitor: first page of 50 (keyset, no filter)',
         'SELECT * FROM lms.batch_monitor($1, $2, $3::timestamptz) m ORDER BY m.membership_id LIMIT 51',
@@ -319,8 +374,16 @@ async function main(): Promise<void> {
     await phase('after ANALYZE');
   } finally {
     await owner.query('ROLLBACK').catch(() => {});
-    if (process.env.TRAINING_BENCH_KEEP !== '1')
-      await deleteTenantCascade(owner, tenantId).catch((e) => console.error('cleanup failed', e));
+    if (process.env.TRAINING_BENCH_KEEP !== '1') {
+      // the cascade runs inside the caller's transaction (the questions' foreign key to their current version is deferred)
+      await owner.query('BEGIN');
+      await deleteTenantCascade(owner, tenantId)
+        .then(() => owner.query('COMMIT'))
+        .catch(async (e) => {
+          console.error('cleanup failed', e);
+          await owner.query('ROLLBACK');
+        });
+    }
   }
   await app.end();
   await owner.end();

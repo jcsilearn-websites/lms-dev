@@ -41,7 +41,18 @@ export default defineConfig({
   server: { host: '127.0.0.1', port: 5173, strictPort: true, allowedHosts, proxy },
   preview: { host: '127.0.0.1', port: 5173, strictPort: true, allowedHosts, proxy },
   // the manifest lets scripts/check-bundle-size.mjs follow the real import graph of each page
-  build: { sourcemap: false, target: 'es2023', manifest: true },
+  build: {
+    sourcemap: false,
+    target: 'es2023',
+    manifest: true,
+    // The shared contracts only DECLARE schemas and types. Saying so lets the bundler leave out the files a page does not use; otherwise every
+    // schema file of the barrel (also those of areas with no screen yet) is shipped to whoever imports one schema.
+    rolldownOptions: {
+      treeshake: {
+        moduleSideEffects: [{ test: /[\/]backend[\/]src[\/]contracts[\/]/, sideEffects: false }],
+      },
+    },
+  },
   test: {
     environment: 'jsdom',
     // the default page is a COLLEGE's (the bare `localhost` is the common sign-in host, docs/adr/0027-common-login.md); a file picks another with the

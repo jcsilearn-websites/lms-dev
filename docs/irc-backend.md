@@ -40,6 +40,23 @@ Rules and items refer to items by key; a reference to an unknown key, a course i
 The example, `backend/program-packages/irc.example.json`: four quarters, a milestone assessment per quarter, a final assessment, completion at **85 % learning completion**, the mandatory assessments passed, a minimum
 percentage in the key skills, the final assessment passed, and three levels.
 
+## Measured at 5,000 learners (after migration 0084)
+
+`pnpm --filter @lms/backend run bench:training`, 2026-12-07, one laptop, 5,000 learners with 200,000 answered questions. Method and the findings behind migrations 0082 and 0084: [benchmarks.md](benchmarks.md) ("Step 15").
+
+| Measurement (median of runs)                               | Fresh college | After ANALYZE        |
+| ---------------------------------------------------------- | ------------- | -------------------- |
+| Skill rollup, every learner recomputed (10 batches of 500) | 3.4 s         | (nothing left to do) |
+| One learner evaluated (`program_evaluate`, every rule)     | 14 ms         | 7.9 ms               |
+| Batch job: 5,000 learners evaluated, 200 per transaction   | 58 s          | 34 s                 |
+| Enrolment applied to the whole batch, nothing to add       | 267 ms        | 254 ms               |
+| Enrolment brings back every participation of the batch     | 1.9 s         | 1.8 s                |
+| One learner removed from the batch                         | 0.5 ms        | 0.4 ms               |
+| Monitor, first page of 50 / page 50 of 100                 | 5.6 / 4.9 ms  | 4.6 / 4.9 ms         |
+| Monitor, filter "eligible"                                 | 13 ms         | 13 ms                |
+| Batch summary (counts for the whole batch)                 | 75 ms         | 75 ms                |
+| Skill report, one learner / the whole batch                | 0.4 / 11 ms   | 0.3 / 8.7 ms         |
+
 ## Not built
 
 Package install from the product, upgrades, scheduled batch re-evaluation, certificate PDF font embedding: [post-launch.md](post-launch.md) section 5. **Part B** (new question types, audio, bulk import) is not started.

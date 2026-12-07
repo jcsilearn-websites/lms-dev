@@ -1035,20 +1035,45 @@ Not run here: the mixed runs (`--with-browsing`), the full-scale shapes (1,500 l
 
 ## Step 15 (training programs, skills, certificates)
 
-`pnpm --filter @lms/backend run bench:training` (a throwaway college, created WITHOUT statistics, then measured again after ANALYZE, removed at the end). 2026-12-07, the dev laptop, **a quiet machine**:
-5,000 learners in one batch, four quarters of 15 required items plus one graded quiz, six skills, three levels. Everything runs as the app role with the college set.
+`pnpm --filter @lms/backend run bench:training` (a throwaway college, created WITHOUT statistics, then measured again after ANALYZE, removed at the end). 2026-12-07, after migrations 0083 and 0084, the dev laptop, alone on the machine:
+5,000 learners in one batch, four quarters of 15 required items plus one graded quiz of 10 questions (200,000 answered questions in all), six skills, three levels. Everything runs as the app role with the college set.
 
 | Measurement (median of runs)                               | Fresh college | After ANALYZE        |
 | ---------------------------------------------------------- | ------------- | -------------------- |
-| Skill rollup, every learner recomputed (10 batches of 500) | 288 ms        | (nothing left to do) |
-| One learner evaluated (`program_evaluate`, every rule)     | 20 ms         | 9.6 ms               |
-| Batch job: 5,000 learners evaluated, 200 per transaction   | 74 s          | 48 s                 |
-| Monitor, first page of 50 / page 50 of 100                 | 5.1 / 5.3 ms  | 5.0 / 5.3 ms         |
-| Monitor, filter "eligible"                                 | 32 ms         | 32 ms                |
-| Batch summary (counts for the whole batch)                 | 91 ms         | 127 ms               |
-| Skill report, one learner / the whole batch                | 0.2 / 0.2 ms  | 0.3 / 0.3 ms         |
+| Skill rollup, every learner recomputed (10 batches of 500) | 3.4 s         | (nothing left to do) |
+| One learner evaluated (`program_evaluate`, every rule)     | 14 ms         | 7.9 ms               |
+| Batch job: 5,000 learners evaluated, 200 per transaction   | 58 s          | 34 s                 |
+| Enrolment applied to the whole batch, nothing to add       | 267 ms        | 254 ms               |
+| Enrolment brings back every participation of the batch     | 1.9 s         | 1.8 s                |
+| One learner removed from the batch                         | 0.5 ms        | 0.4 ms               |
+| Monitor, first page of 50 / page 50 of 100                 | 5.6 / 4.9 ms  | 4.6 / 4.9 ms         |
+| Monitor, filter "eligible"                                 | 13 ms         | 13 ms                |
+| Batch summary (counts for the whole batch)                 | 75 ms         | 75 ms                |
+| Skill report, one learner / the whole batch                | 0.4 / 11 ms   | 0.3 / 8.7 ms         |
 
-Two planner findings (the same lesson as steps 8, 12 and 13): (1) the evaluator read learning completion by scanning progress by item; migration 0082 reads it by unique-key probes (participant by
-`(tenant, offering, membership)`, then the progress row by its primary key) and reads skill evidence ONCE per evaluation; the batch job fell from ~190-230 s to ~45-75 s. (2) the monitor filter that evaluated
-every learner took 6.4 s at 1,000 learners in a fresh college before it read the stored evaluation. **A measurement taken while other work ran on the machine (a test run) showed 300 ms per learner and
-a 16 s rollup: always run this benchmark alone.** The numbers are one laptop; the full-scale figure on Cloud SQL is part of the load test (`post-launch.md`).
+**Migration 0083 (batch removal closes only program-created participations) made nothing slower**: its two functions were measured against the 0075 versions on the same data.
+
+**The first version of this benchmark measured no skill evidence** (it created attempts without answered questions), so its rollup figure (288 ms) and evaluation figures were wrong and are replaced above. With real answers it showed
+three statements that grew with the class in a college without statistics, all the same mistake: the planner cannot tell a unique key from a shorter index without estimates, reads every attempt of an assessment and filters the learner out row by row.
+Migration 0084 asks for the key's last column as a closed range with `ORDER BY` on it, which only the unique key delivers without a sort:
+
+| Fixed by 0084 (fresh college)             | Before  | After  |
+| ----------------------------------------- | ------- | ------ |
+| Skill evidence, a rollup batch of 500     | 3.1 s   | 0.23 s |
+| Skill evidence, one learner               | 24.5 ms | 4.5 ms |
+| Evaluate one learner (`best_attempt` x 4) | 9.3 s   | 14 ms  |
+
+After ANALYZE a rollup batch is unchanged and one learner's evidence went from 12.2 to 4.6 ms. `enable_nestloop = off` was measured and rejected (one learner 3-4 times slower in both states). The practical-task check of the evaluator had the same shape and was changed with it
+(verified by its plan; the benchmark has no practical items). Earlier finding, still true: migration 0082 reads learning completion by unique-key probes and skill evidence once per evaluation. **Always run this benchmark alone**: other work on the machine multiplies these figures.
+The numbers are one laptop; the full-scale figure on Cloud SQL is part of the load test (`post-launch.md`).
+
+## Lighthouse after step 15 part A (2026-12-07)
+
+Asked: why Assignment and Video item score exactly 90 in CI, and 85-89 on this laptop. **Step 15 added nothing to the JavaScript or the render path of the learner pages**: no frontend source changed, and the training contracts (1.7 KB gzip) sat in a shared `contracts` chunk that only
+administrator pages imported. CI scores before and after part A: Class progress 90 / 92, Course 90 / 92, Exam 90 / 92, Exam result 90 / 91, Assignment 89 / 90, My grades 93 / 93, Video item 89 / 90.
+
+The score is spent on the largest paint (3.6 s in CI-like runs, about 4.1 s on this laptop; first paint 0.8 s), which waits for a request chain that predates part A: shell, route chunk, item, then the view's own data (Assignment: the paragraph of the late policy),
+and one step more on Video (item, video, playback session, poster image). Shortening it means asking for the view's data together with the item; not done (a change of the item endpoint). The laptop's lower figures are its known offset: compare two builds, never one run with CI.
+
+What was cut: the bundler now knows the shared contracts have no side effects (`vite.config.ts`), so unused schema files are left out. The shared chunk (13.4 KB gzip) is gone and total JavaScript is 10.5 KB gzip smaller; the assignment page's download is byte-for-byte the same
+(35 chunks, 152.11 KB), and alternating A/B runs of the two item pages differ only by noise. No budget or exception changed.

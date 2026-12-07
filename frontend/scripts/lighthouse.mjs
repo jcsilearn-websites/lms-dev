@@ -97,8 +97,9 @@ async function measure(url, cookie, preset = 'mobile') {
       tbt: a['total-blocking-time']?.numericValue ?? 0,
       cls: a['cumulative-layout-shift']?.numericValue ?? 0,
       si: a['speed-index']?.numericValue ?? 0,
+      // Lighthouse 13: the element is an item of type `node` in the LCP breakdown insight, next to the phase timings
       lcpElement: (
-        a['largest-contentful-paint-element']?.details?.items?.[0]?.items?.[0]?.node?.snippet ?? ''
+        a['lcp-breakdown-insight']?.details?.items?.find((x) => x.type === 'node')?.snippet ?? ''
       ).slice(0, 120),
       // every accessibility audit that did not pass completely in THIS run, with what it found
       // for a run below 100: every accessibility audit that errored or scored below 1, plus warnings
