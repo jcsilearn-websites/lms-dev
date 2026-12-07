@@ -200,17 +200,35 @@ iLearn needs at least two platform administrators in service at all times**, or 
 
 ---
 
+## 11. Certificates, staff notes and the public verification page — **Decided by us, needs legal confirmation**
+
+Training programs (step 15) add three things that need a decision:
+
+- **A certificate record is kept after the person is erased.** It is the college's statement that the person completed a program. After the erasure it
+  shows the person's pseudonym instead of the name, its signature never contained the name, and the PDF (which has the name printed on it) is deleted.
+  Anyone holding the certificate number can still verify that it was issued and whether it was revoked. _Question: is keeping the record (without the
+  name) acceptable, or must the record itself go when the person asks? If it must, verification would answer "not found" for that number._
+- **The public verification page** shows, to anyone who holds the number (80 bits, rate limited, no listing): the holder's name, program, level, college
+  and issue date (and, only if the college chose it, the overall percentage). _Question: is a name on a page that anyone with the number can open
+  acceptable with the notice given to learners, or should the page show only "valid" and require the holder to share the name?_
+- **Staff notes about a learner** (an intervention: a call, a meeting) are free text written by staff. They are not in the learner's own data export
+  (like instructors' private notes) and their text is removed when the person is erased. _Question: must a learner be able to read what staff wrote
+  about them in the program (access right), and for how long may such notes be kept?_
+
+---
+
 ## Summary
 
-| #   | Question                                                                | Status                                  |
-| --- | ----------------------------------------------------------------------- | --------------------------------------- |
-| 1   | Who is the data fiduciary, college or JCS iLearn, and the agreement     | Open                                    |
-| 2   | Consent and the privacy notice                                          | Open                                    |
-| 3   | Learners under 18 and parental consent                                  | Open                                    |
-| 4   | Frozen gradebooks keep name and register number                         | Decided by us, needs legal confirmation |
-| 5   | Data download leaves out the integrity log and the audit log            | Decided by us, needs legal confirmation |
-| 6   | Erased people stay in backups until they expire (7 and 30 days)         | Decided by us, needs legal confirmation |
-| 7   | Plain suppressed address kept until the account is erased               | Decided by us, needs legal confirmation |
-| 8   | 7 days of grace, 30 days before an undecided request lapses             | Decided by us, needs legal confirmation |
-| 9   | Two people for account erasure                                          | Decided by us, needs legal confirmation |
-| 10  | Breach procedure, data location, staff data, retention periods, malware | Open                                    |
+| #   | Question                                                                     | Status                                  |
+| --- | ---------------------------------------------------------------------------- | --------------------------------------- |
+| 1   | Who is the data fiduciary, college or JCS iLearn, and the agreement          | Open                                    |
+| 2   | Consent and the privacy notice                                               | Open                                    |
+| 3   | Learners under 18 and parental consent                                       | Open                                    |
+| 4   | Frozen gradebooks keep name and register number                              | Decided by us, needs legal confirmation |
+| 5   | Data download leaves out the integrity log and the audit log                 | Decided by us, needs legal confirmation |
+| 6   | Erased people stay in backups until they expire (7 and 30 days)              | Decided by us, needs legal confirmation |
+| 7   | Plain suppressed address kept until the account is erased                    | Decided by us, needs legal confirmation |
+| 8   | 7 days of grace, 30 days before an undecided request lapses                  | Decided by us, needs legal confirmation |
+| 9   | Two people for account erasure                                               | Decided by us, needs legal confirmation |
+| 10  | Breach procedure, data location, staff data, retention periods, malware      | Open                                    |
+| 11  | Certificate record kept after erasure, public verification page, staff notes | Decided by us, needs legal confirmation |

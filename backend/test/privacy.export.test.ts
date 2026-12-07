@@ -393,12 +393,14 @@ describe('the archive (sentinel test over the unzipped bytes)', () => {
         'activity-days.csv',
         'assignment-grades.csv',
         'assignment-submissions.csv',
+        'certificates.csv',
         'course-grades.csv',
         'enrolments.csv',
         'notification-preferences.csv',
         'notifications.csv',
         'progress.csv',
         'quiz-attempts.csv',
+        'training-enrolments.csv',
       ].sort(),
     );
   });

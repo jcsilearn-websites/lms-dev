@@ -1,3 +1,4 @@
+import { formatCertificateCode } from '../../core/certificate-code';
 import { csvLine } from '../../core/csv';
 
 // Pure: the collected JSON document of lms.privacy_export_collect -> the files of the archive. No database, no storage.
@@ -120,6 +121,29 @@ const SECTIONS: readonly Section[] = [
     ],
   },
   {
+    file: 'training-enrolments.csv',
+    key: 'trainingEnrolments',
+    columns: [
+      ['Program', 'program'],
+      ['Batch', 'batch'],
+      ['Status', 'status'],
+      ['Enrolled', 'enrolledAt'],
+      ['Left', 'removedAt'],
+    ],
+  },
+  {
+    file: 'certificates.csv',
+    key: 'certificates',
+    columns: [
+      ['Certificate number', 'number'],
+      ['Program', 'program'],
+      ['Level', 'level'],
+      ['Status', 'status'],
+      ['Issued', 'issuedAt'],
+      ['Revoked', 'revokedAt'],
+    ],
+  },
+  {
     file: 'notifications.csv',
     key: 'notifications',
     columns: [
@@ -164,7 +188,8 @@ export function buildArchive(doc: Record<string, unknown>, generatedAt: Date): A
       'What it does NOT hold, on purpose:',
       "  - other people's data (classmates, instructors, anyone else);",
       '  - grades and quiz scores that have not been released to you yet (you see them when they are);',
-      "  - your instructors' private notes, and reasons recorded for accommodations, extensions or overrides;",
+      "  - your instructors' private notes, the staff's notes about your progress in a training program, and reasons recorded for",
+      '    accommodations, extensions, overrides or the revocation of a certificate;',
       "  - integrity logs of quizzes, the college's audit log, and e-mails that were sent to you;",
       '  - your data in any OTHER college you belong to (ask there).',
       '',
@@ -186,7 +211,10 @@ export function buildArchive(doc: Record<string, unknown>, generatedAt: Date): A
     )}\n`,
   });
   for (const s of SECTIONS) {
-    const rows = Array.isArray(doc[s.key]) ? (doc[s.key] as Row[]) : [];
+    let rows = Array.isArray(doc[s.key]) ? (doc[s.key] as Row[]) : [];
+    // a certificate number is written the way the holder sees it (groups of four)
+    if (s.key === 'certificates')
+      rows = rows.map((r) => ({ ...r, number: formatCertificateCode(String(r.number)) }));
     files.push({
       name: s.file,
       content:
