@@ -1,6 +1,6 @@
 # Industry Readiness Certification: the backend in one page
 
-Step 15, parts A and B (backend only). Reasoning: [adr/0028-programs-skills-certificates.md](adr/0028-programs-skills-certificates.md). Numbers: [benchmarks.md](benchmarks.md) ("Step 15").
+Step 15, parts A, B and C (backend only). Reasoning: [adr/0028-programs-skills-certificates.md](adr/0028-programs-skills-certificates.md). Numbers: [benchmarks.md](benchmarks.md) ("Step 15").
 Privacy: [data-retention.md](data-retention.md), [legal-questions.md](legal-questions.md) question 11. Permissions and every route: [permissions.md](permissions.md).
 
 ## What exists
@@ -24,6 +24,17 @@ Privacy: [data-retention.md](data-retention.md), [legal-questions.md](legal-ques
   rows are never created twice in a course. Skill tags (`key:weight;key`) need a person who may manage skills and teaches the course.
 - **Measured**: [benchmarks.md](benchmarks.md) ("Step 15 B"): 5,000 rows checked in 0.7 s and created in 0.65 s.
 - **No screens yet** for any of Part B.
+
+## Part C: XP, leaderboards, placement, recommendations, program numbers
+
+Reasoning and rules: [adr/0030-xp-ledger.md](adr/0030-xp-ledger.md). Numbers: [benchmarks.md](benchmarks.md) ("Step 15 C"). **No screens yet.**
+
+- **XP, streaks, badges** (`/me/rewards`, `/me/rewards/ledger`, `/badges`, `/rewards/settings`): an append-only ledger, one award per thing, daily cap, college-local days, badges as data. `pnpm rewards:rebuild`.
+- **Leaderboards** (`/me/leaderboards`, `/leaderboards/:kind/:boardId`, `/me/leaderboard-preference`): one batch or program of one college, weekly and all-time, names only by choice.
+- **Placement and recommendations** (`PUT /training-programs/:id/placement`, `/me/programs/:id/recommendations`, `/recommendations/settings`): the one skill scorer; every suggestion carries its reason.
+- **Program numbers** (`/training-programs/:id/analytics`, `/training-batches/:id/analytics`): completion, time to complete, drop-off by item, skill gap, certificates, XP and streaks, with "as of"; only the head count below 5 learners.
+- Content items can now be tagged with skills (`/skill-tags`, kind `content_item`).
+- Jobs: `rewards.award`, `leaderboards.refresh`, `cohorts.refresh` (`REWARDS_REFRESH_SECONDS`).
 
 ## Installing a program: `pnpm program:install`
 
@@ -70,4 +81,4 @@ percentage in the key skills, the final assessment passed, and three levels.
 
 ## Not built
 
-Package install from the product, upgrades, scheduled batch re-evaluation, certificate PDF font embedding: [post-launch.md](post-launch.md) section 5. Screens for Part B; speech recognition (by design); malware scanning of audio; Part C is not started.
+Package install from the product, upgrades, scheduled batch re-evaluation, certificate PDF font embedding: [post-launch.md](post-launch.md) section 5. Screens for Parts B and C; speech recognition (by design); malware scanning of audio; XP backfill of past completions and clawback after a regrade.

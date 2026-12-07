@@ -19,6 +19,7 @@ export async function deleteTenantCascade(client: pg.Client, tenantId: string): 
     ['usage_snapshots', 'usage_snapshots_immutable'],
     ['program_evaluations', 'program_evaluations_immutable'],
     ['certificates', 'certificates_guard'],
+    ['xp_ledger', 'xp_ledger_immutable'],
   ];
   try {
     for (const [table, trigger] of immutable)
@@ -26,6 +27,20 @@ export async function deleteTenantCascade(client: pg.Client, tenantId: string): 
     for (const table of [
       // training programs (step 15): evaluations and certificates are append-only; the skill marks are written again by the
       // triggers of the tables deleted before them, so the marks are deleted last
+      // XP, boards, placement profiles and program numbers (step 15 C)
+      'leaderboard_rows',
+      'leaderboard_state',
+      'leaderboard_prefs',
+      'learner_badges',
+      'badges',
+      'learner_rewards',
+      'xp_ledger',
+      'xp_events',
+      'program_item_stats',
+      'program_skill_stats',
+      'program_stats',
+      'diagnostic_scores',
+      'placement_tests',
       'certificates',
       'learner_interventions',
       'program_evaluations',
@@ -173,6 +188,8 @@ export async function deleteTenantCascade(client: pg.Client, tenantId: string): 
   for (const table of [
     'rollup_dirty_participants',
     'rollup_dirty_offerings',
+    'leaderboard_marks',
+    'xp_events',
     'course_sync_pending',
     'jobs',
   ]) {

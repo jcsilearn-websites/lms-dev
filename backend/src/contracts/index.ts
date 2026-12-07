@@ -22,6 +22,7 @@ export * from './profiles';
 export * from './progress';
 export * from './questions';
 export * from './recordings';
+export * from './rewards';
 export * from './roles';
 export * from './tenant';
 export * from './training';

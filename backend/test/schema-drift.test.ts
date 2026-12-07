@@ -56,6 +56,11 @@ import {
 } from '../src/modules/auth/auth.model';
 import { certificates } from '../src/modules/certificates/certificates.model';
 import {
+  programItemStats,
+  programSkillStats,
+  programStats,
+} from '../src/modules/cohorts/cohorts.model';
+import {
   contentItems,
   contentModules,
   offeringCopyRequests,
@@ -139,7 +144,22 @@ import {
   questionVersions,
 } from '../src/modules/questions/questions.model';
 import { rateLimitCounters } from '../src/modules/ratelimit/ratelimit.model';
+import {
+  diagnosticScores,
+  placementTests,
+} from '../src/modules/recommendations/recommendations.model';
 import { speakingRecordings } from '../src/modules/recordings/recordings.model';
+import {
+  badges,
+  leaderboardMarks,
+  leaderboardPrefs,
+  leaderboardRows,
+  leaderboardState,
+  learnerBadges,
+  learnerRewards,
+  xpEvents,
+  xpLedger,
+} from '../src/modules/rewards/rewards.model';
 import { rubrics, rubricVersions } from '../src/modules/rubrics/rubrics.model';
 import { sessions } from '../src/modules/sessions/sessions.model';
 import {
@@ -250,6 +270,20 @@ const schema = {
   skillDirty,
   learnerSkillScores,
   skillRollupState,
+  xpEvents,
+  xpLedger,
+  learnerRewards,
+  badges,
+  learnerBadges,
+  leaderboardPrefs,
+  leaderboardMarks,
+  leaderboardState,
+  leaderboardRows,
+  placementTests,
+  diagnosticScores,
+  programStats,
+  programItemStats,
+  programSkillStats,
   learnerInterventions,
   programEvaluations,
   certificates,

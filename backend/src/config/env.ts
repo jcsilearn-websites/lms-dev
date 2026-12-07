@@ -230,6 +230,8 @@ const storageFields = {
   ANALYTICS_ROLLUP_SECONDS: Type.Integer({ minimum: 5, maximum: 3600, default: 300 }),
   ANALYTICS_ROLLUP_BATCH: Type.Integer({ minimum: 10, maximum: 5000, default: 500 }),
   USAGE_CLOSE_INTERVAL_SECONDS: Type.Integer({ minimum: 60, maximum: 86400, default: 3600 }),
+  // XP, streaks, badges and leaderboards (step 15 C): the worker turns waiting completions into XP and refreshes the boards this often
+  REWARDS_REFRESH_SECONDS: Type.Integer({ minimum: 5, maximum: 3600, default: 60 }),
   USAGE_RENDITION_MIX: Type.String({ default: '{"360p":0.2,"480p":0.3,"720p":0.5}' }),
   // assignments (step 10): a file upload begun before the due date and handed in within this many minutes counts on time
   ASSIGNMENT_UPLOAD_GRACE_MINUTES: Type.Integer({ minimum: 0, maximum: 120, default: 10 }),

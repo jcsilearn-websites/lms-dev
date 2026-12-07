@@ -160,3 +160,22 @@ window: set a lifecycle rule that deletes noncurrent versions, or an erased reco
 
 Question files hold course material, not learner data. The uploaded file is deleted as soon as it has been checked (at the latest by the purge). An import nobody confirms is cancelled after 7 days; the staged rows go 7 days after an
 import ended. The import record (who, when, file name, counts) and its audit entries stay. The file name is what the uploader chose.
+
+## XP, streaks, badges, leaderboards and placement profiles (step 15 C, ADR 0030)
+
+All of it is personal data. None of it is part of the academic record, so erasure **deletes** it.
+
+| Data                                      | Holds                                                 | Kept                                                                      | In the person's export           | At erasure of the person               |
+| ----------------------------------------- | ----------------------------------------------------- | ------------------------------------------------------------------------- | -------------------------------- | -------------------------------------- |
+| `xp_events`                               | completions waiting to be awarded                     | until awarded or dropped (minutes; longer while a result is not released) | no (not yet an award)            | deleted                                |
+| `xp_ledger`                               | one row per award: kind, points, instant, college day | while the membership exists; append-only                                  | `xp.csv` (the first 20,000 rows) | deleted                                |
+| `learner_rewards`, `learner_badges`       | totals, streak, badges                                | with the ledger                                                           | `streaks.csv`, `badges.csv`      | deleted                                |
+| `leaderboard_rows`                        | rank and XP on a batch or program board               | rebuilt by the worker                                                     | `leaderboards.csv`               | deleted from every board at once       |
+| `leaderboard_prefs`                       | whether the person shows their name (default: no)     | while the membership exists                                               | `account.json`                   | deleted                                |
+| `diagnostic_scores`                       | skill scores of a placement test                      | while the program names that test                                         | `placement-profile.csv`          | deleted, never recomputed for them     |
+| `program_stats` and its item / skill rows | counts and sums of a batch or program, no person      | rebuilt by the worker                                                     | no                               | the next rebuild leaves the person out |
+- Both erasure levels and the re-apply from the erasure ledger after a restore go through the same function (`privacy_erase_core`), which takes the
+  award run's lock first, so nothing is written back. The ledger of erasures needs no new field.
+- A board never shows a name unless its owner chose that, to staff either.
+- Program numbers are withheld below 5 learners.
+- **COUNSEL:** whether ranking learners, even anonymously and with opt-in names, needs to be said in the privacy notice, and what applies to learners under 18.

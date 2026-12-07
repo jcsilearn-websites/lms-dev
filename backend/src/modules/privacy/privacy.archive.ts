@@ -144,6 +144,54 @@ const SECTIONS: readonly Section[] = [
     ],
   },
   {
+    file: 'xp.csv',
+    key: 'xp',
+    columns: [
+      ['Earned for', 'for'],
+      ['Points', 'points'],
+      ['Day', 'day'],
+      ['Completed at', 'at'],
+    ],
+  },
+  {
+    file: 'streaks.csv',
+    key: 'streaksAndTotals',
+    columns: [
+      ['Total XP', 'totalXp'],
+      ['Longest streak in days', 'longestStreakDays'],
+      ['Last active day', 'lastActiveDay'],
+    ],
+  },
+  {
+    file: 'badges.csv',
+    key: 'badges',
+    columns: [
+      ['Badge', 'badge'],
+      ['Awarded', 'awardedAt'],
+    ],
+  },
+  {
+    file: 'leaderboards.csv',
+    key: 'leaderboards',
+    columns: [
+      ['Board', 'board'],
+      ['Period', 'period'],
+      ['Rank', 'rank'],
+      ['XP', 'xp'],
+    ],
+  },
+  {
+    file: 'placement-profile.csv',
+    key: 'placementProfile',
+    columns: [
+      ['Program', 'program'],
+      ['Skill', 'skill'],
+      ['Earned', 'earned'],
+      ['Out of', 'of'],
+      ['Computed', 'computedAt'],
+    ],
+  },
+  {
     file: 'recordings.csv',
     key: 'recordings',
     columns: [
@@ -239,6 +287,7 @@ export function buildArchive(doc: Record<string, unknown>, generatedAt: Date): A
         account: doc.account ?? null,
         membership: doc.membership ?? null,
         profile: doc.profile ?? null,
+        leaderboardNameShown: doc.leaderboardNameShown ?? false,
       },
       null,
       2,

@@ -72,9 +72,11 @@ export function createSkillsRepository() {
       const q =
         kind === 'question'
           ? sql`SELECT 1 FROM lms.questions WHERE tenant_id = ${t}::uuid AND id = ${id}::uuid`
-          : kind === 'assessment_item'
-            ? sql`SELECT 1 FROM lms.content_items WHERE tenant_id = ${t}::uuid AND id = ${id}::uuid AND kind = 'assessment' AND deleted_at IS NULL`
-            : sql`SELECT 1 FROM lms.rubrics r JOIN lms.rubric_versions v ON v.tenant_id = r.tenant_id AND v.id = r.current_version_id
+          : kind === 'content_item'
+            ? sql`SELECT 1 FROM lms.content_items WHERE tenant_id = ${t}::uuid AND id = ${id}::uuid AND deleted_at IS NULL`
+            : kind === 'assessment_item'
+              ? sql`SELECT 1 FROM lms.content_items WHERE tenant_id = ${t}::uuid AND id = ${id}::uuid AND kind = 'assessment' AND deleted_at IS NULL`
+              : sql`SELECT 1 FROM lms.rubrics r JOIN lms.rubric_versions v ON v.tenant_id = r.tenant_id AND v.id = r.current_version_id
                    WHERE r.tenant_id = ${t}::uuid AND r.id = ${id}::uuid
                      AND EXISTS (SELECT 1 FROM jsonb_array_elements(v.criteria) c WHERE c->>'id' = ${criterionKey})`;
       return (await tx.execute(q)).rows.length > 0;

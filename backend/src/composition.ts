@@ -98,6 +98,12 @@ import {
   createCertificatesService,
 } from './modules/certificates';
 import {
+  createCohortsController,
+  createCohortsHandlers,
+  createCohortsRepository,
+  createCohortsService,
+} from './modules/cohorts';
+import {
   createContentController,
   createContentHandlers,
   createContentRepository,
@@ -203,11 +209,23 @@ import {
   createRateLimitService,
 } from './modules/ratelimit';
 import {
+  createRecommendationsController,
+  createRecommendationsHandlers,
+  createRecommendationsRepository,
+  createRecommendationsService,
+} from './modules/recommendations';
+import {
   createRecordingsController,
   createRecordingsHandlers,
   createRecordingsRepository,
   createRecordingsService,
 } from './modules/recordings';
+import {
+  createRewardsController,
+  createRewardsHandlers,
+  createRewardsRepository,
+  createRewardsService,
+} from './modules/rewards';
 import {
   createRubricsController,
   createRubricsRepository,
@@ -349,6 +367,7 @@ export interface AnalyticsModuleConfig {
   rollupEveryMs: number;
   rollupBatch: number;
   usageCloseEveryMs: number;
+  rewardsEveryMs: number;
   /** assumed share of viewing per rendition, e.g. {"360p":0.2,...} */
   renditionMix: Record<string, number>;
 }
@@ -497,6 +516,7 @@ export function modulesConfigFromEnv(
     | 'ASSESSMENT_SWEEP_BATCH'
     | 'ANALYTICS_ROLLUP_SECONDS'
     | 'ANALYTICS_ROLLUP_BATCH'
+    | 'REWARDS_REFRESH_SECONDS'
     | 'USAGE_CLOSE_INTERVAL_SECONDS'
     | 'USAGE_RENDITION_MIX'
     | 'ASSIGNMENT_UPLOAD_GRACE_MINUTES'
@@ -628,6 +648,7 @@ export function modulesConfigFromEnv(
       rollupEveryMs: env.ANALYTICS_ROLLUP_SECONDS * 1000,
       rollupBatch: env.ANALYTICS_ROLLUP_BATCH,
       usageCloseEveryMs: env.USAGE_CLOSE_INTERVAL_SECONDS * 1000,
+      rewardsEveryMs: env.REWARDS_REFRESH_SECONDS * 1000,
       renditionMix: parseRenditionMix(env.USAGE_RENDITION_MIX),
     },
     video: {
@@ -1192,6 +1213,27 @@ export function createModules(db: Database, config: ModulesConfig) {
       config: { rollupBatch: config.analytics.rollupBatch },
     }),
   );
+  const rewardsService = traced(
+    'rewards',
+    createRewardsService({
+      db,
+      rewardsRepo: createRewardsRepository(),
+      auditService,
+      log: config.log,
+    }),
+  );
+  const recommendationsService = traced(
+    'recommendations',
+    createRecommendationsService({
+      db,
+      recommendationsRepo: createRecommendationsRepository(),
+      auditService,
+    }),
+  );
+  const cohortsService = traced(
+    'cohorts',
+    createCohortsService({ db, cohortsRepo: createCohortsRepository(), log: config.log }),
+  );
   const unlockService = traced(
     'unlock',
     createUnlockService({ db, unlockRepo: createUnlockRepository(), auditService }),
@@ -1253,6 +1295,15 @@ export function createModules(db: Database, config: ModulesConfig) {
     }),
     ...createSkillsHandlers({
       skillsService,
+      refresh: { everyMs: config.analytics.rollupEveryMs },
+    }),
+    ...createRewardsHandlers({
+      rewardsService,
+      refresh: { everyMs: config.analytics.rewardsEveryMs },
+    }),
+    ...createRecommendationsHandlers(),
+    ...createCohortsHandlers({
+      cohortsService,
       refresh: { everyMs: config.analytics.rollupEveryMs },
     }),
     ...createUsageHandlers({
@@ -1355,6 +1406,18 @@ export function createModules(db: Database, config: ModulesConfig) {
     unlock: {
       service: unlockService,
       controller: createUnlockController({ unlockService }),
+    },
+    rewards: {
+      service: rewardsService,
+      controller: createRewardsController({ rewardsService }),
+    },
+    recommendations: {
+      service: recommendationsService,
+      controller: createRecommendationsController({ recommendationsService }),
+    },
+    cohorts: {
+      service: cohortsService,
+      controller: createCohortsController({ cohortsService }),
     },
     skills: {
       service: skillsService,

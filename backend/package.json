@@ -37,6 +37,7 @@
     "bench:ratelimit": "tsx bench/ratelimit-bench.ts",
     "bench:training": "tsx bench/training-bench.ts",
     "bench:question-types": "tsx bench/question-types-bench.ts",
+    "bench:rewards": "tsx bench/rewards-bench.ts",
     "docs:permissions": "tsx src/cli/docs-permissions.ts",
     "admin:create": "tsx src/cli/create-platform-admin.ts",
     "mfa:rekey": "tsx src/cli/mfa-rekey.ts",
@@ -46,7 +47,8 @@
     "demo:seed": "cross-env UV_THREADPOOL_SIZE=8 tsx src/cli/demo.ts seed",
     "demo:reset": "cross-env UV_THREADPOOL_SIZE=8 tsx src/cli/demo.ts reset",
     "demo:video": "cross-env UV_THREADPOOL_SIZE=8 tsx src/cli/demo.ts video",
-    "program:install": "tsx src/cli/program-install.ts"
+    "program:install": "tsx src/cli/program-install.ts",
+    "rewards:rebuild": "tsx src/cli/rewards-rebuild.ts"
   },
   "dependencies": {
     "@fastify/cookie": "^11.1.5",

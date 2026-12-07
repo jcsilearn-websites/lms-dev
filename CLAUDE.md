@@ -909,7 +909,7 @@ Own sessions in Postgres; no third-party auth provider. Modules: `auth` (flows),
 
 ## Two-factor sign-in (step 14c: built, parts 0-3)
 
-Full design, decisions and numbers: **`docs/adr/0026-mfa.md`**; procedures: `docs/mfa-runbook.md`. Migrations 0069-0072 (0073 is the offering copy; **step 15 took 0075-0090; the next migration is 0091**) (the agent does not apply them to the dev
+Full design, decisions and numbers: **`docs/adr/0026-mfa.md`**; procedures: `docs/mfa-runbook.md`. Migrations 0069-0072 (0073 is the offering copy; **step 15 took 0075-0095; the next migration is 0096**) (the agent does not apply them to the dev
 database: `pnpm db:migrate`). **`MFA_ENFORCEMENT` is `required` by default and production refuses `off`.** Tests that sign an administrator in with a password alone switch it off in ONE place
 (`testEnv` in `test/app.ts`; the E2E stack in `frontend/scripts/stack.mjs`; the benches); two-factor tests switch it back on with `makeApp({ env: { MFA_ENFORCEMENT: 'required' } })`, and E2E
 spec 20 uses a SECOND API instance (ports 3101 / 4175, `withStack(..., { mfa: true })`, its own platform admins `mfa-root1..3@e2e.test`).
@@ -944,7 +944,7 @@ fourth host kind `common`: no tenant, NO session lookup, college routes 404 ther
 ## Training programs, skills and certificates (step 15, part A: backend only; built)
 
 Full reasoning: `docs/adr/0028-programs-skills-certificates.md`; one page for the owner: `docs/irc-backend.md`; numbers: `docs/benchmarks.md` ("Step 15"); privacy: `docs/data-retention.md`, `docs/legal-questions.md` question 11.
-Modules `programs` (programs, stages, batches, learners / trainers, evaluator, monitor, notes), `skills`, `unlock`, `certificates`; migrations 0075-0084 (part B took 0085-0090; the agent applies none to the dev database: `pnpm db:migrate`).
+Modules `programs` (programs, stages, batches, learners / trainers, evaluator, monitor, notes), `skills`, `unlock`, `certificates`; migrations 0075-0084 (parts B and C took 0085-0095; the agent applies none to the dev database: `pnpm db:migrate`).
 - **Batch enrolment owns only what it creates** (migration 0083, `course_participants.by_program`): removing a learner or trainer from a batch closes only participations `program_apply` created or brought back. An administrator adding, changing or removing a participant takes it over (`by_program = false`).
 - **Evaluator**: `lms.program_evaluate` is deterministic, exact comparisons (85 % exactly passes), an append-only snapshot with a reason per rule, a per-learner advisory lock. Skill scores are exact fractions written by the
   `skills.rollup` job from change marks (`skill_dirty`); reads never recompute; `test/training.skills.rollup.test.ts` compares with a BigInt reference (a new score rule changes that reference).
@@ -966,7 +966,7 @@ Modules `programs` (programs, stages, batches, learners / trainers, evaluator, m
 
 ## New question types, spoken answers and bulk import (step 15, part B: backend only; built)
 
-Audio: `docs/adr/0029-audio-answers.md`. Privacy: `docs/data-retention.md`. Numbers: `docs/benchmarks.md` ("Step 15 B"). Migrations 0085-0088 (**the next migration is 0091**). No frontend.
+Audio: `docs/adr/0029-audio-answers.md`. Privacy: `docs/data-retention.md`. Numbers: `docs/benchmarks.md` ("Step 15 B"). Migrations 0085-0088. No frontend.
 - **Types** (0085): `matching`, `ordering`, `fill_blank` (case and whitespace rules per question), `listening` (audio prompt + items, scored per item), `writing` (needs a rubric), `speaking`. Parts are counted exactly and
   rounded ONCE per question. A manual answer leaves the attempt `submitted` (pending review): every reader of scores takes `graded` attempts only, and `program_evaluate` answers "awaiting review", never zero.
   Rubric grading is checked and summed in SQL; every manual grade writes an `assessment.answer_graded` audit row in the same statement.
@@ -994,6 +994,20 @@ Audio: `docs/adr/0029-audio-answers.md`. Privacy: `docs/data-retention.md`. Numb
 - **`GET /offerings/:id/items/:itemId/page`** (module `pages`) answers an item page in one request (item, own progress, and the view's own data); it composes the public service methods and
   decides nothing. The SPA's `app/headStart.ts` starts the data requests of the learner pages together with their chunks: **a changed path or query string in those feature API calls must be
   changed there too** (`frontend/test/head-start.test.ts`).
+
+## XP, leaderboards, recommendations, program numbers (step 15 C: backend only; built)
+
+Full reasoning and limits: `docs/adr/0030-xp-ledger.md`. Numbers: `docs/benchmarks.md` ("Step 15 C"). Modules `rewards` (XP, streaks, badges, boards), `recommendations` (placement, gaps, suggestions), `cohorts` (program / batch numbers);
+migrations 0091-0095 (**the next migration is 0096**; not applied to the dev database by the agent). Permission `reward.manage` (institution admin).
+- **XP**: triggers write `xp_events` in the change's transaction; `rewards.award` turns them into `xp_ledger` rows (unique per learner, source type, source id; append-only for everyone except an executing erasure). Totals, streaks
+  and badges are derived and rebuilt by `pnpm rewards:rebuild --slug <college>|--all`. Assessment XP only once the result is visible to the learner. A new kind of award is a new event source, never a direct ledger insert.
+- **Lock order**: `rewards:<tenant><membership>` -> `xp_events` rows -> `learner_rewards` row (learners in membership order; the erasure core takes the same lock after its request and membership locks);
+  `board:<tenant><kind><board>` for a board rebuild (marks deleted BEFORE the data is read); `pstats:<tenant><program><batch>` for a numbers rebuild. All transaction-scoped.
+- **Days** are college-local; every time decision takes `p_now`.
+- **Boards**: read from `leaderboard_rows` only; names opt-in through `lms.member_identity`; the only caches are the board head (valid while version and refresh time match) and recommendations, both keyed by tenant, 30 s.
+- **Program numbers**: rollup rows only, `asOf` on every answer, `COHORT_MINIMUM` 5 applied where read.
+- **Privacy**: all of it is in the data export and is deleted by `privacy_erase_core` (`test/rewards.privacy.test.ts`); a new per-learner table of this area goes into both.
+- Round trips are pinned in `test/query-budget.rewards.test.ts`; `bench:rewards` is the regression check.
 
 ## Backend design review (after 14c)
 
@@ -1237,6 +1251,8 @@ pnpm --filter @lms/backend run bench:ratelimit  the shared limiter: store latenc
 pnpm mfa:reset --email x@y.z   break glass: remove one account's second factor (owner connection, docs/mfa-runbook.md)
 pnpm audit:deps          dependency audit gate (high / critical fail unless an unexpired reviewed exception exists in audit-allowlist.json)
 pnpm --filter @lms/backend run bench:question-types  bulk import of 5,000 rows, attempts with the new types (a migrated DB)
+pnpm --filter @lms/backend run bench:rewards  XP award, boards, recommendations, program numbers at 5,000 learners / 500,000 ledger rows (scratch DB)
+pnpm rewards:rebuild --slug <college>|--all   XP totals, streaks and badges again from the ledger (owner connection)
 pnpm --filter @lms/backend run bench:video    transcode speed + GB per viewing hour per rendition + playback-session latency (needs ffmpeg)
 pnpm e2e:demo            the demo college in the browser, every role (lms_e2e; E2E_SKIP_BUILD=1 reuses dist)
 pnpm e2e                 Playwright E2E (lms_e2e)   | pnpm bundle:check (after build) | pnpm lighthouse | pnpm screenshots
@@ -1382,7 +1398,7 @@ Only what is NOT already in the sections above, the ADRs (`docs/adr/`), `docs/be
   - **Rules for new code**: (1) never write an audit row after the change in a separate call; (2) a definer function that reads, decides, then writes must lock what it decided on (`FOR UPDATE` / advisory lock) or put the condition INTO the write (`UPDATE ... WHERE status = ...`,
     `INSERT ... ON CONFLICT`); (3) a read-merge-write of JSON settings takes the advisory lock first, in its own statement (the read must be a new snapshot).
 - **Migrations 0058 and 0059** are applied to the dev database by the agent in step 14a follow-ups; 0059 replaces `auth_accept_invite`, `auth_login_complete`, `platform_admin_invite`, `assignment_upload_begin` (same signatures: grants stay) and adds three `auth_*` functions (listed in `test/auth.functions.test.ts`).
-- **Where we are (step 14a built, 14b not)**: step 14a (production hardening) is built and described above; its verification is in the previous bullet. **The next migration is 0091 (0075-0090 are step 15; 0074 the common sign-in, 0073 offering-copy requests, 0060 / 0061 are step 14b-1 part 1, 0062 part 2, 0063-0065 part 3, 0066 / 0067 part 4, 0068 the lock mode of the college erasure, 0069-0072 step 14c; the agent applies none of the newer ones to the dev database: `pnpm db:migrate`).** Passwords: minimum 12 characters for NEW and CHANGED ones (existing 10-11 character passwords still sign in). Step 14b notes: `docs/step-14b-notes.md` (the owner's message about erasure was CUT OFF: ask for the rest before building it). Steps 1-13 are built (13 = notifications and real email, see its section; 12 = dashboards, rollups, at-risk, usage metering). Steps 1-11c are built (1 foundation, 1b module restructure, 2 auth + tenants, 2b budgets + cleanup jobs, 4 permissions
+- **Where we are (step 14a built, 14b not)**: step 14a (production hardening) is built and described above; its verification is in the previous bullet. **The next migration is 0096 (0075-0095 are step 15; 0074 the common sign-in, 0073 offering-copy requests, 0060 / 0061 are step 14b-1 part 1, 0062 part 2, 0063-0065 part 3, 0066 / 0067 part 4, 0068 the lock mode of the college erasure, 0069-0072 step 14c; the agent applies none of the newer ones to the dev database: `pnpm db:migrate`).** Passwords: minimum 12 characters for NEW and CHANGED ones (existing 10-11 character passwords still sign in). Step 14b notes: `docs/step-14b-notes.md` (the owner's message about erasure was CUT OFF: ask for the rest before building it). Steps 1-13 are built (13 = notifications and real email, see its section; 12 = dashboards, rollups, at-risk, usage metering). Steps 1-11c are built (1 foundation, 1b module restructure, 2 auth + tenants, 2b budgets + cleanup jobs, 4 permissions
   and member/tenant management, 5 academics + profiles + import + job queue, 5b its frontend, 6 courses + content + files, 6b soft
   removal + PostgreSQL 17, 7 video, 8 learning progress, 9 quizzes and exams, 10 assignments, 10b / 10c deadline fairness under load with
   payload-bound receipts, 11 gradebook, 11b / 11c its performance, the planner-settings matrix and loose ends). Step 8 was verified once in full: backend 1,005 + 65 serial tests, frontend

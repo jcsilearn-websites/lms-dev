@@ -42,6 +42,7 @@ Account roles are `platform_admin` (admin host only), `institution_admin` and `m
 | `training.read` |  | yes |  |  |  |  | See training programs, stages, batches and their learners |
 | `training.manage` |  | yes |  |  |  |  | Create and change training programs (stages, completion rules, levels) and batches; enrol learners and trainers in a batch |
 | `skill.manage` |  | yes |  |  |  |  | Create skills, copy the platform default skills, tag questions, assessments and rubric criteria with skills |
+| `reward.manage` |  | yes |  |  |  |  | Set the college's XP points and daily cap, its badges and its recommendation rules |
 | **certificate** | | | | | | | |
 | `certificate.read` |  | yes |  |  |  |  | See the college's certificates and download their PDF |
 | `certificate.approve` |  | yes |  |  |  |  | Approve and issue a certificate to a learner who meets the completion rules; ask for the PDF to be made again (step-up) |
@@ -88,7 +89,7 @@ Account roles are `platform_admin` (admin host only), `institution_admin` and `m
 | `platform.mfa_reset.manage` | yes |  |  |  |  |  | Reset the second factor of a person who lost it: file, approve (a third person), reject or cancel (admin host) |
 | `platform.certificate.approve` | yes |  |  |  |  |  | Give the second approval of a certificate of a program that asks for one: list the waiting certificates and approve (admin host, step-up) |
 
-63 permissions. Notes:
+64 permissions. Notes:
 
 - An institution admin has read-only `content.view` on every course of the college but edits, publishes, creates assessments and grades only as a participant of that course.
 - "in the offering": the permission comes from the caller's participation in that offering (instructor, assistant or learner), or, for read access, from an account-level permission. The route only requires a session; the service answers 404 to a member who does not participate (offerings cannot be enumerated) and 403 to a participant without the permission.
@@ -130,6 +131,9 @@ Every route declares exactly one of `config.permission`, `config.authenticated` 
 | POST | `/api/auth/password/reset` | public |
 | GET | `/api/auth/sessions` | any signed-in user |
 | DELETE | `/api/auth/sessions/:id` | any signed-in user |
+| GET | `/api/badges` | `reward.manage` |
+| POST | `/api/badges` | `reward.manage` |
+| PATCH | `/api/badges/:badgeId` | `reward.manage` |
 | GET | `/api/batches` | `academic.read` |
 | POST | `/api/batches` | `academic.manage` |
 | DELETE | `/api/batches/:id` | `academic.manage` |
@@ -207,6 +211,7 @@ Every route declares exactly one of `config.permission`, `config.authenticated` 
 | GET | `/api/imports/:id/rows` | `import.run` |
 | GET | `/api/imports/templates/faculty.csv` | `import.run` |
 | GET | `/api/imports/templates/students.csv` | `import.run` |
+| GET | `/api/leaderboards/:kind/:boardId` | any signed-in user |
 | GET | `/api/me/account-erasure` | any signed-in user |
 | POST | `/api/me/account-erasure` | any signed-in user |
 | GET | `/api/me/certificates` | any signed-in user |
@@ -221,6 +226,9 @@ Every route declares exactly one of `config.permission`, `config.authenticated` 
 | POST | `/api/me/erasure` | any signed-in user |
 | POST | `/api/me/erasure/cancel` | any signed-in user |
 | GET | `/api/me/erasure/preview` | any signed-in user |
+| GET | `/api/me/leaderboard-preference` | any signed-in user |
+| PUT | `/api/me/leaderboard-preference` | any signed-in user |
+| GET | `/api/me/leaderboards` | any signed-in user |
 | GET | `/api/me/mfa` | any signed-in user |
 | POST | `/api/me/mfa/disable` | any signed-in user + step-up |
 | POST | `/api/me/mfa/recovery-codes` | any signed-in user + step-up |
@@ -230,7 +238,10 @@ Every route declares exactly one of `config.permission`, `config.authenticated` 
 | GET | `/api/me/notification-preferences` | any signed-in user |
 | PUT | `/api/me/notification-preferences` | any signed-in user |
 | GET | `/api/me/profile` | `profile.read_own` |
+| GET | `/api/me/programs/:programId/recommendations` | any signed-in user |
 | GET | `/api/me/progress` | any signed-in user |
+| GET | `/api/me/rewards` | any signed-in user |
+| GET | `/api/me/rewards/ledger` | any signed-in user |
 | GET | `/api/me/teaching/dashboard` | any signed-in user |
 | GET | `/api/members` | `member.read` |
 | DELETE | `/api/members/:userId` | `member.remove` + step-up |
@@ -415,9 +426,13 @@ Every route declares exactly one of `config.permission`, `config.authenticated` 
 | PATCH | `/api/programs/:id` | `academic.manage` |
 | POST | `/api/programs/:id/archive` | `academic.manage` |
 | POST | `/api/programs/:id/unarchive` | `academic.manage` |
+| GET | `/api/recommendations/settings` | `reward.manage` |
+| PATCH | `/api/recommendations/settings` | `reward.manage` |
 | GET | `/api/reports/:table` | `report.view` |
 | GET | `/api/reports/:table/export` | `report.view` |
 | GET | `/api/reports/active-users` | `report.view` |
+| GET | `/api/rewards/settings` | `reward.manage` |
+| PATCH | `/api/rewards/settings` | `reward.manage` |
 | GET | `/api/sections` | `academic.read` |
 | POST | `/api/sections` | `academic.manage` |
 | DELETE | `/api/sections/:id` | `academic.manage` |
@@ -445,6 +460,7 @@ Every route declares exactly one of `config.permission`, `config.authenticated` 
 | POST | `/api/terms/:id/unarchive` | `academic.manage` |
 | GET | `/api/training-batches/:batchId` | `training.read` |
 | PATCH | `/api/training-batches/:batchId` | `training.manage` |
+| GET | `/api/training-batches/:batchId/analytics` | any signed-in user |
 | POST | `/api/training-batches/:batchId/evaluate` | `training.manage` |
 | GET | `/api/training-batches/:batchId/learners` | `training.read` |
 | POST | `/api/training-batches/:batchId/learners` | `training.manage` |
@@ -459,6 +475,7 @@ Every route declares exactly one of `config.permission`, `config.authenticated` 
 | POST | `/api/training-programs` | `training.manage` |
 | GET | `/api/training-programs/:programId` | `training.read` |
 | PATCH | `/api/training-programs/:programId` | `training.manage` |
+| GET | `/api/training-programs/:programId/analytics` | `training.read` |
 | GET | `/api/training-programs/:programId/batches` | `training.read` |
 | POST | `/api/training-programs/:programId/batches` | `training.manage` |
 | POST | `/api/training-programs/:programId/learners/:membershipId/certificate` | `certificate.approve` + step-up |
@@ -468,6 +485,7 @@ Every route declares exactly one of `config.permission`, `config.authenticated` 
 | GET | `/api/training-programs/:programId/learners/:membershipId/interventions` | `training.read` |
 | POST | `/api/training-programs/:programId/learners/:membershipId/interventions` | `training.manage` |
 | GET | `/api/training-programs/:programId/learners/:membershipId/skills` | `training.read` |
+| PUT | `/api/training-programs/:programId/placement` | `training.manage` |
 | PUT | `/api/training-programs/:programId/skills` | `training.manage` |
 | POST | `/api/training-programs/:programId/stages` | `training.manage` |
 | DELETE | `/api/training-programs/:programId/stages/:stageId` | `training.manage` |

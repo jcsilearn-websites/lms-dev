@@ -1116,3 +1116,26 @@ A database that had run the benchmark before gave figures several times apart fo
 **Learner pages (the Lighthouse margin).** Traces showed a request chain before the largest paint (HTML, entry, `/auth/me`, route chunks, item, the view's data), not blocking time: long tasks are React renders and follow the runner's CPU.
 Changes: the page's data requests start with the page's chunk (`app/headStart.ts`), item pages ask once (`/items/:itemId/page`), and shared chunks are grouped (entry 17 files to 2, login load 124.2 to 119.9 KB, item page 18 lazy chunks to 10).
 Item page budgets: text 7, assignment 8, quiz 8, video 10 round trips (the parts' own budgets, in one request). The CI scores are in the commit's Lighthouse runs.
+
+## Step 15 C (2026-12-07)
+
+`pnpm --filter @lms/backend run bench:rewards`: a scratch database, one program of two batches, 5,000 learners, 500,000 XP ledger rows, 100 items,
+the developer laptop. Measured without statistics (a new college) and after ANALYZE. Medians; database time only.
+
+| Measurement                                     | Fresh  | Analyzed |
+| ----------------------------------------------- | ------ | -------- |
+| Award path: one learner, one completion         | 6.8 ms | 5 ms     |
+| Award path: 200 learners in one call            | 403 ms | 300 ms   |
+| Rebuild one board: the program (5,000 learners) | 2.9 s  | 0.78 s   |
+| Rebuild one board: a batch (2,500 learners)     | 1.4 s  | 0.34 s   |
+| Board read: access and own position             | 3.5 ms | 3.1 ms   |
+| Board read: first 101 rows (cached afterwards)  | 2.4 ms | 2.5 ms   |
+| Board read: 50 rows after rank 2,500            | 2.3 ms | 2 ms     |
+| My rewards                                      | 2 ms   | 2 ms     |
+| Recommendations, not cached                     | 55 ms  | 88 ms    |
+| Program numbers: program and both batches       | 5.4 s  | 1.0 s    |
+| Program numbers: read                           | 8.5 ms | 6.3 ms   |
+| `rewards:rebuild` of the whole college (once)   | 6.8 s  |          |
+
+The two rebuilds are slower without statistics but grow linearly (half the learners, half the time). They run in the worker, never in a
+request. Not measured: several colleges at once, concurrent awards and reads, Cloud SQL.

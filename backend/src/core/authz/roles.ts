@@ -55,6 +55,7 @@ export const ACCOUNT_ROLE_PERMISSIONS: Readonly<Record<AccountRole, ReadonlySet<
     'training.read',
     'training.manage',
     'skill.manage',
+    'reward.manage',
     'certificate.read',
     'certificate.approve',
     'certificate.revoke',

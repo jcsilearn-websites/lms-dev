@@ -20,13 +20,14 @@ describe('worker lifecycle', () => {
   it('boots, connects to the database and shuts down gracefully (idempotent stop)', async () => {
     const worker = await startWorker(env(), silent);
     // the purges are scheduled: a system job per time slot on the queue
-    expect(worker.scheduled).toBe(24);
+    expect(worker.scheduled).toBe(27);
     expect(Object.keys(worker.handlers).sort()).toEqual([
       'analytics.rollup', // the dashboard rollups: scheduled
       'assessments.sweep', // auto-submit: scheduled every few seconds
       'auth.purge_tokens',
       'certificates.pdf', // one job per issued certificate: not scheduled
       'certificates.purge_pdfs', // objects of erased holders and revoked certificates: scheduled
+      'cohorts.refresh', // program and batch numbers that are old: scheduled
       'content.copy', // enqueued by a large copy: not scheduled
       'courses.sync', // queued by database triggers: not scheduled
       'email.purge', // finished outbox rows: scheduled
@@ -38,6 +39,7 @@ describe('worker lifecycle', () => {
       'imports.reap',
       'invites.send', // enqueued by the import: not scheduled
       'jobs.purge',
+      'leaderboards.refresh', // boards from their change marks, and at a new week: scheduled
       'mfa.reset_run', // approved two-factor resets run, undecided ones expire: scheduled
       'notifications.purge', // read notifications: scheduled
       'notifications.scan', // reminders, digests, summaries: scheduled
@@ -50,6 +52,7 @@ describe('worker lifecycle', () => {
       'questions.purge_imports',
       'ratelimit.purge', // shared rate-limit windows that ended: scheduled
       'recordings.sweep', // abandoned and erased audio: scheduled
+      'rewards.award', // waiting completions become XP: scheduled
       'sessions.purge_dead',
       'skills.rollup', // skill scores from the change marks: scheduled
       'usage.close_months', // freezes the months that ended: scheduled

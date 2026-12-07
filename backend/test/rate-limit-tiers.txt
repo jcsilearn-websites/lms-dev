@@ -31,6 +31,7 @@ GET /api/audit  ->  default
 GET /api/auth/common/colleges  ->  default + sign-in per address (attempts)
 GET /api/auth/me  ->  default
 GET /api/auth/sessions  ->  default
+GET /api/badges  ->  default
 GET /api/batches  ->  default
 GET /api/batches/:id  ->  default
 GET /api/certificates  ->  default
@@ -68,6 +69,7 @@ GET /api/imports/:id/errors.csv  ->  default
 GET /api/imports/:id/rows  ->  default
 GET /api/imports/templates/faculty.csv  ->  default
 GET /api/imports/templates/students.csv  ->  default
+GET /api/leaderboards/:kind/:boardId  ->  default
 GET /api/me/account-erasure  ->  default
 GET /api/me/certificates  ->  default
 GET /api/me/certificates/:certificateId/download  ->  default
@@ -78,10 +80,15 @@ GET /api/me/data-exports/:id/download  ->  default
 GET /api/me/email-status  ->  default
 GET /api/me/erasure  ->  default
 GET /api/me/erasure/preview  ->  default
+GET /api/me/leaderboard-preference  ->  default
+GET /api/me/leaderboards  ->  default
 GET /api/me/mfa  ->  default
 GET /api/me/notification-preferences  ->  default
 GET /api/me/profile  ->  default
+GET /api/me/programs/:programId/recommendations  ->  default
 GET /api/me/progress  ->  default
+GET /api/me/rewards  ->  default
+GET /api/me/rewards/ledger  ->  default
 GET /api/me/teaching/dashboard  ->  default
 GET /api/members  ->  default
 GET /api/members/:userId  ->  default
@@ -157,9 +164,11 @@ GET /api/platform/usage/export  ->  default
 GET /api/privacy/erasure-requests  ->  default
 GET /api/programs  ->  default
 GET /api/programs/:id  ->  default
+GET /api/recommendations/settings  ->  default
 GET /api/reports/:table  ->  default
 GET /api/reports/:table/export  ->  default
 GET /api/reports/active-users  ->  default
+GET /api/rewards/settings  ->  default
 GET /api/sections  ->  default
 GET /api/sections/:id  ->  default
 GET /api/skill-tags  ->  default
@@ -169,6 +178,7 @@ GET /api/tenant/info  ->  default
 GET /api/terms  ->  default
 GET /api/terms/:id  ->  default
 GET /api/training-batches/:batchId  ->  default
+GET /api/training-batches/:batchId/analytics  ->  default
 GET /api/training-batches/:batchId/learners  ->  default
 GET /api/training-batches/:batchId/monitor  ->  default
 GET /api/training-batches/:batchId/skills  ->  default
@@ -176,6 +186,7 @@ GET /api/training-batches/:batchId/summary  ->  default
 GET /api/training-batches/:batchId/weak-skills  ->  default
 GET /api/training-programs  ->  default
 GET /api/training-programs/:programId  ->  default
+GET /api/training-programs/:programId/analytics  ->  default
 GET /api/training-programs/:programId/batches  ->  default
 GET /api/training-programs/:programId/learners/:membershipId/evaluation  ->  default
 GET /api/training-programs/:programId/learners/:membershipId/evaluations  ->  default
@@ -193,6 +204,7 @@ GET /health/ready  ->  none
 GET /metrics  ->  default + strict 60 per 60s per address
 PATCH /api/academic-years/:id  ->  default
 PATCH /api/analytics/settings  ->  default
+PATCH /api/badges/:badgeId  ->  default
 PATCH /api/batches/:id  ->  default
 PATCH /api/courses/:courseId/rubrics/:rubricId  ->  default
 PATCH /api/courses/:id  ->  default
@@ -210,6 +222,8 @@ PATCH /api/offerings/:id/participants/:participantId  ->  default
 PATCH /api/offerings/:id/videos/:videoId/upload  ->  custom 1200 per 1 minute
 PATCH /api/platform/tenants/:id  ->  default
 PATCH /api/programs/:id  ->  default
+PATCH /api/recommendations/settings  ->  default
+PATCH /api/rewards/settings  ->  default
 PATCH /api/sections/:id  ->  default
 PATCH /api/skills/:skillId  ->  default
 PATCH /api/tenant/branding  ->  default
@@ -236,6 +250,7 @@ POST /api/auth/mfa/verify  ->  default + auth per address
 POST /api/auth/password/change  ->  default
 POST /api/auth/password/forgot  ->  default + auth per address and e-mail
 POST /api/auth/password/reset  ->  default + strict 30 per 60s per address
+POST /api/badges  ->  default
 POST /api/batches  ->  default
 POST /api/batches/:id/archive  ->  default
 POST /api/batches/:id/unarchive  ->  default
@@ -360,6 +375,7 @@ POST /api/training-programs/:programId/stages/reorder  ->  default
 PUT /api/courses/:courseId/questions/:questionId  ->  default
 PUT /api/courses/:courseId/rubrics/:rubricId  ->  default
 PUT /api/grade-scales/:scaleId  ->  default
+PUT /api/me/leaderboard-preference  ->  default
 PUT /api/me/notification-preferences  ->  default
 PUT /api/offerings/:id/attempts/:attemptId/answers  ->  custom 900 per 1 minute
 PUT /api/offerings/:id/attempts/:attemptId/feedback  ->  default
@@ -380,5 +396,6 @@ PUT /api/offerings/:id/items/:itemId/assignment/rubric  ->  default
 PUT /api/platform/tenants/:id/email-sender  ->  default
 PUT /api/skill-tags  ->  default
 PUT /api/storage/upload/:token  ->  custom 60 per 1 minute
+PUT /api/training-programs/:programId/placement  ->  default
 PUT /api/training-programs/:programId/skills  ->  default
 PUT /api/training-programs/:programId/stages/:stageId/offerings  ->  default

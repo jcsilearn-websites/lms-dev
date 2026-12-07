@@ -29,6 +29,7 @@ import { createAssignmentsRoutes } from './modules/assignments';
 import { createAuditRoutes } from './modules/audit';
 import { createAuthRoutes } from './modules/auth';
 import { createCertificatesRoutes } from './modules/certificates';
+import { createCohortsRoutes } from './modules/cohorts';
 import { createContentRoutes } from './modules/content';
 import { createCoursesRoutes } from './modules/courses';
 import { createEmailRoutes } from './modules/email';
@@ -45,7 +46,9 @@ import { createProfilesRoutes } from './modules/profiles';
 import { createProgramsRoutes } from './modules/programs';
 import { createProgressRoutes } from './modules/progress';
 import { createQuestionsRoutes } from './modules/questions';
+import { createRecommendationsRoutes } from './modules/recommendations';
 import { createRecordingsRoutes } from './modules/recordings';
+import { createRewardsRoutes } from './modules/rewards';
 import { createRubricsRoutes } from './modules/rubrics';
 import { createSessionsRoutes } from './modules/sessions';
 import { createSkillsRoutes } from './modules/skills';
@@ -228,6 +231,13 @@ export function buildApp({ env, db, logger, emailProvider, now, passwordHasher }
         createCertificatesRoutes({ certificatesController: modules.certificates.controller }),
       );
       void api.register(createSkillsRoutes({ skillsController: modules.skills.controller }));
+      void api.register(createRewardsRoutes({ rewardsController: modules.rewards.controller }));
+      void api.register(
+        createRecommendationsRoutes({
+          recommendationsController: modules.recommendations.controller,
+        }),
+      );
+      void api.register(createCohortsRoutes({ cohortsController: modules.cohorts.controller }));
       void api.register(createUnlockRoutes({ unlockController: modules.unlock.controller }));
       void api.register(
         createGradebookRoutes({ gradebookController: modules.gradebook.controller }),

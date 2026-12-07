@@ -56,7 +56,12 @@ export const SkillDefaultsResultSchema = Type.Object({
   total: Type.Integer(),
 });
 
-export const SKILL_TARGET_KINDS = ['question', 'assessment_item', 'rubric_criterion'] as const;
+export const SKILL_TARGET_KINDS = [
+  'question',
+  'assessment_item',
+  'rubric_criterion',
+  'content_item',
+] as const;
 export const SkillTargetKindSchema = Type.Union(SKILL_TARGET_KINDS.map((k) => Type.Literal(k)));
 export const SkillTagTargetSchema = Type.Object(
   {
