@@ -85,7 +85,10 @@ GET /api/me/leaderboards  ->  default
 GET /api/me/mfa  ->  default
 GET /api/me/notification-preferences  ->  default
 GET /api/me/profile  ->  default
+GET /api/me/programs  ->  default
+GET /api/me/programs/:programId  ->  default
 GET /api/me/programs/:programId/recommendations  ->  default
+GET /api/me/programs/:programId/skills  ->  default
 GET /api/me/progress  ->  default
 GET /api/me/rewards  ->  default
 GET /api/me/rewards/ledger  ->  default

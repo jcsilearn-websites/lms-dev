@@ -27,6 +27,7 @@ import {
   stateDir,
   writeState,
 } from './runtime';
+import { seedTraining } from './training';
 import { assertFfmpeg, placeholderClip, uploadLecture } from './video';
 
 // `pnpm demo:seed`: one demo college with people, two courses and enough history that every dashboard has something to show.
@@ -324,6 +325,7 @@ interface BuiltCourse {
   /** items of the first unit (the ones that become weeks old) */
   readings: { id: string; kind: 'text' | 'link' }[];
   oldModuleId: string;
+  moduleIds: string[];
   oldVideoItemId: string | null;
   quizItemId: string;
   timedQuizItemId: string | null;
@@ -502,6 +504,7 @@ async function buildCourse(args: {
     teacher,
     readings,
     oldModuleId: modules[0] as string,
+    moduleIds: modules,
     oldVideoItemId,
     quizItemId,
     timedQuizItemId,
@@ -871,6 +874,17 @@ export async function seedDemo(opts: SeedOptions): Promise<SeedResult> {
     // Data Structures waits for the administrator's approval; Engineering Mechanics stays a draft
     const [first] = courses;
     if (first) await first.teacher.post(`/offerings/${first.offeringId}/gradebook/submit`);
+    log('> the training program: skills, batches, XP, leaderboards, a certificate');
+    await seedTraining({
+      runtime,
+      owner,
+      tenantId,
+      admin,
+      courses: courses as [BuiltCourse, BuiltCourse],
+      learners: people.learners,
+      trainerUserId: people.instructors[0]?.userId as string,
+      password,
+    });
     // this college only (the scheduled jobs would walk every college of the database)
     await owner.query('SELECT lms.notify_scan_tenant($1, now())', [tenantId]);
     for (let round = 0; round < 20; round++) {

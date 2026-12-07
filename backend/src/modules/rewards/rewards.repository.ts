@@ -29,6 +29,18 @@ export function createRewardsRepository() {
           'currentStreak', lms.streak_current(r.streak_run, r.last_active_day, r.last_bridge_day,
                                               lms.local_day(${ts(now)}, lms.tenant_tz(${U(t)}))),
           'longestStreak', coalesce(r.longest_streak, 0), 'lastActiveDay', r.last_active_day,
+          'today', lms.local_day(${ts(now)}, lms.tenant_tz(${U(t)})),
+          -- the rule of lms.reward_recompute: one missed day is forgiven when no other such gap was in the 7 days before
+          'forgivenDays', coalesce((
+            SELECT json_agg(f.day - 1 ORDER BY f.day DESC) FROM (
+              SELECT g.day FROM (
+                SELECT r2.day, r2.gap, count(*) FILTER (WHERE r2.gap = 2) OVER (ORDER BY r2.day
+                         RANGE BETWEEN interval '7 days' PRECEDING AND interval '1 day' PRECEDING) AS before
+                  FROM (SELECT d.local_day AS day, d.local_day - lag(d.local_day) OVER (ORDER BY d.local_day) AS gap
+                          FROM (SELECT DISTINCT l.local_day FROM lms.xp_ledger l
+                                 WHERE l.tenant_id = ${U(t)} AND l.membership_id = me.id) d) r2) g
+               WHERE g.gap = 2 AND g.before = 0
+               ORDER BY g.day DESC LIMIT 30) f), '[]'::json),
           'badges', coalesce((SELECT json_agg(json_build_object('id', b.id, 'key', b.key, 'name', b.name,
                                      'description', b.description, 'awardedAt', lb.awarded_at) ORDER BY lb.awarded_at, b.key)
                                 FROM lms.learner_badges lb

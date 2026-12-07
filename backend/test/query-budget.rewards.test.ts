@@ -95,6 +95,10 @@ describe('query budgets: XP, boards, recommendations, program numbers', () => {
   it('stays within every budget', async () => {
     const me = e.learners[0]!.client;
     // the first request of a client pays nothing extra here: the clients signed in during the setup
+    await run('GET /me/programs', () => me.get('/me/programs'), 4);
+    await run('GET /me/programs/:id', () => me.get(`/me/programs/${p.programId}`), 4);
+    // BEGIN, the enrolment with the time of the scores, the scores, COMMIT
+    await run('GET /me/programs/:id/skills', () => me.get(`/me/programs/${p.programId}/skills`), 5);
     await run('GET /me/rewards', () => me.get('/me/rewards'), 4);
     await run('GET /me/rewards/ledger', () => me.get('/me/rewards/ledger'), 4);
     await run('GET /me/leaderboards', () => me.get('/me/leaderboards'), 4);

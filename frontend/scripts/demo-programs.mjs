@@ -1,0 +1,47 @@
+// A training program over the demo course for the Lighthouse runs of the learner's training screens: skills, one stage, one batch
+// with the demo learner. Through the real API, like demo-courses.mjs.
+
+import { randomUUID } from 'node:crypto';
+import { request } from '@playwright/test';
+
+export async function seedProgramDemo({ webPort, password, offeringId, learnerEmail }) {
+  const host = `e2e-one.localhost:${webPort}`;
+  const ctx = await request.newContext({
+    baseURL: `http://127.0.0.1:${webPort}/api/`,
+    extraHTTPHeaders: { host, origin: `http://${host}`, 'x-requested-with': 'lms' },
+  });
+  const call = async (method, url, data) => {
+    const res = await ctx[method](url, data === undefined ? {} : { data });
+    if (!res.ok())
+      throw new Error(`program data (${method} ${url}): ${res.status()} ${await res.text()}`);
+    return res.json();
+  };
+  try {
+    await call('post', 'auth/login', { email: 'admin@e2e-one.test', password });
+    await call('post', 'skills/defaults', {});
+    const skills = (await call('get', 'skills')).items.slice(0, 3);
+    const program = await call('post', 'training-programs', {
+      requestKey: randomUUID(),
+      code: 'LH',
+      title: 'Employability program',
+      description: 'Communication and reasoning, built on the programming course.',
+    });
+    const base = `training-programs/${program.id}`;
+    await call('put', `${base}/skills`, {
+      skills: skills.map((s) => ({ skillId: s.id, levels: [{ name: 'Beginner', minPercent: 0 }] })),
+    });
+    await call('post', `${base}/stages`, { title: 'Foundations', offeringIds: [offeringId] });
+    const batch = await call('post', `${base}/batches`, {
+      requestKey: randomUUID(),
+      name: 'Batch A',
+      startDate: '2027-01-10',
+    });
+    const members = await call('get', `members?q=${encodeURIComponent(learnerEmail)}`);
+    await call('post', `training-batches/${batch.id}/learners`, {
+      membershipIds: [members.items[0].id],
+    });
+    return { programId: program.id };
+  } finally {
+    await ctx.dispose();
+  }
+}

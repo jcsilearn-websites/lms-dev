@@ -19,6 +19,8 @@ const as = <T>(v: unknown) => v as T;
 export function createSkillsController(deps: { skillsService: SkillsService }) {
   const { skillsService: svc } = deps;
   return {
+    mySkills: async (request: FastifyRequest<{ Params: { programId: string } }>) =>
+      as<never>(await svc.mySkills(contextFrom(request), request.params.programId)),
     list: async (request: FastifyRequest<{ Querystring: Static<typeof SkillListQuerySchema> }>) =>
       as<never>(await svc.list(contextFrom(request), request.query)),
     create: async (

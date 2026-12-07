@@ -6,6 +6,7 @@ import type {
   SectionDto,
   TermDto,
 } from '@lms/backend/contracts';
+import type { QueryClient } from '@tanstack/react-query';
 import { api } from '../../shared/api/client';
 
 export interface Page<T> {
@@ -79,3 +80,10 @@ export const optionKeys = {
   batches: (programId: string) => ['options', 'batches', programId] as const,
   sections: (batchId: string) => ['options', 'sections', batchId] as const,
 };
+
+export const prefetchDepartments = (qc: QueryClient) =>
+  qc.prefetchQuery({
+    queryKey: optionKeys.departments,
+    queryFn: ({ signal }) => departmentOptions(signal),
+    staleTime: 5 * 60_000,
+  });

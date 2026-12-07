@@ -149,7 +149,7 @@ describe('approval and issue', () => {
       pdfState: 'pending',
     });
     expect(cert.code).toMatch(/^[0-9A-Z]{4}(-[0-9A-Z]{4}){3}-[0-9A-Z]$/);
-    expect(cert.verifyUrl).toContain('/api/certificates/verify/');
+    expect(cert.verifyUrl).toMatch(/^https?:\/\/[^/]+\/verify\/[0-9A-Z-]+$/);
     // the same key again: the same certificate, 200
     const again = await issue(admin, pg.programId, m, key);
     expect([again.statusCode, again.json().id]).toEqual([200, cert.id]);

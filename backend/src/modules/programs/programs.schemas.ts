@@ -21,6 +21,8 @@ import {
   InterventionCreatedSchema,
   InterventionInputSchema,
   InterventionPageSchema,
+  MyProgramDetailSchema,
+  MyProgramsSchema,
   ProgramDetailSchema,
   ProgramInputSchema,
   ProgramLearnerParamsSchema,
@@ -223,4 +225,17 @@ export const listInterventionsSchema = {
   params: ProgramLearnerParamsSchema,
   querystring: EvalPageQuerySchema,
   response: { 200: InterventionPageSchema, ...COMMON_ERRORS },
+};
+
+export const myProgramsSchema = {
+  tags,
+  summary: 'The training programs the caller is enrolled in, with their progress',
+  response: { 200: MyProgramsSchema, ...COMMON_ERRORS },
+};
+export const myProgramSchema = {
+  tags,
+  summary:
+    "One of the caller's programs: stages, courses, items with progress and what holds a closed item closed",
+  params: ProgramParamsSchema,
+  response: { 200: MyProgramDetailSchema, ...COMMON_ERRORS },
 };

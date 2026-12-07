@@ -14,6 +14,7 @@ import type {
   Review,
   SettingsPatch,
 } from '@lms/backend/contracts';
+import type { QueryClient } from '@tanstack/react-query';
 import { api, download } from '../../shared/api/client';
 
 // Typed with the backend contracts (step 11). Only `import type`: this module loads with the shell.
@@ -116,3 +117,19 @@ export const updateScale = (id: string, body: GradeScaleInput) =>
   api<GradeScale>(`/grade-scales/${id}`, { method: 'PUT', body });
 export const archiveScale = (id: string, archived: boolean) =>
   api<GradeScale>(`/grade-scales/${id}`, { method: 'PATCH', body: { archived } });
+
+/** The settings and the first chunk of the grid, started while the (lazy) page code loads. */
+export const prefetchGradebook = (qc: QueryClient, offeringId: string) =>
+  Promise.all([
+    qc.prefetchQuery({
+      queryKey: gradebookKeys.config(offeringId),
+      queryFn: ({ signal }) => getConfig(offeringId, signal),
+    }),
+    qc.prefetchInfiniteQuery({
+      queryKey: gradebookKeys.grid(offeringId, undefined),
+      queryFn: ({ pageParam, signal }) => getGrid(offeringId, undefined, pageParam, signal),
+      initialPageParam: undefined as string | undefined,
+      getNextPageParam: (last: { nextCursor: string | null }) => last.nextCursor ?? undefined,
+      pages: 1,
+    }),
+  ]);

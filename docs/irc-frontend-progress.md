@@ -28,10 +28,11 @@ decisions made for the owner; not verified; final commit and CI state; every Lig
 
 ## Status
 
-| Stage | Status      | Commit |
-| ----- | ----------- | ------ |
-| 1     | pushed, CI  |        |
-| 2-6   | not started |        |
+| Stage | Status                | Commit  | CI                    |
+| ----- | --------------------- | ------- | --------------------- |
+| 1     | done                  | 90b4523 | run 47912400830 green |
+| 2     | built, being verified |         |                       |
+| 3-6   | not started           |         |                       |
 
 ## Stage 1
 
@@ -55,3 +56,26 @@ lint, typecheck, build, `bundle:check`, `docs:permissions --check`, secrets scan
 progress 88; runs 87 / 95 / 88; the page and its code are unchanged in this stage; the last CI run had it at 96): CI is the check.
 
 Open items: none yet.
+
+## Stage 2: learner screens
+
+No migration. Routes: `/learn` (my programs), `/learn/programs/:id` (progress, placement test, locked items with the rule in words, suggestions, skills),
+`/learn/achievements`, `/learn/leaderboards`, `/learn/certificates`, public `/verify/:code`. Code: `frontend/src/features/learning/`.
+
+Backend changes made for the frontend:
+1. `GET /me/programs`, `GET /me/programs/:programId`, `GET /me/programs/:programId/skills` (signed-in member, own enrolments only; budgets 4 / 4 / 5, default
+   rate tier, cross-college and not-enrolled tests in `backend/test/training.me.test.ts`).
+2. `GET /me/rewards` also returns `today` (college-local day) and `forgivenDays` (newest first, at most 30).
+3. A certificate's `verifyUrl` is now the page `/verify/<code>`; the API address still answers.
+4. Demo seed: `backend/src/demo/training.ts` (program IRC, batches A and B, skills, placement test, one unlock rule, XP with a forgiven day, boards, one certificate).
+
+Decisions made for the owner:
+1. The learner area is ONE lazy section route (`/learn`, `/learn/$`) with a chunk per page and a preload from the loader, so the entry chunk does not grow
+   (119.5 KB login load, unchanged). Stages 4 and 5 use the same shape.
+2. Three route preloads (members, departments, gradebook) moved from the router into their feature `api` modules for the same reason.
+3. "My learning" is in the navigation of every signed-in member; an empty state says why there is nothing.
+4. Your own leaderboard row always shows your name (the API does that); others are anonymous until they opt in.
+5. Lock and badge dates use the browser's locale (learners are not sent the college time zone); streak days are college days.
+6. In the demo, the instructor who trains batch A now also instructs the second course.
+
+Open items: demo questions of the listening / speaking / writing types come with stage 3.

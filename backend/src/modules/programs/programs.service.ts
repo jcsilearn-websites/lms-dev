@@ -1,4 +1,10 @@
-import type { CompletionRules, ProgramDetail, TrainingBatchDto } from '../../contracts';
+import type {
+  CompletionRules,
+  MyProgramDetail,
+  MyPrograms,
+  ProgramDetail,
+  TrainingBatchDto,
+} from '../../contracts';
 import { can } from '../../core/authz';
 import type { RequestContext } from '../../core/context';
 import { BadRequestError, ForbiddenError } from '../../core/errors';
@@ -155,7 +161,39 @@ export function createProgramsService(deps: {
       ]);
   }
 
+  /** the learner's own views: no permission, only the caller's enrolments are ever read */
+  const own = (ctx: RequestContext): { t: string; userId: string } => {
+    if (!ctx.tenantId || !ctx.userId) throw new ForbiddenError();
+    return { t: ctx.tenantId, userId: ctx.userId };
+  };
+
   return {
+    async myPrograms(ctx: RequestContext): Promise<MyPrograms> {
+      const { t, userId } = own(ctx);
+      const rows = await db.withTenant(t, (tx) => repo.myPrograms(tx, t, userId), { userId });
+      return { items: rows as unknown as MyPrograms['items'] };
+    },
+
+    async myProgram(ctx: RequestContext, programId: string): Promise<MyProgramDetail> {
+      const { t, userId } = own(ctx);
+      const doc = await db.withTenant(
+        t,
+        (tx) => repo.myProgram(tx, t, userId, programId, clock()),
+        {
+          userId,
+        },
+      );
+      // a program you are not in and one that does not exist look the same
+      if (!doc) throw new ProgramNotFoundError();
+      const detail = doc as unknown as MyProgramDetail;
+      // the database writes timestamps with an offset; the contract says date-time in UTC
+      for (const stage of detail.stages)
+        for (const course of stage.courses)
+          for (const item of course.items)
+            if (item.lock?.at) item.lock.at = new Date(item.lock.at).toISOString();
+      return detail;
+    },
+
     // ------------------------------------------------------------ programs
     async createProgram(
       ctx: RequestContext,

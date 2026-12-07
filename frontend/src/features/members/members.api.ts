@@ -5,6 +5,7 @@ import type {
   MoveSectionResponse,
   ProfileDto,
 } from '@lms/backend/contracts';
+import type { QueryClient } from '@tanstack/react-query';
 import { api } from '../../shared/api/client';
 
 export interface MemberFilters {
@@ -69,4 +70,14 @@ export const moveSection = (userId: string, sectionId: string) =>
   api<MoveSectionResponse>(`/members/${userId}/profile/section`, {
     method: 'POST',
     body: { sectionId },
+  });
+
+/** The first page of the plain list, started while the page's code loads (the router's loader). */
+export const prefetchMembers = (qc: QueryClient) =>
+  qc.prefetchInfiniteQuery({
+    queryKey: memberKeys.list({}),
+    queryFn: ({ pageParam, signal }) => listMembers({}, pageParam, signal),
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (last: MemberListResponse) => last.nextCursor ?? undefined,
+    pages: 1,
   });

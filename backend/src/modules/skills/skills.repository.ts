@@ -148,6 +148,24 @@ export function createSkillsRepository() {
       const v = r.rows[0]?.last_run_at;
       return v ? new Date(v as string | Date).toISOString() : null;
     },
+    /** the caller's membership when they are an active learner of the program, and when the scores were last worked out */
+    async myHeader(
+      tx: Executor,
+      t: string,
+      userId: string,
+      programId: string,
+    ): Promise<{ membershipId: string; asOf: string | null } | null> {
+      const r = await tx.execute(sql`
+        SELECT tm.id, (SELECT s.last_run_at FROM lms.skill_rollup_state s WHERE s.tenant_id = tm.tenant_id) AS as_of
+          FROM lms.tenant_memberships tm
+         WHERE tm.tenant_id = ${t}::uuid AND tm.user_id = ${userId}::uuid AND tm.status = 'active'
+           AND EXISTS (SELECT 1 FROM lms.batch_learners bl WHERE bl.tenant_id = tm.tenant_id AND bl.membership_id = tm.id
+                          AND bl.program_id = ${programId}::uuid AND bl.status = 'active')`);
+      const row = r.rows[0];
+      if (!row) return null;
+      const asOf = row.as_of ? new Date(row.as_of as string).toISOString() : null;
+      return { membershipId: row.id as string, asOf };
+    },
     async learnerSkills(tx: Executor, t: string, programId: string, membershipId: string) {
       const r = await tx.execute(sql`
         SELECT ps.skill_id, k.key, k.name, trim_scale(round(coalesce(s.num, 0), 4))::text AS num, trim_scale(coalesce(s.den, 0))::text AS den,

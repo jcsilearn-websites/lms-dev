@@ -15,6 +15,19 @@ import {
 } from './skills.errors';
 import type { Row, SkillsRepository } from './skills.repository';
 
+const scoreOf = (x: Row) => ({
+  skillId: String(x.skill_id),
+  key: String(x.key),
+  name: String(x.name),
+  num: String(x.num),
+  den: String(x.den),
+  evidence: Number(x.evidence),
+  percent: x.percent === null ? null : Number(x.percent),
+  level: (x.level as string | null) ?? null,
+  minPercent: x.min_percent === null ? null : Number(x.min_percent),
+  belowMinimum: x.below === true,
+});
+
 export function createSkillsService(deps: {
   db: Pick<Database, 'withTenant' | 'withoutTenant'>;
   skillsRepo: SkillsRepository;
@@ -168,24 +181,24 @@ export function createSkillsService(deps: {
           repo.asOf(tx, t),
           repo.learnerSkills(tx, t, programId, membershipId),
         ]);
-        return {
-          programId,
-          membershipId,
-          asOf,
-          skills: rows.map((x) => ({
-            skillId: String(x.skill_id),
-            key: String(x.key),
-            name: String(x.name),
-            num: String(x.num),
-            den: String(x.den),
-            evidence: Number(x.evidence),
-            percent: x.percent === null ? null : Number(x.percent),
-            level: (x.level as string | null) ?? null,
-            minPercent: x.min_percent === null ? null : Number(x.min_percent),
-            belowMinimum: x.below === true,
-          })),
-        };
+        return { programId, membershipId, asOf, skills: rows.map(scoreOf) };
       });
+    },
+
+    /** the caller's own scores; a program they are not in looks like one that does not exist */
+    async mySkills(ctx: RequestContext, programId: string) {
+      const { tenantId: t, userId } = ctx;
+      if (!t || !userId) throw new ForbiddenError();
+      return db.withTenant(
+        t,
+        async (tx) => {
+          const head = await repo.myHeader(tx, t, userId, programId);
+          if (!head) throw new ProgramNotFoundError();
+          const rows = await repo.learnerSkills(tx, t, programId, head.membershipId);
+          return { programId, asOf: head.asOf, skills: rows.map(scoreOf) };
+        },
+        { userId },
+      );
     },
 
     async batchSkills(ctx: RequestContext, batchId: string) {

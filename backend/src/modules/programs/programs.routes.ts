@@ -11,6 +11,9 @@ export function createProgramsRoutes(deps: {
 }): FastifyPluginAsyncTypebox {
   const { programsController: c } = deps;
   return async (app) => {
+    const own = { authenticated: true } as const;
+    app.get('/me/programs', { config: own, schema: s.myProgramsSchema }, c.myPrograms);
+    app.get('/me/programs/:programId', { config: own, schema: s.myProgramSchema }, c.myProgram);
     app.post(
       '/training-programs',
       { config: manage, schema: s.createProgramSchema },

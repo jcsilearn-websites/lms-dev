@@ -27,8 +27,12 @@ export function RootLayout() {
     document.title = hostKind === 'admin' ? 'JCS iLearn platform' : (name ?? 'JCS iLearn');
   }, [name]);
 
+  // the certificate check works on any address, also one that is no college (the main domain)
   const missing =
-    hostKind === 'tenant' && info.error instanceof ApiError && info.error.status === 404;
+    hostKind === 'tenant' &&
+    info.error instanceof ApiError &&
+    info.error.status === 404 &&
+    !window.location.pathname.startsWith('/verify/');
   return (
     <>
       {missing ? (

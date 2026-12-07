@@ -168,6 +168,21 @@ async function inventory(tenantId: string) {
       gradesWaiting: await mine('assignment_grades', 'AND released_at IS NULL'),
       progressRows: await mine('item_progress'),
     },
+    training: {
+      skills: await mine('skills'),
+      programs: await mine('training_programs'),
+      stages: await mine('training_stages'),
+      batches: await mine('training_batches'),
+      enrolled: await mine('batch_learners', "AND status = 'active'"),
+      trainers: await mine('batch_trainers'),
+      placementTests: await mine('placement_tests'),
+      unlockRules: await mine('unlock_rules'),
+      namesShown: await mine('leaderboard_prefs', 'AND show_name'),
+      certificates: await mine('certificates', "AND status = 'issued' AND pdf_state = 'ready'"),
+      boards: await one(
+        '(SELECT DISTINCT board_kind, board_id FROM lms.leaderboard_rows WHERE tenant_id = $1) b',
+      ),
+    },
     flagged: await rows(
       `SELECT c.code, count(*)::int AS learners FROM lms.atrisk_flags($1, now()) f
          JOIN lms.course_offerings o ON o.id = f.offering_id
@@ -184,7 +199,8 @@ describe('the seed', () => {
       people: { accounts: 34, admins: 1, studentProfiles: 30, facultyProfiles: 3 },
       roles: [
         { role: 'assistant', people: 1, enrolments: 1 },
-        { role: 'instructor', people: 2, enrolments: 2 },
+        // the first instructor trains batch A, which makes them an instructor of both courses of the program
+        { role: 'instructor', people: 2, enrolments: 3 },
         { role: 'learner', people: 30, enrolments: 60 },
       ],
       structure: {
@@ -236,6 +252,20 @@ describe('the seed', () => {
         gradesReleased: 22,
         gradesWaiting: 6,
         progressRows: 247,
+      },
+      training: {
+        skills: 5,
+        programs: 1,
+        stages: 2,
+        batches: 2,
+        enrolled: 30,
+        trainers: 1,
+        placementTests: 1,
+        unlockRules: 1,
+        namesShown: 2,
+        certificates: 1,
+        // two batches and the program
+        boards: 3,
       },
       flagged: [
         { code: 'CS201', learners: 11 },

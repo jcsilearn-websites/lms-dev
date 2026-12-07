@@ -32,6 +32,15 @@ const item = (
 export const TENANT_NAV: NavGroup[] = [
   { items: [item('/', 'Home', i.HouseIcon, i.HouseFillIcon)] },
   {
+    heading: 'My learning',
+    items: [
+      item('/learn', 'My programs', i.PathIcon, i.PathFillIcon),
+      item('/learn/achievements', 'Achievements', i.MedalIcon, i.MedalFillIcon),
+      item('/learn/leaderboards', 'Leaderboards', i.RankingIcon, i.RankingFillIcon),
+      item('/learn/certificates', 'My certificates', i.CertificateIcon, i.CertificateFillIcon),
+    ],
+  },
+  {
     heading: 'Teaching and courses',
     items: [
       {

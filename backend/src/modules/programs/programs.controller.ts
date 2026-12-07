@@ -37,6 +37,10 @@ type Page = { Querystring: Static<typeof TrainingPageQuerySchema> };
 export function createProgramsController(deps: { programsService: ProgramsService }) {
   const { programsService: svc } = deps;
   return {
+    myPrograms: async (request: FastifyRequest) =>
+      as<never>(await svc.myPrograms(contextFrom(request))),
+    myProgram: async (request: FastifyRequest<{ Params: { programId: string } }>) =>
+      as<never>(await svc.myProgram(contextFrom(request), request.params.programId)),
     createProgram: async (
       request: FastifyRequest<{ Body: Static<typeof ProgramInputSchema> }>,
       reply: FastifyReply,

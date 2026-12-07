@@ -1,4 +1,4 @@
-import type { MemberListResponse, MeResponse } from '@lms/backend/contracts';
+import type { MeResponse } from '@lms/backend/contracts';
 import type { QueryClient } from '@tanstack/react-query';
 import {
   createRootRouteWithContext,
@@ -219,24 +219,13 @@ const membersRoute = child(
     }) => {
       // with filters in the URL the page asks for exactly that list itself: do not fetch the plain one too
       if (Object.keys(location.search).length > 0) return;
+      const { queryClient } = context;
       prefetch(
-        import('../features/members/members.api').then(({ listMembers, memberKeys }) =>
-          context.queryClient.prefetchInfiniteQuery({
-            queryKey: memberKeys.list({}),
-            queryFn: ({ pageParam, signal }) => listMembers({}, pageParam, signal),
-            initialPageParam: undefined as string | undefined,
-            getNextPageParam: (last: MemberListResponse) => last.nextCursor ?? undefined,
-            pages: 1,
-          }),
-        ),
+        import('../features/members/members.api').then((m) => m.prefetchMembers(queryClient)),
       );
       prefetch(
-        import('../features/academics/academics.api').then(({ departmentOptions, optionKeys }) =>
-          context.queryClient.prefetchQuery({
-            queryKey: optionKeys.departments,
-            queryFn: ({ signal }) => departmentOptions(signal),
-            staleTime: 5 * 60_000,
-          }),
+        import('../features/academics/academics.api').then((m) =>
+          m.prefetchDepartments(queryClient),
         ),
       );
     },
@@ -325,23 +314,8 @@ const gradebookRoute = child(
     // the data starts loading while the (lazy) page code does: not awaited, a failure is the page's to show
     loader: ({ context, params }: { context: RouterContext; params: { id: string } }) => {
       prefetch(
-        import('../features/gradebook/gradebook.api').then(
-          ({ getConfig, getGrid, gradebookKeys }) =>
-            Promise.all([
-              context.queryClient.prefetchQuery({
-                queryKey: gradebookKeys.config(params.id),
-                queryFn: ({ signal }) => getConfig(params.id, signal),
-              }),
-              context.queryClient.prefetchInfiniteQuery({
-                queryKey: gradebookKeys.grid(params.id, undefined),
-                queryFn: ({ pageParam, signal }) =>
-                  getGrid(params.id, undefined, pageParam, signal),
-                initialPageParam: undefined as string | undefined,
-                getNextPageParam: (last: { nextCursor: string | null }) =>
-                  last.nextCursor ?? undefined,
-                pages: 1,
-              }),
-            ]),
+        import('../features/gradebook/gradebook.api').then((m) =>
+          m.prefetchGradebook(context.queryClient, params.id),
         ),
       );
     },
@@ -488,7 +462,30 @@ const platformAuditRoute = child(
   'platform.audit.read',
 );
 
+// the learner's training screens and the public certificate check (IRC): one lazy section, a chunk per page inside it
+const learning = lazyRouteComponent(
+  () => import('../features/learning/LearningSection'),
+  'LearningSection',
+);
+const learnStart = {
+  loader: ({ context, location }: { context: RouterContext; location: { pathname: string } }) =>
+    prefetch(
+      import('../features/learning/LearningSection').then((m) =>
+        m.preload(context.queryClient, location.pathname),
+      ),
+    ),
+};
+const learnRoute = child('/learn', learning, undefined, learnStart);
+const learnPagesRoute = child('/learn/$', learning, undefined, learnStart);
+// no session needed; on the main address and on college addresses
+const verifyRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/verify/$code',
+  component: learning,
+});
+
 const publicRoutes = [
+  verifyRoute,
   loginRoute,
   forgotRoute,
   resetRoute,
@@ -504,7 +501,8 @@ const publicRoutes = [
  */
 function buildRouteTree() {
   // the main address: one sign-in page and nothing else (no session ever lives there)
-  if (hostKind === 'common') return rootRoute.addChildren([commonLoginRoute, commonIndexRoute]);
+  if (hostKind === 'common')
+    return rootRoute.addChildren([commonLoginRoute, commonIndexRoute, verifyRoute]);
   const children =
     hostKind === 'admin'
       ? [
@@ -520,6 +518,8 @@ function buildRouteTree() {
         ]
       : [
           homeRoute,
+          learnRoute,
+          learnPagesRoute,
           meRoute,
           membersRoute,
           memberRoute,

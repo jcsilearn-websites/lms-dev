@@ -28,6 +28,10 @@ const TOP: Record<string, string> = {
 };
 
 const FIXED: Record<string, string> = {
+  '/learn': 'My programs',
+  '/learn/achievements': 'Achievements',
+  '/learn/leaderboards': 'Leaderboards',
+  '/learn/certificates': 'My certificates',
   '/me': 'My profile',
   '/me/notifications': 'My notification settings',
   '/me/data': 'My data',
@@ -56,6 +60,8 @@ export function crumbsFor(pathname: string, canBrowse: boolean): Crumb[] {
   const fixed = FIXED[path];
   if (fixed) return [{ label: fixed }];
   const [first = '', id, third, fourth, fifth, sixth] = path.slice(1).split('/');
+  if (first === 'learn' && id === 'programs')
+    return [{ label: 'My programs', to: '/learn' }, { label: 'Program' }];
   if (first === 'offerings' && id) {
     const base: Crumb[] = [...home, ...(canBrowse ? [{ label: 'Classes', to: '/offerings' }] : [])];
     if (!third) return [...base, { label: 'Course' }];

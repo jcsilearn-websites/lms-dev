@@ -1021,6 +1021,8 @@ migrations 0091-0095 (**the next migration is 0096**; not applied to the dev dat
 ## IRC frontend (in progress)
 
 Stages, status and decisions: **`docs/irc-frontend-progress.md`** (read it first when resuming).
+- A new area of screens is ONE lazy section route (`/x`, `/x/$`) with a lazy chunk per page and a `preload(queryClient, pathname)` called by the route loader
+  (`features/learning/LearningSection.tsx`): the router must not grow with each page. A controlled checkbox saved by a mutation keeps the choice in local state.
 
 ## Backend design review (after 14c)
 

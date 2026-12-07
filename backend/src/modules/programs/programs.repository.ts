@@ -36,8 +36,104 @@ const batchJson = (b: SQL): SQL => sql`jsonb_build_object(
                     WHERE bt.tenant_id = ${b}.tenant_id AND bt.batch_id = ${b}.id AND bt.status = 'active')::integer,
   'createdAt', ${b}.created_at)`;
 
+/** the caller's ACTIVE enrolments, one per program, in an active membership */
+const myEnrolments = (t: string, userId: string): SQL => sql`
+  SELECT DISTINCT ON (p.id) tm.id AS membership_id, p.id AS program_id, p.code, p.title, p.description, p.duration_weeks,
+         b.name AS batch_name, b.start_date, bl.enrolled_at
+    FROM lms.tenant_memberships tm
+    JOIN lms.batch_learners bl ON bl.tenant_id = tm.tenant_id AND bl.membership_id = tm.id AND bl.status = 'active'
+    JOIN lms.training_programs p ON p.tenant_id = bl.tenant_id AND p.id = bl.program_id AND p.status <> 'archived'
+    JOIN lms.training_batches b ON b.tenant_id = bl.tenant_id AND b.id = bl.batch_id
+   WHERE tm.tenant_id = ${t}::uuid AND tm.user_id = ${userId}::uuid AND tm.status = 'active'
+   ORDER BY p.id, bl.enrolled_at DESC`;
+
+/** the items the learner `e` can see in the program's published courses, one row per item */
+const myItems = (t: string): SQL => sql`
+  SELECT st.position AS stage_position, st.id AS stage_id, so.offering_id, cp.id AS participant_id,
+         m.position AS module_position, m.id AS module_id, i.id AS item_id, i.position AS item_position, i.title, i.kind,
+         i.required, greatest(i.available_from, m.available_from) AS available_from
+    FROM lms.training_stages st
+    JOIN lms.stage_offerings so ON so.tenant_id = st.tenant_id AND so.stage_id = st.id
+    JOIN lms.course_offerings o ON o.tenant_id = so.tenant_id AND o.id = so.offering_id AND o.status = 'published'
+    JOIN lms.course_participants cp ON cp.tenant_id = o.tenant_id AND cp.offering_id = o.id
+         AND cp.membership_id = e.membership_id AND cp.participation = 'learner' AND cp.status = 'active'
+    JOIN lms.content_modules m ON m.tenant_id = o.tenant_id AND m.offering_id = o.id AND m.published AND m.deleted_at IS NULL
+    JOIN lms.content_items i ON i.tenant_id = m.tenant_id AND i.module_id = m.id AND i.published AND i.deleted_at IS NULL
+   WHERE st.tenant_id = ${t}::uuid AND st.program_id = e.program_id`;
+
+const progressOf = (t: string): SQL => sql`
+  LEFT JOIN lms.item_progress ip ON ip.tenant_id = ${t}::uuid AND ip.participant_id = x.participant_id AND ip.item_id = x.item_id`;
+
 export function createProgramsRepository() {
   return {
+    async myPrograms(tx: Executor, t: string, userId: string): Promise<Row[]> {
+      const r = await tx.execute(sql`
+        SELECT e.program_id AS "programId", e.code, e.title, e.duration_weeks AS "durationWeeks", e.batch_name AS "batchName",
+               e.start_date::text AS "startDate", c.done, c.total
+          FROM (${myEnrolments(t, userId)} LIMIT 50) e
+          CROSS JOIN LATERAL (
+            SELECT count(DISTINCT x.item_id) FILTER (WHERE ip.status = 'completed')::integer AS done,
+                   count(DISTINCT x.item_id)::integer AS total
+              FROM (${myItems(t)}) x ${progressOf(t)}
+             WHERE x.required) c
+         ORDER BY e.enrolled_at DESC, e.program_id`);
+      return r.rows as Row[];
+    },
+
+    /** one statement: the enrolment, the stages, their courses, every visible item with its progress and lock, the placement test */
+    async myProgram(
+      tx: Executor,
+      t: string,
+      userId: string,
+      programId: string,
+      now: Date,
+    ): Promise<Row | null> {
+      const at = sql`${now.toISOString()}::timestamptz`;
+      const r = await tx.execute(sql`
+        WITH e AS MATERIALIZED (SELECT * FROM (${myEnrolments(t, userId)}) a WHERE a.program_id = ${programId}::uuid),
+        items AS MATERIALIZED (
+          SELECT x.*, coalesce(ip.status, 'not_started') AS status,
+                 CASE WHEN x.available_from > ${at}
+                      THEN jsonb_build_object('kind', 'release', 'refTitle', NULL, 'minPercent', NULL, 'at', x.available_from)
+                      ELSE (SELECT jsonb_build_object('kind', u.rule_kind, 'refTitle', ref.title, 'minPercent', u.min_percent::float8,
+                                                      'at', u.unlock_at)
+                              FROM (SELECT lms.unlock_blocked(${t}::uuid, x.participant_id, x.item_id, x.module_id, ${at}) AS v) b
+                              JOIN lms.unlock_rules u ON u.tenant_id = ${t}::uuid AND u.id = split_part(b.v, ':', 2)::uuid
+                              LEFT JOIN lms.content_items ref ON ref.tenant_id = u.tenant_id AND ref.id = u.ref_item_id)
+                 END AS lock
+            FROM e CROSS JOIN LATERAL (${myItems(t)}) x ${progressOf(t)})
+        SELECT jsonb_build_object(
+          'programId', e.program_id, 'code', e.code, 'title', e.title, 'description', e.description,
+          'durationWeeks', e.duration_weeks, 'batchName', e.batch_name, 'startDate', e.start_date,
+          'done', (SELECT count(DISTINCT item_id) FROM items WHERE required AND status = 'completed'),
+          'total', (SELECT count(DISTINCT item_id) FROM items WHERE required),
+          'placement', (SELECT jsonb_build_object('offeringId', x.offering_id, 'itemId', x.item_id, 'title', x.title,
+                                 'taken', EXISTS (SELECT 1 FROM lms.attempts a WHERE a.tenant_id = ${t}::uuid
+                                                     AND a.participant_id = x.participant_id AND a.assessment_item_id = x.item_id
+                                                     AND a.status <> 'in_progress'))
+                          FROM lms.placement_tests pt
+                          JOIN items x ON x.item_id = pt.item_id
+                         WHERE pt.tenant_id = ${t}::uuid AND pt.program_id = e.program_id
+                         LIMIT 1),
+          'stages', coalesce((
+            SELECT jsonb_agg(jsonb_build_object('stageId', s.id, 'title', s.title, 'courses', coalesce((
+                     SELECT jsonb_agg(jsonb_build_object('offeringId', so.offering_id,
+                              'title', coalesce(o.title_override, c.title),
+                              'items', coalesce((SELECT jsonb_agg(jsonb_build_object('itemId', x.item_id, 'title', x.title,
+                                                          'kind', x.kind, 'required', x.required, 'status', x.status, 'lock', x.lock)
+                                                          ORDER BY x.module_position, x.module_id, x.item_position, x.item_id)
+                                                   FROM items x WHERE x.stage_id = s.id AND x.offering_id = so.offering_id), '[]'::jsonb))
+                              ORDER BY c.code, so.offering_id)
+                       FROM lms.stage_offerings so
+                       JOIN lms.course_offerings o ON o.tenant_id = so.tenant_id AND o.id = so.offering_id AND o.status = 'published'
+                       JOIN lms.courses c ON c.tenant_id = o.tenant_id AND c.id = o.course_id
+                      WHERE so.tenant_id = ${t}::uuid AND so.stage_id = s.id), '[]'::jsonb))
+                   ORDER BY s.position)
+              FROM lms.training_stages s WHERE s.tenant_id = ${t}::uuid AND s.program_id = e.program_id), '[]'::jsonb)) AS doc
+          FROM e`);
+      return ((r.rows[0] as Row | undefined)?.doc as Row | undefined) ?? null;
+    },
+
     // ------------------------------------------------------------ programs
     /** Inserts; a repeated request key inserts nothing (the caller then reads the stored row). */
     async insertProgram(

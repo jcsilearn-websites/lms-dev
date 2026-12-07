@@ -4,6 +4,8 @@ import {
   COMMON_ERRORS,
   LearnerSkillsParamsSchema,
   LearnerSkillsSchema,
+  MySkillsSchema,
+  ProgramParamsSchema,
   SkillDefaultsResultSchema,
   SkillInputSchema,
   SkillListQuerySchema,
@@ -77,4 +79,11 @@ export const weakSkillsSchema = {
   params: BatchParamsSchema,
   querystring: WeakSkillsQuerySchema,
   response: { 200: WeakSkillsPageSchema, ...COMMON_ERRORS },
+};
+
+export const mySkillsSchema = {
+  tags,
+  summary: "The caller's stored skill scores in a program they are enrolled in",
+  params: ProgramParamsSchema,
+  response: { 200: MySkillsSchema, ...COMMON_ERRORS },
 };

@@ -238,7 +238,10 @@ Every route declares exactly one of `config.permission`, `config.authenticated` 
 | GET | `/api/me/notification-preferences` | any signed-in user |
 | PUT | `/api/me/notification-preferences` | any signed-in user |
 | GET | `/api/me/profile` | `profile.read_own` |
+| GET | `/api/me/programs` | any signed-in user |
+| GET | `/api/me/programs/:programId` | any signed-in user |
 | GET | `/api/me/programs/:programId/recommendations` | any signed-in user |
+| GET | `/api/me/programs/:programId/skills` | any signed-in user |
 | GET | `/api/me/progress` | any signed-in user |
 | GET | `/api/me/rewards` | any signed-in user |
 | GET | `/api/me/rewards/ledger` | any signed-in user |

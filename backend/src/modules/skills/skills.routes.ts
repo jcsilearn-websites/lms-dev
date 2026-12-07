@@ -10,6 +10,11 @@ export function createSkillsRoutes(deps: {
 }): FastifyPluginAsyncTypebox {
   const { skillsController: c } = deps;
   return async (app) => {
+    app.get(
+      '/me/programs/:programId/skills',
+      { config: { authenticated: true }, schema: s.mySkillsSchema },
+      c.mySkills,
+    );
     app.get('/skills', { config: read, schema: s.listSchema }, c.list);
     app.post('/skills', { config: manage, schema: s.createSchema }, c.create);
     app.post('/skills/defaults', { config: manage, schema: s.defaultsSchema }, c.defaults);

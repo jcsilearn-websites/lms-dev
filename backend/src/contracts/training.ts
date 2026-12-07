@@ -605,3 +605,88 @@ export const InterventionSchema = Type.Object({
 });
 export const InterventionPageSchema = page(InterventionSchema);
 export const InterventionCreatedSchema = Type.Object({ id: Id, createdAt: DateTime });
+
+// ------------------------------------------------------------------ the learner's own view (screens of the IRC frontend)
+const Count = Type.Integer({ minimum: 0 });
+export const MyProgramSummarySchema = Type.Object({
+  programId: Id,
+  code: Type.String(),
+  title: Type.String(),
+  durationWeeks: Type.Integer(),
+  batchName: Type.String(),
+  startDate: Type.String({ format: 'date' }),
+  // required, published items of the program's courses; done of them
+  done: Count,
+  total: Count,
+});
+export type MyProgramSummary = Static<typeof MyProgramSummarySchema>;
+export const MyProgramsSchema = Type.Object({ items: Type.Array(MyProgramSummarySchema) });
+export type MyPrograms = Static<typeof MyProgramsSchema>;
+
+// why an item is closed: 'release' = its own opening date; the others are the unlock rules of the course
+export const ItemLockSchema = Type.Object({
+  kind: Type.Union([
+    Type.Literal('release'),
+    Type.Literal('date'),
+    Type.Literal('after_complete'),
+    Type.Literal('min_score'),
+  ]),
+  refTitle: Nullable(Type.String()),
+  minPercent: Nullable(Type.Number()),
+  at: Nullable(DateTime),
+});
+export type ItemLock = Static<typeof ItemLockSchema>;
+export const MyProgramItemSchema = Type.Object({
+  itemId: Id,
+  title: Type.String(),
+  kind: Type.String(),
+  required: Type.Boolean(),
+  status: Type.Union([
+    Type.Literal('not_started'),
+    Type.Literal('in_progress'),
+    Type.Literal('completed'),
+  ]),
+  lock: Nullable(ItemLockSchema),
+});
+export type MyProgramItem = Static<typeof MyProgramItemSchema>;
+export const MyProgramDetailSchema = Type.Object({
+  programId: Id,
+  code: Type.String(),
+  title: Type.String(),
+  description: Type.String(),
+  durationWeeks: Type.Integer(),
+  batchName: Type.String(),
+  startDate: Type.String({ format: 'date' }),
+  done: Count,
+  total: Count,
+  placement: Nullable(
+    Type.Object({
+      offeringId: Id,
+      itemId: Id,
+      title: Type.String(),
+      // handed in at least once
+      taken: Type.Boolean(),
+    }),
+  ),
+  stages: Type.Array(
+    Type.Object({
+      stageId: Id,
+      title: Type.String(),
+      courses: Type.Array(
+        Type.Object({
+          offeringId: Id,
+          title: Type.String(),
+          items: Type.Array(MyProgramItemSchema),
+        }),
+      ),
+    }),
+  ),
+});
+export type MyProgramDetail = Static<typeof MyProgramDetailSchema>;
+
+export const MySkillsSchema = Type.Object({
+  programId: Id,
+  asOf: Nullable(DateTime),
+  skills: Type.Array(SkillScoreSchema),
+});
+export type MySkills = Static<typeof MySkillsSchema>;

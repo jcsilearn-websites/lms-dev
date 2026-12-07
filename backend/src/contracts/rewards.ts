@@ -36,6 +36,9 @@ export const MyRewardsSchema = Type.Object({
   currentStreak: Type.Integer(),
   longestStreak: Type.Integer(),
   lastActiveDay: Nullable(Day),
+  // today in the college's time zone, and the missed days the grace rule forgave (newest first, at most 30)
+  today: Day,
+  forgivenDays: Type.Array(Day),
   badges: Type.Array(
     Type.Object({
       id: Id,

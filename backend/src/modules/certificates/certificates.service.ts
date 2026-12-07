@@ -73,7 +73,7 @@ export function createCertificatesService(deps: {
   const { db, certificatesRepo: repo, auditService: audit, programsService, storage, ring } = deps;
   const clock = deps.clock ?? (() => new Date());
   const purgeBatch = deps.config.purgeBatch ?? 100;
-  const verifyUrl = (code: string) => `${deps.config.verifyOrigin}/api/certificates/verify/${code}`;
+  const verifyUrl = (code: string) => `${deps.config.verifyOrigin}/verify/${code}`;
 
   const need = (
     ctx: RequestContext,

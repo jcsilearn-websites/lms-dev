@@ -20,6 +20,7 @@ import * as chromeLauncher from 'chrome-launcher';
 import lighthouse from 'lighthouse';
 import desktopConfig from 'lighthouse/core/config/desktop-config.js';
 import { seedCourseDemo } from './demo-courses.mjs';
+import { seedProgramDemo } from './demo-programs.mjs';
 import { FRONTEND, withStack } from './stack.mjs';
 
 const RUNS = Number(process.env.LH_RUNS ?? 3);
@@ -149,6 +150,12 @@ const rows = await withStack(
     const cookie = await signIn(webPort, password);
     // a course with 6 modules x 5-7 items, and a learner who can see it
     const demo = await seedCourseDemo({ webPort, password });
+    const training = await seedProgramDemo({
+      webPort,
+      password,
+      offeringId: demo.offeringId,
+      learnerEmail: demo.learnerEmail,
+    });
     const learnerCookie = await signIn(webPort, password, demo.learnerEmail);
     const teacherCookie = await signIn(webPort, password, demo.instructorEmail);
     if (process.env.LH_NO_ASSIGNMENT === '1') {
@@ -266,6 +273,28 @@ const rows = await withStack(
         name: 'Video item',
         url: `http://e2e-one.localhost:${webPort}/offerings/${demo.offeringId}/items/${demo.videoItemId}`,
         cookie: learnerCookie,
+      },
+      {
+        // a training program: progress, suggestions, skill bars and every item with its lock
+        name: 'Program',
+        url: `http://e2e-one.localhost:${webPort}/learn/programs/${training.programId}`,
+        cookie: learnerCookie,
+      },
+      {
+        name: 'Achievements',
+        url: `http://e2e-one.localhost:${webPort}/learn/achievements`,
+        cookie: learnerCookie,
+      },
+      {
+        name: 'Leaderboards',
+        url: `http://e2e-one.localhost:${webPort}/learn/leaderboards`,
+        cookie: learnerCookie,
+      },
+      {
+        // public, no session
+        name: 'Certificate check',
+        url: `http://e2e-one.localhost:${webPort}/verify/AAAA-AAAA-AAAA-AAAA-A`,
+        cookie: undefined,
       },
     ];
     const only = process.env.LH_ONLY?.split(',');
