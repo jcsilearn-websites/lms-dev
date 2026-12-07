@@ -1,4 +1,4 @@
-import { numeric, primaryKey, smallint, text, timestamp, uuid } from 'drizzle-orm/pg-core';
+import { boolean, numeric, primaryKey, smallint, text, timestamp, uuid } from 'drizzle-orm/pg-core';
 import { createdAt, lms, updatedAt } from '../../db/lms-schema';
 
 export const offeringStatus = lms.enum('offering_status', ['draft', 'published', 'archived']);
@@ -63,6 +63,7 @@ export const courseParticipants = lms.table('course_participants', {
   sourceSectionId: uuid('source_section_id'),
   status: participantStatus('status').notNull().default('active'),
   removedReason: text('removed_reason'),
+  byProgram: boolean('by_program').notNull().default(false),
   createdAt: createdAt(),
   updatedAt: updatedAt(),
 });

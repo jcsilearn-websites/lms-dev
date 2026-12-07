@@ -404,7 +404,7 @@ export function createProgramsRepository() {
       // the trainer no longer teaches in the program's offerings unless another active trainer row of theirs needs them
       await tx.execute(sql`UPDATE lms.course_participants cp SET status = 'removed', removed_reason = 'manual', updated_at = now()
         WHERE cp.tenant_id = ${t}::uuid AND cp.membership_id = ${membershipId}::uuid AND cp.status = 'active'
-          AND cp.participation IN ('instructor', 'assistant') AND cp.source = 'manual'
+          AND cp.participation IN ('instructor', 'assistant') AND cp.source = 'manual' AND cp.by_program
           AND EXISTS (SELECT 1 FROM lms.training_batches b JOIN lms.stage_offerings so
                         ON so.tenant_id = b.tenant_id AND so.program_id = b.program_id
                        WHERE b.tenant_id = cp.tenant_id AND b.id = ${batchId}::uuid AND so.offering_id = cp.offering_id)

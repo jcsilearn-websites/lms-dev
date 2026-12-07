@@ -489,7 +489,7 @@ export function createCoursesRepository() {
             FROM acc, mem WHERE acc.visible AND acc.allowed AND acc.status <> 'archived'
           ON CONFLICT (tenant_id, offering_id, membership_id) DO UPDATE
              SET participation = EXCLUDED.participation, source = 'manual', source_section_id = NULL,
-                 status = 'active', removed_reason = NULL, updated_at = now()
+                 status = 'active', removed_reason = NULL, by_program = false, updated_at = now()
           RETURNING *
         ), aud AS (${aud})
         SELECT (SELECT to_jsonb(acc) FROM acc) AS acc, EXISTS (SELECT 1 FROM mem) AS member_found,
@@ -513,8 +513,8 @@ export function createCoursesRepository() {
       const set =
         'participation' in change
           ? sql`participation = ${change.participation}::lms.participation_type, source = 'manual',
-                source_section_id = NULL, status = 'active', removed_reason = NULL`
-          : sql`status = 'removed', removed_reason = 'manual'`;
+                source_section_id = NULL, status = 'active', removed_reason = NULL, by_program = false`
+          : sql`status = 'removed', removed_reason = 'manual', by_program = false`;
       const aud = auditInsertFrom(
         {
           id: audit.id,

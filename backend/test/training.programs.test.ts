@@ -308,6 +308,62 @@ describe('batches and enrolment', () => {
     expect((await participants(o1.id, tr.membershipId))[0]).toMatchObject({ status: 'removed' });
   });
 
+  it('removing someone from a batch closes only the participations the program created', async () => {
+    const p = await newProgram();
+    const [had, fresh, taken] = await offeringsFor(3);
+    ok(
+      await admin.post(`/training-programs/${p.id}/stages`, {
+        title: 'Q1',
+        offeringIds: [had.id, fresh.id, taken.id],
+      }),
+    );
+    const batch = ok(
+      await admin.post(`/training-programs/${p.id}/batches`, {
+        requestKey: randomUUID(),
+        name: 'Own',
+        startDate: '2027-02-01',
+      }),
+    );
+    const l = await person(owner, t, A, 'Keeps');
+    const tr = await person(owner, t, A, 'KeepsToo');
+    const add = async (offeringId: string, userId: string, participation: string) =>
+      ok(await admin.post(`/offerings/${offeringId}/participants`, { userId, participation }));
+    // both were in `had` before the batch existed
+    await add(had.id, l.userId, 'learner');
+    await add(had.id, tr.userId, 'instructor');
+    ok(
+      await admin.post(`/training-batches/${batch.id}/learners`, {
+        membershipIds: [l.membershipId],
+      }),
+    );
+    ok(
+      await admin.post(`/training-batches/${batch.id}/trainers`, {
+        membershipId: tr.membershipId,
+        participation: 'instructor',
+      }),
+    );
+    // an administrator adds them to `taken` by hand AFTER the batch did: the participation is the administrator's now
+    await add(taken.id, l.userId, 'learner');
+    await add(taken.id, tr.userId, 'instructor');
+
+    const removed = ok(
+      await admin.delete(`/training-batches/${batch.id}/learners/${l.membershipId}`),
+    );
+    expect(removed.participationsClosed).toBe(1);
+    expect(
+      (await admin.delete(`/training-batches/${batch.id}/trainers/${tr.membershipId}`)).statusCode,
+    ).toBe(204);
+    for (const who of [l, tr]) {
+      expect((await participants(had.id, who.membershipId))[0]).toMatchObject({ status: 'active' });
+      expect((await participants(taken.id, who.membershipId))[0]).toMatchObject({
+        status: 'active',
+      });
+      expect((await participants(fresh.id, who.membershipId))[0]).toMatchObject({
+        status: 'removed',
+      });
+    }
+  });
+
   it('a removed (erased) member cannot be enrolled; a closed batch refuses enrolment; names are unique per program', async () => {
     const p = await newProgram();
     const batch = ok(

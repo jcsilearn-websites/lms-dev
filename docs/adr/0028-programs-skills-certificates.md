@@ -1,6 +1,6 @@
 # ADR 0028: training programs, skills, unlock rules and certificates
 
-Status: part A in progress (backend and API contracts only; no new screens). Builds on ADR 0013 (courses), 0017 / 0018 (assessments, assignments),
+Status: part A built (backend and API contracts only; no new screens). Builds on ADR 0013 (courses), 0017 / 0018 (assessments, assignments),
 0019 (the exact calculation), 0021 (outbox, jobs) and 0026 (step-up).
 
 ## Context
@@ -27,6 +27,8 @@ assignments and a gradebook; none of them knows a "programme", a skill, a prereq
   function (`lms.program_apply`) does it for any set of members, and is called after a batch enrolment, after an offering is linked to a stage, and is
   idempotent. A member who is suspended or removed (an erased member is removed) is refused with a reason per person and nothing is written for them. Removing
   a learner from a batch closes their participations in offerings that no other active batch of theirs needs (`removed_reason = manual`).
+- **What a removal closes** (migration 0083): `course_participants.by_program` is set on the participations `program_apply` creates or brings back, and removal from a batch closes only those. One that existed before, or that an
+  administrator added or changed since, stays. A membership removal and restore keeps the mark.
 - Idempotency: creating a program or a batch carries a `requestKey` (unique per college); the same key and caller returns the stored row, another caller is 409.
   Enrolment is idempotent by its natural key (batch, member).
 
