@@ -4,6 +4,7 @@ import { can } from '../../core/authz';
 import type { RequestContext } from '../../core/context';
 import { ForbiddenError } from '../../core/errors';
 import type { JobContext } from '../../core/handlers';
+import { type OpLog, silentLog, startOp } from '../../core/oplog';
 import { buildPage, normalizePage, type Page } from '../../core/pagination';
 import { newId } from '../../core/uuid';
 import type { Database } from '../../db/client';
@@ -74,8 +75,10 @@ export function createImportsService(deps: {
   importsRepo: ImportsRepository;
   jobsService: Pick<JobsService, 'notifyEnqueued' | 'config'>;
   config?: Partial<ImportsConfig>;
+  log?: OpLog;
 }) {
   const { db, importsRepo, jobsService } = deps;
+  const log = deps.log ?? silentLog;
   const config: ImportsConfig = { ...DEFAULT_IMPORTS_CONFIG, ...deps.config };
 
   function tenantFor(ctx: RequestContext): string {
@@ -415,6 +418,7 @@ export function createImportsService(deps: {
       if (!state) return { batches: 0, rows: 0 }; // cancelled / already finished: nothing to do
       let batches = 0;
       let rows = 0;
+      const op = startOp(log, 'imports.process', { tenantId, importId, attempt: ctx.attempt });
       try {
         while (!ctx.signal.aborted) {
           const r = await processBatch(tenantId, importId, state.kind, state.updateExisting);
@@ -422,11 +426,15 @@ export function createImportsService(deps: {
           batches++;
           rows += r.picked;
         }
-        if (ctx.signal.aborted) return { batches, rows };
+        if (ctx.signal.aborted) {
+          op.finish({ batches, rows, stopped: true });
+          return { batches, rows };
+        }
         await db.withTenant(tenantId, (tx) =>
           importsRepo.finish(tx, tenantId, importId, stamp(null)),
         );
       } catch (err) {
+        op.fail(err, { batches, rows });
         if (ctx.attempt >= ctx.maxAttempts) {
           // the queue will not try again: free the tenant for its next import
           const message = err instanceof Error ? err.message : String(err);
@@ -438,6 +446,7 @@ export function createImportsService(deps: {
         }
         throw err;
       }
+      op.finish({ batches, rows });
       return { batches, rows };
     },
 

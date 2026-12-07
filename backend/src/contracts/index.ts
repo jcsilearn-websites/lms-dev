@@ -15,6 +15,7 @@ export * from './health';
 export * from './imports';
 export * from './members';
 export * from './notifications';
+export * from './pages';
 export * from './platform';
 export * from './privacy';
 export * from './profiles';

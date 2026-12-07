@@ -148,7 +148,7 @@ export function createSkillsRepository() {
     },
     async learnerSkills(tx: Executor, t: string, programId: string, membershipId: string) {
       const r = await tx.execute(sql`
-        SELECT ps.skill_id, k.key, k.name, trim_scale(coalesce(s.num, 0))::text AS num, trim_scale(coalesce(s.den, 0))::text AS den,
+        SELECT ps.skill_id, k.key, k.name, trim_scale(round(coalesce(s.num, 0), 4))::text AS num, trim_scale(coalesce(s.den, 0))::text AS den,
                coalesce(s.evidence, 0) AS evidence,
                lms.round_frac(s.num * 100, s.den, 'half_up', 1)::float8 AS percent,
                (SELECT l->>'name' FROM jsonb_array_elements(ps.levels) l
@@ -172,7 +172,7 @@ export function createSkillsRepository() {
         SELECT ps.skill_id, k.key, k.name, ps.min_percent::float8 AS min_percent,
                (SELECT count(*) FROM l)::integer AS learners,
                count(s.den) FILTER (WHERE s.den > 0)::integer AS with_evidence,
-               lms.round_frac(sum(s.num) FILTER (WHERE s.den > 0) * 100, sum(s.den) FILTER (WHERE s.den > 0), 'half_up', 1)::float8 AS percent,
+               lms.round_frac(round(sum(s.num) FILTER (WHERE s.den > 0), 12) * 100, sum(s.den) FILTER (WHERE s.den > 0), 'half_up', 1)::float8 AS percent,
                count(*) FILTER (WHERE s.den > 0 AND ps.min_percent IS NOT NULL AND s.num * 100 < ps.min_percent * s.den)::integer AS below
           FROM b JOIN lms.program_skills ps ON ps.tenant_id = ${t}::uuid AND ps.program_id = b.program_id
           JOIN lms.skills k ON k.tenant_id = ps.tenant_id AND k.id = ps.skill_id

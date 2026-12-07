@@ -32,7 +32,7 @@ let st: Structure;
 
 beforeAll(async () => {
   owner = testOwnerPool();
-  t = makeApp({ env: { TENANT_CACHE_TTL_MS: '3600000' } });
+  t = makeApp({ logLevel: 'info', env: { TENANT_CACHE_TTL_MS: '3600000' } });
   A = await createAuthFixture(owner, 'ag-a');
   await t.app.ready();
   admin = await loginAs(t, A.host, A.adminEmail);
@@ -361,6 +361,12 @@ describe('grading', () => {
     const sum = ok(await e.instructor.client.get(`${base(e, item.id)}/grading/summary`));
     expect(sum.attemptsToGrade).toBe(0);
     expect(sum.questions[0]).toMatchObject({ pending: 0, graded: 3 });
+    // every manual grade says that it started and how it ended, with no mark, feedback or learner in the line
+    const said = t.logs.filter((l) => l.op === 'assessments.manual_grade');
+    expect(said.filter((l) => l.phase === 'finish').length).toBeGreaterThanOrEqual(4);
+    expect(said.filter((l) => l.phase === 'fail').length).toBeGreaterThanOrEqual(1);
+    expect(said[0]).toMatchObject({ tenantId: expect.any(String), offeringId: e.offeringId });
+    expect(JSON.stringify(said)).not.toMatch(/membrane|"score":|attemptId|https?:/);
     expect(
       (
         await owner.query(

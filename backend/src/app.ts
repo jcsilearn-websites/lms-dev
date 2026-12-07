@@ -39,6 +39,7 @@ import { createImportsRoutes } from './modules/imports';
 import { createMembershipsRoutes } from './modules/memberships';
 import { createNotificationsRoutes } from './modules/notifications';
 import { createClientErrorRoutes, createCspReportRoutes, createMetricsRoutes } from './modules/ops';
+import { createPagesRoutes } from './modules/pages';
 import { createPrivacyRoutes } from './modules/privacy';
 import { createProfilesRoutes } from './modules/profiles';
 import { createProgramsRoutes } from './modules/programs';
@@ -202,6 +203,7 @@ export function buildApp({ env, db, logger, emailProvider, now, passwordHasher }
       void api.register(createProfilesRoutes({ profilesController: modules.profiles.controller }));
       void api.register(createCoursesRoutes({ coursesController: modules.courses.controller }));
       void api.register(createContentRoutes({ contentController: modules.content.controller }));
+      void api.register(createPagesRoutes({ pagesController: modules.pages.controller }));
       void api.register(createFilesRoutes({ filesController: modules.files.controller }));
       void api.register(createProgressRoutes({ progressController: modules.progress.controller }));
       void api.register(

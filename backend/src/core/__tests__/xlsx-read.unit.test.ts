@@ -80,6 +80,19 @@ describe('readXlsx', () => {
     expect(readXlsx(book, limits)).toEqual([['=HYPERLINK("x")']]);
   });
 
+  it('reports which cells are formulas: text that starts with = is not one', () => {
+    const book = zip({
+      'xl/worksheets/sheet1.xml': sheet(
+        '<row r="1"><c r="A1" t="inlineStr"><is><t>=1+1</t></is></c></row><row r="2"/>' +
+          '<row r="3"><c r="B3"><f>1+1</f><v>2</v></c></row>',
+      ),
+    });
+    const formulas = new Map<number, Set<number>>();
+    expect(readXlsx(book, limits, formulas)).toEqual([['=1+1'], ['', '=1+1']]);
+    // by the row of the ANSWER (the empty row is not in it) and the column
+    expect([...formulas]).toEqual([[1, new Set([1])]]);
+  });
+
   it.each([
     ['not a zip', Buffer.from('hello, this is not a workbook at all'), /not a readable/],
     ['a zip without a sheet', zip({ 'a.txt': 'x' }), /not a readable/],

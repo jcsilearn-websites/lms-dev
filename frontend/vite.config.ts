@@ -48,8 +48,24 @@ export default defineConfig({
     // The shared contracts only DECLARE schemas and types. Saying so lets the bundler leave out the files a page does not use; otherwise every
     // schema file of the barrel (also those of areas with no screen yet) is shipped to whoever imports one schema.
     rolldownOptions: {
+      // Everything the first load needs anyway goes into one file. Left alone it was 17 files, most under 3 KB: on a slow connection
+      // (HTTP/1.1, 6 at a time) that queue cost every page about half a second of its largest paint (docs/benchmarks.md).
+      output: {
+        codeSplitting: {
+          groups: [
+            { name: 'core', tags: ['$initial'], priority: 2 },
+            {
+              // the API calls and small UI pieces several signed-in pages share: one file instead of a queue of 1 KB ones
+              name: 'common',
+              test: /[/]src[/](shared[/](ui|utils|richtext)[/]|features[/][a-z-]+[/][a-zA-Z.-]+\.api\.ts$)/,
+              minShareCount: 2,
+              priority: 1,
+            },
+          ],
+        },
+      },
       treeshake: {
-        moduleSideEffects: [{ test: /[\/]backend[\/]src[\/]contracts[\/]/, sideEffects: false }],
+        moduleSideEffects: [{ test: /[/]backend[/]src[/]contracts[/]/, sideEffects: false }],
       },
     },
   },

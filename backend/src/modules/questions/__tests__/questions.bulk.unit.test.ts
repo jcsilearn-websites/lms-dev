@@ -43,8 +43,15 @@ describe('bulk import rows', () => {
   });
 
   it.each([
-    [{ ...tf, question: '=1' }, 'question'],
     [{ ...tf, tags: '@x' }, 'tags'],
+    [{ type: 'numeric', question: 'Q', correct: 'ten' }, 'correct'],
+    [{ type: 'numeric', question: 'Q', correct: '1|-1' }, 'correct'],
+    [{ type: 'numeric', question: 'Q', correct: '1|200%' }, 'correct'],
+    [{ type: 'numeric', question: 'Q', correct: '1|0|0' }, 'correct'],
+    [{ type: 'numeric', question: 'Q', correct: '' }, 'correct'],
+    [{ type: 'numeric', question: 'Q', correct: '1', option_a: 'x' }, 'option_a'],
+    [{ type: 'short_answer', question: 'Q', correct: ' | ' }, 'correct'],
+    [{ type: 'short_answer', question: 'Q', correct: 'x'.repeat(201) }, 'correct'],
     [{ ...tf, question: 'x'.repeat(501) }, 'question'],
     [{ ...tf, type: 'speaking' }, 'type'],
     [{ type: 'ordering', question: 'Q', option_a: 'a', option_c: 'c' }, 'option_b'],
@@ -58,6 +65,45 @@ describe('bulk import rows', () => {
     const out = parse(cells);
     expect(out.parsed).toBeNull();
     expect(out.errors.map((e) => e.column)).toContain(column);
+  });
+
+  it.each(['=1+1 is what?', '+5', '-5', '@home'])(
+    'a cell that starts like a formula is text: %s',
+    (question) => {
+      const out = parse({ ...tf, question });
+      expect(out.errors).toEqual([]);
+      expect(JSON.stringify(out.parsed!.presentation)).toContain(JSON.stringify(question));
+    },
+  );
+
+  it('refuses a spreadsheet FORMULA cell, whatever it says', () => {
+    const out = parseBulkRow(
+      header.index,
+      row({ ...tf, question: '=A1' }),
+      { skills, mayTagSkills: false },
+      new Set([1]),
+    );
+    expect(out.parsed).toBeNull();
+    expect(out.errors).toEqual([
+      { column: 'question', message: expect.stringContaining('formula') },
+    ]);
+  });
+
+  it('numeric: value, absolute and percent tolerance, negative values; short answer: any of the accepted', () => {
+    const key = (correct: string) =>
+      parse({ type: 'numeric', question: 'Q', correct }).parsed!.answerKey;
+    expect(key('-9.8')).toMatchObject({ value: -9.8, tolerance: 0, mode: 'absolute' });
+    expect(key('+1e3|0.5')).toMatchObject({ value: 1000, tolerance: 0.5, mode: 'absolute' });
+    expect(key('100|5%')).toMatchObject({ value: 100, tolerance: 5, mode: 'percent' });
+    const short = parse({
+      type: 'short_answer',
+      question: 'Q',
+      correct: '=SUM|-x| City of Paris ',
+    });
+    expect(short.parsed!.answerKey).toMatchObject({
+      mode: 'auto',
+      accepted: ['=SUM', '-x', 'City of Paris'],
+    });
   });
 
   it('reads skills with weights, and refuses them without the permission', () => {

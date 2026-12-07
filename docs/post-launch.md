@@ -75,3 +75,11 @@ Per [system-design-review.md](system-design-review.md) and `CLAUDE.md` "TODO / k
 | Skill tags on a course's questions shared across courses (the tags are per course today)                                                                                                          | 2 days      |
 | Sharing media between programs                                                                                                                                                                    | 2 days      |
 | Observability: gauges for the evaluation backlog and the certificate PDF queue, alerts in `slo.md`                                                                                                | 0.5 day     |
+
+## 6. Question types, spoken answers and bulk import (step 15, part B): open, not verified
+
+| Item                                                                                                                                                                                                                  | Estimate                         |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
+| **Malware scanning of recorded audio.** Not built. The server checks that the bytes are audio of the declared type, size and length, and the files are only played; nothing scans them (part of section 1's scanning) | 0.5 to 1 day on top of section 1 |
+| **Google Cloud Storage driver with recordings and bulk-import files on a real bucket** (signed upload of audio, ranged read, deletion by the sweeper). Verified only against the local driver and the fake            | 0.5 day, needs a project         |
+| **An XLSX saved by Microsoft Excel** (shared strings, styles, empty rows) through the bulk import. The reader is tested with files written by this product and hand-built XML only                                    | 0.5 day, needs Excel             |

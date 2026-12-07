@@ -27,8 +27,10 @@ data. Scoring of speaking is by a person (against a rubric or with a mark); ther
 
 ## Consequences
 
-- The upload and its confirmation are not judged by arrival time like an autosave: a confirmation that never reaches the server before the
-  attempt closes leaves that question unanswered. The browser should upload as soon as recording stops, not at hand-in.
+- A confirmation is judged by when it arrived. One that arrives more than 2 minutes after the close leaves that question unanswered: the
+  browser should upload as soon as recording stops, not at hand-in.
+- **A recording in flight at the close counts** (step 15 C, migration 0090): an upload started before the exam closed (the deadline, or the
+  hand-in when earlier) and confirmed within 2 minutes of that instant is named in the answer by the confirm itself, and waits for a grader.
 - **No malware scanning** of audio (as of other uploads: CLAUDE.md TODO). The files are only played, never executed.
 - On GCS, object versioning needs a lifecycle rule for noncurrent versions (docs/data-retention.md). The GCS driver is not verified
   against a real bucket.

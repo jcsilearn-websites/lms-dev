@@ -159,7 +159,7 @@ test('the instructor builds a question bank: one question in the form, essay, an
   await essay.getByRole('button', { name: 'Add question' }).click();
   await expect(page.getByText('Explain why the sky is blue.')).toBeVisible();
 
-  // a CSV: 6 easy and 6 hard questions with the tag e2epool, one row with a formula (refused)
+  // a CSV: 6 easy and 6 hard questions with the tag e2epool, one row whose answer names no option (refused)
   const dir = join(import.meta.dirname, '..', '..', '.e2e-tmp', 'assessments');
   mkdirSync(dir, { recursive: true });
   const rows = ['type,question,option_a,option_b,option_c,correct,difficulty,tags'];
@@ -167,14 +167,14 @@ test('the instructor builds a question bank: one question in the form, essay, an
     rows.push(`single_choice,Easy pool question ${i},yes,no,maybe,A,easy,e2epool`);
   for (let i = 1; i <= 6; i++)
     rows.push(`single_choice,Hard pool question ${i},right,wrong,other,B,hard,e2epool`);
-  rows.push('single_choice,"=HYPERLINK(""x"")",a,b,c,A,easy,e2epool');
+  rows.push('single_choice,Broken pool question,a,b,c,E,easy,e2epool');
   const file = join(dir, 'pool.csv');
   writeFileSync(file, `${rows.join('\r\n')}\r\n`);
   await page.getByRole('button', { name: 'Import from CSV' }).click();
   const imp = page.getByRole('dialog', { name: 'Import questions from CSV' });
   await imp.locator('input[type=file]').setInputFiles(file);
   await expect(imp.getByRole('status')).toContainText('13 rows, 12 valid, 1 with problems');
-  await expect(imp.getByText(/must not start with "="/)).toBeVisible();
+  await expect(imp.getByText(/is not one of the options/)).toBeVisible();
   await expectAccessible(page, 'question import with a problem');
   await imp.getByRole('button', { name: 'Add the 12 valid questions only' }).click();
   await expect(page.getByText('12 questions added.')).toBeVisible();

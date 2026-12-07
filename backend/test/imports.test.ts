@@ -53,7 +53,7 @@ const headerWithPhone = `${STUDENT_HEADER},phone`;
 
 beforeAll(async () => {
   owner = testOwnerPool();
-  t = makeApp({ env: { IMPORT_BATCH_SIZE: '500' } });
+  t = makeApp({ logLevel: 'info', env: { IMPORT_BATCH_SIZE: '500' } });
   small = makeApp({ env: { IMPORT_MAX_ROWS: '5', IMPORT_MAX_BYTES: '2048' } });
   A = await createAuthFixture(owner, 'im-a');
   B = await createAuthFixture(owner, 'im-b');
@@ -565,6 +565,11 @@ describe('processing', () => {
     });
     expect(done.startedAt).not.toBeNull();
     expect(done.finishedAt).not.toBeNull();
+    // the job's own lines: counts and a duration, no name, address or file name
+    const said = t.logs.filter((l) => l.op === 'imports.process' && l.importId === imp.id);
+    expect(said.map((l) => l.phase)).toEqual(['start', 'finish']);
+    expect(said[1]).toMatchObject({ batches: 1, rows: 3, durationMs: expect.any(Number) });
+    expect(JSON.stringify(said)).not.toMatch(/im-p\.test|Pia|cohort|https?:/);
 
     // accounts, pending memberships (role member), student profiles
     const after = await ownerCounts();

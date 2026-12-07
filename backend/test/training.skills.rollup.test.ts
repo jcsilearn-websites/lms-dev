@@ -2,7 +2,20 @@
 import type pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { makeApp, type TestApp } from './app';
-import { type Exam, exam } from './assessments-helpers';
+import {
+  addAssessment,
+  addQuestion,
+  type Exam,
+  exam,
+  fixed,
+  learnerOption,
+  posOf,
+  q,
+  readAttempt,
+  save,
+  startAttempt,
+  submit,
+} from './assessments-helpers';
 import type { TestClient } from './client';
 import { type Json, loginAs, ok, type Structure, structure } from './courses-helpers';
 import { type AuthFixture, createAuthFixture, testOwnerPool } from './support';
@@ -338,5 +351,79 @@ describe('the reports', () => {
       expect((await m.get(url)).statusCode, url).toBe(403);
       expect((await adminB.get(url)).statusCode, url).toBe(404);
     }
+  });
+});
+
+describe('the exact fraction of a question, never its rounded mark', () => {
+  it('three questions with 1 of 3 parts are 33.3 % (the marks say 33.0), one with 2 of 3 is below a minimum of 67', async () => {
+    const [thirds, twoThirds] = Object.entries(skills)
+      .filter(([k]) => !['communication', 'logical_reasoning', 'workplace_skills'].includes(k))
+      .map(([, v]) => v);
+    ok(
+      await admin.put(`/training-programs/${program.programId}/skills`, {
+        skills: [
+          { skillId: skills.communication!.id, minPercent: 60, levels: levels() },
+          { skillId: skills.logical_reasoning!.id, minPercent: 50, levels: levels() },
+          { skillId: thirds!.id, levels: levels() },
+          { skillId: twoThirds!.id, minPercent: 67, levels: levels() },
+        ],
+      }),
+    );
+    const stems = ['Part A', 'Part B', 'Part C', 'Part D'];
+    const qs: Json[] = [];
+    for (const stem of stems)
+      qs.push(
+        await addQuestion(
+          e.instructor.client,
+          e.courseId,
+          q.multi(stem, ['one', 'two', 'three', 'four'], [0, 1, 2], { partialCredit: true }),
+        ),
+      );
+    for (const [i, qq] of qs.entries())
+      expect(
+        (await tag(qq.id, [{ skillId: (i < 3 ? thirds! : twoThirds!).id, weight: 1 }])).statusCode,
+      ).toBe(200);
+    const item = await addAssessment(e, {
+      settings: { resultsVisibility: 'immediate' },
+      slots: qs.map((x) => fixed(x.id, 1)),
+    });
+    const l = e.learners[0]!;
+    const s = await startAttempt(e, l, item.id);
+    const a = await readAttempt(e, l, s.attemptId);
+    const picks = [['one'], ['one'], ['one'], ['one', 'two']];
+    ok(
+      await save(
+        e,
+        l,
+        s.attemptId,
+        stems.map((stem, i) => ({
+          position: posOf(a, stem),
+          answer: { o: picks[i]!.map((label) => learnerOption(a, stem, label)) },
+          rev: 1,
+          at: Date.now(),
+        })),
+      ),
+    );
+    ok(await submit(e, l, s.attemptId));
+
+    // the marks themselves stay as they were: rounded once, per question
+    const marks = await owner.query(
+      'SELECT score::text AS score FROM lms.attempt_questions WHERE attempt_id = $1 ORDER BY score',
+      [s.attemptId],
+    );
+    expect(marks.rows.map((r) => Number(r.score))).toEqual([0.33, 0.33, 0.33, 0.67]);
+
+    await refresh();
+    const r = byKey(await learnerReport(0));
+    // 1/3 + 1/3 + 1/3 of 3 points is exactly 1: the stored number is a whole one, not 0.99
+    expect(r[thirds!.key]).toMatchObject({ num: '1', den: '3', percent: percent(frac(1n, 3n)) });
+    expect(percent(frac(1n, 3n))).toBe(33.3);
+    expect(r[twoThirds!.key]).toMatchObject({
+      num: '0.6667',
+      den: '1',
+      percent: percent(frac(2n, 3n)),
+      belowMinimum: true,
+    });
+    expect(percent(frac(2n, 3n))).toBe(66.7);
   });
 });

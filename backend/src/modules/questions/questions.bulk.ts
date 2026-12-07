@@ -1,13 +1,21 @@
 import { createHash } from 'node:crypto';
 import type { QuestionInput } from '../../contracts';
 import { csvLine } from '../../core/csv';
-import { checkCell } from '../imports';
-import { COLUMNS, mapHeader, OPTION_COLUMNS, parseRow, type RowError } from './questions.csv';
+import {
+  COLUMNS,
+  cellProblem,
+  mapHeader,
+  OPTION_COLUMNS,
+  parseRow,
+  type RowError,
+} from './questions.csv';
 import { InvalidQuestionError } from './questions.errors';
 import { buildVersion } from './questions.keys';
 
 // Bulk import (step 15 B): the columns of the CSV import plus `skills`, for CSV and XLSX alike. Besides the choice types a
-// spreadsheet can carry fill in the blanks, ordering and matching in the option columns. Pure functions.
+// spreadsheet can carry fill in the blanks, ordering and matching in the option columns, and numeric and short-answer questions in
+// `correct`: numeric "9.8", "9.8|0.1" (absolute tolerance) or "9.8|5%"; short answer "Paris|City of Paris" (any of them is right).
+// Pure functions.
 
 export const BULK_COLUMNS = [...COLUMNS, 'skills'] as const;
 export const MAX_BULK_ROWS = 5000;
@@ -43,6 +51,12 @@ export function bulkTemplateRows(): string[][] {
       option_a: 'New Delhi|Delhi',
       option_b: 'Tokyo',
       partial_credit: 'yes',
+    }),
+    row({ type: 'numeric', question: 'What is g in m/s²?', correct: '9.8|0.1' }),
+    row({
+      type: 'short_answer',
+      question: 'Which city is the capital of France?',
+      correct: 'Paris|City of Paris',
     }),
     row({
       type: 'ordering',
@@ -189,16 +203,87 @@ function parsePartsRow(
   }
 }
 
+const NUMBER = /^[+-]?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?$/;
+const numberOf = (text: string): number | null => {
+  const n = NUMBER.test(text) ? Number(text) : Number.NaN;
+  return Number.isFinite(n) ? n : null;
+};
+
+/** numeric and short answer: the answer is in `correct`, the option columns stay empty */
+function parseTypedRow(
+  type: 'numeric' | 'short_answer',
+  cell: (c: string) => string,
+  errors: RowError[],
+): BulkRow['parsed'] | null {
+  const bad = (column: string, message: string) => errors.push({ column, message });
+  for (const c of OPTION_COLUMNS) if (cell(c)) bad(c, 'leave it empty for this type');
+  const difficulty = cell('difficulty').toLowerCase() || 'medium';
+  if (!['easy', 'medium', 'hard'].includes(difficulty))
+    bad('difficulty', 'must be easy, medium or hard');
+  if (!cell('question')) bad('question', 'is required');
+  const input: QuestionInput = {
+    type,
+    difficulty: difficulty as 'easy',
+    stem: doc(cell('question') || ' ') as never,
+    tags: cell('tags')
+      .split(/[;,]/)
+      .map((t) => t.trim())
+      .filter(Boolean),
+  };
+  if (cell('explanation')) input.explanation = doc(cell('explanation')) as never;
+  const parts = cell('correct')
+    .split('|')
+    .map((p) => p.trim());
+  if (type === 'numeric') {
+    const [valueText = '', toleranceText, extra] = parts;
+    const value = numberOf(valueText);
+    const percent = toleranceText?.endsWith('%') === true;
+    const tolerance =
+      toleranceText === undefined
+        ? 0
+        : numberOf(percent ? toleranceText.slice(0, -1) : toleranceText);
+    if (value === null || tolerance === null || tolerance < 0 || extra !== undefined)
+      bad('correct', 'must be a number, "number|tolerance" or "number|percent%"');
+    else input.numeric = { value, tolerance, mode: percent ? 'percent' : 'absolute' };
+  } else {
+    const accepted = parts.filter(Boolean);
+    if (accepted.length === 0) bad('correct', 'give the accepted answers, separated by "|"');
+    else if (accepted.length > 30 || accepted.some((a) => a.length > 200))
+      bad('correct', 'at most 30 accepted answers of at most 200 characters');
+    input.shortAnswer = { mode: 'auto', accepted };
+  }
+  if (errors.length > 0) return null;
+  try {
+    const b = buildVersion(input);
+    return {
+      type: b.type,
+      difficulty: b.difficulty,
+      tags: b.tags,
+      presentation: b.presentation,
+      answerKey: b.answerKey,
+      skills: [],
+    };
+  } catch (err) {
+    if (!(err instanceof InvalidQuestionError)) throw err;
+    for (const d of err.details ?? []) bad('correct', d.message);
+    return null;
+  }
+}
+
 export function parseBulkRow(
   index: ReadonlyMap<string, number>,
   record: readonly string[],
   context: BulkContext,
+  /** columns of the file that hold a spreadsheet FORMULA (XLSX only): what the author sees there is not what the cell says */
+  formulaColumns: ReadonlySet<number> = new Set(),
 ): BulkRow {
   const cell = (c: string): string => (record[index.get(c) ?? -1] ?? '').trim();
   const canonical = BULK_COLUMNS.map((c) => cell(c));
   const errors: RowError[] = [];
   for (const c of BULK_COLUMNS) {
-    const problem = checkCell('text', cell(c));
+    const problem = formulaColumns.has(index.get(c) ?? -1)
+      ? 'is a spreadsheet formula: type it as text (start it with an apostrophe)'
+      : cellProblem(cell(c));
     if (problem) errors.push({ column: c, message: problem });
   }
   if (errors.length > 0) return { errors, parsed: null, canonical };
@@ -206,9 +291,12 @@ export function parseBulkRow(
   let parsed: BulkRow['parsed'] = null;
   if (type === 'fill_blank' || type === 'ordering' || type === 'matching') {
     parsed = parsePartsRow(type, cell, errors);
+  } else if (type === 'numeric' || type === 'short_answer') {
+    parsed = parseTypedRow(type, cell, errors);
   } else {
     const r = parseRow(index as never, record);
-    const types = 'single_choice, multiple_choice, true_false, fill_blank, ordering or matching';
+    const types =
+      'single_choice, multiple_choice, true_false, numeric, short_answer, fill_blank, ordering or matching';
     errors.push(
       ...r.errors.map((e) =>
         e.column === 'type' ? { column: 'type', message: `must be ${types}` } : e,

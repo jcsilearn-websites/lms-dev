@@ -1,10 +1,13 @@
 // biome-ignore-all lint/style/noNonNullAssertion: test fixtures: the arrays hold what the setup just created
 import { existsSync } from 'node:fs';
 import path from 'node:path';
+import { Readable } from 'node:stream';
 import type pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { csvLine } from '../src/core/csv';
 import { newId } from '../src/core/uuid';
 import { xlsxStream } from '../src/core/xlsx';
+import { zipStream } from '../src/core/zip';
 import { BULK_COLUMNS, bulkTemplateRows } from '../src/modules/questions/questions.bulk';
 import { makeApp, type TestApp } from './app';
 import { type Exam, exam } from './assessments-helpers';
@@ -25,7 +28,7 @@ let c: TestClient;
 
 beforeAll(async () => {
   owner = testOwnerPool();
-  t = makeApp({ env: { TENANT_CACHE_TTL_MS: '3600000' } });
+  t = makeApp({ logLevel: 'info', env: { TENANT_CACHE_TTL_MS: '3600000' } });
   A = await createAuthFixture(owner, 'bulk-a');
   B = await createAuthFixture(owner, 'bulk-b');
   await t.app.ready();
@@ -136,8 +139,8 @@ describe('the two phases', () => {
     await work(imp.id);
     expect(await get(imp.id)).toMatchObject({
       status: 'validated',
-      totalRows: 6,
-      processedRows: 6,
+      totalRows: 8,
+      processedRows: 8,
       invalidRows: 0,
       duplicateOf: null,
     });
@@ -151,15 +154,22 @@ describe('the two phases', () => {
     expect(await questionCount()).toBe(before);
 
     await work(imp.id);
-    expect(await get(imp.id)).toMatchObject({ status: 'applied', createdCount: 6 });
+    expect(await get(imp.id)).toMatchObject({ status: 'applied', createdCount: 8 });
     // the job runs again after a crash that lost the acknowledgement
     await work(imp.id, { attempt: 2 });
-    expect(await questionCount()).toBe(before + 6);
+    expect(await questionCount()).toBe(before + 8);
 
     const items = ok(await c.get(`/courses/${e.courseId}/questions`, { query: 'limit=50' }))
       .items as Json[];
     expect(items.map((q) => q.type)).toEqual(
-      expect.arrayContaining(['fill_blank', 'ordering', 'matching', 'multiple_choice']),
+      expect.arrayContaining([
+        'fill_blank',
+        'ordering',
+        'matching',
+        'multiple_choice',
+        'numeric',
+        'short_answer',
+      ]),
     );
     expect(
       ok(await c.get(`/courses/${e.courseId}/questions`, { query: 'tag=astronomy' })).items,
@@ -202,17 +212,17 @@ describe('the two phases', () => {
     const rows = bulkTemplateRows().map((r, i) => (i === 1 ? [...r] : r));
     rows[1]![1] = 'An XLSX-only question & <markup>';
     const done = await importAll(await xlsxOf(rows), 'q.xlsx');
-    expect(done).toMatchObject({ status: 'applied', createdCount: 6 });
+    expect(done).toMatchObject({ status: 'applied', createdCount: 8 });
   });
 
   it('reports every bad row and then refuses the whole file', async () => {
     const before = await questionCount();
     const file = fileOf([
       tf('A good row'),
-      tf('=HYPERLINK("x")'),
-      tf('@cmd'),
-      tf('+1'),
-      tf('-1'),
+      row({ type: 'true_false', question: 'Wrong answer', correct: 'maybe' }),
+      row({ type: 'numeric', question: 'Not a number', correct: '=1' }),
+      row({ type: 'short_answer', question: 'No answer' }),
+      tf('Unknown skill', { skills: '=nothing' }),
       row({ type: 'essay', question: 'Not supported', correct: 'x' }),
       row({ type: 'matching', question: 'Broken pair', option_a: 'only-left', option_b: 'a|b' }),
       tf('x'.repeat(501)),
@@ -223,7 +233,7 @@ describe('the two phases', () => {
 
     const page = ok(await c.get(`${base()}/${imp.id}/errors`, { query: 'limit=3' }));
     expect(page.items.map((r: Json) => r.rowNo)).toEqual([2, 3, 4]);
-    expect(page.items[0].errors[0].message).toMatch(/formula/);
+    expect(page.items[0].errors[0].column).toBe('correct');
     const rest = ok(
       await c.get(`${base()}/${imp.id}/errors`, { query: `limit=10&after=${page.nextAfter}` }),
     );
@@ -242,11 +252,49 @@ describe('the two phases', () => {
     expect(ok(await c.post(`${base()}/${imp.id}/cancel`)).status).toBe('cancelled');
   });
 
-  it('refuses an XLSX formula cell like a CSV one', async () => {
-    const book = await xlsxOf([[...BULK_COLUMNS], tf('=1+1')]);
-    const imp = ok(await upload(c, book, { name: 'q.xlsx' }));
+  it.each(['csv', 'xlsx'])(
+    'takes text that starts with = + - @ as text (%s), stores it as written, and an export neutralises it',
+    async (format) => {
+      const starts = ['=1+1', '+5', '-5', '@home'].map((x) => `${x} as ${format}`);
+      const cells = [[...BULK_COLUMNS], ...starts.map((question) => tf(question))];
+      const content = format === 'csv' ? csvOf(cells) : await xlsxOf(cells);
+      const done = await importAll(content, `q.${format}`);
+      expect(done).toMatchObject({ status: 'applied', createdCount: 4, invalidRows: 0 });
+      const { rows } = await owner.query(
+        `SELECT presentation #>> '{stem,content,0,content,0,text}' AS stem FROM lms.question_versions
+          WHERE tenant_id = $1 AND presentation #>> '{stem,content,0,content,0,text}' = ANY($2)`,
+        [A.tenantId, starts],
+      );
+      expect(rows.map((r) => r.stem).sort()).toEqual([...starts].sort());
+      // the way out: the one CSV writer of the product puts an apostrophe in front of each
+      for (const stem of starts) expect(csvLine([stem]).startsWith(`'${stem[0]}`)).toBe(true);
+    },
+  );
+
+  it('refuses a real spreadsheet formula, also in an accepted-looking column', async () => {
+    const cell = (ref: string, text: string) =>
+      `<c r="${ref}" t="inlineStr"><is><t>${text}</t></is></c>`;
+    const sheet = `<worksheet><sheetData><row r="1">${cell('A1', 'type')}${cell('B1', 'question')}${cell('C1', 'correct')}</row><row r="2">${cell('A2', 'true_false')}<c r="B2" t="str"><f>HYPERLINK("http://evil.example","x")</f><v>Looks innocent</v></c>${cell('C2', 'true')}</row></sheetData></worksheet>`;
+    const chunks: Buffer[] = [];
+    for await (const chunk of zipStream([
+      {
+        name: 'xl/worksheets/sheet1.xml',
+        size: Buffer.byteLength(sheet),
+        open: async () => Readable.from([Buffer.from(sheet)]),
+      },
+    ]))
+      chunks.push(chunk as Buffer);
+    const imp = ok(await upload(c, Buffer.concat(chunks), { name: 'q.xlsx' }));
     await work(imp.id);
     expect(await get(imp.id)).toMatchObject({ status: 'validated', invalidRows: 1 });
+    const page = ok(await c.get(`${base()}/${imp.id}/errors`));
+    expect(page.items[0].errors[0]).toMatchObject({
+      column: 'question',
+      message: expect.stringContaining('formula'),
+    });
+    const report = await c.get(`${base()}/${imp.id}/errors.csv`);
+    for (const line of report.body.trim().split('\r\n'))
+      for (const part of line.split(',')) expect(part).not.toMatch(/^"?[=+\-@]/);
     ok(await c.post(`${base()}/${imp.id}/cancel`));
   });
 
@@ -419,7 +467,16 @@ describe('skills, access and housekeeping', () => {
     ok(await c.post(`${base()}/${imp.id}/cancel`));
     // neither the file's text nor its rows reach a log line
     const lines = [t, ...extra].flatMap((a) => a.logs);
-    expect(lines.join('\n')).not.toContain('Private to college A');
+    expect(JSON.stringify(lines)).not.toContain('Private to college A');
+    // the job says that it started and what it did, with counts and a duration
+    const said = lines.filter((l) => l.op === 'questions.bulk');
+    expect(said.map((l) => l.phase)).toEqual(expect.arrayContaining(['start', 'finish']));
+    expect(said.find((l) => l.phase === 'finish' && l.step === 'validating')).toMatchObject({
+      rows: expect.any(Number),
+      invalid: expect.any(Number),
+      durationMs: expect.any(Number),
+    });
+    expect(JSON.stringify(said)).not.toMatch(/https?:|@/);
   });
 
   it('cancels what nobody confirmed after 7 days and drops staged rows 7 days after the end', async () => {

@@ -313,16 +313,16 @@ describe('CSV import', () => {
       ['single_choice', 'Two right', 'a', 'b', '', '', 'A;B', '', '', '', ''],
     ]);
     const imp = ok(await uploadCsv(c, e.courseId, file));
-    expect(imp).toMatchObject({ status: 'staged', totalRows: 7, validRows: 3, invalidRows: 4 });
+    // a leading = is text (a question may begin with it): the row is valid
+    expect(imp).toMatchObject({ status: 'staged', totalRows: 7, validRows: 4, invalidRows: 3 });
 
     const rows = ok(
       await c.get(`/courses/${e.courseId}/question-imports/${imp.id}/rows`, {
         query: 'status=invalid',
       }),
     );
-    expect(rows.items.map((r: Json) => r.rowNo)).toEqual([4, 5, 6, 7]);
-    expect(rows.items[0].errors[0].message).toMatch(/formula/);
-    expect(rows.items[1].errors[0].column).toBe('correct');
+    expect(rows.items.map((r: Json) => r.rowNo)).toEqual([5, 6, 7]);
+    expect(rows.items[0].errors[0].column).toBe('correct');
 
     // nothing exists yet
     expect(ok(await c.get(base(), { query: 'tag=imp' })).items).toHaveLength(0);
@@ -336,7 +336,7 @@ describe('CSV import', () => {
         skipInvalid: true,
       }),
     );
-    expect(done).toMatchObject({ status: 'applied', createdCount: 3 });
+    expect(done).toMatchObject({ status: 'applied', createdCount: 4 });
     const made = ok(await c.get(base(), { query: 'tag=imp&limit=50' }));
     expect(made.items).toHaveLength(2);
     const multi = made.items.find((x: Json) => x.type === 'multiple_choice');

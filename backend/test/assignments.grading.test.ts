@@ -32,7 +32,7 @@ let st: Structure;
 
 beforeAll(async () => {
   owner = testOwnerPool();
-  t = makeApp({ env: { TENANT_CACHE_TTL_MS: '3600000' } });
+  t = makeApp({ logLevel: 'info', env: { TENANT_CACHE_TTL_MS: '3600000' } });
   A = await createAuthFixture(owner, 'asg-g');
   await t.app.ready();
   admin = await loginAs(t, A.host, A.adminEmail);
@@ -317,6 +317,11 @@ describe('grading', () => {
       rawScore: 12,
       overrideReason: 'extra credit for the appendix',
     });
+    // refusals and the saved grade left their lines, without the reason, the score or the learner
+    const said = t.logs.filter((x) => x.op === 'assignments.manual_grade');
+    expect(said.map((x) => x.phase)).toEqual(expect.arrayContaining(['start', 'finish', 'fail']));
+    expect(JSON.stringify(said)).not.toMatch(/appendix|learnerKey|rawScore|https?:/);
+    expect(JSON.stringify(said)).not.toContain(key);
   });
 
   it('a grade for a version that is no longer the latest is refused (409)', async () => {

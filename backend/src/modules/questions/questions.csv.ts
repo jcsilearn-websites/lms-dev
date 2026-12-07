@@ -1,12 +1,16 @@
 import type { QuestionInput } from '../../contracts';
 import { csvLine } from '../../core/csv';
-import { checkCell } from '../imports';
 import { InvalidQuestionError } from './questions.errors';
 import { type BuiltVersion, buildVersion } from './questions.keys';
 
 // The CSV template and the row parser of the question import. Choice questions only (single, multiple, true / false):
-// they are what a spreadsheet can carry. Every cell goes through the same formula-injection check as the member import
-// (a leading = @ tab or CR, and + / - in a text column, is refused), and nothing is HTML: text becomes plain rich text.
+// they are what a spreadsheet can carry. A cell is TEXT, whatever it starts with: question content legitimately begins with = + - @ ("-5",
+// "=B2"), nothing here is ever evaluated and nothing is HTML (text becomes plain rich text). What a spreadsheet could run is made harmless where
+// it LEAVES: every CSV export goes through core/csv, and the XLSX writer cannot emit a formula.
+
+const MAX_CELL = 500;
+export const cellProblem = (value: string): string | null =>
+  value.length > MAX_CELL ? `is too long (at most ${MAX_CELL} characters)` : null;
 
 export const OPTION_COLUMNS = [
   'option_a',
@@ -140,7 +144,7 @@ export function parseRow(index: Map<Column, number>, record: readonly string[]):
   for (const c of COLUMNS) {
     if (!index.has(c)) continue;
     raw[c] = cell(c);
-    const problem = checkCell('text', raw[c] as string);
+    const problem = cellProblem(raw[c] as string);
     if (problem) errors.push({ column: c, message: problem });
   }
   if (errors.length > 0) return { raw, errors, parsed: null };

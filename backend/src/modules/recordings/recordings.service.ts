@@ -181,7 +181,6 @@ export function createRecordingsService(deps: {
         durationSeconds: Math.round(durationMs / 100) / 10,
       });
       if (e.status === 'ready') return done(Number(e.durationMs));
-      if (e.attemptStatus !== 'in_progress') throw new AttemptOverError();
       const key = e.key as string;
       const object = await stored(() => storage.inspect(key));
       if (!object) throw new RecordingMissingError();
@@ -198,7 +197,8 @@ export function createRecordingsService(deps: {
           accepted,
           durationMs: info ? Math.round(info.durationMs) : null,
           sha256: accepted ? object.sha256 : null,
-          now: now(),
+          // judged by when the confirm ARRIVED, not by how long reading the bytes took
+          now: ctx.arrival ? new Date(ctx.arrival.atMs) : now(),
         }),
       );
       if (r.result === 'submitted') throw new AttemptOverError();

@@ -60,6 +60,8 @@ function signIn(webPort, password, email = 'admin@e2e-one.test') {
   });
 }
 
+let saved = 0;
+
 // preset 'desktop': the desktop emulation of Lighthouse (no phone, no 4x CPU slowdown). ONE page uses it, on purpose, see PAGES below.
 async function measure(url, cookie, preset = 'mobile') {
   const chrome = await chromeLauncher.launch({
@@ -88,6 +90,11 @@ async function measure(url, cookie, preset = 'mobile') {
     );
     const lhr = result?.lhr;
     if (!lhr) throw new Error('Lighthouse returned no result');
+    // LH_SAVE_DIR: keep every full report (network requests, the LCP breakdown, long tasks) to find where the time goes
+    if (process.env.LH_SAVE_DIR) {
+      saved += 1;
+      writeFileSync(join(process.env.LH_SAVE_DIR, `report-${saved}.json`), JSON.stringify(lhr));
+    }
     const a = lhr.audits;
     return {
       performance: Math.round((lhr.categories.performance?.score ?? 0) * 100),
@@ -261,9 +268,9 @@ const rows = await withStack(
         cookie: learnerCookie,
       },
     ];
-    const only = process.env.LH_ONLY;
+    const only = process.env.LH_ONLY?.split(',');
     const out = [];
-    for (const p of only ? pages.filter((x) => x.name === only) : pages) {
+    for (const p of only ? pages.filter((x) => only.includes(x.name)) : pages) {
       const runs = [];
       for (let i = 0; i < RUNS; i++) runs.push(await measure(p.url, p.cookie, p.preset));
       out.push({

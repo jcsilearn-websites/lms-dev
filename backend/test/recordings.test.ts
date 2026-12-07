@@ -386,6 +386,158 @@ describe('time decisions, at explicit instants', () => {
   });
 });
 
+describe('a recording started before the exam closed', () => {
+  const T = new Date('2026-02-10T18:29:00Z');
+  const at = (seconds: number) => new Date(T.getTime() + seconds * 1000).toISOString();
+  const DEADLINE = 600;
+  let one: Exam;
+  let learner: Person;
+  let mine: Json;
+
+  beforeAll(async () => {
+    one = await exam(owner, t, A, admin, st, 1);
+    learner = one.learners[0]!;
+    const question = await addQuestion(one.instructor.client, one.courseId, {
+      type: 'speaking',
+      stem: doc('Before the bell'),
+      maxSeconds: 10,
+    });
+    mine = await addAssessment(one, {
+      settings: { attemptsAllowed: 10 },
+      slots: [fixed(question.id, 5)],
+    });
+  });
+
+  const open = async () => {
+    const id = (await startAttempt(one, learner, mine.id)).attemptId as string;
+    await owner.query('UPDATE lms.attempts SET deadline_at = $2 WHERE id = $1', [id, at(DEADLINE)]);
+    return id;
+  };
+  /** what the sweeper (kind deadline) or the learner (manual) does, at a chosen instant */
+  const close = async (attemptId: string, seconds: number) => {
+    await owner.query('SELECT lms.attempts_finalize(ARRAY[$1]::uuid[], ARRAY[$2]::uuid[], $3)', [
+      A.tenantId,
+      attemptId,
+      'deadline',
+    ]);
+    await owner.query('UPDATE lms.attempts SET submitted_at = $2 WHERE id = $1', [
+      attemptId,
+      at(seconds),
+    ]);
+  };
+  const started = async (attemptId: string, seconds: number) => {
+    const id = randomUUID();
+    const r = await owner.query(
+      `SELECT lms.recording_begin($1, $2, $3, $4, 1, $5, $6, 'audio/wav', 100, 30, $7) AS r`,
+      [A.tenantId, learner.userId, one.offeringId, attemptId, randomUUID(), id, at(seconds)],
+    );
+    expect(r.rows[0].r.result).toBe('ok');
+    return id;
+  };
+  const confirmed = async (attemptId: string, id: string, seconds: number) =>
+    (
+      await owner.query(
+        `SELECT lms.recording_finish($1, $2, $3, $4, $5, true, 1000, $6, $7) AS r`,
+        [A.tenantId, learner.userId, one.offeringId, attemptId, id, 'a'.repeat(64), at(seconds)],
+      )
+    ).rows[0].r.result as string;
+  const stateOf = async (attemptId: string) =>
+    (
+      await owner.query(
+        `SELECT a.status, a.pending_manual, q.manual_state, q.answer ->> 'r' AS r
+           FROM lms.attempts a JOIN lms.attempt_questions q ON q.tenant_id = a.tenant_id AND q.attempt_id = a.id
+          WHERE a.id = $1`,
+        [attemptId],
+      )
+    ).rows[0];
+
+  it('counts when confirmed within 2 minutes of the deadline, and goes before a grader', async () => {
+    const id = await open();
+    const rec = await started(id, DEADLINE - 1);
+    await close(id, DEADLINE + 31);
+    expect(await stateOf(id)).toMatchObject({ status: 'graded', pending_manual: 0, r: null });
+    expect(await confirmed(id, rec, DEADLINE + 120)).toBe('ok');
+    expect(await stateOf(id)).toEqual({
+      status: 'submitted',
+      pending_manual: 1,
+      manual_state: 'pending',
+      r: rec,
+    });
+  });
+
+  it('does not count a second later, nor when the upload was started after the close', async () => {
+    const late = await open();
+    const first = await started(late, DEADLINE - 1);
+    await close(late, DEADLINE + 31);
+    expect(await confirmed(late, first, DEADLINE + 121)).toBe('submitted');
+    expect(await stateOf(late)).toMatchObject({ status: 'graded', r: null });
+
+    const after = await open();
+    // begun inside the save grace of 30 s, but after the close
+    const second = await started(after, DEADLINE + 1);
+    await close(after, DEADLINE + 31);
+    expect(await confirmed(after, second, DEADLINE + 40)).toBe('submitted');
+    expect(await stateOf(after)).toMatchObject({ status: 'graded', r: null });
+    expect((await rowOf(second)).status).toBe('pending');
+  });
+
+  it('takes the hand-in as the close when the learner handed in first', async () => {
+    const id = await open();
+    const rec = await started(id, 299);
+    await close(id, 300);
+    expect(await confirmed(id, rec, 421)).toBe('submitted');
+    expect(await confirmed(id, rec, 420)).toBe('ok');
+    expect(await stateOf(id)).toMatchObject({ status: 'submitted', r: rec });
+  });
+
+  it('is named in the answer of an attempt the sweeper has not closed yet, and scored with it', async () => {
+    const id = await open();
+    const rec = await started(id, DEADLINE - 1);
+    expect(await confirmed(id, rec, DEADLINE + 90)).toBe('ok');
+    expect(await stateOf(id)).toMatchObject({ status: 'in_progress', r: rec });
+    await close(id, DEADLINE + 100);
+    expect(await stateOf(id)).toMatchObject({
+      status: 'submitted',
+      manual_state: 'pending',
+      r: rec,
+    });
+  });
+
+  it('never replaces a later take or a mark a person gave', async () => {
+    const id = await open();
+    const older = await started(id, DEADLINE - 20);
+    const newer = await started(id, DEADLINE - 10);
+    await close(id, DEADLINE + 31);
+    expect(await confirmed(id, newer, DEADLINE + 40)).toBe('ok');
+    expect(await confirmed(id, older, DEADLINE + 50)).toBe('submitted');
+    expect((await stateOf(id)).r).toBe(newer);
+
+    const graded = await open();
+    const rec = await started(graded, DEADLINE - 1);
+    await close(graded, DEADLINE + 31);
+    await owner.query(
+      `UPDATE lms.attempt_questions SET manual_state = 'graded' WHERE attempt_id = $1`,
+      [graded],
+    );
+    expect(await confirmed(graded, rec, DEADLINE + 40)).toBe('submitted');
+    expect((await stateOf(graded)).r).toBeNull();
+  });
+
+  it('through the API: the upload in flight at the hand-in still counts', async () => {
+    const id = (await startAttempt(one, learner, mine.id)).attemptId as string;
+    const base1 = `/offerings/${one.offeringId}/attempts/${id}/recordings`;
+    const r = ok(await learner.client.post(base1, body()));
+    await put(learner, r.upload, audio);
+    ok(await submit(one, learner, id));
+    ok(await learner.client.post(`${base1}/${r.recordingId}/confirm`));
+    expect(await stateOf(id)).toMatchObject({
+      status: 'submitted',
+      pending_manual: 1,
+      r: r.recordingId,
+    });
+  });
+});
+
 describe('privacy: the export and the erasure', () => {
   const fileOf = (key: string) => path.resolve(t.app.modules.config.storage.localDir, key);
 

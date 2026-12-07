@@ -100,7 +100,13 @@ function isErrorBody(body: unknown): body is ErrorResponse {
   );
 }
 
-/** The one place that sends a request: credentials, the CSRF header, JSON, error mapping, 401 handling. */
+// answers already on their way when a page asks for them (app/headStart.ts), by "METHOD path?query"
+const early = new Map<string, () => Promise<unknown>>();
+export const setEarly = (key: string, take: () => Promise<unknown>): void => {
+  early.set(key, take);
+};
+export const clearEarly = (): void => early.clear();
+
 let askStepUp: (() => Promise<boolean>) | null = null;
 
 /** The app registers how a person proves their second step (a dialog): this client does not know about screens. */
@@ -113,6 +119,21 @@ export function setStepUpHandler(handler: (() => Promise<boolean>) | null): void
  * request is sent once more. Declined, or the dialog cannot load: the caller gets the original error.
  */
 export async function api<T>(path: string, opts: ApiOptions = {}): Promise<T> {
+  const method = opts.method ?? 'GET';
+  // signing in or out: whatever was asked for before belongs to another session
+  if (method !== 'GET' && path.startsWith('/auth/')) early.clear();
+  if (early.size > 0) {
+    const key = `${method} ${path}${buildQuery(opts.query)}`;
+    const started = early.get(key);
+    if (started) {
+      early.delete(key); // handed out once: the next call is a request of its own
+      try {
+        return (await started()) as T;
+      } catch {
+        // failed or not there: ask now, with the caller's own error and 401 handling
+      }
+    }
+  }
   try {
     return await send<T>(path, opts);
   } catch (err) {
@@ -153,6 +174,7 @@ async function send<T>(path: string, opts: ApiOptions): Promise<T> {
   }
 }
 
+/** The one place that sends a request: credentials, the CSRF header, JSON, error mapping, 401 handling. */
 async function once<T>(path: string, opts: ApiOptions): Promise<T> {
   const headers: Record<string, string> = {
     accept: 'application/json',

@@ -3,6 +3,7 @@ import { MAX_ATTEMPT_QUESTIONS } from '../../contracts';
 import { can, type Permission, participationsGranting } from '../../core/authz';
 import type { RequestContext } from '../../core/context';
 import { ForbiddenError } from '../../core/errors';
+import { type OpLog, silentLog, startOp } from '../../core/oplog';
 import { counter } from '../../core/telemetry';
 import { newId } from '../../core/uuid';
 import type { Database } from '../../db/client';
@@ -51,8 +52,10 @@ export function createAssessmentsService(deps: {
   assessmentsRepo: AssessmentsRepository;
   filesService: Pick<FilesService, 'downloadTarget'>;
   config?: Partial<AssessmentsConfig>;
+  log?: OpLog;
 }) {
   const { db, assessmentsRepo: repo, filesService } = deps;
+  const log = deps.log ?? silentLog;
   const config: AssessmentsConfig = { ...DEFAULT_CONFIG, ...deps.config };
 
   const spec = (ctx: RequestContext, offeringId: string, permission: Permission): AccessSpec => {
@@ -491,20 +494,32 @@ export function createAssessmentsService(deps: {
       // exactly one of the two: a mark, or the levels of the rubric
       if ((v.score === undefined) === (v.rubric === undefined)) throw new GradeInputError();
       const feedback = v.feedback?.trim() ? v.feedback.trim() : null;
-      const r = await db.withTenant(a.tenantId, (tx) =>
-        repo.grade(tx, a, attemptId, position, {
-          score: v.score === undefined ? null : Math.round(v.score * 100) / 100,
-          rubric: v.rubric ?? null,
-          feedback,
-        }),
-      );
-      assertAccess(r.acc);
-      if (!r.found) throw new AnswerNotFoundError();
-      if (r.verdict === 'rubric_required' || r.verdict === 'rubric_invalid')
-        throw new RubricSelectionError(r.verdict);
-      if (r.verdict !== 'ok' || !r.row || r.score === null) throw new ScoreOutOfRangeError();
+      const by = v.rubric === undefined ? 'score' : 'rubric';
+      const op = startOp(log, 'assessments.manual_grade', { tenantId: a.tenantId, offeringId, by });
+      const r = await db
+        .withTenant(a.tenantId, (tx) =>
+          repo.grade(tx, a, attemptId, position, {
+            score: v.score === undefined ? null : Math.round(v.score * 100) / 100,
+            rubric: v.rubric ?? null,
+            feedback,
+          }),
+        )
+        .then((done) => {
+          assertAccess(done.acc);
+          if (!done.found) throw new AnswerNotFoundError();
+          if (done.verdict === 'rubric_required' || done.verdict === 'rubric_invalid')
+            throw new RubricSelectionError(done.verdict);
+          if (done.verdict !== 'ok' || !done.row || done.score === null)
+            throw new ScoreOutOfRangeError();
+          return { row: done.row, score: done.score };
+        })
+        .catch((err: unknown) => {
+          op.fail(err);
+          throw err;
+        });
+      op.finish({ pendingManual: Number(r.row.pending_manual) });
       counter('lms_manual_grades_total', 'Answers graded by a person').add(1, {
-        by: v.rubric === undefined ? 'score' : 'rubric',
+        by,
       });
       return {
         attemptId,

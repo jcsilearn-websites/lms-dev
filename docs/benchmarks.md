@@ -1099,3 +1099,20 @@ tables), one laptop, PostgreSQL 17, one request at a time through the app in pro
 candidates from one index range and reaches each question and version by its key: 21 ms and 26 ms on the same data.
 
 Not measured: concurrent hand-ins with the new types (step 9's burst benchmark uses the old types), and Cloud SQL.
+
+## Step 15 C, step 0 (2026-12-07)
+
+**Skill evidence from exact fractions (migration 0089).** `bench:training` on two fresh scratch databases, the same laptop, with the 0084 function and with 0089:
+
+| Measurement                 | Fresh: 0084 | Fresh: 0089 | Analyzed: 0084 | Analyzed: 0089 |
+| --------------------------- | ----------- | ----------- | -------------- | -------------- |
+| Skill rollup, every learner | 3.5 s       | 4.0 s       |                |                |
+| One learner evaluated       | 14.7 ms     | 14.4 ms     | 9.5 ms         | 9.1 ms         |
+| Batch job, 5,000 learners   | 59 s        | 63 s        | 38 s           | 38 s           |
+| Skill report, whole batch   | 9.6 ms      | 9.1 ms      | 9.8 ms         | 8.8 ms         |
+
+A database that had run the benchmark before gave figures several times apart for the SAME function (leftover statistics): compare on fresh databases only.
+
+**Learner pages (the Lighthouse margin).** Traces showed a request chain before the largest paint (HTML, entry, `/auth/me`, route chunks, item, the view's data), not blocking time: long tasks are React renders and follow the runner's CPU.
+Changes: the page's data requests start with the page's chunk (`app/headStart.ts`), item pages ask once (`/items/:itemId/page`), and shared chunks are grouped (entry 17 files to 2, login load 124.2 to 119.9 KB, item page 18 lazy chunks to 10).
+Item page budgets: text 7, assignment 8, quiz 8, video 10 round trips (the parts' own budgets, in one request). The CI scores are in the commit's Lighthouse runs.

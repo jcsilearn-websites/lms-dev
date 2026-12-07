@@ -334,6 +334,7 @@ Every route declares exactly one of `config.permission`, `config.authenticated` 
 | POST | `/api/offerings/:id/items/:itemId/attempts` | `submission.create` in the offering |
 | GET | `/api/offerings/:id/items/:itemId/download` | `content.view` in the offering |
 | POST | `/api/offerings/:id/items/:itemId/move` | `course.edit` in the offering |
+| GET | `/api/offerings/:id/items/:itemId/page` | `content.view` in the offering |
 | POST | `/api/offerings/:id/items/:itemId/playback` | `content.view` in the offering |
 | DELETE | `/api/offerings/:id/items/:itemId/progress/complete` | `progress.record` in the offering |
 | POST | `/api/offerings/:id/items/:itemId/progress/complete` | `progress.record` in the offering |

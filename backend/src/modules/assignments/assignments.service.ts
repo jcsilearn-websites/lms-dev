@@ -9,6 +9,7 @@ import type { RequestContext } from '../../core/context';
 import { csvLine } from '../../core/csv';
 import { BadRequestError, ForbiddenError } from '../../core/errors';
 import { safeFileName, uniqueName } from '../../core/filenames';
+import { type OpLog, silentLog, startOp } from '../../core/oplog';
 import { DEFAULT_PAGE_LIMIT, MAX_PAGE_LIMIT } from '../../core/pagination';
 import {
   cleanFileName,
@@ -157,8 +158,10 @@ export function createAssignmentsService(deps: {
   filesService: Pick<FilesService, 'downloadTarget' | 'confirm'>;
   storage: StorageProvider;
   config?: Partial<AssignmentsConfig>;
+  log?: OpLog;
 }) {
   const { db, assignmentsRepo: repo, filesService, storage } = deps;
+  const log = deps.log ?? silentLog;
   const config: AssignmentsConfig = { ...DEFAULT_CONFIG, ...deps.config };
 
   const spec = (ctx: RequestContext, offeringId: string, permission: Permission): AccessSpec => {
@@ -599,19 +602,30 @@ export function createAssignmentsService(deps: {
         feedbackFileIds: input.feedbackFileIds ?? null,
         userId: ctx.userId,
       };
-      const r = await db.withTenant(a.tenantId, (tx) => repo.grade(tx, a, itemId, w));
-      staff(r);
-      if (!r.learnerOk) throw new LearnerNotFoundError();
-      if (!r.submissionOk) throw new SubmissionChangedError();
-      if (!r.rubricOk)
-        throw new InvalidGradeError('Choose one level for every criterion of the rubric');
-      if (!r.scoreGiven) throw new InvalidGradeError('Give a score');
-      if (!r.scoreOk)
-        throw new InvalidGradeError('The score must be between 0 and the maximum points');
-      if (!r.overrideOk)
-        throw new InvalidGradeError('A score that differs from the rubric needs a reason');
-      if (!r.filesOk) throw new AssignmentFileNotFoundError();
-      return r.row as Row;
+      const op = startOp(log, 'assignments.manual_grade', {
+        tenantId: a.tenantId,
+        offeringId,
+        by: w.selection === null ? 'score' : 'rubric',
+      });
+      try {
+        const r = await db.withTenant(a.tenantId, (tx) => repo.grade(tx, a, itemId, w));
+        staff(r);
+        if (!r.learnerOk) throw new LearnerNotFoundError();
+        if (!r.submissionOk) throw new SubmissionChangedError();
+        if (!r.rubricOk)
+          throw new InvalidGradeError('Choose one level for every criterion of the rubric');
+        if (!r.scoreGiven) throw new InvalidGradeError('Give a score');
+        if (!r.scoreOk)
+          throw new InvalidGradeError('The score must be between 0 and the maximum points');
+        if (!r.overrideOk)
+          throw new InvalidGradeError('A score that differs from the rubric needs a reason');
+        if (!r.filesOk) throw new AssignmentFileNotFoundError();
+        op.finish({ files: w.feedbackFileIds?.length ?? 0 });
+        return r.row as Row;
+      } catch (err) {
+        op.fail(err);
+        throw err;
+      }
     },
 
     async setWaiver(

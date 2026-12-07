@@ -1,7 +1,8 @@
 import { inflateRawSync } from 'node:zlib';
 
 // A minimal, bounded XLSX reader: the cells of the FIRST sheet as text. For untrusted uploads, so every limit is checked and
-// nothing is evaluated: a formula cell comes back as "=..." (the importer's formula-injection rule then refuses it).
+// nothing is evaluated: a formula cell comes back as "=..." and is reported in `formulas`, so that an importer can tell it from TEXT that
+// starts with "=" and refuse it.
 
 export class XlsxReadError extends Error {
   constructor(message: string) {
@@ -129,7 +130,12 @@ const columnIndex = (ref: string): number => {
   return n - 1;
 };
 
-export function readXlsx(file: Buffer, limits: XlsxLimits): string[][] {
+export function readXlsx(
+  file: Buffer,
+  limits: XlsxLimits,
+  /** filled with, per row of the answer, the columns that hold a formula */
+  formulas?: Map<number, Set<number>>,
+): string[][] {
   if (file.length < 22 || file.readUInt32LE(0) !== 0x04034b50) bad();
   const parts = entries(file);
   const sheetName = parts.has('xl/worksheets/sheet1.xml')
@@ -146,6 +152,7 @@ export function readXlsx(file: Buffer, limits: XlsxLimits): string[][] {
   const rows: string[][] = [];
   for (const row of elements(read(sheetEntry), 'row')) {
     const cells: string[] = [];
+    const formulaCells = new Set<number>();
     let next = 0;
     for (const c of elements(row.body, 'c')) {
       const ref = attribute(c.attributes, 'r');
@@ -155,8 +162,10 @@ export function readXlsx(file: Buffer, limits: XlsxLimits): string[][] {
       const formula = elements(c.body, 'f').next().value;
       const v = elements(c.body, 'v').next().value;
       let value = '';
-      if (formula) value = `=${unescapeXml(formula.body)}`;
-      else if (type === 'inlineStr') value = textOf(c.body);
+      if (formula) {
+        value = `=${unescapeXml(formula.body)}`;
+        formulaCells.add(column);
+      } else if (type === 'inlineStr') value = textOf(c.body);
       else if (v) {
         if (type === 's') value = shared[Number(v.body)] ?? bad();
         else if (type === 'b') value = v.body === '1' ? 'true' : 'false';
@@ -169,6 +178,7 @@ export function readXlsx(file: Buffer, limits: XlsxLimits): string[][] {
     }
     if (cells.length === 0) continue;
     if (rows.length >= limits.maxRows) bad('The sheet has too many rows');
+    if (formulaCells.size > 0) formulas?.set(rows.length, formulaCells);
     rows.push(cells);
   }
   return rows;

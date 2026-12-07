@@ -3,6 +3,8 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import './index.css';
 import { ErrorBoundary } from './app/ErrorBoundary';
+import { headStart } from './app/headStart';
+import { hostKind } from './app/host';
 import { Providers } from './app/providers';
 import { createQueryClient } from './app/queryClient';
 import { createAppRouter } from './app/router';
@@ -18,6 +20,8 @@ if (!root) throw new Error('#root not found');
 
 applyThemePref();
 installGlobalErrorHandlers();
+// the data and code of the page being opened, asked for before the router has even looked at who is signed in
+if (hostKind === 'tenant') headStart(window.location.pathname);
 const queryClient = createQueryClient();
 const router = createAppRouter(queryClient);
 

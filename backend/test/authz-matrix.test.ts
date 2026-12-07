@@ -184,6 +184,7 @@ const ROWS: Row[] = [
   offeringScoped('DELETE', `/offerings/${U}/participants/${U}`, 404),
   offeringScoped('GET', `/offerings/${U}/outline`, 404),
   offeringScoped('GET', `/offerings/${U}/items/${U}`, 404),
+  offeringScoped('GET', `/offerings/${U}/items/${U}/page`, 404),
   offeringScoped('GET', `/offerings/${U}/items/${U}/download`, 404),
   offeringScoped('POST', `/offerings/${U}/modules`, 400, {}),
   offeringScoped('PATCH', `/offerings/${U}/modules/${U}`, 404, { title: 'x' }),

@@ -7,6 +7,7 @@ import type { RequestContext } from '../../core/context';
 import { csvLine } from '../../core/csv';
 import { ForbiddenError } from '../../core/errors';
 import type { JobContext } from '../../core/handlers';
+import { type OpLog, silentLog, startOp } from '../../core/oplog';
 import { readAll, retryStorage, type StorageProvider, storageKey } from '../../core/storage';
 import { counter, histogram } from '../../core/telemetry';
 import { newId } from '../../core/uuid';
@@ -56,14 +57,18 @@ const running = () =>
   );
 
 /** the cells of the file, header row first */
-export function bulkCells(format: string, bytes: Buffer): string[][] {
+export function bulkCells(
+  format: string,
+  bytes: Buffer,
+  formulas?: Map<number, Set<number>>,
+): string[][] {
   try {
     if (format === 'xlsx')
-      return readXlsx(bytes, {
-        maxRows: MAX_BULK_ROWS + 1,
-        maxColumns: 40,
-        maxPartBytes: MAX_UNPACKED,
-      });
+      return readXlsx(
+        bytes,
+        { maxRows: MAX_BULK_ROWS + 1, maxColumns: 40, maxPartBytes: MAX_UNPACKED },
+        formulas,
+      );
     return parse(bytes, {
       bom: true,
       skip_empty_lines: true,
@@ -83,9 +88,11 @@ export function createQuestionBulkService(deps: {
   bulkRepo: QuestionBulkRepository;
   storage: StorageProvider;
   jobs: Pick<JobsService, 'enqueue'>;
+  log?: OpLog;
   now?: () => Date;
 }) {
   const { db, bulkRepo: repo, storage, jobs } = deps;
+  const log = deps.log ?? silentLog;
   const now = deps.now ?? (() => new Date());
 
   const spec = (ctx: RequestContext, courseId: string): CourseAccessSpec => {
@@ -128,12 +135,17 @@ export function createQuestionBulkService(deps: {
     return r.rows as unknown as BulkErrorsDto['items'];
   }
 
-  async function validate(tenantId: string, imp: Row, signal: AbortSignal): Promise<void> {
+  async function validate(
+    tenantId: string,
+    imp: Row,
+    signal: AbortSignal,
+  ): Promise<{ rows: number; invalid: number }> {
     const id = imp.id as string;
     const key = imp.storage_key as string;
     const bytes = await retryStorage(() => readAll(storage, key, MAX_BULK_BYTES));
     if (!bytes) throw new UnreadableFile('The uploaded file is gone: upload it again');
-    const [header, ...records] = bulkCells(imp.format as string, bytes);
+    const formulas = new Map<number, Set<number>>();
+    const [header, ...records] = bulkCells(imp.format as string, bytes, formulas);
     if (!header) throw new UnreadableFile('The file is empty');
     const h = mapBulkHeader(header);
     if (!h.ok) throw new UnreadableFile(h.message);
@@ -149,7 +161,8 @@ export function createQuestionBulkService(deps: {
     let batch: unknown[] = [];
     const done = Number(imp.processed_rows);
     for (const [i, record] of records.entries()) {
-      const row = parseBulkRow(h.index, record, context);
+      // row 0 of the file is the header
+      const row = parseBulkRow(h.index, record, context, formulas.get(i + 1));
       canonical.push(row.canonical);
       if (!row.parsed) invalid++;
       const rowNo = i + 1;
@@ -180,6 +193,7 @@ export function createQuestionBulkService(deps: {
     count('validated');
     // the staged rows are all that is needed now; the purge removes the file if this fails
     await storage.remove([key]).catch(() => {});
+    return { rows: records.length, invalid };
   }
 
   return {
@@ -364,6 +378,13 @@ export function createQuestionBulkService(deps: {
       if (!imp || (status !== 'validating' && status !== 'committing'))
         return { status: status ?? 'gone' };
       const started = now().getTime();
+      const op = startOp(log, 'questions.bulk', {
+        tenantId,
+        importId,
+        step: status,
+        attempt: job.attempt,
+      });
+      let counts: Record<string, number> = {};
       const fail = async (reason: string) => {
         count('failed');
         await db.withTenant(tenantId, (tx) =>
@@ -372,14 +393,16 @@ export function createQuestionBulkService(deps: {
         return { status: 'failed' };
       };
       try {
-        if (status === 'validating') await validate(tenantId, imp, job.signal);
+        if (status === 'validating') counts = await validate(tenantId, imp, job.signal);
         else {
           const created = await db.withTenant(tenantId, (tx) =>
             repo.commit(tx, tenantId, importId),
           );
           if (created !== null) count('applied');
+          counts = { created: created === null ? 0 : Number(created) };
         }
       } catch (err) {
+        op.fail(err);
         if (err instanceof UnreadableFile) return fail(err.message);
         if (pgConstraint(err) === 'question_bulk_imports_applied_content')
           return fail('These questions were already imported into this course');
@@ -391,6 +414,7 @@ export function createQuestionBulkService(deps: {
         (now().getTime() - started) / 1000,
         { phase: status },
       );
+      op.finish(counts);
       return { status: status === 'validating' ? 'validated' : 'applied' };
     },
 

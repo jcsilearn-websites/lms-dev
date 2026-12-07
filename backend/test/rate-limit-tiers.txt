@@ -128,6 +128,7 @@ GET /api/offerings/:id/items/:itemId/assignment/grading/summary  ->  default
 GET /api/offerings/:id/items/:itemId/assignment/me  ->  default
 GET /api/offerings/:id/items/:itemId/assignment/submissions.zip  ->  default
 GET /api/offerings/:id/items/:itemId/download  ->  default
+GET /api/offerings/:id/items/:itemId/page  ->  default
 GET /api/offerings/:id/me/grades  ->  default
 GET /api/offerings/:id/outline  ->  default
 GET /api/offerings/:id/participants  ->  default

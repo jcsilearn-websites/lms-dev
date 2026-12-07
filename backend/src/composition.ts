@@ -161,6 +161,7 @@ import {
   createNotificationsService,
 } from './modules/notifications';
 import { createOpsController, createOpsRepository, createOpsService } from './modules/ops';
+import { createPagesController, createPagesService } from './modules/pages';
 import {
   createErasureController,
   createErasureRepository,
@@ -314,6 +315,8 @@ export interface ModulesConfig {
   publicPort: number | undefined;
   email: EmailModuleConfig;
   onBackgroundError: (err: unknown) => void;
+  /** where operations write their start / finish / fail lines (core/oplog.ts) */
+  log: Logging;
 }
 
 /** Email delivery and notifications (step 13). */
@@ -682,6 +685,7 @@ export function modulesConfigFromEnv(
       scanEveryMs: env.NOTIFY_SCAN_SECONDS * 1000,
     },
     onBackgroundError: (err) => logger.error({ err }, 'background task failed'),
+    log: logger,
   };
 }
 
@@ -952,6 +956,7 @@ export function createModules(db: Database, config: ModulesConfig) {
       importsRepo: createImportsRepository(),
       jobsService,
       config: config.imports,
+      log: config.log,
     }),
   );
 
@@ -1098,6 +1103,7 @@ export function createModules(db: Database, config: ModulesConfig) {
       db,
       assessmentsRepo: createAssessmentsRepository(),
       filesService,
+      log: config.log,
       config: {
         graceSeconds: config.assessments.graceSeconds,
         sweepBatch: config.assessments.sweepBatch,
@@ -1131,6 +1137,7 @@ export function createModules(db: Database, config: ModulesConfig) {
       db,
       bulkRepo: createQuestionBulkRepository(),
       storage,
+      log: config.log,
       jobs: jobsService,
     }),
   );
@@ -1141,6 +1148,7 @@ export function createModules(db: Database, config: ModulesConfig) {
       db,
       assignmentsRepo: createAssignmentsRepository(),
       filesService,
+      log: config.log,
       storage,
       config: {
         graceSeconds: config.assignments.graceSeconds,
@@ -1301,6 +1309,19 @@ export function createModules(db: Database, config: ModulesConfig) {
     imports: {
       service: importsService,
       controller: createImportsController({ importsService }),
+    },
+    pages: {
+      controller: createPagesController({
+        pagesService: traced(
+          'pages',
+          createPagesService({
+            content: contentService,
+            progress: progressService,
+            assignments: assignmentsService,
+            assessments: assessmentsService,
+          }),
+        ),
+      }),
     },
     content: {
       service: contentService,
