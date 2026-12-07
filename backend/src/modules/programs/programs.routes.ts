@@ -118,5 +118,25 @@ export function createProgramsRoutes(deps: {
       { config: manage, schema: s.evaluateBatchSchema },
       c.evaluateBatch,
     );
+    app.get(
+      '/training-batches/:batchId/monitor',
+      { config: read, schema: s.monitorSchema },
+      c.monitor,
+    );
+    app.get(
+      '/training-batches/:batchId/summary',
+      { config: read, schema: s.batchSummarySchema },
+      c.batchSummary,
+    );
+    app.post(
+      '/training-programs/:programId/learners/:membershipId/interventions',
+      { config: manage, schema: s.addInterventionSchema },
+      c.addIntervention,
+    );
+    app.get(
+      '/training-programs/:programId/learners/:membershipId/interventions',
+      { config: read, schema: s.listInterventionsSchema },
+      c.listInterventions,
+    );
   };
 }

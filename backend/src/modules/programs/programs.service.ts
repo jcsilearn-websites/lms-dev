@@ -1,7 +1,7 @@
 import type { CompletionRules, ProgramDetail, TrainingBatchDto } from '../../contracts';
 import { can } from '../../core/authz';
 import type { RequestContext } from '../../core/context';
-import { ForbiddenError } from '../../core/errors';
+import { BadRequestError, ForbiddenError } from '../../core/errors';
 import { buildPage, normalizePage } from '../../core/pagination';
 import { newId } from '../../core/uuid';
 import type { Database } from '../../db/client';
@@ -684,6 +684,125 @@ export function createProgramsService(deps: {
         });
         await record(tx, ctx, t, 'batch.evaluate', 'training_batch', batchId);
         return { queued: true };
+      });
+    },
+
+    /** The administrator's view of a batch: one row per active learner (keyset), filtered by `status`. Reads only. */
+    async monitor(
+      ctx: RequestContext,
+      batchId: string,
+      q: { limit?: number | undefined; after?: string | undefined; status?: string | undefined },
+    ) {
+      const t = need(ctx, 'training.read');
+      const page = normalizePage({ limit: q.limit, after: q.after });
+      return db.withTenant(t, async (tx) => {
+        if (!(await repo.getBatch(tx, t, batchId))) throw new BatchNotFoundError();
+        const rows = await repo.monitor(tx, t, batchId, clock(), {
+          status: q.status,
+          after: page.after ?? null,
+          limit: page.limit,
+        });
+        const built = buildPage(rows as { id: string }[], page.limit);
+        return {
+          items: built.items.map((x) => {
+            const r = x as unknown as Row;
+            return {
+              membershipId: String(r.id),
+              displayName: String(r.displayName),
+              email: String(r.email),
+              completedRequired: Number(r.completedRequired),
+              totalRequired: Number(r.totalRequired),
+              learningPercent: (r.learningPercent as number | null) ?? null,
+              behind: r.behind === true,
+              evaluation: r.evaluationId
+                ? {
+                    evaluationId: String(r.evaluationId),
+                    evaluatedAt: new Date(String(r.evaluatedAt)).toISOString(),
+                    eligible: r.eligible === true,
+                    level: (r.level as string | null) ?? null,
+                    percent: (r.percent as number | null) ?? null,
+                  }
+                : null,
+              certificate: r.certificateId
+                ? { id: String(r.certificateId), status: String(r.certificateStatus) }
+                : null,
+              notes: Number(r.notes),
+            };
+          }),
+          nextCursor: built.nextCursor,
+        };
+      });
+    },
+
+    /** Counts for the batch: who is ready to certify, who is not eligible, who is behind, how many hold a certificate. */
+    async batchSummary(ctx: RequestContext, batchId: string) {
+      const t = need(ctx, 'training.read');
+      return db.withTenant(t, async (tx) => {
+        if (!(await repo.getBatch(tx, t, batchId))) throw new BatchNotFoundError();
+        return repo.batchSummary(tx, t, batchId, clock());
+      });
+    },
+
+    /** An intervention note about a learner. The audit row says THAT a note was made (kind, follow-up), never what it says. */
+    async addIntervention(
+      ctx: RequestContext,
+      programId: string,
+      membershipId: string,
+      input: { kind: string; note: string; followUpOn?: string | undefined },
+    ) {
+      const t = need(ctx, 'training.manage');
+      if (!ctx.userId) throw new ForbiddenError();
+      const author = ctx.userId;
+      const text = input.note.trim();
+      if (text.length === 0) throw new BadRequestError('note_empty', 'The note is empty');
+      return db.withTenant(t, async (tx) => {
+        if (!(await repo.getProgram(tx, t, programId))) throw new ProgramNotFoundError();
+        const id = newId();
+        const row = await repo.insertIntervention(tx, t, {
+          id,
+          programId,
+          membershipId,
+          authorUserId: author,
+          kind: input.kind,
+          note: text,
+          followUpOn: input.followUpOn ?? null,
+        });
+        if (!row) throw new BatchLearnerNotFoundError();
+        await record(tx, ctx, t, 'learner.intervention', 'training_program', programId, {
+          membershipId,
+          kind: input.kind,
+          followUp: input.followUpOn !== undefined,
+        });
+        return { id, createdAt: new Date(String(row.createdAt)).toISOString() };
+      });
+    },
+
+    async interventions(
+      ctx: RequestContext,
+      programId: string,
+      membershipId: string,
+      q: { limit?: number | undefined; after?: string | undefined },
+    ) {
+      const t = need(ctx, 'training.read');
+      const page = normalizePage({ limit: q.limit, after: q.after });
+      return db.withTenant(t, async (tx) => {
+        if (!(await repo.getProgram(tx, t, programId))) throw new ProgramNotFoundError();
+        const rows = await repo.interventions(
+          tx,
+          t,
+          programId,
+          membershipId,
+          page.limit,
+          page.after ?? null,
+        );
+        const built = buildPage(
+          rows.map((x) => ({
+            ...x,
+            createdAt: new Date(String(x.createdAt)).toISOString(),
+          })) as unknown as { id: string }[],
+          page.limit,
+        );
+        return built;
       });
     },
 

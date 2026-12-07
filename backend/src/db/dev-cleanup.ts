@@ -27,6 +27,7 @@ export async function deleteTenantCascade(client: pg.Client, tenantId: string): 
       // training programs (step 15): evaluations and certificates are append-only; the skill marks are written again by the
       // triggers of the tables deleted before them, so the marks are deleted last
       'certificates',
+      'learner_interventions',
       'program_evaluations',
       'learner_skill_scores',
       'unlock_overrides',

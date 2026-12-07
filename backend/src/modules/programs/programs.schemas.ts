@@ -5,16 +5,22 @@ import {
   BatchInputSchema,
   BatchLearnerPageSchema,
   BatchLearnerParamsSchema,
+  BatchMonitorPageSchema,
+  BatchMonitorQuerySchema,
   BatchPageSchema,
   BatchParamsSchema,
   BatchPatchSchema,
   BatchRemoveResultSchema,
+  BatchSummarySchema,
   BatchTrainerInputSchema,
   BatchTrainerResultSchema,
   COMMON_ERRORS,
   TrainingPageQuerySchema as EvalPageQuerySchema,
   EvaluationPageSchema,
   EvaluationSchema,
+  InterventionCreatedSchema,
+  InterventionInputSchema,
+  InterventionPageSchema,
   ProgramDetailSchema,
   ProgramInputSchema,
   ProgramLearnerParamsSchema,
@@ -188,4 +194,33 @@ export const evaluateBatchSchema = {
   summary: 'Queue the evaluation of every active learner of a batch',
   params: BatchParamsSchema,
   response: { 202: BatchEvaluateResultSchema, ...COMMON_ERRORS },
+};
+export const monitorSchema = {
+  tags,
+  summary:
+    'The learners of a batch with progress, evaluation, certificate state and the behind flag (keyset, filter by status)',
+  params: BatchParamsSchema,
+  querystring: BatchMonitorQuerySchema,
+  response: { 200: BatchMonitorPageSchema, ...COMMON_ERRORS },
+};
+export const batchSummarySchema = {
+  tags,
+  summary:
+    'Counts for a batch: ready to certify, not eligible, awaiting the platform, certified, behind',
+  params: BatchParamsSchema,
+  response: { 200: BatchSummarySchema, ...COMMON_ERRORS },
+};
+export const addInterventionSchema = {
+  tags,
+  summary: 'Record an intervention note about a learner (audited without its text)',
+  params: ProgramLearnerParamsSchema,
+  body: InterventionInputSchema,
+  response: { 201: InterventionCreatedSchema, ...COMMON_ERRORS },
+};
+export const listInterventionsSchema = {
+  tags,
+  summary: "A learner's intervention notes, newest first (keyset)",
+  params: ProgramLearnerParamsSchema,
+  querystring: EvalPageQuerySchema,
+  response: { 200: InterventionPageSchema, ...COMMON_ERRORS },
 };

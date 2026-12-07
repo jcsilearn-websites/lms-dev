@@ -163,13 +163,16 @@ GET /api/terms  ->  default
 GET /api/terms/:id  ->  default
 GET /api/training-batches/:batchId  ->  default
 GET /api/training-batches/:batchId/learners  ->  default
+GET /api/training-batches/:batchId/monitor  ->  default
 GET /api/training-batches/:batchId/skills  ->  default
+GET /api/training-batches/:batchId/summary  ->  default
 GET /api/training-batches/:batchId/weak-skills  ->  default
 GET /api/training-programs  ->  default
 GET /api/training-programs/:programId  ->  default
 GET /api/training-programs/:programId/batches  ->  default
 GET /api/training-programs/:programId/learners/:membershipId/evaluation  ->  default
 GET /api/training-programs/:programId/learners/:membershipId/evaluations  ->  default
+GET /api/training-programs/:programId/learners/:membershipId/interventions  ->  default
 GET /api/training-programs/:programId/learners/:membershipId/skills  ->  default
 GET /api/video/play/:token/:assetId/*  ->  custom 3000 per 1 minute
 GET /docs  ->  default
@@ -339,6 +342,7 @@ POST /api/training-programs  ->  default
 POST /api/training-programs/:programId/batches  ->  default
 POST /api/training-programs/:programId/learners/:membershipId/certificate  ->  default
 POST /api/training-programs/:programId/learners/:membershipId/evaluate  ->  default
+POST /api/training-programs/:programId/learners/:membershipId/interventions  ->  default
 POST /api/training-programs/:programId/stages  ->  default
 POST /api/training-programs/:programId/stages/reorder  ->  default
 PUT /api/courses/:courseId/questions/:questionId  ->  default

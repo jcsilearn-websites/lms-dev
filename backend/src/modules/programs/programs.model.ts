@@ -106,3 +106,16 @@ export const programEvaluations = lms.table('program_evaluations', {
   rules: jsonb('rules').notNull(),
   contentHash: text('content_hash').notNull(),
 });
+
+// Migration 0080 (step 15, ADR 0028): what staff did about a learner. The app can only INSERT and SELECT.
+export const learnerInterventions = lms.table('learner_interventions', {
+  id: uuid('id').primaryKey(),
+  tenantId: uuid('tenant_id').notNull(),
+  programId: uuid('program_id').notNull(),
+  membershipId: uuid('membership_id').notNull(),
+  authorUserId: uuid('author_user_id').notNull(),
+  kind: text('kind').notNull(),
+  note: text('note').notNull(),
+  followUpOn: date('follow_up_on', { mode: 'string' }),
+  createdAt: createdAt(),
+});

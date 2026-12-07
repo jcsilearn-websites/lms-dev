@@ -461,6 +461,92 @@ export function createProgramsRepository() {
          ORDER BY e.id DESC LIMIT ${limit + 1}`);
       return r.rows;
     },
+    /** One page of the batch monitor (lms.batch_monitor), in the order of the membership id. `status` filters on the derived columns. */
+    async monitor(
+      tx: Executor,
+      t: string,
+      batchId: string,
+      now: Date,
+      q: { status: string | undefined; after: string | null; limit: number },
+    ): Promise<Row[]> {
+      const filters: Record<string, SQL> = {
+        eligible: sql`m.eligible AND coalesce(m.certificate_status, 'revoked') = 'revoked'`,
+        not_eligible: sql`m.evaluation_id IS NOT NULL AND NOT m.eligible`,
+        not_evaluated: sql`m.evaluation_id IS NULL`,
+        awaiting_platform: sql`m.certificate_status = 'pending_platform'`,
+        certified: sql`m.certificate_status = 'issued'`,
+        behind: sql`m.behind`,
+      };
+      const filter = q.status ? (filters[q.status] ?? sql`true`) : sql`true`;
+      const r = await tx.execute(sql`
+        SELECT m.membership_id AS id, m.display_name AS "displayName", m.email, m.completed_required AS "completedRequired",
+               m.total_required AS "totalRequired",
+               CASE WHEN m.total_required > 0 THEN lms.round_frac(m.completed_required * 100, m.total_required, 'half_up', 1)::float8 END AS "learningPercent",
+               m.behind, m.evaluation_id AS "evaluationId", m.evaluated_at AS "evaluatedAt", m.eligible, m.level,
+               CASE WHEN m.overall_den > 0 THEN lms.round_frac(m.overall_num * 100, m.overall_den, 'half_up', 2)::float8 END AS percent,
+               m.certificate_id AS "certificateId", m.certificate_status AS "certificateStatus", m.notes::int AS notes
+          FROM lms.batch_monitor(${t}::uuid, ${batchId}::uuid, ${now.toISOString()}::timestamptz) m
+         WHERE (${filter}) AND (${q.after}::uuid IS NULL OR m.membership_id > ${q.after}::uuid)
+         ORDER BY m.membership_id LIMIT ${q.limit + 1}`);
+      return r.rows;
+    },
+    async batchSummary(tx: Executor, t: string, batchId: string, now: Date): Promise<Row> {
+      const r = await tx.execute(sql`
+        SELECT count(*)::int AS total,
+               count(*) FILTER (WHERE m.evaluation_id IS NULL)::int AS "notEvaluated",
+               count(*) FILTER (WHERE m.eligible AND coalesce(m.certificate_status, 'revoked') = 'revoked')::int AS "eligibleToCertify",
+               count(*) FILTER (WHERE m.evaluation_id IS NOT NULL AND NOT m.eligible)::int AS "notEligible",
+               count(*) FILTER (WHERE m.certificate_status = 'pending_platform')::int AS "awaitingPlatform",
+               count(*) FILTER (WHERE m.certificate_status = 'issued')::int AS certified,
+               count(*) FILTER (WHERE m.behind)::int AS behind
+          FROM lms.batch_monitor(${t}::uuid, ${batchId}::uuid, ${now.toISOString()}::timestamptz) m`);
+      const lv = await tx.execute(sql`
+        SELECT m.level, count(*)::int AS count
+          FROM lms.batch_monitor(${t}::uuid, ${batchId}::uuid, ${now.toISOString()}::timestamptz) m
+         WHERE m.certificate_status = 'issued' AND m.level IS NOT NULL
+         GROUP BY m.level ORDER BY m.level`);
+      return { ...((r.rows[0] ?? {}) as Row), byLevel: lv.rows };
+    },
+    /** Adds a note about a learner of the program (active or removed from a batch of it); null when the person was never one. */
+    async insertIntervention(
+      tx: Executor,
+      t: string,
+      v: {
+        id: string;
+        programId: string;
+        membershipId: string;
+        authorUserId: string;
+        kind: string;
+        note: string;
+        followUpOn: string | null;
+      },
+    ): Promise<{ id: string; createdAt: string } | null> {
+      const r = await tx.execute(sql`
+        INSERT INTO lms.learner_interventions (id, tenant_id, program_id, membership_id, author_user_id, kind, note, follow_up_on)
+        SELECT ${v.id}::uuid, ${t}::uuid, ${v.programId}::uuid, ${v.membershipId}::uuid, ${v.authorUserId}::uuid, ${v.kind}, ${v.note},
+               ${v.followUpOn}::date
+         WHERE EXISTS (SELECT 1 FROM lms.batch_learners bl
+                        WHERE bl.tenant_id = ${t}::uuid AND bl.program_id = ${v.programId}::uuid AND bl.membership_id = ${v.membershipId}::uuid)
+        RETURNING id, created_at AS "createdAt"`);
+      return (r.rows[0] as { id: string; createdAt: string } | undefined) ?? null;
+    },
+    async interventions(
+      tx: Executor,
+      t: string,
+      programId: string,
+      membershipId: string,
+      limit: number,
+      after: string | null,
+    ): Promise<Row[]> {
+      const r = await tx.execute(sql`
+        SELECT i.id, u.display_name AS "authorName", i.kind, i.note, i.follow_up_on::text AS "followUpOn", i.created_at AS "createdAt"
+          FROM lms.learner_interventions i
+          JOIN lms.member_identity u ON u.tenant_id = i.tenant_id AND u.user_id = i.author_user_id
+         WHERE i.tenant_id = ${t}::uuid AND i.program_id = ${programId}::uuid AND i.membership_id = ${membershipId}::uuid
+           AND (${after}::uuid IS NULL OR i.id < ${after}::uuid)
+         ORDER BY i.id DESC LIMIT ${limit + 1}`);
+      return r.rows;
+    },
     /** the membership ids of a batch's active learners after a cursor (the batch job walks them in chunks) */
     async batchLearnerIds(
       tx: Executor,

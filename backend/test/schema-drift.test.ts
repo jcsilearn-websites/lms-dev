@@ -119,6 +119,7 @@ import { memberProfiles, profileType } from '../src/modules/profiles/profiles.mo
 import {
   batchLearners,
   batchTrainers,
+  learnerInterventions,
   programEvaluations,
   programSkills,
   stageOfferings,
@@ -244,6 +245,7 @@ const schema = {
   skillDirty,
   learnerSkillScores,
   skillRollupState,
+  learnerInterventions,
   programEvaluations,
   certificates,
   gradeScales,

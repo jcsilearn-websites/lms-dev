@@ -4,9 +4,11 @@ import type {
   BatchEnrolInputSchema,
   BatchInputSchema,
   BatchLearnerParamsSchema,
+  BatchMonitorQuerySchema,
   BatchParamsSchema,
   BatchPatchSchema,
   BatchTrainerInputSchema,
+  InterventionInputSchema,
   ProgramInputSchema,
   ProgramLearnerParamsSchema,
   ProgramParamsSchema,
@@ -187,6 +189,36 @@ export function createProgramsController(deps: { programsService: ProgramsServic
     listEvaluations: async (request: FastifyRequest<PL & Page>) =>
       as<never>(
         await svc.evaluations(
+          contextFrom(request),
+          request.params.programId,
+          request.params.membershipId,
+          request.query,
+        ),
+      ),
+    monitor: async (
+      request: FastifyRequest<B & { Querystring: Static<typeof BatchMonitorQuerySchema> }>,
+    ) => as<never>(await svc.monitor(contextFrom(request), request.params.batchId, request.query)),
+    batchSummary: async (request: FastifyRequest<B>) =>
+      as<never>(await svc.batchSummary(contextFrom(request), request.params.batchId)),
+    addIntervention: async (
+      request: FastifyRequest<PL & { Body: Static<typeof InterventionInputSchema> }>,
+      reply: FastifyReply,
+    ) =>
+      reply
+        .code(201)
+        .send(
+          as<never>(
+            await svc.addIntervention(
+              contextFrom(request),
+              request.params.programId,
+              request.params.membershipId,
+              request.body,
+            ),
+          ),
+        ),
+    listInterventions: async (request: FastifyRequest<PL & Page>) =>
+      as<never>(
+        await svc.interventions(
           contextFrom(request),
           request.params.programId,
           request.params.membershipId,

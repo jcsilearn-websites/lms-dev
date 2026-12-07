@@ -529,3 +529,74 @@ export const PlatformCertificateApprovedSchema = Type.Object({
   id: Id,
   status: Type.Literal('issued'),
 });
+
+// ------------------------------------------------------------------ the administrator's view of a batch (ADR 0028)
+export const MonitorStatusSchema = Type.Union([
+  Type.Literal('eligible'),
+  Type.Literal('not_eligible'),
+  Type.Literal('not_evaluated'),
+  Type.Literal('awaiting_platform'),
+  Type.Literal('certified'),
+  Type.Literal('behind'),
+]);
+export const BatchMonitorQuerySchema = Type.Object({
+  limit: Type.Optional(Type.Integer({ minimum: 1, maximum: 100 })),
+  after: Type.Optional(Id),
+  status: Type.Optional(MonitorStatusSchema),
+});
+export const BatchMonitorRowSchema = Type.Object({
+  membershipId: Id,
+  displayName: Type.String(),
+  email: Type.String(),
+  completedRequired: Type.Integer(),
+  totalRequired: Type.Integer(),
+  learningPercent: Nullable(Type.Number()),
+  behind: Type.Boolean(),
+  evaluation: Nullable(
+    Type.Object({
+      evaluationId: Id,
+      evaluatedAt: DateTime,
+      eligible: Type.Boolean(),
+      level: Nullable(Type.String()),
+      percent: Nullable(Type.Number()),
+    }),
+  ),
+  certificate: Nullable(Type.Object({ id: Id, status: CertificateStatusSchema })),
+  notes: Type.Integer(),
+});
+export const BatchMonitorPageSchema = page(BatchMonitorRowSchema);
+export const BatchSummarySchema = Type.Object({
+  total: Type.Integer(),
+  notEvaluated: Type.Integer(),
+  eligibleToCertify: Type.Integer(),
+  notEligible: Type.Integer(),
+  awaitingPlatform: Type.Integer(),
+  certified: Type.Integer(),
+  behind: Type.Integer(),
+  byLevel: Type.Array(Type.Object({ level: Type.String(), count: Type.Integer() })),
+});
+
+export const InterventionKindSchema = Type.Union([
+  Type.Literal('call'),
+  Type.Literal('meeting'),
+  Type.Literal('message'),
+  Type.Literal('other'),
+]);
+export const InterventionInputSchema = Type.Object(
+  {
+    kind: InterventionKindSchema,
+    note: Type.String({ minLength: 1, maxLength: 2000 }),
+    followUpOn: Type.Optional(Type.String({ format: 'date' })),
+  },
+  { additionalProperties: false },
+);
+export const InterventionSchema = Type.Object({
+  id: Id,
+  authorName: Type.String(),
+  kind: InterventionKindSchema,
+  note: Type.String(),
+  followUpOn: Nullable(Type.String({ format: 'date' })),
+  createdAt: DateTime,
+});
+export const InterventionPageSchema = page(InterventionSchema);
+export const InterventionCreatedSchema = Type.Object({ id: Id, createdAt: DateTime });
