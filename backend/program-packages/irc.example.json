@@ -1,0 +1,283 @@
+{
+  "formatVersion": 1,
+  "code": "IRC",
+  "version": 1,
+  "title": "Industry Readiness Certification",
+  "description": "A four-quarter program: communication, aptitude, technical skills and career readiness, closed by a final assessment.",
+  "durationWeeks": 48,
+  "requirePlatformApproval": false,
+  "showScoresInVerification": false,
+  "skills": [
+    {
+      "key": "communication",
+      "name": "Communication",
+      "description": "Writing, speaking and listening at work",
+      "minPercent": 50
+    },
+    {
+      "key": "aptitude",
+      "name": "Aptitude",
+      "description": "Quantitative and logical reasoning"
+    },
+    {
+      "key": "technical",
+      "name": "Technical skills",
+      "description": "The tools and methods of the trade",
+      "minPercent": 50
+    },
+    {
+      "key": "problem_solving",
+      "name": "Problem solving"
+    },
+    {
+      "key": "professionalism",
+      "name": "Professionalism"
+    }
+  ],
+  "courses": [
+    {
+      "code": "IRC-Q1",
+      "title": "IRC Quarter 1: Foundations of workplace communication",
+      "description": "Quarter 1 of the Industry Readiness Certification.",
+      "modules": [
+        {
+          "title": "Lessons",
+          "items": [
+            {
+              "key": "q1-lesson-1",
+              "kind": "text",
+              "title": "Reading and writing at work"
+            },
+            {
+              "key": "q1-lesson-2",
+              "kind": "text",
+              "title": "Listening and speaking clearly"
+            },
+            {
+              "key": "q1-lesson-3",
+              "kind": "text",
+              "title": "Email and meeting etiquette"
+            }
+          ]
+        },
+        {
+          "title": "Assessment",
+          "items": [
+            {
+              "key": "q1-milestone",
+              "kind": "assessment",
+              "title": "Quarter 1 milestone assessment",
+              "passingScore": 60,
+              "skillTags": [
+                {
+                  "skill": "communication",
+                  "weight": 2
+                },
+                {
+                  "skill": "professionalism",
+                  "weight": 1
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "IRC-Q2",
+      "title": "IRC Quarter 2: Quantitative and logical aptitude",
+      "description": "Quarter 2 of the Industry Readiness Certification.",
+      "modules": [
+        {
+          "title": "Lessons",
+          "items": [
+            {
+              "key": "q2-lesson-1",
+              "kind": "text",
+              "title": "Numbers and percentages"
+            },
+            {
+              "key": "q2-lesson-2",
+              "kind": "text",
+              "title": "Data interpretation"
+            },
+            {
+              "key": "q2-lesson-3",
+              "kind": "text",
+              "title": "Logical reasoning"
+            }
+          ]
+        },
+        {
+          "title": "Assessment",
+          "items": [
+            {
+              "key": "q2-milestone",
+              "kind": "assessment",
+              "title": "Quarter 2 milestone assessment",
+              "passingScore": 60,
+              "skillTags": [
+                {
+                  "skill": "aptitude",
+                  "weight": 2
+                },
+                {
+                  "skill": "problem_solving",
+                  "weight": 1
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "IRC-Q3",
+      "title": "IRC Quarter 3: Technical and practical skills",
+      "description": "Quarter 3 of the Industry Readiness Certification.",
+      "modules": [
+        {
+          "title": "Lessons",
+          "items": [
+            {
+              "key": "q3-lesson-1",
+              "kind": "text",
+              "title": "Tools of the trade"
+            },
+            {
+              "key": "q3-lesson-2",
+              "kind": "text",
+              "title": "Working with data"
+            },
+            {
+              "key": "q3-lesson-3",
+              "kind": "text",
+              "title": "Documenting your work"
+            }
+          ]
+        },
+        {
+          "title": "Assessment",
+          "items": [
+            {
+              "key": "q3-milestone",
+              "kind": "assessment",
+              "title": "Quarter 3 milestone assessment",
+              "passingScore": 60,
+              "skillTags": [
+                {
+                  "skill": "technical",
+                  "weight": 2
+                },
+                {
+                  "skill": "problem_solving",
+                  "weight": 1
+                }
+              ]
+            },
+            {
+              "key": "q3-practical",
+              "kind": "assignment",
+              "title": "Practical task: a short work report"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "IRC-Q4",
+      "title": "IRC Quarter 4: Interview and career readiness",
+      "description": "Quarter 4 of the Industry Readiness Certification.",
+      "modules": [
+        {
+          "title": "Lessons",
+          "items": [
+            {
+              "key": "q4-lesson-1",
+              "kind": "text",
+              "title": "Resumes and profiles"
+            },
+            {
+              "key": "q4-lesson-2",
+              "kind": "text",
+              "title": "Group discussion"
+            },
+            {
+              "key": "q4-lesson-3",
+              "kind": "text",
+              "title": "Interview practice"
+            }
+          ]
+        },
+        {
+          "title": "Assessment",
+          "items": [
+            {
+              "key": "q4-milestone",
+              "kind": "assessment",
+              "title": "Final assessment",
+              "passingScore": 65,
+              "skillTags": [
+                {
+                  "skill": "communication",
+                  "weight": 2
+                },
+                {
+                  "skill": "professionalism",
+                  "weight": 1
+                },
+                {
+                  "skill": "technical",
+                  "weight": 1
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "stages": [
+    {
+      "title": "Quarter 1",
+      "courses": ["IRC-Q1"],
+      "milestone": "q1-milestone"
+    },
+    {
+      "title": "Quarter 2",
+      "courses": ["IRC-Q2"],
+      "milestone": "q2-milestone"
+    },
+    {
+      "title": "Quarter 3",
+      "courses": ["IRC-Q3"],
+      "milestone": "q3-milestone"
+    },
+    {
+      "title": "Quarter 4",
+      "courses": ["IRC-Q4"],
+      "milestone": "q4-milestone"
+    }
+  ],
+  "completionRules": {
+    "minLearningPercent": 85,
+    "mandatory": ["q1-milestone", "q2-milestone", "q3-milestone"],
+    "practical": ["q3-practical"],
+    "finalPassed": true
+  },
+  "final": "q4-milestone",
+  "levelThresholds": [
+    {
+      "name": "Certified",
+      "minPercent": 50
+    },
+    {
+      "name": "Merit",
+      "minPercent": 70
+    },
+    {
+      "name": "Distinction",
+      "minPercent": 85
+    }
+  ]
+}
