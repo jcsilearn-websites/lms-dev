@@ -136,14 +136,15 @@ export function createLocalStorage(opts: {
   const ring = ringOf('storage', opts.secret);
   const token = (claims: UrlClaims): string =>
     seal(ring, 'storage', Buffer.from(JSON.stringify(claims)).toString('base64url'));
-  const expiry = () => Math.floor(now() / 1000) + opts.ttlSeconds;
+  const expiry = (ttl = opts.ttlSeconds) =>
+    Math.floor(now() / 1000) + Math.min(ttl, opts.ttlSeconds);
 
   return {
     driver: 'local',
 
-    createUploadTarget({ key, contentType, maxBytes }): UploadTarget {
+    createUploadTarget({ key, contentType, maxBytes, ttlSeconds }): UploadTarget {
       fileOf(key);
-      const e = expiry();
+      const e = expiry(ttlSeconds);
       return {
         url: `${base}/upload/${token({ k: key, a: 'put', e, m: maxBytes, c: contentType })}`,
         method: 'PUT',
@@ -152,9 +153,9 @@ export function createLocalStorage(opts: {
       };
     },
 
-    createDownloadTarget({ key, fileName, contentType, inline }): DownloadTarget {
+    createDownloadTarget({ key, fileName, contentType, inline, ttlSeconds }): DownloadTarget {
       fileOf(key);
-      const e = expiry();
+      const e = expiry(ttlSeconds);
       const d = JSON.stringify({ n: fileName, i: inline });
       return {
         url: `${base}/download/${token({ k: key, a: 'get', e, c: contentType, d })}`,

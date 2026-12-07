@@ -34,6 +34,8 @@ export interface StorageProvider {
     key: string;
     contentType: string;
     maxBytes: number;
+    /** a shorter life than the driver's own (never a longer one) */
+    ttlSeconds?: number;
   }): UploadTarget | Promise<UploadTarget>;
   /** A signed URL that downloads the object with the given name and disposition. */
   createDownloadTarget(input: {
@@ -41,6 +43,7 @@ export interface StorageProvider {
     fileName: string;
     contentType: string;
     inline: boolean;
+    ttlSeconds?: number;
   }): DownloadTarget | Promise<DownloadTarget>;
   /** Reads the object (size, head, sha256); null when nothing was uploaded under the key. */
   inspect(key: string): Promise<StoredObject | null>;
@@ -79,6 +82,25 @@ export async function readAll(
     chunks.push(chunk as Buffer);
   }
   return Buffer.concat(chunks);
+}
+
+/**
+ * A bounded retry for a storage call that may simply be repeated (reading, inspecting, deleting): only for "the storage is unwell",
+ * `delaysMs.length` more times, with jitter. Every call keeps its own deadline (guardStorage).
+ */
+export async function retryStorage<T>(
+  fn: () => Promise<T>,
+  delaysMs: readonly number[] = [100, 400],
+): Promise<T> {
+  for (let i = 0; ; i++) {
+    try {
+      return await fn();
+    } catch (err) {
+      const delay = delaysMs[i];
+      if (delay === undefined || !(err instanceof StorageUnavailableError)) throw err;
+      await new Promise((r) => setTimeout(r, delay * (0.5 + Math.random())));
+    }
+  }
 }
 
 /** The key of a file's bytes: `<tenant id>/<file id>`. Built from two UUIDs only, never from user text. */

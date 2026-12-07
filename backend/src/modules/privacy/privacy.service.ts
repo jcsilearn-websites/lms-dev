@@ -3,12 +3,12 @@ import { Readable } from 'node:stream';
 import type { DataExport, DataExportDownload } from '../../contracts';
 import type { RequestContext } from '../../core/context';
 import type { JobContext } from '../../core/handlers';
-import type { StorageProvider } from '../../core/storage';
+import { retryStorage, type StorageProvider } from '../../core/storage';
 import { storageKey } from '../../core/storage/storage';
 import { type ZipEntry, zipStream } from '../../core/zip';
 import type { Database } from '../../db/client';
 import type { JobsService } from '../jobs';
-import { buildArchive, countsOf } from './privacy.archive';
+import { buildArchive, countsOf, recordingFiles } from './privacy.archive';
 import {
   ExportExpiredError,
   ExportLimitError,
@@ -139,6 +139,18 @@ export function createPrivacyService(deps: {
             open: async () => Readable.from([bytes]),
           };
         });
+        for (const r of recordingFiles(doc)) {
+          entries.push({
+            name: r.name,
+            size: r.size,
+            modified: started,
+            open: async () => {
+              const object = await retryStorage(() => storage.read(r.key));
+              if (!object) throw new Error('a recording of the export is missing from storage');
+              return object.stream;
+            },
+          });
+        }
         const hash = createHash('sha256');
         const zip = zipStream(entries);
         const tapped = Readable.from(

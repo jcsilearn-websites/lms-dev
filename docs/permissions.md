@@ -36,6 +36,8 @@ Account roles are `platform_admin` (admin host only), `institution_admin` and `m
 | `email.suppression.manage` |  | yes |  |  |  |  | See and clear bouncing email addresses of the college's members |
 | **privacy** | | | | | | | |
 | `privacy.erasure.approve` |  | yes |  |  |  |  | Approve, reject or cancel a member's request to be erased from the college (never your own) |
+| **recording** | | | | | | | |
+| `recording.review` |  | yes |  |  |  |  | Hear any learner's recorded answer in the college (each time is audited); the staff of an offering hear theirs by participation |
 | **training** | | | | | | | |
 | `training.read` |  | yes |  |  |  |  | See training programs, stages, batches and their learners |
 | `training.manage` |  | yes |  |  |  |  | Create and change training programs (stages, completion rules, levels) and batches; enrol learners and trainers in a batch |
@@ -86,7 +88,7 @@ Account roles are `platform_admin` (admin host only), `institution_admin` and `m
 | `platform.mfa_reset.manage` | yes |  |  |  |  |  | Reset the second factor of a person who lost it: file, approve (a third person), reject or cancel (admin host) |
 | `platform.certificate.approve` | yes |  |  |  |  |  | Give the second approval of a certificate of a program that asks for one: list the waiting certificates and approve (admin host, step-up) |
 
-62 permissions. Notes:
+63 permissions. Notes:
 
 - An institution admin has read-only `content.view` on every course of the college but edits, publishes, creates assessments and grades only as a participant of that course.
 - "in the offering": the permission comes from the caller's participation in that offering (instructor, assistant or learner), or, for read access, from an account-level permission. The route only requires a session; the service answers 404 to a member who does not participate (offerings cannot be enumerated) and 403 to a participant without the permission.
@@ -255,6 +257,8 @@ Every route declares exactly one of `config.permission`, `config.authenticated` 
 | GET | `/api/offerings/:id/attempts/:attemptId/files/:fileId` | `submission.create` in the offering |
 | GET | `/api/offerings/:id/attempts/:attemptId/grading` | `submission.grade` in the offering |
 | PUT | `/api/offerings/:id/attempts/:attemptId/questions/:position/grade` | `submission.grade` in the offering |
+| POST | `/api/offerings/:id/attempts/:attemptId/recordings` | `submission.create` in the offering |
+| POST | `/api/offerings/:id/attempts/:attemptId/recordings/:recordingId/confirm` | `submission.create` in the offering |
 | GET | `/api/offerings/:id/attempts/:attemptId/result` | `grade.view_own` in the offering |
 | POST | `/api/offerings/:id/attempts/:attemptId/submit` | `submission.create` in the offering |
 | POST | `/api/offerings/:id/copy` | `course.publish` in the offering |
@@ -343,6 +347,7 @@ Every route declares exactly one of `config.permission`, `config.authenticated` 
 | GET | `/api/offerings/:id/progress/class.csv` | `progress.view_class` in the offering |
 | GET | `/api/offerings/:id/progress/learners/:participantId` | `progress.view_class` in the offering |
 | POST | `/api/offerings/:id/publish` | `course.publish` in the offering |
+| GET | `/api/offerings/:id/recordings/:recordingId` | `content.view` in the offering |
 | GET | `/api/offerings/:id/sections` | `participant.read` in the offering |
 | POST | `/api/offerings/:id/sections` | `offering.manage` in the offering |
 | DELETE | `/api/offerings/:id/sections/:sectionId` | `offering.manage` in the offering |

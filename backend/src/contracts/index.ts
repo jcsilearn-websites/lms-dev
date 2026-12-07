@@ -20,6 +20,7 @@ export * from './privacy';
 export * from './profiles';
 export * from './progress';
 export * from './questions';
+export * from './recordings';
 export * from './roles';
 export * from './tenant';
 export * from './training';

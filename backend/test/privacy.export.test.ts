@@ -400,6 +400,7 @@ describe('the archive (sentinel test over the unzipped bytes)', () => {
         'notifications.csv',
         'progress.csv',
         'quiz-attempts.csv',
+        'recordings.csv',
         'training-enrolments.csv',
       ].sort(),
     );

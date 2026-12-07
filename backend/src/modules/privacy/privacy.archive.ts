@@ -144,6 +144,17 @@ const SECTIONS: readonly Section[] = [
     ],
   },
   {
+    file: 'recordings.csv',
+    key: 'recordings',
+    columns: [
+      ['File in this archive', 'file'],
+      ['Quiz', 'quiz'],
+      ['Question', 'question'],
+      ['Length in seconds', 'durationSeconds'],
+      ['Recorded', 'recordedAt'],
+    ],
+  },
+  {
     file: 'notifications.csv',
     key: 'notifications',
     columns: [
@@ -163,6 +174,28 @@ const cell = (v: unknown): string | number | null => {
 };
 
 export const SECTION_KEYS = SECTIONS.map((s) => s.key);
+
+const AUDIO_NAME: Record<string, string> = {
+  'audio/mpeg': 'mp3',
+  'audio/wav': 'wav',
+  'audio/ogg': 'ogg',
+  'audio/webm': 'webm',
+  'audio/mp4': 'm4a',
+};
+const recordingName = (r: Row): string =>
+  `recordings/${String(r.id)}.${AUDIO_NAME[String(r.contentType)] ?? 'bin'}`;
+
+/** The learner's own recorded answers: where each one goes in the archive and where its bytes are. */
+export function recordingFiles(
+  doc: Record<string, unknown>,
+): { name: string; key: string; size: number }[] {
+  const rows = Array.isArray(doc.recordings) ? (doc.recordings as Row[]) : [];
+  return rows.map((r) => ({
+    name: recordingName(r),
+    key: String(r.storageKey),
+    size: Number(r.sizeBytes),
+  }));
+}
 
 /** rows per section (numbers only): stored with the export and shown to the member */
 export function countsOf(doc: Record<string, unknown>): Record<string, number> {
@@ -184,6 +217,7 @@ export function buildArchive(doc: Record<string, unknown>, generatedAt: Date): A
       'This archive holds the data the college keeps ABOUT YOU, in the college where you asked for it:',
       '  account.json                  your account, your membership and your profile',
       ...SECTIONS.map((s) => `  ${s.file.padEnd(30)}${counts[s.key]} row(s)`),
+      '  recordings/                   the audio you recorded as answers (listed in recordings.csv)',
       '',
       'What it does NOT hold, on purpose:',
       "  - other people's data (classmates, instructors, anyone else);",
@@ -212,6 +246,7 @@ export function buildArchive(doc: Record<string, unknown>, generatedAt: Date): A
   });
   for (const s of SECTIONS) {
     let rows = Array.isArray(doc[s.key]) ? (doc[s.key] as Row[]) : [];
+    if (s.key === 'recordings') rows = rows.map((r) => ({ ...r, file: recordingName(r) }));
     // a certificate number is written the way the holder sees it (groups of four)
     if (s.key === 'certificates')
       rows = rows.map((r) => ({ ...r, number: formatCertificateCode(String(r.number)) }));

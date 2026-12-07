@@ -100,6 +100,7 @@ export async function deleteTenantCascade(client: pg.Client, tenantId: string): 
     'regrade_changes',
     'regrade_runs',
     'attempt_events',
+    'speaking_recordings',
     'attempt_questions',
     'attempts',
     'assessment_accommodations',

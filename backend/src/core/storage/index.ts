@@ -12,6 +12,7 @@ export {
 export {
   type DownloadTarget,
   readAll,
+  retryStorage,
   type StorageProvider,
   StorageUnavailableError,
   type StoredObject,

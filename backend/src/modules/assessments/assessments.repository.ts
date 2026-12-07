@@ -668,8 +668,25 @@ export function createAssessmentsRepository() {
                  graded_at = CASE WHEN tot.pending = 0 THEN now() ELSE NULL END
             FROM tot
            WHERE at.tenant_id = ${T(a)} AND at.id = ${attemptId}::uuid AND EXISTS (SELECT 1 FROM upd)
-          RETURNING at.status, at.score, at.pending_manual)
+          RETURNING at.status, at.score, at.pending_manual),
+        au AS (${auditInsertFrom(
+          {
+            id: sql`lms.uuid_v7()`,
+            tenantId: a.tenantId,
+            actorUserId: a.userId,
+            action: 'assessment.answer_graded',
+            targetType: 'attempt',
+          },
+          {
+            from: sql`upd x`,
+            targetId: sql`x.attempt_id`,
+            // which answer and how, never the mark or the feedback
+            metadata: sql`jsonb_build_object('position', ${position}::integer,
+                           'by', CASE WHEN ${chosen}::jsonb IS NULL THEN 'score' ELSE 'rubric' END)`,
+          },
+        )} RETURNING 1)
         SELECT (SELECT to_jsonb(acc) FROM acc) AS acc, EXISTS (SELECT 1 FROM cur) AS found,
+               (SELECT count(*) FROM au) AS n,
                (SELECT verdict FROM mark) AS verdict, (SELECT score FROM mark) AS score,
                (SELECT to_jsonb(att) FROM att) AS row`);
       const r = res.rows[0];

@@ -51,6 +51,7 @@ export const ACCOUNT_ROLE_PERMISSIONS: Readonly<Record<AccountRole, ReadonlySet<
     'notification.settings.manage',
     'email.suppression.manage',
     'privacy.erasure.approve',
+    'recording.review',
     'training.read',
     'training.manage',
     'skill.manage',

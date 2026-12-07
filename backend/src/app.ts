@@ -44,6 +44,7 @@ import { createProfilesRoutes } from './modules/profiles';
 import { createProgramsRoutes } from './modules/programs';
 import { createProgressRoutes } from './modules/progress';
 import { createQuestionsRoutes } from './modules/questions';
+import { createRecordingsRoutes } from './modules/recordings';
 import { createRubricsRoutes } from './modules/rubrics';
 import { createSessionsRoutes } from './modules/sessions';
 import { createSkillsRoutes } from './modules/skills';
@@ -209,6 +210,9 @@ export function buildApp({ env, db, logger, emailProvider, now, passwordHasher }
       void api.register(createUsageRoutes({ usageController: modules.usage.controller }));
       void api.register(
         createAssessmentsRoutes({ assessmentsController: modules.assessments.controller }),
+      );
+      void api.register(
+        createRecordingsRoutes({ recordingsController: modules.recordings.controller }),
       );
       void api.register(
         createAssignmentsRoutes({ assignmentsController: modules.assignments.controller }),

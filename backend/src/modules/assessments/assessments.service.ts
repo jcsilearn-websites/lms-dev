@@ -3,6 +3,7 @@ import { MAX_ATTEMPT_QUESTIONS } from '../../contracts';
 import { can, type Permission, participationsGranting } from '../../core/authz';
 import type { RequestContext } from '../../core/context';
 import { ForbiddenError } from '../../core/errors';
+import { counter } from '../../core/telemetry';
 import { newId } from '../../core/uuid';
 import type { Database } from '../../db/client';
 import { pgConstraint, pgErrorCode } from '../../db/pg-errors';
@@ -502,6 +503,9 @@ export function createAssessmentsService(deps: {
       if (r.verdict === 'rubric_required' || r.verdict === 'rubric_invalid')
         throw new RubricSelectionError(r.verdict);
       if (r.verdict !== 'ok' || !r.row || r.score === null) throw new ScoreOutOfRangeError();
+      counter('lms_manual_grades_total', 'Answers graded by a person').add(1, {
+        by: v.rubric === undefined ? 'score' : 'rubric',
+      });
       return {
         attemptId,
         position,

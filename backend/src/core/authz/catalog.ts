@@ -16,6 +16,7 @@ export const PERMISSION_GROUPS = {
   import: ['import.run'],
   notification: ['notification.settings.manage', 'email.suppression.manage'],
   privacy: ['privacy.erasure.approve'],
+  recording: ['recording.review'],
   training: ['training.read', 'training.manage', 'skill.manage'],
   certificate: ['certificate.read', 'certificate.approve', 'certificate.revoke'],
   course: [
@@ -160,4 +161,6 @@ export const PERMISSION_DESCRIPTIONS: Readonly<Record<Permission, string>> = {
     'Create skills, copy the platform default skills, tag questions, assessments and rubric criteria with skills',
   'privacy.erasure.approve':
     "Approve, reject or cancel a member's request to be erased from the college (never your own)",
+  'recording.review':
+    "Hear any learner's recorded answer in the college (each time is audited); the staff of an offering hear theirs by participation",
 };

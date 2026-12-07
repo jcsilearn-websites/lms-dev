@@ -1,4 +1,5 @@
 // biome-ignore-all lint/style/noNonNullAssertion: test fixtures: the arrays hold what the setup just created
+import { randomUUID } from 'node:crypto';
 import type pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { makeApp, type TestApp } from './app';
@@ -20,6 +21,7 @@ import { rubricInput } from './assignments-helpers';
 import type { TestClient } from './client';
 import { doc, type Json, loginAs, ok, type Structure, structure } from './courses-helpers';
 import { type AuthFixture, createAuthFixture, testOwnerPool } from './support';
+import { wav } from './wav';
 
 // QUERY BUDGETS of Step 9 (see query-budget.test.ts for the rules). The exam-time calls follow the heartbeat: the session
 // lookup + ONE definer call = 2. Everything else is one fused statement in a transaction: lookup + BEGIN + statement +
@@ -269,6 +271,48 @@ describe('round-trip budgets: assessments (step 9)', () => {
       c.put(`/offerings/${e.offeringId}/attempts/${s.attemptId}/questions/1/grade`, {
         rubric: chosen,
       }),
+    );
+  });
+
+  it('a recorded answer: upload URL 2, confirm 3 (look, then record the verdict), listen link 2', async () => {
+    const speaking = await addQuestion(e.instructor.client, e.courseId, {
+      type: 'speaking',
+      stem: doc('Budget speaking'),
+    });
+    const item = await addAssessment(e, { slots: [fixed(speaking.id, 5)] });
+    const l = e.learners[0]!;
+    const s = await startAttempt(e, l, item.id);
+    const url = `/offerings/${e.offeringId}/attempts/${s.attemptId}/recordings`;
+    const audio = wav(1);
+    let made: Json = {};
+    await run(
+      'POST attempts/:id/recordings',
+      async () => {
+        const r = await l.client.post(url, {
+          position: 1,
+          requestKey: randomUUID(),
+          contentType: 'audio/wav',
+          size: audio.length,
+        });
+        made = r.statusCode < 300 ? r.json() : {};
+        return r;
+      },
+      2,
+    );
+    const put = await l.client.request('PUT', made.upload.url, {
+      body: audio,
+      headers: { ...made.upload.headers, 'content-length': String(audio.length) },
+    });
+    expect(put.statusCode).toBe(204);
+    await run(
+      'POST recordings/:id/confirm',
+      () => l.client.post(`${url}/${made.recordingId}/confirm`),
+      3,
+    );
+    await run(
+      'GET offerings/:id/recordings/:id (audited)',
+      () => l.client.get(`/offerings/${e.offeringId}/recordings/${made.recordingId}`),
+      2,
     );
   });
 

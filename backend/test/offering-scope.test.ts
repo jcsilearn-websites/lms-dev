@@ -76,6 +76,13 @@ const BODIES: Record<string, unknown> = {
   'PUT /offerings/:id/items/:itemId/assessment/slots': { slots: [] },
   'PUT /offerings/:id/items/:itemId/assessment/accommodations/:participantId': { extraMinutes: 0 },
   'POST /offerings/:id/items/:itemId/attempts': {},
+  'POST /offerings/:id/attempts/:attemptId/recordings': {
+    position: 1,
+    requestKey: U,
+    contentType: 'audio/webm',
+    size: 10,
+  },
+  'POST /offerings/:id/attempts/:attemptId/recordings/:recordingId/confirm': {},
   'PUT /offerings/:id/attempts/:attemptId/answers': { answers: [] },
   'POST /offerings/:id/attempts/:attemptId/submit': {},
   'PUT /offerings/:id/attempts/:attemptId/questions/:position/grade': { score: 0 },

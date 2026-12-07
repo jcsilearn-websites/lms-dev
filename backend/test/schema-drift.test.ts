@@ -137,6 +137,7 @@ import {
   questionVersions,
 } from '../src/modules/questions/questions.model';
 import { rateLimitCounters } from '../src/modules/ratelimit/ratelimit.model';
+import { speakingRecordings } from '../src/modules/recordings/recordings.model';
 import { rubrics, rubricVersions } from '../src/modules/rubrics/rubrics.model';
 import { sessions } from '../src/modules/sessions/sessions.model';
 import {
@@ -248,6 +249,7 @@ const schema = {
   learnerInterventions,
   programEvaluations,
   certificates,
+  speakingRecordings,
   gradeScales,
   gradeScaleBands,
   gradebooks,

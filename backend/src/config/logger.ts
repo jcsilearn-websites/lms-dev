@@ -15,6 +15,10 @@ const SENSITIVE_KEYS = [
   'LMS_APP_PASSWORD',
 ];
 
+/** A signed storage URL of the local driver is a capability for the object (a recording, a submission): never logged. */
+const redactStorageUrl = (url: string): string =>
+  url.replace(/(\/storage\/(?:upload|download)\/)[^/]+/, '$1[redacted]');
+
 const REDACT_PATHS = [
   'req.headers.authorization',
   'req.headers.cookie',
@@ -37,7 +41,7 @@ export function createLogger(
       req: (req: { method: string; url: string }) => ({
         method: req.method,
         // a playback URL carries its credential in the path: it is logged as /video/play/[redacted]/...
-        url: redactPlaybackUrl(req.url.split('?')[0] ?? ''),
+        url: redactStorageUrl(redactPlaybackUrl(req.url.split('?')[0] ?? '')),
       }),
       res: (res: { statusCode: number }) => ({ statusCode: res.statusCode }),
       err: pino.stdSerializers.err,

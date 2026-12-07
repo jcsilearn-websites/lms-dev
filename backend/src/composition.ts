@@ -200,6 +200,12 @@ import {
   createRateLimitService,
 } from './modules/ratelimit';
 import {
+  createRecordingsController,
+  createRecordingsHandlers,
+  createRecordingsRepository,
+  createRecordingsService,
+} from './modules/recordings';
+import {
   createRubricsController,
   createRubricsRepository,
   createRubricsService,
@@ -1096,6 +1102,15 @@ export function createModules(db: Database, config: ModulesConfig) {
       },
     }),
   );
+  const recordingsService = traced(
+    'recordings',
+    createRecordingsService({
+      db,
+      recordingsRepo: createRecordingsRepository(),
+      storage,
+      config: { graceSeconds: config.assessments.graceSeconds },
+    }),
+  );
   const rubricsService = traced(
     'rubrics',
     createRubricsService({ db, rubricsRepo: createRubricsRepository() }),
@@ -1196,6 +1211,10 @@ export function createModules(db: Database, config: ModulesConfig) {
     ...createAcademicsHandlers({ academicsService }),
     ...createProfilesHandlers({ profilesService }),
     ...createImportsHandlers({ importsService, purge: config.purge }),
+    ...createRecordingsHandlers({
+      recordingsService,
+      sweep: { everyMs: config.purge.everyMs },
+    }),
     ...createPrivacyHandlers({
       privacyService,
       erasureService,
@@ -1283,6 +1302,10 @@ export function createModules(db: Database, config: ModulesConfig) {
         storage.driver === 'local'
           ? createStorageController({ storage: storage as LocalStorage })
           : null,
+    },
+    recordings: {
+      service: recordingsService,
+      controller: createRecordingsController({ recordingsService }),
     },
     assessments: {
       service: assessmentsService,

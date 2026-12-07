@@ -48,7 +48,9 @@ export function createGcsStorage(opts: GcsStorageOptions): StorageProvider {
     key: string;
     headers: Record<string, string>;
     query: Record<string, string>;
+    ttlSeconds?: number | undefined;
   }): Promise<{ url: string; expiresAt: Date }> {
+    const life = Math.min(input.ttlSeconds ?? ttlSeconds, ttlSeconds);
     const email = await api.signerEmail();
     const at = Math.floor(now() / 1000) * 1000;
     const date = new Date(at).toISOString().replace(/[-:]|\.\d{3}/g, '');
@@ -61,7 +63,7 @@ export function createGcsStorage(opts: GcsStorageOptions): StorageProvider {
       'X-Goog-Algorithm': ALGORITHM,
       'X-Goog-Credential': `${email}/${scope}`,
       'X-Goog-Date': date,
-      'X-Goog-Expires': String(ttlSeconds),
+      'X-Goog-Expires': String(life),
       'X-Goog-SignedHeaders': signedHeaders,
     };
     const queryString = Object.keys(query)
@@ -82,7 +84,7 @@ export function createGcsStorage(opts: GcsStorageOptions): StorageProvider {
     const signature = (await api.signBlob(email, toSign.join('\n'))).toString('hex');
     return {
       url: `${GCS_ORIGIN}${path}?${queryString}&X-Goog-Signature=${signature}`,
-      expiresAt: new Date(at + ttlSeconds * 1000),
+      expiresAt: new Date(at + life * 1000),
     };
   }
 
@@ -100,17 +102,24 @@ export function createGcsStorage(opts: GcsStorageOptions): StorageProvider {
   return {
     driver: 'gcs',
 
-    async createUploadTarget({ key, contentType, maxBytes }) {
+    async createUploadTarget({ key, contentType, maxBytes, ttlSeconds: asked }) {
       const headers = {
         'content-type': contentType,
         'x-goog-content-length-range': `0,${maxBytes}`,
       };
-      const signed = await signedUrl({ method: 'PUT', key: checked(key), headers, query: {} });
+      const signed = await signedUrl({
+        method: 'PUT',
+        key: checked(key),
+        headers,
+        query: {},
+        ttlSeconds: asked,
+      });
       return { ...signed, method: 'PUT', headers };
     },
 
-    async createDownloadTarget({ key, fileName, contentType, inline }) {
+    async createDownloadTarget({ key, fileName, contentType, inline, ttlSeconds: asked }) {
       return signedUrl({
+        ttlSeconds: asked,
         method: 'GET',
         key: checked(key),
         headers: {},
