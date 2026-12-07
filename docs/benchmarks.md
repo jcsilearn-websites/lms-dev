@@ -1038,15 +1038,15 @@ Not run here: the mixed runs (`--with-browsing`), the full-scale shapes (1,500 l
 `pnpm --filter @lms/backend run bench:training` (a throwaway college, created WITHOUT statistics, then measured again after ANALYZE, removed at the end). 2026-12-07, the dev laptop, **a quiet machine**:
 5,000 learners in one batch, four quarters of 15 required items plus one graded quiz, six skills, three levels. Everything runs as the app role with the college set.
 
-| Measurement (median of runs)                                       | Fresh college | After ANALYZE |
-| ------------------------------------------------------------------ | ------------- | ------------- |
-| Skill rollup, every learner recomputed (10 batches of 500)         | 288 ms        | (nothing left to do) |
-| One learner evaluated (`program_evaluate`, every rule)             | 20 ms         | 9.6 ms        |
-| Batch job: 5,000 learners evaluated, 200 per transaction           | 74 s          | 48 s          |
-| Monitor, first page of 50 / page 50 of 100                         | 5.1 / 5.3 ms  | 5.0 / 5.3 ms  |
-| Monitor, filter "eligible"                                         | 32 ms         | 32 ms         |
-| Batch summary (counts for the whole batch)                         | 91 ms         | 127 ms        |
-| Skill report, one learner / the whole batch                        | 0.2 / 0.2 ms  | 0.3 / 0.3 ms  |
+| Measurement (median of runs)                               | Fresh college | After ANALYZE        |
+| ---------------------------------------------------------- | ------------- | -------------------- |
+| Skill rollup, every learner recomputed (10 batches of 500) | 288 ms        | (nothing left to do) |
+| One learner evaluated (`program_evaluate`, every rule)     | 20 ms         | 9.6 ms               |
+| Batch job: 5,000 learners evaluated, 200 per transaction   | 74 s          | 48 s                 |
+| Monitor, first page of 50 / page 50 of 100                 | 5.1 / 5.3 ms  | 5.0 / 5.3 ms         |
+| Monitor, filter "eligible"                                 | 32 ms         | 32 ms                |
+| Batch summary (counts for the whole batch)                 | 91 ms         | 127 ms               |
+| Skill report, one learner / the whole batch                | 0.2 / 0.2 ms  | 0.3 / 0.3 ms         |
 
 Two planner findings (the same lesson as steps 8, 12 and 13): (1) the evaluator read learning completion by scanning progress by item; migration 0082 reads it by unique-key probes (participant by
 `(tenant, offering, membership)`, then the progress row by its primary key) and reads skill evidence ONCE per evaluation; the batch job fell from ~190-230 s to ~45-75 s. (2) the monitor filter that evaluated
