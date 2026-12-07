@@ -61,3 +61,17 @@ Per [system-design-review.md](system-design-review.md) and `CLAUDE.md` "TODO / k
 | New-login alerts, per-learner quiet hours, push / SMS                             | 2 to 5 days each |
 | Redis / Memorystore limiter, only if measured as needed                           | 2 days           |
 | Per-membership capability flags (faculty creating courses)                        | 1 to 2 days      |
+
+## 5. Programs, skills and certificates (step 15, part A)
+
+| Item                                                                                                                                                                                                  | Estimate    |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| **Installing a program package from the product** (upload, validation, review screen, tenant-isolation tests of a third party's file). Today only the owner command `pnpm program:install` exists    | 5 to 8 days |
+| Upgrading an installed package (version n+1 over n: what happens to batches already running)                                                                                                          | 3 to 4 days |
+| Fuse the multi-statement admin routes of step 15 into one statement each (the ceilings in `test/query-budget.training.test.ts`: setup writes 5-12 round trips, batch / skill / monitor reads 5-6)    | 2 to 3 days |
+| Scheduled re-evaluation of a whole batch (today: on demand `POST /training-batches/:id/evaluate` and at certificate approval)                                                                      | 1 day       |
+| Embed fonts in the certificate PDF (names with characters outside Latin-1)                                                                                                                            | 1 to 2 days |
+| Re-signing certificates after a signing-key retirement (the key ring keeps old keys; retiring one needs a re-sign job)                                                                                | 1 to 2 days |
+| Skill tags on a course's questions shared across courses (the tags are per course today)                                                                                                              | 2 days      |
+| Sharing media between programs                                                                                                                                                                        | 2 days      |
+| Observability: gauges for the evaluation backlog and the certificate PDF queue, alerts in `slo.md`                                                                                                  | 0.5 day     |

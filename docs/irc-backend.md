@@ -1,0 +1,45 @@
+# Industry Readiness Certification: the backend in one page
+
+Step 15, part A (backend only). Reasoning: [adr/0028-programs-skills-certificates.md](adr/0028-programs-skills-certificates.md). Numbers: [benchmarks.md](benchmarks.md) ("Step 15").
+Privacy: [data-retention.md](data-retention.md), [legal-questions.md](legal-questions.md) question 11. Permissions and every route: [permissions.md](permissions.md).
+
+## What exists
+
+- **Programs** (`/training-programs`): stages (each runs one or more course offerings), skills with levels, completion rules, level thresholds, an optional final assessment.
+- **Batches** (`/training-batches`): a cohort of learners and trainers; enrolment makes the course participations (`program_apply`).
+- **Skills** (`/skills`, `/skill-tags`): questions and assessments are tagged; scores are exact fractions refreshed by the `skills.rollup` job; reports per learner, batch and weak skills.
+- **Unlock rules** (after a prerequisite, minimum score, date), enforced in the learner item gate; staff overrides with a reason.
+- **Evaluator** (`POST .../learners/:id/evaluate`, `POST /training-batches/:id/evaluate`): deterministic, every rule with a reason, append-only snapshots.
+- **Certificates**: approval (optional platform approval), signed immutable record with a check-digit number, public verification, revocation, PDF job.
+- **Monitor** of a batch (who is behind, eligible, level counts), a counts-only summary, private trainer notes.
+- **Privacy**: data export of enrolments and certificates, erasure scrubs notes and deletes the PDF, retention in `data-retention.md`.
+
+## Installing a program: `pnpm program:install`
+
+```
+pnpm program:install --file backend/program-packages/irc.example.json --slug <college> [--term <term id>] [--dry-run]
+pnpm program:install ... --allow-production --confirm-production <college slug>     # only for a production database
+```
+
+- Needs the owner connection (`DATABASE_URL`) and a college that already has an academic year with a term (or pass `--term`).
+- **Guards** (same family as `demo:seed`): refuses `NODE_ENV=production` / Cloud Run and any database host not on this machine or `PROGRAM_INSTALL_ALLOWED_HOSTS`, unless
+  BOTH `--allow-production` and `--confirm-production <the slug typed out>` are given. The slug of the college is the confirmation, so a command copied from a runbook cannot be pointed at another college by editing one word.
+- **What it writes**: courses, one **draft** offering per course (the college publishes), modules, items (text, assessment, assignment), skills (reused by key when the college has them), the program (draft), its stages
+  and skill rules, completion rules and level thresholds. **It writes no question, learner, mark, setting or file.**
+- **Idempotent per college, code and version**: the same version again changes nothing and says so; another version of an installed code is refused (an upgrade is not built); a program with the same code that was
+  not installed from a definition is refused. One transaction, an advisory lock per college and code, one audit row (`program.package_installed`, source `owner-cli`).
+- **Isolation**: every statement names the tenant; `test/program-install.test.ts` snapshots every tenant table of a second college before and after and requires them identical, and checks that a failure leaves nothing behind.
+- After installing: review the draft program in the admin screens, add the questions to the assessments, publish the offerings, activate the program.
+
+### The definition (`formatVersion: 1`, validated by `src/program-package/definition.ts`, every problem reported at once)
+
+`code`, `version`, `title`; `skills[]` (key, name, optional levels, `minPercent`); `courses[]` (code, modules, items with a stable **key**; assessments may carry `passingScore` and `skillTags`);
+`stages[]` (course codes, optional `milestone` item key); `completionRules` (`minLearningPercent`, `mandatory`, `practical`, `finalPassed`, `minFinalPercent`); `final`; `levelThresholds[]` (strictly ascending).
+Rules and items refer to items by key; a reference to an unknown key, a course in no stage, a rule that could never be met is a validation error.
+
+The example, `backend/program-packages/irc.example.json`: four quarters, a milestone assessment per quarter, a final assessment, completion at **85 % learning completion**, the mandatory assessments passed, a minimum
+percentage in the key skills, the final assessment passed, and three levels.
+
+## Not built
+
+Package install from the product, upgrades, scheduled batch re-evaluation, certificate PDF font embedding: [post-launch.md](post-launch.md) section 5. **Part B** (new question types, audio, bulk import) is not started.

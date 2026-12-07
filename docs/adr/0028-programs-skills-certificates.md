@@ -60,7 +60,37 @@ assignments and a gradebook; none of them knows a "programme", a skill, a prereq
 
 ### Certificates
 
-(See the second half of this document, written with part A.4.)
+- **Approval and issue**: `POST /training-programs/:id/learners/:membershipId/certificate` (`requestKey`) re-runs the evaluator, refuses an ineligible learner with the failing rules
+  (409 `not_eligible`) and issues ONE certificate per person and program (partial unique index on the live one; a person advisory lock serialises two approvals; the same key returns
+  the same row). A program may require a platform administrator's approval (`requirePlatformApproval`, the status `pending_platform`, `/platform/certificates/...`).
+  The approval, its audit row and the PDF job are one transaction.
+- **The record is immutable and signed**: a guard trigger refuses any change except revocation (status, reason, who, when, once); the signature is the key ring's `seal` over a payload
+  of ids, level and instants WITHOUT the holder's name, so the public check re-derives it and a copied row or a re-dated row fails. The number is 17 characters of Crockford base 32
+  with a Luhn mod 32 check character: a typo or a transposition is not a number, so the check can tell "mistyped" from "unknown" without a lookup.
+- **Public verification** (`GET /api/certificates/verify/:code`, no session, strict rate limit, `Cache-Control: no-store`): a typo, an unknown number and a pending one answer the same;
+  a valid or revoked certificate shows the holder, program, level, college and dates (the holder's name is what a verifier needs; the privacy notice must say so: `docs/legal-questions.md`), and the percentage only if `showScoresInVerification`.
+- **Revocation** is a status with a private reason (audited without it); a new certificate can follow. **The PDF** is made by a worker job (`certificates.pdf`), hand-written
+  and deterministic (same record, same bytes), with a QR code to the check; it is stored through `StorageProvider`. Fonts are not embedded (post-launch).
+- **Erasure**: the certificate record keeps the academic fact (level, dates, number) and the PDF object is deleted by the erasure core, as the holder's name is in it
+  (`docs/data-retention.md`; question 11 of `docs/legal-questions.md` asks counsel whether the record may stay).
+
+### Monitoring a batch
+
+- `lms.batch_monitor(tenant, batch, now)` is one inlinable SQL function (no CTE, no SET clause; the settings are read once behind `OFFSET 0`; learners are reached by unique-key
+  laterals). "Behind" is the same rule as `lms.atrisk_flags`, and a parity test compares them. The monitor, the summary (counts only) and the trainer notes use it. A note
+  (`learner_interventions`) is private to staff, the app role can only SELECT and INSERT it, the audit row carries no text, and the erasure core scrubs the text.
+  There is no risk score and no ranking, as in step 12.
+
+### Installing a program (`pnpm program:install`)
+
+- Installing a program package through the product (an upload screen, validation of a third party's file, upgrades) was **deferred**: it has an isolation risk (a package is
+  data that creates rows in a college) and an effort of about 5-8 days (`docs/post-launch.md`). The owner-side command exists instead: `src/program-package/`,
+  `docs/irc-backend.md`. It works over the owner connection with the guard of `demo:seed` (never production unless `--allow-production` AND `--confirm-production <slug>`,
+  hosts on the allowlist), in ONE transaction under an advisory lock per college and code, idempotent per code and version, with an audit row, and writes only structure
+  (courses, offerings in draft, modules, items, skills, the program). A different version of an installed code is refused (an upgrade is not built).
+- **Evaluator performance** (migration 0082, measured in `docs/benchmarks.md` "Step 15"): the learning-completion step reads progress by unique-key probes instead of scanning by
+  item, and skill evidence is read once per evaluation. Both were found by the 5,000-learner benchmark in a college without statistics.
+
 
 ## Not decided here / out of scope of part A
 
