@@ -33,6 +33,10 @@ GET /api/auth/me  ->  default
 GET /api/auth/sessions  ->  default
 GET /api/batches  ->  default
 GET /api/batches/:id  ->  default
+GET /api/certificates  ->  default
+GET /api/certificates/:certificateId  ->  default
+GET /api/certificates/:certificateId/download  ->  default
+GET /api/certificates/verify/:code  ->  default + strict 30 per 60s per address
 GET /api/courses  ->  default
 GET /api/courses/:courseId/question-imports/:importId  ->  default
 GET /api/courses/:courseId/question-imports/:importId/rows  ->  default
@@ -60,6 +64,8 @@ GET /api/imports/:id/rows  ->  default
 GET /api/imports/templates/faculty.csv  ->  default
 GET /api/imports/templates/students.csv  ->  default
 GET /api/me/account-erasure  ->  default
+GET /api/me/certificates  ->  default
+GET /api/me/certificates/:certificateId/download  ->  default
 GET /api/me/courses  ->  default
 GET /api/me/dashboard  ->  default
 GET /api/me/data-exports  ->  default
@@ -132,6 +138,7 @@ GET /api/offerings/:id/videos/:videoId  ->  default
 GET /api/offerings/:id/videos/:videoId/upload  ->  default
 GET /api/platform/account-erasures  ->  default
 GET /api/platform/audit  ->  default
+GET /api/platform/certificates/pending  ->  default
 GET /api/platform/email/suppressions  ->  default
 GET /api/platform/mfa-resets  ->  default
 GET /api/platform/notifications  ->  default
@@ -161,6 +168,8 @@ GET /api/training-batches/:batchId/weak-skills  ->  default
 GET /api/training-programs  ->  default
 GET /api/training-programs/:programId  ->  default
 GET /api/training-programs/:programId/batches  ->  default
+GET /api/training-programs/:programId/learners/:membershipId/evaluation  ->  default
+GET /api/training-programs/:programId/learners/:membershipId/evaluations  ->  default
 GET /api/training-programs/:programId/learners/:membershipId/skills  ->  default
 GET /api/video/play/:token/:assetId/*  ->  custom 3000 per 1 minute
 GET /docs  ->  default
@@ -220,6 +229,8 @@ POST /api/auth/password/reset  ->  default + strict 30 per 60s per address
 POST /api/batches  ->  default
 POST /api/batches/:id/archive  ->  default
 POST /api/batches/:id/unarchive  ->  default
+POST /api/certificates/:certificateId/pdf  ->  default
+POST /api/certificates/:certificateId/revoke  ->  default
 POST /api/client-errors  ->  default + strict 30 per 60s per address
 POST /api/courses  ->  default
 POST /api/courses/:courseId/files  ->  default
@@ -296,6 +307,7 @@ POST /api/platform/account-erasures  ->  default
 POST /api/platform/account-erasures/:id/approve  ->  default
 POST /api/platform/account-erasures/:id/cancel  ->  default
 POST /api/platform/account-erasures/:id/reject  ->  default
+POST /api/platform/certificates/:certificateId/approve  ->  default
 POST /api/platform/mfa-resets  ->  default
 POST /api/platform/mfa-resets/:id/approve  ->  default
 POST /api/platform/mfa-resets/:id/cancel  ->  default
@@ -320,10 +332,13 @@ POST /api/skills/defaults  ->  default
 POST /api/terms  ->  default
 POST /api/terms/:id/archive  ->  default
 POST /api/terms/:id/unarchive  ->  default
+POST /api/training-batches/:batchId/evaluate  ->  default
 POST /api/training-batches/:batchId/learners  ->  default
 POST /api/training-batches/:batchId/trainers  ->  default
 POST /api/training-programs  ->  default
 POST /api/training-programs/:programId/batches  ->  default
+POST /api/training-programs/:programId/learners/:membershipId/certificate  ->  default
+POST /api/training-programs/:programId/learners/:membershipId/evaluate  ->  default
 POST /api/training-programs/:programId/stages  ->  default
 POST /api/training-programs/:programId/stages/reorder  ->  default
 PUT /api/courses/:courseId/questions/:questionId  ->  default

@@ -1,3 +1,4 @@
+import { hkdfSync } from 'node:crypto';
 import type { ApiEnv, WorkerEnv } from './config/env';
 import { commonLoginHostsOf, cookieSettings, emailProviderOf } from './config/env';
 import { signingFromEnv } from './config/signing';
@@ -90,6 +91,12 @@ import {
   createMfaService,
   DEFAULT_AUTH_CONFIG,
 } from './modules/auth';
+import {
+  createCertificatesController,
+  createCertificatesHandlers,
+  createCertificatesRepository,
+  createCertificatesService,
+} from './modules/certificates';
 import {
   createContentController,
   createContentHandlers,
@@ -260,6 +267,8 @@ export interface ModulesConfig {
   };
   /** the signing-key ring (docs/key-rotation.md): entries from SIGNING_KEYS (empty = the per-purpose keys) */
   signing: { entries: readonly SigningKeyEntry[]; legacyEnabled: boolean };
+  /** certificates (step 15): the origin written into the verification address and the QR code, and the key material when SIGNING_KEYS is empty */
+  certificates: { verifyOrigin: string; fallbackKey: string };
   readyTimeoutMs: number;
   sessions: SessionsConfig;
   auth: Partial<AuthConfig>;
@@ -507,6 +516,21 @@ export function modulesConfigFromEnv(
 ): ModulesConfig {
   return {
     signing: signingFromEnv(env),
+    certificates: {
+      // production: https on the apex, no port; development: the dev server's port
+      verifyOrigin: `${env.NODE_ENV === 'production' ? 'https' : 'http'}://${env.APP_BASE_DOMAIN}${
+        env.NODE_ENV === 'production'
+          ? ''
+          : (env.APP_PUBLIC_PORT ?? (env.NODE_ENV === 'development' ? 5173 : undefined))
+            ? `:${env.APP_PUBLIC_PORT ?? 5173}`
+            : ''
+      }`,
+      fallbackKey: env.STORAGE_SIGNING_SECRET
+        ? Buffer.from(
+            hkdfSync('sha256', env.STORAGE_SIGNING_SECRET, '', 'lms.certificate.signing', 32),
+          ).toString('hex')
+        : '',
+    },
     metricsToken: env.METRICS_TOKEN,
     resilience: {
       // the providers' own timeouts (EMAIL_SEND_TIMEOUT_MS) come first; this is the backstop a little later
@@ -1106,6 +1130,24 @@ export function createModules(db: Database, config: ModulesConfig) {
       jobsService,
     }),
   );
+  const certificatesService = traced(
+    'certificates',
+    createCertificatesService({
+      db,
+      certificatesRepo: createCertificatesRepository(),
+      auditService,
+      programsService,
+      storage,
+      // no legacy format exists for certificates: the ring has the SIGNING_KEYS entries (or the one derived key) and nothing older
+      ring: createKeyRing({
+        purpose: 'certificate',
+        entries: config.signing.entries,
+        legacyKey: config.certificates.fallbackKey || null,
+        legacyEnabled: false,
+      }),
+      config: config.certificates,
+    }),
+  );
   const skillsService = traced(
     'skills',
     createSkillsService({
@@ -1166,6 +1208,10 @@ export function createModules(db: Database, config: ModulesConfig) {
       refresh: { everyMs: config.analytics.rollupEveryMs },
     }),
     ...createProgramsHandlers({ programsService }),
+    ...createCertificatesHandlers({
+      certificatesService,
+      purge: { everyMs: config.purge.everyMs },
+    }),
     ...createSkillsHandlers({
       skillsService,
       refresh: { everyMs: config.analytics.rollupEveryMs },
@@ -1256,6 +1302,10 @@ export function createModules(db: Database, config: ModulesConfig) {
     skills: {
       service: skillsService,
       controller: createSkillsController({ skillsService }),
+    },
+    certificates: {
+      service: certificatesService,
+      controller: createCertificatesController({ certificatesService }),
     },
     programs: {
       service: programsService,

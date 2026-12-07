@@ -17,6 +17,7 @@ export const PERMISSION_GROUPS = {
   notification: ['notification.settings.manage', 'email.suppression.manage'],
   privacy: ['privacy.erasure.approve'],
   training: ['training.read', 'training.manage', 'skill.manage'],
+  certificate: ['certificate.read', 'certificate.approve', 'certificate.revoke'],
   course: [
     'course.read',
     'course.create',
@@ -58,6 +59,7 @@ export const PERMISSION_GROUPS = {
     'platform.email.manage',
     'platform.account_erasure.manage',
     'platform.mfa_reset.manage',
+    'platform.certificate.approve',
   ],
 } as const;
 
@@ -148,6 +150,12 @@ export const PERMISSION_DESCRIPTIONS: Readonly<Record<Permission, string>> = {
   'training.read': 'See training programs, stages, batches and their learners',
   'training.manage':
     'Create and change training programs (stages, completion rules, levels) and batches; enrol learners and trainers in a batch',
+  'certificate.read': "See the college's certificates and download their PDF",
+  'certificate.approve':
+    'Approve and issue a certificate to a learner who meets the completion rules; ask for the PDF to be made again (step-up)',
+  'certificate.revoke': 'Revoke a certificate with a reason; the record is kept (step-up)',
+  'platform.certificate.approve':
+    'Give the second approval of a certificate of a program that asks for one: list the waiting certificates and approve (admin host, step-up)',
   'skill.manage':
     'Create skills, copy the platform default skills, tag questions, assessments and rubric criteria with skills',
   'privacy.erasure.approve':

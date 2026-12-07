@@ -442,3 +442,90 @@ export const EvaluationSchema = Type.Object({
 export const EvaluationPageSchema = page(EvaluationSchema);
 export const BatchEvaluateResultSchema = Type.Object({ queued: Type.Boolean() });
 export const ProgramLearnerParamsSchema = Type.Object({ programId: Id, membershipId: Id });
+
+// ------------------------------------------------------------------ certificates (ADR 0028)
+export const CertificateStatusSchema = Type.Union([
+  Type.Literal('pending_platform'),
+  Type.Literal('issued'),
+  Type.Literal('revoked'),
+]);
+export const CertificateSchema = Type.Object({
+  id: Id,
+  programId: Id,
+  programTitle: Type.String(),
+  batchId: Id,
+  membershipId: Id,
+  holderName: Type.String(),
+  level: Type.String(),
+  /** the public number, written in groups: XXXX-XXXX-XXXX-XXXX-C */
+  code: Type.String(),
+  status: CertificateStatusSchema,
+  issuedAt: DateTime,
+  platformApprovedAt: Nullable(DateTime),
+  revokedAt: Nullable(DateTime),
+  /** administrators only: the owner always sees null */
+  revokeReason: Nullable(Type.String()),
+  pdfState: Type.Union([
+    Type.Literal('none'),
+    Type.Literal('pending'),
+    Type.Literal('ready'),
+    Type.Literal('failed'),
+    Type.Literal('purged'),
+  ]),
+  /** the address a third party opens to check it; the QR code of the PDF holds exactly this string */
+  verifyUrl: Type.String(),
+});
+export type CertificateDto = Static<typeof CertificateSchema>;
+export const CertificatePageSchema = page(CertificateSchema);
+export const CertificateParamsSchema = Type.Object({ certificateId: Id });
+export const CertificateApproveInputSchema = Type.Object(
+  { requestKey: Id },
+  { additionalProperties: false },
+);
+export const CertificateRevokeInputSchema = Type.Object(
+  { reason: Type.String({ minLength: 1, maxLength: 1000 }) },
+  { additionalProperties: false },
+);
+export const CertificateListQuerySchema = Type.Object({
+  status: Type.Optional(CertificateStatusSchema),
+  programId: Type.Optional(Id),
+  batchId: Type.Optional(Id),
+  limit: Type.Optional(Type.Integer({ minimum: 1, maximum: 100 })),
+  after: Type.Optional(Id),
+});
+export const CertificateDownloadSchema = Type.Object({
+  url: Type.String(),
+  expiresAt: DateTime,
+  fileName: Type.String(),
+});
+export const CertificatePdfQueuedSchema = Type.Object({ queued: Type.Boolean() });
+export const CertificateVerifyParamsSchema = Type.Object({ code: Type.String({ maxLength: 64 }) });
+export const CertificateVerifySchema = Type.Object({
+  status: Type.Union([
+    Type.Literal('valid'),
+    Type.Literal('revoked'),
+    Type.Literal('not_found'),
+    Type.Literal('invalid'),
+  ]),
+  holder: Type.Optional(Type.String()),
+  program: Type.Optional(Type.String()),
+  level: Type.Optional(Type.String()),
+  college: Type.Optional(Type.String()),
+  issuedAt: Type.Optional(DateTime),
+  revokedAt: Type.Optional(DateTime),
+  percent: Type.Optional(Type.Number()),
+});
+export const PlatformCertificateSchema = Type.Object({
+  id: Id,
+  tenantSlug: Type.String(),
+  programTitle: Type.String(),
+  level: Type.String(),
+  code: Type.String(),
+  issuedAt: DateTime,
+  holderName: Type.String(),
+});
+export const PlatformCertificatePageSchema = page(PlatformCertificateSchema);
+export const PlatformCertificateApprovedSchema = Type.Object({
+  id: Id,
+  status: Type.Literal('issued'),
+});

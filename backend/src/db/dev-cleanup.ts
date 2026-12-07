@@ -17,11 +17,30 @@ export async function deleteTenantCascade(client: pg.Client, tenantId: string): 
     ['gradebook_events', 'gradebook_events_immutable'],
     ['manual_mark_history', 'manual_mark_history_immutable'],
     ['usage_snapshots', 'usage_snapshots_immutable'],
+    ['program_evaluations', 'program_evaluations_immutable'],
+    ['certificates', 'certificates_guard'],
   ];
   try {
     for (const [table, trigger] of immutable)
       await client.query(`ALTER TABLE lms.${table} DISABLE TRIGGER ${trigger}`);
     for (const table of [
+      // training programs (step 15): evaluations and certificates are append-only; the skill marks are written again by the
+      // triggers of the tables deleted before them, so the marks are deleted last
+      'certificates',
+      'program_evaluations',
+      'learner_skill_scores',
+      'unlock_overrides',
+      'unlock_rules',
+      'batch_trainers',
+      'batch_learners',
+      'training_batches',
+      'stage_offerings',
+      'training_stages',
+      'program_skills',
+      'skill_tags',
+      'skills',
+      'skill_dirty',
+      'skill_rollup_state',
       'usage_snapshots',
       'rollup_learner_offering',
       'rollup_offering_day',

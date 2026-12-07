@@ -679,7 +679,8 @@ export function createProgramsService(deps: {
           queue: 'programs.evaluate_batch',
           tenantId: t,
           payload: { batchId },
-          singletonKey: `programs.evaluate_batch:${batchId}`,
+          // a singleton key is held while its job row exists (days), so it carries a five-minute slot: a later request runs again
+          singletonKey: `programs.evaluate_batch:${batchId}:${Math.floor(clock().getTime() / 300_000)}`,
         });
         await record(tx, ctx, t, 'batch.evaluate', 'training_batch', batchId);
         return { queued: true };

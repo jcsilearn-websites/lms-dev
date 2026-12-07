@@ -14,6 +14,7 @@ export const ACCOUNT_ROLE_PERMISSIONS: Readonly<Record<AccountRole, ReadonlySet<
     'platform.email.manage',
     'platform.account_erasure.manage',
     'platform.mfa_reset.manage',
+    'platform.certificate.approve',
   ]),
   // tenant host only. content.view is read-only access to every course of the tenant; editing,
   // publishing, assessments and grading need a course participation.
@@ -53,6 +54,9 @@ export const ACCOUNT_ROLE_PERMISSIONS: Readonly<Record<AccountRole, ReadonlySet<
     'training.read',
     'training.manage',
     'skill.manage',
+    'certificate.read',
+    'certificate.approve',
+    'certificate.revoke',
   ]),
   // every active member reads the academic structure and their own profile; `profile_type`
   // (student / faculty / staff) is only a LABEL and grants nothing

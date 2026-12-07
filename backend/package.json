@@ -69,6 +69,7 @@
     "nodemailer": "10.4.1",
     "pg": "^8.23.1",
     "pino": "^10.4.0",
+    "qrcode-generator": "2.0.4",
     "uuidv7": "^1.2.1"
   },
   "devDependencies": {
@@ -80,7 +81,7 @@
     "fast-check": "4.10.2",
     "tsup": "^9.0.0",
     "tsx": "^4.23.15",
-    "vitest": "^5.0.5",
-    "typescript": "~6.0.3"
+    "typescript": "~6.0.3",
+    "vitest": "^5.0.5"
   }
 }

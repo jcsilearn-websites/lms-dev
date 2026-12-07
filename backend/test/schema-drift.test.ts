@@ -54,6 +54,7 @@ import {
   userMfa,
   userMfaRecoveryCodes,
 } from '../src/modules/auth/auth.model';
+import { certificates } from '../src/modules/certificates/certificates.model';
 import {
   contentItems,
   contentModules,
@@ -244,6 +245,7 @@ const schema = {
   learnerSkillScores,
   skillRollupState,
   programEvaluations,
+  certificates,
   gradeScales,
   gradeScaleBands,
   gradebooks,

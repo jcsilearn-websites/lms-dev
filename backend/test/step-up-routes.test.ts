@@ -18,6 +18,10 @@ const STEP_UP_ROUTES = [
   'POST /api/privacy/erasure-requests/:id/approve',
   'POST /api/privacy/erasure-requests/:id/reject',
   'POST /api/privacy/erasure-requests/:id/cancel',
+  // certificates: approval, revocation, the platform's approval
+  'POST /api/training-programs/:programId/learners/:membershipId/certificate',
+  'POST /api/certificates/:certificateId/revoke',
+  'POST /api/platform/certificates/:certificateId/approve',
   // an approved gradebook
   'POST /api/offerings/:id/gradebook/unlock',
   // the person's own sign-in

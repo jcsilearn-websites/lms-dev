@@ -40,6 +40,10 @@ Account roles are `platform_admin` (admin host only), `institution_admin` and `m
 | `training.read` |  | yes |  |  |  |  | See training programs, stages, batches and their learners |
 | `training.manage` |  | yes |  |  |  |  | Create and change training programs (stages, completion rules, levels) and batches; enrol learners and trainers in a batch |
 | `skill.manage` |  | yes |  |  |  |  | Create skills, copy the platform default skills, tag questions, assessments and rubric criteria with skills |
+| **certificate** | | | | | | | |
+| `certificate.read` |  | yes |  |  |  |  | See the college's certificates and download their PDF |
+| `certificate.approve` |  | yes |  |  |  |  | Approve and issue a certificate to a learner who meets the completion rules; ask for the PDF to be made again (step-up) |
+| `certificate.revoke` |  | yes |  |  |  |  | Revoke a certificate with a reason; the record is kept (step-up) |
 | **course** | | | | | | | |
 | `course.read` |  | yes |  |  |  |  | View the course catalog of the college |
 | `course.create` |  | yes |  |  |  |  | Create courses |
@@ -80,8 +84,9 @@ Account roles are `platform_admin` (admin host only), `institution_admin` and `m
 | `platform.email.manage` | yes |  |  |  |  |  | Manage email delivery: clear any suppressed address, set a college's verified From address (admin host) |
 | `platform.account_erasure.manage` | yes |  |  |  |  |  | File, approve (a different platform administrator than the one who filed it), reject or cancel the erasure of a global account that has no active membership (admin host) |
 | `platform.mfa_reset.manage` | yes |  |  |  |  |  | Reset the second factor of a person who lost it: file, approve (a third person), reject or cancel (admin host) |
+| `platform.certificate.approve` | yes |  |  |  |  |  | Give the second approval of a certificate of a program that asks for one: list the waiting certificates and approve (admin host, step-up) |
 
-58 permissions. Notes:
+62 permissions. Notes:
 
 - An institution admin has read-only `content.view` on every course of the college but edits, publishes, creates assessments and grades only as a participant of that course.
 - "in the offering": the permission comes from the caller's participation in that offering (instructor, assistant or learner), or, for read access, from an account-level permission. The route only requires a session; the service answers 404 to a member who does not participate (offerings cannot be enumerated) and 403 to a participant without the permission.
@@ -130,6 +135,12 @@ Every route declares exactly one of `config.permission`, `config.authenticated` 
 | PATCH | `/api/batches/:id` | `academic.manage` |
 | POST | `/api/batches/:id/archive` | `academic.manage` |
 | POST | `/api/batches/:id/unarchive` | `academic.manage` |
+| GET | `/api/certificates` | `certificate.read` |
+| GET | `/api/certificates/:certificateId` | `certificate.read` |
+| GET | `/api/certificates/:certificateId/download` | `certificate.read` |
+| POST | `/api/certificates/:certificateId/pdf` | `certificate.approve` |
+| POST | `/api/certificates/:certificateId/revoke` | `certificate.revoke` + step-up |
+| GET | `/api/certificates/verify/:code` | public |
 | POST | `/api/client-errors` | public |
 | GET | `/api/courses` | `course.read` |
 | POST | `/api/courses` | `course.create` |
@@ -188,6 +199,8 @@ Every route declares exactly one of `config.permission`, `config.authenticated` 
 | GET | `/api/imports/templates/students.csv` | `import.run` |
 | GET | `/api/me/account-erasure` | any signed-in user |
 | POST | `/api/me/account-erasure` | any signed-in user |
+| GET | `/api/me/certificates` | any signed-in user |
+| GET | `/api/me/certificates/:certificateId/download` | any signed-in user |
 | GET | `/api/me/courses` | any signed-in user |
 | GET | `/api/me/dashboard` | any signed-in user |
 | GET | `/api/me/data-exports` | any signed-in user |
@@ -355,6 +368,8 @@ Every route declares exactly one of `config.permission`, `config.authenticated` 
 | POST | `/api/platform/account-erasures/:id/cancel` | `platform.account_erasure.manage` + step-up |
 | POST | `/api/platform/account-erasures/:id/reject` | `platform.account_erasure.manage` + step-up |
 | GET | `/api/platform/audit` | `platform.audit.read` |
+| POST | `/api/platform/certificates/:certificateId/approve` | `platform.certificate.approve` + step-up |
+| GET | `/api/platform/certificates/pending` | `platform.certificate.approve` |
 | GET | `/api/platform/email/suppressions` | `platform.email.manage` |
 | DELETE | `/api/platform/email/suppressions/:id` | `platform.email.manage` + step-up |
 | GET | `/api/platform/mfa-resets` | `platform.mfa_reset.manage` |
@@ -430,6 +445,7 @@ Every route declares exactly one of `config.permission`, `config.authenticated` 
 | PATCH | `/api/training-programs/:programId` | `training.manage` |
 | GET | `/api/training-programs/:programId/batches` | `training.read` |
 | POST | `/api/training-programs/:programId/batches` | `training.manage` |
+| POST | `/api/training-programs/:programId/learners/:membershipId/certificate` | `certificate.approve` + step-up |
 | POST | `/api/training-programs/:programId/learners/:membershipId/evaluate` | `training.manage` |
 | GET | `/api/training-programs/:programId/learners/:membershipId/evaluation` | `training.read` |
 | GET | `/api/training-programs/:programId/learners/:membershipId/evaluations` | `training.read` |

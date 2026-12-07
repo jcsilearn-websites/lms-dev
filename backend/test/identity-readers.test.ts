@@ -103,6 +103,8 @@ Object.assign(ALLOWED, {
 Object.assign(ALLOWED, {
   platform_admin_invite:
     'GLOBAL: invites or promotes a person by address (creates or finds the account); a member list is not returned',
+  platform_certificate_approve: `${ACTOR_CHECK}; the holder's name comes from lms.member_identity`,
+  platform_certificates_pending: `${ACTOR_CHECK}; lists certificates, the holder name comes from lms.member_identity`,
   platform_create_tenant: ACTOR_CHECK,
   platform_get_tenant: ACTOR_CHECK,
   platform_list_tenants: `${ACTOR_CHECK}; lists colleges, not people`,
