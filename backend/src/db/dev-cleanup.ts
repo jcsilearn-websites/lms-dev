@@ -106,6 +106,8 @@ export async function deleteTenantCascade(client: pg.Client, tenantId: string): 
     'assessment_accommodations',
     'assessment_slots',
     'assessments',
+    'question_bulk_rows',
+    'question_bulk_imports',
     'question_import_rows',
     'question_imports',
     'question_files',

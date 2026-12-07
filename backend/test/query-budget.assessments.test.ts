@@ -120,6 +120,63 @@ describe('round-trip budgets: question bank (step 9)', () => {
   });
 });
 
+describe('round-trip budgets: bulk question import (step 15 B)', () => {
+  // upload: session, a transaction for "was this request key used?", a transaction for the insert + its job = 8;
+  // confirm: session + one transaction (read, lock, decide, job); cancel: the same without the job
+  it('measures every route', async () => {
+    const c = e.instructor.client;
+    const base = `/courses/${e.courseId}/question-bulk-imports`;
+    await run('GET .../question-bulk-imports/template.csv', () => c.get(`${base}/template.csv`));
+    await run('GET .../question-bulk-imports/template.xlsx', () => c.get(`${base}/template.xlsx`));
+    const boundary = '----bulk';
+    const send = (text: string) => {
+      return c.request('POST', `${base}?requestKey=${randomUUID()}`, {
+        headers: { 'content-type': `multipart/form-data; boundary=${boundary}` },
+        body: Buffer.from(
+          `--${boundary}\r\nContent-Disposition: form-data; name="file"; filename="q.csv"\r\nContent-Type: text/csv\r\n\r\n${text}\r\n--${boundary}--\r\n`,
+        ),
+      });
+    };
+    const work = (importId: string) =>
+      t.app.modules.handlers['questions.bulk']!.run(
+        { importId },
+        {
+          jobId: 'j',
+          queue: 'questions.bulk',
+          tenantId: A.tenantId,
+          attempt: 1,
+          maxAttempts: 3,
+          signal: new AbortController().signal,
+        },
+      );
+    let imp: Json = {};
+    const upload = async (stem: string) => {
+      const r = await send(`type,question,correct\r\ntrue_false,${stem},true`);
+      imp = r.statusCode < 300 ? r.json() : {};
+      return r;
+    };
+    await run('POST .../question-bulk-imports', () => upload('First'), 8);
+    await work(imp.id);
+    await run('GET .../question-bulk-imports/:id', () => c.get(`${base}/${imp.id}`));
+    await run('GET .../question-bulk-imports/:id/errors', () => c.get(`${base}/${imp.id}/errors`));
+    await run('GET .../question-bulk-imports/:id/errors.csv', () =>
+      c.get(`${base}/${imp.id}/errors.csv`),
+    );
+    await run(
+      'POST .../question-bulk-imports/:id/confirm',
+      () => c.post(`${base}/${imp.id}/confirm`),
+      7,
+    );
+    await work(imp.id);
+    await upload('Second');
+    await run(
+      'POST .../question-bulk-imports/:id/cancel',
+      () => c.post(`${base}/${imp.id}/cancel`),
+      6,
+    );
+  });
+});
+
 describe('round-trip budgets: assessments (step 9)', () => {
   it('builder and accommodations: 4 each', async () => {
     const c = e.instructor.client;

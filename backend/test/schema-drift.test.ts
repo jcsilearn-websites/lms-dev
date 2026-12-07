@@ -129,6 +129,8 @@ import {
 } from '../src/modules/programs/programs.model';
 import { itemProgress } from '../src/modules/progress/progress.model';
 import {
+  questionBulkImports,
+  questionBulkRows,
   questionFiles,
   questionImportRows,
   questionImports,
@@ -213,6 +215,8 @@ const schema = {
   questionFiles,
   questionImports,
   questionImportRows,
+  questionBulkImports,
+  questionBulkRows,
   assessments,
   assessmentSlots,
   assessmentAccommodations,

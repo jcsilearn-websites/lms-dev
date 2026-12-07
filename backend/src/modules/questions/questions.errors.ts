@@ -66,3 +66,11 @@ export class QuestionImportFileError extends AppError {
     super(statusCode, code, message);
   }
 }
+
+export class BulkImportNotFoundError extends NotFoundError {
+  constructor() {
+    super('import_not_found', 'This import does not exist');
+  }
+}
+
+export class BulkImportConflictError extends ConflictError {}

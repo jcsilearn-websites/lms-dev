@@ -189,6 +189,8 @@ import {
   createProgressService,
 } from './modules/progress';
 import {
+  createQuestionBulkRepository,
+  createQuestionBulkService,
   createQuestionsController,
   createQuestionsHandlers,
   createQuestionsRepository,
@@ -1123,6 +1125,15 @@ export function createModules(db: Database, config: ModulesConfig) {
       rubrics: rubricsService,
     }),
   );
+  const questionBulkService = traced(
+    'questions.bulk',
+    createQuestionBulkService({
+      db,
+      bulkRepo: createQuestionBulkRepository(),
+      storage,
+      jobs: jobsService,
+    }),
+  );
 
   const assignmentsService = traced(
     'assignments',
@@ -1242,6 +1253,7 @@ export function createModules(db: Database, config: ModulesConfig) {
     }),
     ...createQuestionsHandlers({
       questionsService,
+      questionBulkService,
       purge: { everyMs: config.storage.purgeEveryMs },
     }),
     ...createAssessmentsHandlers({
@@ -1341,7 +1353,11 @@ export function createModules(db: Database, config: ModulesConfig) {
     },
     questions: {
       service: questionsService,
-      controller: createQuestionsController({ questionsService, filesService }),
+      controller: createQuestionsController({
+        questionsService,
+        questionBulkService,
+        filesService,
+      }),
     },
     analytics: {
       service: analyticsService,

@@ -311,6 +311,9 @@ export function createQuestionsService(deps: {
             errors: row.errors,
           });
         }
+        // the multipart limit cuts a stream off without failing it: half a file must never be staged
+        if ((file.stream as { truncated?: boolean }).truncated)
+          throw new QuestionImportFileError(413, 'file_too_large', 'The file is too large');
       } catch (err) {
         file.stream.destroy();
         if (err instanceof QuestionImportFileError) throw err;

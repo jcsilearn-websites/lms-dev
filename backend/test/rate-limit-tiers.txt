@@ -38,6 +38,11 @@ GET /api/certificates/:certificateId  ->  default
 GET /api/certificates/:certificateId/download  ->  default
 GET /api/certificates/verify/:code  ->  default + strict 30 per 60s per address
 GET /api/courses  ->  default
+GET /api/courses/:courseId/question-bulk-imports/:importId  ->  default
+GET /api/courses/:courseId/question-bulk-imports/:importId/errors  ->  default
+GET /api/courses/:courseId/question-bulk-imports/:importId/errors.csv  ->  default
+GET /api/courses/:courseId/question-bulk-imports/template.csv  ->  default
+GET /api/courses/:courseId/question-bulk-imports/template.xlsx  ->  default
 GET /api/courses/:courseId/question-imports/:importId  ->  default
 GET /api/courses/:courseId/question-imports/:importId/rows  ->  default
 GET /api/courses/:courseId/question-imports/template.csv  ->  default
@@ -238,6 +243,9 @@ POST /api/certificates/:certificateId/revoke  ->  default
 POST /api/client-errors  ->  default + strict 30 per 60s per address
 POST /api/courses  ->  default
 POST /api/courses/:courseId/files  ->  default
+POST /api/courses/:courseId/question-bulk-imports  ->  custom 10 per 60000
+POST /api/courses/:courseId/question-bulk-imports/:importId/cancel  ->  default
+POST /api/courses/:courseId/question-bulk-imports/:importId/confirm  ->  default
 POST /api/courses/:courseId/question-imports  ->  default
 POST /api/courses/:courseId/question-imports/:importId/cancel  ->  default
 POST /api/courses/:courseId/question-imports/:importId/confirm  ->  default

@@ -147,6 +147,14 @@ Every route declares exactly one of `config.permission`, `config.authenticated` 
 | GET | `/api/courses` | `course.read` |
 | POST | `/api/courses` | `course.create` |
 | POST | `/api/courses/:courseId/files` | `question.manage` in any offering of the course |
+| POST | `/api/courses/:courseId/question-bulk-imports` | `question.manage` in any offering of the course |
+| GET | `/api/courses/:courseId/question-bulk-imports/:importId` | `question.manage` in any offering of the course |
+| POST | `/api/courses/:courseId/question-bulk-imports/:importId/cancel` | `question.manage` in any offering of the course |
+| POST | `/api/courses/:courseId/question-bulk-imports/:importId/confirm` | `question.manage` in any offering of the course |
+| GET | `/api/courses/:courseId/question-bulk-imports/:importId/errors` | `question.manage` in any offering of the course |
+| GET | `/api/courses/:courseId/question-bulk-imports/:importId/errors.csv` | `question.manage` in any offering of the course |
+| GET | `/api/courses/:courseId/question-bulk-imports/template.csv` | `question.manage` in any offering of the course |
+| GET | `/api/courses/:courseId/question-bulk-imports/template.xlsx` | `question.manage` in any offering of the course |
 | POST | `/api/courses/:courseId/question-imports` | `question.manage` in any offering of the course |
 | GET | `/api/courses/:courseId/question-imports/:importId` | `question.manage` in any offering of the course |
 | POST | `/api/courses/:courseId/question-imports/:importId/cancel` | `question.manage` in any offering of the course |

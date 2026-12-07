@@ -301,3 +301,49 @@ export const ConfirmQuestionImportSchema = Type.Object({
   /** required when some rows are invalid: import the valid ones only */
   skipInvalid: Type.Optional(Type.Boolean()),
 });
+
+// ---- bulk import (CSV / XLSX, up to 5,000 rows, done by the worker): validate, look at the errors, confirm (all rows or none)
+export const BulkImportSchema = Type.Object({
+  id: Id,
+  courseId: Id,
+  fileName: Type.String(),
+  format: Type.Union([Type.Literal('csv'), Type.Literal('xlsx')]),
+  status: Type.Union([
+    Type.Literal('validating'),
+    Type.Literal('validated'),
+    Type.Literal('committing'),
+    Type.Literal('applied'),
+    Type.Literal('cancelled'),
+    Type.Literal('failed'),
+  ]),
+  /** null until the file has been read */
+  totalRows: Type.Union([Type.Null(), Type.Integer()]),
+  processedRows: Type.Integer(),
+  invalidRows: Type.Integer(),
+  createdCount: Type.Integer(),
+  /** an earlier import of this course that already created exactly these rows */
+  duplicateOf: Type.Union([Type.Null(), Id]),
+  failure: Type.Union([Type.Null(), Type.String()]),
+  createdAt: Type.String({ format: 'date-time' }),
+});
+export type BulkImportDto = Static<typeof BulkImportSchema>;
+
+export const BulkImportParamsSchema = Type.Object({ courseId: Id, importId: Id });
+export const BulkUploadQuerySchema = Type.Object({
+  /** one per intended import: the same key with the same file answers with the same import */
+  requestKey: Id,
+});
+export const BulkErrorsQuerySchema = Type.Object({
+  limit: Type.Optional(Type.Integer({ minimum: 1, maximum: 200 })),
+  after: Type.Optional(Type.Integer({ minimum: 0 })),
+});
+export const BulkErrorsSchema = Type.Object({
+  items: Type.Array(
+    Type.Object({
+      rowNo: Type.Integer(),
+      errors: Type.Array(Type.Object({ column: Type.String(), message: Type.String() })),
+    }),
+  ),
+  nextAfter: Type.Union([Type.Null(), Type.Integer()]),
+});
+export type BulkErrorsDto = Static<typeof BulkErrorsSchema>;

@@ -12,6 +12,8 @@ import type {
 } from '../../contracts';
 import { contextFrom } from '../../core/context';
 import type { FilesService } from '../files';
+import { createQuestionBulkController } from './questions.bulk.controller';
+import type { QuestionBulkService } from './questions.bulk.service';
 import { QuestionImportFileError } from './questions.errors';
 import type { QuestionsService } from './questions.service';
 
@@ -23,10 +25,12 @@ type Import = { Params: Static<typeof QuestionImportParamsSchema> };
 
 export function createQuestionsController(deps: {
   questionsService: QuestionsService;
+  questionBulkService: QuestionBulkService;
   filesService: Pick<FilesService, 'downloadTarget'>;
 }) {
   const { questionsService: svc, filesService } = deps;
   return {
+    bulk: createQuestionBulkController({ questionBulkService: deps.questionBulkService }),
     list: async (
       request: FastifyRequest<Course & { Querystring: Static<typeof QuestionListQuerySchema> }>,
     ) => as<never>(await svc.list(contextFrom(request), request.params.courseId, request.query)),

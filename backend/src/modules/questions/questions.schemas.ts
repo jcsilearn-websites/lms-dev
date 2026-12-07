@@ -1,5 +1,10 @@
 import { Type } from '@sinclair/typebox';
 import {
+  BulkErrorsQuerySchema,
+  BulkErrorsSchema,
+  BulkImportParamsSchema,
+  BulkImportSchema,
+  BulkUploadQuerySchema,
   COMMON_ERRORS,
   ConfirmQuestionImportSchema,
   DownloadTargetSchema,
@@ -121,4 +126,56 @@ export const cancelImportRouteSchema = {
   summary: 'Throw a staged import away',
   params: QuestionImportParamsSchema,
   response: { 200: QuestionImportSchema, ...COMMON_ERRORS },
+};
+
+// ---- bulk import
+export const bulkTemplateCsvRouteSchema = {
+  tags,
+  summary: 'The CSV template of the bulk import',
+  params: QuestionCourseParamsSchema,
+  response: { 200: Type.String(), ...COMMON_ERRORS },
+};
+export const bulkTemplateXlsxRouteSchema = {
+  tags,
+  summary: 'The XLSX template of the bulk import',
+  params: QuestionCourseParamsSchema,
+};
+export const bulkUploadRouteSchema = {
+  tags,
+  summary:
+    'Upload a CSV or XLSX (at most 5,000 rows, 5 MB): checked in the background, nothing is created yet',
+  params: QuestionCourseParamsSchema,
+  querystring: BulkUploadQuerySchema,
+  response: { 202: BulkImportSchema, ...COMMON_ERRORS },
+};
+export const bulkGetRouteSchema = {
+  tags,
+  summary: 'A bulk import: state, progress and counts',
+  params: BulkImportParamsSchema,
+  response: { 200: BulkImportSchema, ...COMMON_ERRORS },
+};
+export const bulkErrorsRouteSchema = {
+  tags,
+  summary: 'The rows with errors, a page at a time',
+  params: BulkImportParamsSchema,
+  querystring: BulkErrorsQuerySchema,
+  response: { 200: BulkErrorsSchema, ...COMMON_ERRORS },
+};
+export const bulkErrorsCsvRouteSchema = {
+  tags,
+  summary: 'The error report as CSV',
+  params: BulkImportParamsSchema,
+  response: { 200: Type.String(), ...COMMON_ERRORS },
+};
+export const bulkConfirmRouteSchema = {
+  tags,
+  summary: 'Create every question of a checked import (all rows or none), in the background',
+  params: BulkImportParamsSchema,
+  response: { 200: BulkImportSchema, ...COMMON_ERRORS },
+};
+export const bulkCancelRouteSchema = {
+  tags,
+  summary: 'Throw a bulk import away',
+  params: BulkImportParamsSchema,
+  response: { 200: BulkImportSchema, ...COMMON_ERRORS },
 };

@@ -276,6 +276,27 @@ const HEAD =
   'type,question,option_a,option_b,option_c,option_d,correct,difficulty,tags,partial_credit,explanation';
 
 describe('CSV import', () => {
+  it('refuses a file over the size limit instead of staging the part that arrived', async () => {
+    const big = csv(
+      HEAD,
+      Array.from({ length: 900 }, (_, i) => [
+        'single_choice',
+        `Row ${i}`,
+        'x'.repeat(6000),
+        'no',
+        '',
+        '',
+        'A',
+        '',
+        '',
+        '',
+        '',
+      ]),
+    );
+    const res = await uploadCsv(c, e.courseId, big);
+    expect([res.statusCode, errorCode(res)]).toEqual([413, 'file_too_large']);
+  });
+
   it('serves a template, stages rows with per-row errors, and creates questions on confirm', async () => {
     const tpl = await c.get(`/courses/${e.courseId}/question-imports/template.csv`);
     expect(tpl.statusCode).toBe(200);

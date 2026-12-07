@@ -11,7 +11,50 @@ export function createQuestionsRoutes(deps: {
   questionsController: QuestionsController;
 }): FastifyPluginAsyncTypebox {
   const { questionsController: c } = deps;
+  const b = c.bulk;
   return async (app) => {
+    const bulk = '/courses/:courseId/question-bulk-imports';
+    app.get(
+      `${bulk}/template.csv`,
+      { config: manage, schema: s.bulkTemplateCsvRouteSchema },
+      b.templateCsv,
+    );
+    app.get(
+      `${bulk}/template.xlsx`,
+      { config: manage, schema: s.bulkTemplateXlsxRouteSchema },
+      b.templateXlsx,
+    );
+    // an upload stores a file and starts a job: a tighter limit than the default
+    app.post(
+      bulk,
+      {
+        config: { ...manage, rateLimit: { max: 10, timeWindow: 60_000 } },
+        schema: s.bulkUploadRouteSchema,
+      },
+      b.upload,
+    );
+    app.get(`${bulk}/:importId`, { config: manage, schema: s.bulkGetRouteSchema }, b.get);
+    app.get(
+      `${bulk}/:importId/errors`,
+      { config: manage, schema: s.bulkErrorsRouteSchema },
+      b.errors,
+    );
+    app.get(
+      `${bulk}/:importId/errors.csv`,
+      { config: manage, schema: s.bulkErrorsCsvRouteSchema },
+      b.errorsCsv,
+    );
+    app.post(
+      `${bulk}/:importId/confirm`,
+      { config: manage, schema: s.bulkConfirmRouteSchema },
+      b.confirm,
+    );
+    app.post(
+      `${bulk}/:importId/cancel`,
+      { config: manage, schema: s.bulkCancelRouteSchema },
+      b.cancel,
+    );
+
     app.get('/courses/:courseId/questions', { config: read, schema: s.listRouteSchema }, c.list);
     app.get(
       '/courses/:courseId/question-tags',

@@ -6,6 +6,7 @@ import type { Readable } from 'node:stream';
 import { promisify } from 'node:util';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { columnName, sanitizeSheetName, type XlsxCell, xlsxStream } from '../xlsx';
+import { readXlsx } from '../xlsx-read';
 
 const run = promisify(execFile);
 const CI = process.env.CI === 'true';
@@ -190,5 +191,45 @@ describe('xlsx opens in LibreOffice (headless) with numbers as numbers', () => {
     expect(csv[1]).toBe('R1,Asha,45,35.5');
     expect(csv[2]).toBe('R2,=1+1,12,0'); // text, not 2
     expect(csv[3]).toBe('R3,@SUM(A1),7.25,100');
+  }, 150_000);
+
+  // the bulk import reads files that spreadsheet programs saved: shared strings, deflated parts, their own markup
+  it('what LibreOffice saves is read back by our reader', async () => {
+    const cmd = await soffice();
+    if (!cmd) return;
+    await writeFile(
+      join(dir, 'saved.csv'),
+      [
+        'type,question,correct,tags',
+        'true_false,"Is ""A&B"" <ok>?",true,',
+        'true_false,Second,false,x;y',
+      ].join('\n'),
+    );
+    await run(
+      cmd,
+      [
+        '--headless',
+        '--norestore',
+        `-env:UserInstallation=file:///${dir.replace(/\\/g, '/')}/profile`,
+        '--infilter=CSV:44,34,76',
+        '--convert-to',
+        'xlsx',
+        '--outdir',
+        dir,
+        join(dir, 'saved.csv'),
+      ],
+      { timeout: 120_000 },
+    );
+    const rows = readXlsx(await readFile(join(dir, 'saved.xlsx')), {
+      maxRows: 10,
+      maxColumns: 10,
+      maxPartBytes: 1024 * 1024,
+    });
+    // LibreOffice stores true / false as booleans: the reader spells them as the import expects
+    expect(rows.map((r) => r.map((v) => v.toLowerCase()))).toEqual([
+      ['type', 'question', 'correct', 'tags'],
+      ['true_false', 'is "a&b" <ok>?', 'true'],
+      ['true_false', 'second', 'false', 'x;y'],
+    ]);
   }, 150_000);
 });
