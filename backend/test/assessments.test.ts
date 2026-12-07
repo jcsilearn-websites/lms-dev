@@ -177,6 +177,8 @@ describe('the builder', () => {
     ).toBe('invalid_settings');
     expect(errorCode(await put({ resultsVisibility: 'after_close' }))).toBe('invalid_settings');
     expect((await put({})).statusCode).toBe(400);
+    // only unknown fields: they are dropped and nothing is left to change (this answered 500)
+    expect((await put({ maxAttempts: 3 })).statusCode).toBe(200);
     expect((await put({ attemptsAllowed: 0 })).statusCode).toBe(400);
     const slots = (s: Json[]) => c.put(`${cfg(e, item.id)}/slots`, { slots: s });
     expect(errorCode(await slots([{ kind: 'fixed', points: 1 }]))).toBe('invalid_slots');

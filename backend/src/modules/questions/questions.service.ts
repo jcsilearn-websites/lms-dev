@@ -9,10 +9,11 @@ import { can, type Permission, participationsGranting } from '../../core/authz';
 import type { RequestContext } from '../../core/context';
 import { ForbiddenError } from '../../core/errors';
 import { newId } from '../../core/uuid';
-import type { Database } from '../../db/client';
-import { assertCourseAccess, type CourseAccessSpec } from '../courses';
+import type { Database, Executor } from '../../db/client';
+import { assertCourseAccess, type CourseAccessRow, type CourseAccessSpec } from '../courses';
 import { mapHeader, parseRow, templateCsv } from './questions.csv';
 import {
+  InvalidQuestionError,
   InvalidQuestionFileError,
   QuestionChangedError,
   QuestionImportFileError,
@@ -23,6 +24,7 @@ import {
   QuestionVersionNotFoundError,
 } from './questions.errors';
 import { type AnswerKey, buildVersion, type Presentation, toQuestionDto } from './questions.keys';
+import { type PinnedRubric, partIds } from './questions.parts';
 import type { ListFilter, QuestionsRepository, Row } from './questions.repository';
 
 export type { Row } from './questions.repository';
@@ -50,8 +52,31 @@ function dtoOf(r: Row) {
 export function createQuestionsService(deps: {
   db: Pick<Database, 'withTenant' | 'withoutTenant'>;
   questionsRepo: QuestionsRepository;
+  rubrics: {
+    current(
+      tx: Executor,
+      a: CourseAccessSpec,
+      rubricId: string,
+    ): Promise<{ acc: CourseAccessRow | null; row: Record<string, unknown> | null }>;
+  };
 }) {
   const { db, questionsRepo: repo } = deps;
+
+  /** The rubric a writing / speaking question names, as it is now; unknown or archived is a problem of the question. */
+  const pinned = async (
+    tx: Executor,
+    a: CourseAccessSpec,
+    input: QuestionInput,
+  ): Promise<PinnedRubric | null> => {
+    if (!input.rubricId || (input.type !== 'writing' && input.type !== 'speaking')) return null;
+    const r = await deps.rubrics.current(tx, a, input.rubricId);
+    assertCourseAccess(r.acc);
+    if (!r.row)
+      throw new InvalidQuestionError([
+        { path: 'rubricId', message: 'no such rubric in this course' },
+      ]);
+    return r.row as unknown as PinnedRubric;
+  };
 
   const spec = (
     ctx: RequestContext,
@@ -146,12 +171,15 @@ export function createQuestionsService(deps: {
 
     async create(ctx: RequestContext, courseId: string, input: QuestionInput) {
       const a = spec(ctx, courseId, 'question.manage');
-      const built = buildVersion(input);
       const id = newId();
       const versionId = newId();
-      const r = await db.withTenant(a.tenantId, (tx) =>
-        repo.create(tx, a, id, { ...built, versionId, userId: ctx.userId }),
-      );
+      const { built, r } = await db.withTenant(a.tenantId, async (tx) => {
+        const built = buildVersion(input, undefined, await pinned(tx, a, input));
+        return {
+          built,
+          r: await repo.create(tx, a, id, { ...built, versionId, userId: ctx.userId }),
+        };
+      });
       assertCourseAccess(r.acc);
       if (!r.filesOk) throw new InvalidQuestionFileError();
       const at = r.createdAt ?? new Date().toISOString();
@@ -185,10 +213,11 @@ export function createQuestionsService(deps: {
         assertCourseAccess(cur.acc);
         if (!cur.row) throw new QuestionNotFoundError();
         const presentation = cur.row.presentation as Presentation;
-        const built = buildVersion(input, {
-          optionIds: (presentation.options ?? []).map((o) => o.id),
-          type: cur.row.type as string,
-        });
+        const built = buildVersion(
+          input,
+          { optionIds: partIds(presentation), type: cur.row.type as string },
+          await pinned(tx, a, input),
+        );
         const r = await repo.addVersion(tx, a, questionId, cur.row.versionId as string, {
           ...built,
           versionId,

@@ -112,6 +112,8 @@ export const attemptQuestions = lms.table(
     answeredAt: timestamp('answered_at', { withTimezone: true }),
     spentMs: integer('spent_ms').notNull().default(0),
     score: numeric('score', { precision: 6, scale: 2 }),
+    // the levels chosen when the question is judged by a rubric (step 15 B)
+    rubricSelection: jsonb('rubric_selection'),
     manualState: text('manual_state').notNull().default('na'),
     feedback: text('feedback'),
     gradedBy: uuid('graded_by'),

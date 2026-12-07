@@ -1,4 +1,4 @@
-import { bigint, text, timestamp, uuid } from 'drizzle-orm/pg-core';
+import { bigint, boolean, text, timestamp, uuid } from 'drizzle-orm/pg-core';
 import { createdAt, lms } from '../../db/lms-schema';
 
 // Migration 0017. Metadata only: the bytes live in object storage.
@@ -16,4 +16,5 @@ export const files = lms.table('files', {
   createdAt: createdAt(),
   confirmedAt: timestamp('confirmed_at', { withTimezone: true }),
   lastUnreferencedAt: timestamp('last_unreferenced_at', { withTimezone: true }),
+  audioPrompt: boolean('audio_prompt').notNull().default(false),
 });

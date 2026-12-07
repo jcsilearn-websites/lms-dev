@@ -1,4 +1,5 @@
 import { type SQL, sql } from 'drizzle-orm';
+import { AUDIO_MIME_TYPES } from '../../core/audio';
 import { pgArray } from '../../core/pg-array';
 import type { Executor } from '../../db/client';
 import { type CourseAccessRow, type CourseAccessSpec, courseAccessCte } from '../courses';
@@ -26,6 +27,7 @@ export interface NewVersion {
   answerKey: unknown;
   tags: string[];
   fileIds: string[];
+  audioFileId: string | null;
   userId: string;
 }
 
@@ -38,12 +40,21 @@ const questionJson = (q: SQL, v: SQL, latest: SQL): SQL => sql`jsonb_build_objec
                      WHERE t.tenant_id = ${q}.tenant_id AND t.question_id = ${q}.id), '[]'::jsonb),
   'createdAt', ${q}.created_at, 'updatedAt', ${q}.updated_at)`;
 
-/** Images of a version: ready PNG / JPEG files the caller uploaded, or that this course's questions already use. */
-function fileCheck(a: CourseAccessSpec, fileIds: string[], userId: string): SQL {
+/**
+ * The files of a version: ready PNG / JPEG images and, for a listening question, ONE audio file; each uploaded by the caller or already
+ * used by this course's questions.
+ */
+function fileCheck(
+  a: CourseAccessSpec,
+  v: { fileIds: string[]; audioFileId: string | null; userId: string },
+): SQL {
+  const fileIds = v.audioFileId ? [...v.fileIds, v.audioFileId] : v.fileIds;
+  const { userId } = v;
   return sql`fl AS (
     SELECT f.id FROM lms.files f
      WHERE f.tenant_id = ${a.tenantId}::uuid AND f.id = ANY(${pgArray(fileIds)}::uuid[]) AND f.status = 'ready'
-       AND f.content_type IN ('image/png', 'image/jpeg')
+       AND CASE WHEN f.id = ${v.audioFileId}::uuid THEN f.content_type = ANY(${pgArray([...AUDIO_MIME_TYPES])}::text[])
+                ELSE f.content_type IN ('image/png', 'image/jpeg') END
        AND (f.created_by = ${userId}::uuid
             OR EXISTS (SELECT 1 FROM lms.question_files qf
                          JOIN lms.question_versions qv ON qv.tenant_id = qf.tenant_id AND qv.id = qf.question_version_id
@@ -163,7 +174,7 @@ export function createQuestionsRepository() {
       v: NewVersion,
     ): Promise<{ acc: CourseAccessRow | null; filesOk: boolean; createdAt: string | null }> {
       const res = await tx.execute(sql`
-        WITH ${courseAccessCte(a)}, ${fileCheck(a, v.fileIds, v.userId)},
+        WITH ${courseAccessCte(a)}, ${fileCheck(a, v)},
         qn AS (
           INSERT INTO lms.questions (id, tenant_id, course_id, current_version_id, created_by)
           SELECT ${questionId}::uuid, ${a.tenantId}::uuid, acc.id, ${v.versionId}::uuid, ${v.userId}::uuid
@@ -214,7 +225,7 @@ export function createQuestionsRepository() {
       updatedAt: string | null;
     }> {
       const res = await tx.execute(sql`
-        WITH ${courseAccessCte(a)}, ${fileCheck(a, v.fileIds, v.userId)},
+        WITH ${courseAccessCte(a)}, ${fileCheck(a, v)},
         q AS (SELECT q.id, q.current_version_id, q.created_at FROM lms.questions q
                WHERE q.tenant_id = ${a.tenantId}::uuid AND q.course_id = ${a.courseId}::uuid AND q.id = ${questionId}::uuid
                  AND EXISTS (SELECT 1 FROM acc WHERE acc.visible AND acc.allowed) FOR UPDATE),

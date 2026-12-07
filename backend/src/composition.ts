@@ -1096,11 +1096,16 @@ export function createModules(db: Database, config: ModulesConfig) {
       },
     }),
   );
+  const rubricsService = traced(
+    'rubrics',
+    createRubricsService({ db, rubricsRepo: createRubricsRepository() }),
+  );
   const questionsService = traced(
     'questions',
     createQuestionsService({
       db,
       questionsRepo: createQuestionsRepository(),
+      rubrics: rubricsService,
     }),
   );
 
@@ -1116,10 +1121,6 @@ export function createModules(db: Database, config: ModulesConfig) {
         maxFileBytes: config.storage.maxBytes,
       },
     }),
-  );
-  const rubricsService = traced(
-    'rubrics',
-    createRubricsService({ db, rubricsRepo: createRubricsRepository() }),
   );
   const programsService = traced(
     'programs',

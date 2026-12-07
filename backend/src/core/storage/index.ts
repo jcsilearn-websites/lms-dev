@@ -11,6 +11,7 @@ export {
 } from './local';
 export {
   type DownloadTarget,
+  readAll,
   type StorageProvider,
   StorageUnavailableError,
   type StoredObject,

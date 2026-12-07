@@ -5,7 +5,7 @@ import type { RequestContext } from '../../core/context';
 import { ForbiddenError } from '../../core/errors';
 import { buildPage, normalizePage } from '../../core/pagination';
 import { newId } from '../../core/uuid';
-import type { Database } from '../../db/client';
+import type { Database, Executor } from '../../db/client';
 import { isUniqueViolation, pgConstraint } from '../../db/pg-errors';
 import { assertCourseAccess, type CourseAccessSpec } from '../courses';
 import { InvalidRubricError, RubricNotFoundError } from './rubrics.errors';
@@ -89,6 +89,12 @@ export function createRubricsService(deps: {
   };
 
   return {
+    /**
+     * For another module (a writing or speaking question pins a rubric version): inside the CALLER's transaction, with the caller's own
+     * course-access decision in the same statement.
+     */
+    current: (tx: Executor, a: CourseAccessSpec, rubricId: string) => repo.current(tx, a, rubricId),
+
     async list(
       ctx: RequestContext,
       courseId: string,

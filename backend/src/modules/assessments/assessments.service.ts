@@ -21,12 +21,14 @@ import {
   AttemptInProgressError,
   AttemptNotFoundError,
   EmptyAssessmentError,
+  GradeInputError,
   InvalidSettingsError,
   InvalidSlotsError,
   NoAttemptsLeftError,
   PoolTooSmallError,
   RegradeOptionsChangedError,
   RegradeVersionError,
+  RubricSelectionError,
   ScoreOutOfRangeError,
 } from './assessments.errors';
 import type { AssessmentsRepository, Row, SettingsPatch, SlotRow } from './assessments.repository';
@@ -478,23 +480,32 @@ export function createAssessmentsService(deps: {
       offeringId: string,
       attemptId: string,
       position: number,
-      v: { score: number; feedback?: string | null | undefined },
+      v: {
+        score?: number | undefined;
+        rubric?: Record<string, string> | undefined;
+        feedback?: string | null | undefined;
+      },
     ) {
       const a = spec(ctx, offeringId, 'submission.grade');
+      // exactly one of the two: a mark, or the levels of the rubric
+      if ((v.score === undefined) === (v.rubric === undefined)) throw new GradeInputError();
       const feedback = v.feedback?.trim() ? v.feedback.trim() : null;
       const r = await db.withTenant(a.tenantId, (tx) =>
         repo.grade(tx, a, attemptId, position, {
-          score: Math.round(v.score * 100) / 100,
+          score: v.score === undefined ? null : Math.round(v.score * 100) / 100,
+          rubric: v.rubric ?? null,
           feedback,
         }),
       );
       assertAccess(r.acc);
       if (!r.found) throw new AnswerNotFoundError();
-      if (!r.scoreOk || !r.row) throw new ScoreOutOfRangeError();
+      if (r.verdict === 'rubric_required' || r.verdict === 'rubric_invalid')
+        throw new RubricSelectionError(r.verdict);
+      if (r.verdict !== 'ok' || !r.row || r.score === null) throw new ScoreOutOfRangeError();
       return {
         attemptId,
         position,
-        score: Math.round(v.score * 100) / 100,
+        score: r.score,
         attemptStatus: r.row.status as 'submitted' | 'graded',
         attemptScore: r.row.score == null ? null : Number(r.row.score),
         pendingManual: Number(r.row.pending_manual),

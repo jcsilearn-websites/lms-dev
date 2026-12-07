@@ -115,14 +115,76 @@ export const AnswerSchema = Type.Object(
     o: Type.Optional(Type.Array(Type.String({ maxLength: 40 }), { maxItems: 12 })),
     /** numeric */
     n: Type.Optional(Type.Number()),
-    /** short answer / essay */
+    /** short answer / essay / writing */
     t: Type.Optional(Type.String({ maxLength: 20000 })),
+    /** matching: left id -> right id */
+    m: Type.Optional(
+      Type.Record(Type.String(), Type.String({ maxLength: 40 }), { maxProperties: 20 }),
+    ),
+    /** ordering: the ids in the learner's order */
+    s: Type.Optional(Type.Array(Type.String({ maxLength: 40 }), { maxItems: 20 })),
+    /** fill in the blanks: blank id -> text */
+    b: Type.Optional(
+      Type.Record(Type.String(), Type.String({ maxLength: 200 }), { maxProperties: 20 }),
+    ),
+    /** listening: item id -> the options picked or the text typed */
+    i: Type.Optional(
+      Type.Record(
+        Type.String(),
+        Type.Object(
+          {
+            o: Type.Optional(Type.Array(Type.String({ maxLength: 40 }), { maxItems: 12 })),
+            t: Type.Optional(Type.String({ maxLength: 500 })),
+          },
+          { additionalProperties: false },
+        ),
+        { maxProperties: 20 },
+      ),
+    ),
+    /** speaking: the id of the confirmed recording */
+    r: Type.Optional(Type.String({ format: 'uuid' })),
   },
   { additionalProperties: false },
 );
 export type Answer = Static<typeof AnswerSchema>;
 
 export const LearnerOptionSchema = Type.Object({ id: Type.String(), text: RichTextSchema });
+const LearnerCriterionSchema = Type.Object({
+  id: Type.String(),
+  title: Type.String(),
+  description: Type.Optional(Type.String()),
+  levels: Type.Array(
+    Type.Object({
+      id: Type.String(),
+      title: Type.String(),
+      description: Type.Optional(Type.String()),
+      points: Type.Number(),
+    }),
+  ),
+});
+/** the public parts of the newer question types; each is present only for the types that have it */
+const NewTypeFields = {
+  targets: Type.Optional(Type.Array(LearnerOptionSchema)),
+  blanks: Type.Optional(Type.Array(Type.Object({ id: Type.String(), label: Type.String() }))),
+  items: Type.Optional(
+    Type.Array(
+      Type.Object({
+        id: Type.String(),
+        kind: Type.String(),
+        prompt: RichTextSchema,
+        options: Type.Optional(Type.Array(LearnerOptionSchema)),
+      }),
+    ),
+  ),
+  audio: Type.Optional(Type.Object({ fileId: Id })),
+  criteria: Type.Optional(Type.Array(LearnerCriterionSchema)),
+  maxSeconds: Type.Optional(Type.Integer()),
+};
+/** what the grader chose, criterion by criterion */
+const RubricSelectionSchema = Type.Record(
+  Type.String(),
+  Type.Object({ levelId: Type.String(), points: Type.Number() }),
+);
 export const AttemptQuestionSchema = Type.Object({
   position: Type.Integer(),
   type: Type.String(),
@@ -131,6 +193,7 @@ export const AttemptQuestionSchema = Type.Object({
   images: Type.Array(QuestionImageSchema),
   maxWords: Nullable(Type.Integer()),
   options: Type.Array(LearnerOptionSchema),
+  ...NewTypeFields,
   /** what was saved so far */
   answer: Nullable(AnswerSchema),
   /** the server's revision of this answer: a client continues from it */
@@ -290,6 +353,8 @@ export const ResultQuestionSchema = Type.Object({
   score: Nullable(Type.Number()),
   pendingGrading: Type.Boolean(),
   feedback: Nullable(Type.String()),
+  ...NewTypeFields,
+  rubric: Type.Optional(Nullable(RubricSelectionSchema)),
   /** ONLY when the answer visibility allows it: the correct option ids / value / accepted answers / explanation */
   key: Type.Optional(Type.Any()),
 });
@@ -405,13 +470,19 @@ export const GradingAnswersSchema = Type.Object({
     stem: RichTextSchema,
     key: Type.Any(),
     maxWords: Nullable(Type.Integer()),
+    ...NewTypeFields,
   }),
   items: Type.Array(GradingAnswerSchema),
   nextCursor: Nullable(Id),
 });
 
 export const GradeRequestSchema = Type.Object({
-  score: Type.Number({ minimum: 0, maximum: 1000 }),
+  /** the mark; leave it out when grading against the rubric */
+  score: Type.Optional(Type.Number({ minimum: 0, maximum: 1000 })),
+  /** criterion id -> level id (writing and speaking): the server computes the mark exactly and rounds once */
+  rubric: Type.Optional(
+    Type.Record(Type.String(), Type.String({ maxLength: 40 }), { maxProperties: 20 }),
+  ),
   feedback: Type.Optional(Nullable(Type.String({ maxLength: 5000 }))),
 });
 export const GradeResponseSchema = Type.Object({
@@ -447,6 +518,8 @@ export const ScriptSchema = Type.Object({
       state: Type.Union([Type.Literal('na'), Type.Literal('pending'), Type.Literal('graded')]),
       feedback: Nullable(Type.String()),
       spentSeconds: Type.Integer(),
+      ...NewTypeFields,
+      rubric: Type.Optional(Nullable(RubricSelectionSchema)),
     }),
   ),
 });

@@ -89,3 +89,20 @@ export class RegradeVersionError extends BadRequestError {
     super('invalid_version', 'Choose a version of this question to score with');
   }
 }
+
+export class GradeInputError extends BadRequestError {
+  constructor() {
+    super('invalid_grade', 'Give either a mark or the rubric levels, not both and not neither');
+  }
+}
+
+export class RubricSelectionError extends BadRequestError {
+  constructor(reason: 'rubric_required' | 'rubric_invalid') {
+    super(
+      reason,
+      reason === 'rubric_required'
+        ? 'This answer is graded against its rubric: choose a level for every criterion'
+        : 'Choose one level of this rubric for every criterion, and nothing else',
+    );
+  }
+}

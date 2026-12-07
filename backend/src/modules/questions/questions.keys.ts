@@ -1,30 +1,21 @@
-import { randomBytes } from 'node:crypto';
 import type { QuestionDto, QuestionInput } from '../../contracts';
 import type { ErrorDetail } from '../../core/errors';
-import { normalizeRichText } from '../content';
 import { InvalidQuestionError } from './questions.errors';
+import { buildParts, isNewType, type PinnedRubric, partsDto } from './questions.parts';
+import {
+  type AnswerKey,
+  type Doc,
+  type Presentation,
+  randomOptionId,
+  rich,
+} from './questions.shared';
+
+export { type AnswerKey, type Presentation, randomOptionId } from './questions.shared';
 
 // Turns what an instructor sends into the two stored halves of a version, and back:
 //   presentation: what a learner may be sent (stem, options WITHOUT correctness, images, word limit)
 //   answerKey:    what must never reach a learner before release (correct options, numeric value, accepted answers, explanation)
 // Pure functions: no database, unit tested.
-
-type Doc = { type: 'doc'; content?: unknown[] };
-export interface Presentation {
-  stem: Doc;
-  options?: { id: string; text: Doc }[];
-  images?: { fileId: string; alt: string }[];
-  maxWords?: number;
-}
-export type AnswerKey = {
-  correct?: string[];
-  partial?: boolean;
-  value?: number;
-  tolerance?: number;
-  mode?: string;
-  accepted?: string[];
-  explanation?: Doc;
-};
 
 export interface BuiltVersion {
   type: QuestionInput['type'];
@@ -33,14 +24,9 @@ export interface BuiltVersion {
   answerKey: AnswerKey;
   tags: string[];
   fileIds: string[];
+  /** the audio prompt of a listening question (referenced like an image, but must be audio) */
+  audioFileId: string | null;
 }
-
-/**
- * A fresh option id: 12 random hex characters. NEVER the position or the authoring order of the option (a learner who
- * sees the ids must learn nothing from them); an option kept through an edit keeps its id (that is what lets a regrade
- * re-score past attempts against a corrected key), a new option gets a new random one.
- */
-export const randomOptionId = (): string => randomBytes(6).toString('hex');
 
 /** The text comparison of short answers (the SQL norm_text does the same): NFKC, trim, collapse white space, lower case. */
 export const normalizeText = (s: string): string =>
@@ -58,14 +44,6 @@ export function cleanTags(tags: readonly string[] | undefined): string[] {
   return [...out];
 }
 
-function rich(input: unknown, path: string, problems: ErrorDetail[]): Doc | null {
-  const r = normalizeRichText(input);
-  if (r.ok) return r.doc as Doc;
-  for (const p of r.problems.slice(0, 3))
-    problems.push({ path: `${path}${p.path ? `.${p.path}` : ''}`, message: p.message });
-  return null;
-}
-
 /**
  * Validates a question and builds both halves. `previousOptionIds`: the option ids of the version being edited (an
  * option may keep one of them; any other id is refused). `previousPresentation`: a true / false question keeps the ids
@@ -74,6 +52,7 @@ function rich(input: unknown, path: string, problems: ErrorDetail[]): Doc | null
 export function buildVersion(
   input: QuestionInput,
   previous?: { optionIds: readonly string[]; type: string },
+  rubric: PinnedRubric | null = null,
 ): BuiltVersion {
   const problems: ErrorDetail[] = [];
   const stem = rich(input.stem, 'stem', problems);
@@ -157,6 +136,14 @@ export function buildVersion(
         });
       answerKey.accepted = accepted;
     }
+  } else if (isNewType(type)) {
+    buildParts(input, {
+      known: new Set(previous?.optionIds ?? []),
+      rubric,
+      presentation,
+      answerKey,
+      problems,
+    });
   } else if (input.maxWords !== undefined) {
     presentation.maxWords = input.maxWords;
   }
@@ -176,6 +163,7 @@ export function buildVersion(
     answerKey,
     tags: cleanTags(input.tags),
     fileIds: (presentation.images ?? []).map((i) => i.fileId),
+    audioFileId: presentation.audio?.fileId ?? null,
   };
 }
 
@@ -199,7 +187,7 @@ export function toQuestionDto(r: {
   const k = r.answerKey;
   const correct = new Set(k.correct ?? []);
   const options =
-    r.type === 'true_false'
+    r.type === 'true_false' || isNewType(r.type)
       ? []
       : (p.options ?? []).map((o) => ({ id: o.id, text: o.text, correct: correct.has(o.id) }));
   const trueOpt = r.type === 'true_false' ? p.options?.[0] : undefined;
@@ -230,6 +218,7 @@ export function toQuestionDto(r: {
         ? { mode: (k.mode as 'auto' | 'manual') ?? 'auto', accepted: k.accepted ?? [] }
         : null,
     maxWords: p.maxWords ?? null,
+    ...partsDto(r.type, p, k),
     explanation: (k.explanation as never) ?? null,
     tags: r.tags,
     createdAt: new Date(r.createdAt).toISOString(),

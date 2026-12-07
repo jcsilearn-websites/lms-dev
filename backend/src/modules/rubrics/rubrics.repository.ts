@@ -52,6 +52,24 @@ export function createRubricsRepository() {
       return { acc: asAcc(r?.acc), rows: (r?.rows as Row[]) ?? [] };
     },
 
+    /** The current version of a live rubric of the course, for another module to pin (one statement, with the access decision). */
+    async current(
+      tx: Executor,
+      a: CourseAccessSpec,
+      rubricId: string,
+    ): Promise<{ acc: CourseAccessRow | null; row: Row | null }> {
+      const res = await tx.execute(sql`
+        WITH ${courseAccessCte(a)}
+        SELECT (SELECT to_jsonb(acc) FROM acc) AS acc,
+               (SELECT jsonb_build_object('rubricId', r.id, 'versionId', v.id, 'criteria', v.criteria)
+                  FROM lms.rubrics r
+                  JOIN lms.rubric_versions v ON v.tenant_id = r.tenant_id AND v.id = r.current_version_id
+                 WHERE r.tenant_id = ${T(a)} AND r.course_id = ${a.courseId}::uuid AND r.id = ${rubricId}::uuid
+                   AND r.archived_at IS NULL AND ${ok}) AS row`);
+      const r = res.rows[0];
+      return { acc: asAcc(r?.acc), row: (r?.row as Row | null) ?? null };
+    },
+
     async get(
       tx: Executor,
       a: CourseAccessSpec,

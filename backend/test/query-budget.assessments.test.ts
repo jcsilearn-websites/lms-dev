@@ -12,9 +12,13 @@ import {
   posOf,
   q,
   readAttempt,
+  save,
+  startAttempt,
+  submit,
 } from './assessments-helpers';
+import { rubricInput } from './assignments-helpers';
 import type { TestClient } from './client';
-import { type Json, loginAs, ok, type Structure, structure } from './courses-helpers';
+import { doc, type Json, loginAs, ok, type Structure, structure } from './courses-helpers';
 import { type AuthFixture, createAuthFixture, testOwnerPool } from './support';
 
 // QUERY BUDGETS of Step 9 (see query-budget.test.ts for the rules). The exam-time calls follow the heartbeat: the session
@@ -234,6 +238,38 @@ describe('round-trip budgets: assessments (step 9)', () => {
     await run('GET regrades', () => c.get(`${a}/regrades`));
     await run('POST release', () => c.post(`${a}/release`, {}));
     await run('GET analysis', () => c.get(`${a}/analysis`));
+  });
+
+  it('a rubric-backed question reads its rubric (5); grading with the rubric is 4', async () => {
+    const c = e.instructor.client;
+    const rubric = ok(await c.post(`/courses/${e.courseId}/rubrics`, rubricInput()));
+    let made: Json = {};
+    await run(
+      'POST /courses/:id/questions (writing: read the rubric, then write, in one transaction = 5)',
+      async () => {
+        const r = await c.post(`/courses/${e.courseId}/questions`, {
+          type: 'writing',
+          stem: doc('Budget writing'),
+          rubricId: rubric.id,
+        });
+        made = r.statusCode < 300 ? r.json() : {};
+        return r;
+      },
+      5,
+    );
+    const item = await addAssessment(e, { slots: [fixed(made.id, 5)] });
+    const l = e.learners[2]!;
+    const s = await startAttempt(e, l, item.id);
+    ok(await save(e, l, s.attemptId, [{ position: 1, answer: { t: 'words' }, rev: 1, at: 1 }]));
+    ok(await submit(e, l, s.attemptId));
+    const chosen = Object.fromEntries(
+      (rubric.criteria as Json[]).map((x) => [x.id, x.levels[0].id]),
+    );
+    await run('PUT attempts/:id/questions/:n/grade (rubric)', () =>
+      c.put(`/offerings/${e.offeringId}/attempts/${s.attemptId}/questions/1/grade`, {
+        rubric: chosen,
+      }),
+    );
   });
 
   it('the worker closes a batch of attempts in 1 statement', async () => {

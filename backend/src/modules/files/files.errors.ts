@@ -54,3 +54,9 @@ export class StorageUnavailable extends AppError {
     super(503, 'storage_unavailable', 'File storage is not available');
   }
 }
+
+export class AudioTooLongError extends BadRequestError {
+  constructor(maxSeconds: number) {
+    super('audio_too_long', `The recording is longer than ${maxSeconds} seconds`);
+  }
+}

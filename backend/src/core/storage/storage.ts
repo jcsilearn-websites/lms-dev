@@ -59,6 +59,28 @@ export class StorageUnavailableError extends Error {
   }
 }
 
+/** The whole object in memory, for the few checks that need all of it (audio); null when missing or longer than `maxBytes`. */
+export async function readAll(
+  storage: Pick<StorageProvider, 'read'>,
+  key: string,
+  maxBytes: number,
+): Promise<Buffer | null> {
+  const object = await storage.read(key);
+  if (!object) return null;
+  if (object.size > maxBytes) {
+    object.stream.destroy();
+    return null;
+  }
+  const chunks: Buffer[] = [];
+  let size = 0;
+  for await (const chunk of object.stream) {
+    size += (chunk as Buffer).length;
+    if (size > maxBytes) return null;
+    chunks.push(chunk as Buffer);
+  }
+  return Buffer.concat(chunks);
+}
+
 /** The key of a file's bytes: `<tenant id>/<file id>`. Built from two UUIDs only, never from user text. */
 export function storageKey(tenantId: string, fileId: string): string {
   return `${tenantId}/${fileId}`;

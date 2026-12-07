@@ -41,15 +41,22 @@ export function createFilesRepository() {
     async createPendingForCourse(
       tx: Executor,
       a: CourseAccessSpec,
-      f: { id: string; storageKey: string; name: string; contentType: string; size: number },
+      f: {
+        id: string;
+        storageKey: string;
+        name: string;
+        contentType: string;
+        size: number;
+        audioPrompt: boolean;
+      },
       createdBy: string,
     ): Promise<{ acc: CourseAccessRow | null; row: Row | null }> {
       const res = await tx.execute(sql`
         WITH ${courseAccessCte(a)},
         ins AS (
-          INSERT INTO lms.files (id, tenant_id, storage_key, original_name, content_type, declared_size, created_by)
+          INSERT INTO lms.files (id, tenant_id, storage_key, original_name, content_type, declared_size, created_by, audio_prompt)
           SELECT ${f.id}::uuid, ${a.tenantId}::uuid, ${f.storageKey}, ${f.name}, ${f.contentType}, ${f.size}::bigint,
-                 ${createdBy}::uuid
+                 ${createdBy}::uuid, ${f.audioPrompt}::boolean
             FROM acc WHERE acc.visible AND acc.allowed
           RETURNING id, original_name, content_type, declared_size AS size, status, created_at, storage_key
         )
@@ -66,7 +73,7 @@ export function createFilesRepository() {
       const res = await tx.execute(sql`
         SELECT to_jsonb(f) AS row FROM (
           SELECT id, original_name, content_type, coalesce(size_bytes, declared_size) AS size, declared_size,
-                 status, created_at, storage_key
+                 status, created_at, storage_key, audio_prompt
             FROM lms.files
            WHERE tenant_id = ${tenantId}::uuid AND id = ${id}::uuid AND created_by = ${userId}::uuid) f`);
       return (res.rows[0]?.row as Row | undefined) ?? null;

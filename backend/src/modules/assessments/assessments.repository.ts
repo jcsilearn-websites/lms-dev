@@ -30,10 +30,6 @@ const attemptRowJson = (at: SQL): SQL => sql`jsonb_build_object(
   'submitKind', ${at}.submit_kind, 'score', ${at}.score, 'maxScore', ${at}.max_score, 'pendingManual', ${at}.pending_manual,
   'eventCount', ${at}.event_count, 'released', ${at}.released_at IS NOT NULL)`;
 
-/** the option ids of a version as a sorted array (a regrade only re-scores when they are the same) */
-const optionIds = (v: SQL): SQL => sql`(SELECT array_agg(o ->> 'id' ORDER BY o ->> 'id')
-  FROM jsonb_array_elements(coalesce(${v}.presentation -> 'options', '[]'::jsonb)) o)`;
-
 export interface SettingsPatch {
   kind?: string;
   opensAt?: string | null;
@@ -134,7 +130,7 @@ export function createAssessmentsRepository() {
       const res = await tx.execute(sql`
         WITH ${accessCte(a)}, ${itemCte(a, itemId)},
         upd AS (
-          UPDATE lms.assessments s SET ${sql.join(set, sql`, `)}, updated_at = now() FROM it
+          UPDATE lms.assessments s SET ${sql.join([...set, sql`updated_at = now()`], sql`, `)} FROM it
            WHERE s.tenant_id = ${T(a)} AND s.item_id = it.id RETURNING s.*)
         SELECT (SELECT to_jsonb(acc) FROM acc) AS acc, (SELECT ${settingsJson(sql`upd`)} FROM upd) AS settings`);
       const r = res.rows[0];
@@ -207,7 +203,8 @@ export function createAssessmentsRepository() {
                    'options', coalesce((SELECT jsonb_agg(jsonb_build_object('id', o ->> 'id', 'text', o -> 'text')
                                                          ORDER BY array_position(d.option_order, o ->> 'id'))
                                           FROM jsonb_array_elements(coalesce(v.presentation -> 'options', '[]'::jsonb)) o), '[]'::jsonb),
-                   'answer', NULL, 'rev', 0, 'flagged', false) ORDER BY d.pos)
+                   'answer', NULL, 'rev', 0, 'flagged', false)
+                   || lms.question_public(v.presentation, d.version_id) ORDER BY d.pos)
                    FROM lms.assessment_draw(${a.tenantId}::uuid, ${itemId}::uuid) d
                    JOIN lms.question_versions v ON v.tenant_id = ${T(a)} AND v.id = d.version_id), '[]'::jsonb)
                ELSE '[]'::jsonb END AS questions`);
@@ -537,6 +534,7 @@ export function createAssessmentsRepository() {
         SELECT (SELECT to_jsonb(acc) FROM acc) AS acc, EXISTS (SELECT 1 FROM it) AS found,
                (SELECT jsonb_build_object('questionId', ${f.questionId}::uuid, 'type', qv.type,
                        'stem', qv.presentation -> 'stem', 'key', qv.answer_key, 'maxWords', qv.presentation -> 'maxWords')
+                       || lms.question_public(qv.presentation, ${f.questionId}::uuid)
                   FROM qv) AS question,
                coalesce((SELECT jsonb_agg(jsonb_build_object('attemptId', p.attempt_id, 'position', p.position,
                           'learnerName', u.display_name, 'answer', p.answer, 'points', p.points, 'score', p.score,
@@ -584,7 +582,8 @@ export function createAssessmentsRepository() {
                                                             ORDER BY array_position(aq.option_order, o ->> 'id'))
                                              FROM jsonb_array_elements(coalesce(v.presentation -> 'options', '[]'::jsonb)) o), '[]'::jsonb),
                       'answer', aq.answer, 'key', k.answer_key, 'score', aq.score, 'state', aq.manual_state,
-                      'feedback', aq.feedback, 'spentSeconds', aq.spent_ms / 1000) ORDER BY aq.position)
+                      'feedback', aq.feedback, 'spentSeconds', aq.spent_ms / 1000, 'rubric', aq.rubric_selection)
+                      || lms.question_public(v.presentation, aq.attempt_id) ORDER BY aq.position)
                       FROM lms.attempt_questions aq
                       JOIN LATERAL (SELECT vv.type, vv.presentation FROM lms.question_versions vv
                                      WHERE vv.tenant_id = aq.tenant_id AND vv.id = aq.question_version_id OFFSET 0) v ON true
@@ -605,26 +604,60 @@ export function createAssessmentsRepository() {
       a: AccessSpec,
       attemptId: string,
       position: number,
-      v: { score: number; feedback: string | null },
-    ): Promise<{ acc: AccessRow | null; row: Row | null; found: boolean; scoreOk: boolean }> {
+      v: { score: number | null; rubric: Record<string, string> | null; feedback: string | null },
+    ): Promise<{
+      acc: AccessRow | null;
+      row: Row | null;
+      found: boolean;
+      verdict: 'ok' | 'score_too_high' | 'rubric_required' | 'rubric_invalid' | null;
+      score: number | null;
+    }> {
+      const chosen = v.rubric === null ? null : JSON.stringify(v.rubric);
       const res = await tx.execute(sql`
         WITH ${accessCte(a)},
         cur AS (
-          SELECT aq.tenant_id, aq.attempt_id, aq.position, aq.points
-            FROM lms.attempt_questions aq JOIN lms.attempts at ON at.tenant_id = aq.tenant_id AND at.id = aq.attempt_id
+          SELECT aq.tenant_id, aq.attempt_id, aq.position, aq.points, k.type, k.criteria
+            FROM lms.attempt_questions aq
+            JOIN lms.attempts at ON at.tenant_id = aq.tenant_id AND at.id = aq.attempt_id
+            JOIN LATERAL (SELECT vv.type, vv.answer_key -> 'rubric' -> 'criteria' AS criteria FROM lms.question_versions vv
+                           WHERE vv.tenant_id = aq.tenant_id AND vv.id = aq.scored_version_id OFFSET 0) k ON true
            WHERE aq.tenant_id = ${T(a)} AND aq.attempt_id = ${attemptId}::uuid AND aq.position = ${position}
              AND at.offering_id = ${a.offeringId}::uuid AND at.status IN ('submitted', 'graded')
              AND aq.manual_state IN ('pending', 'graded') AND ${ok}),
+        pick AS (
+          SELECT c.value ->> 'id' AS criterion, l.id AS level, l.points,
+                 (SELECT max((x ->> 'points')::numeric) FROM jsonb_array_elements(c.value -> 'levels') x) AS best
+            FROM cur
+            CROSS JOIN LATERAL jsonb_array_elements(coalesce(cur.criteria, '[]'::jsonb)) c
+            LEFT JOIN LATERAL (SELECT x ->> 'id' AS id, (x ->> 'points')::numeric AS points
+                                 FROM jsonb_array_elements(c.value -> 'levels') x
+                                WHERE x ->> 'id' = ${chosen}::jsonb ->> (c.value ->> 'id')) l ON true),
+        mark AS (
+          -- with a rubric: every criterion chosen and nothing else, then points x chosen / best, rounded once
+          SELECT cur.points,
+                 CASE WHEN ${chosen}::jsonb IS NULL THEN ${v.score}::numeric
+                      ELSE (SELECT round(cur.points * sum(p.points) / nullif(sum(p.best), 0), 2) FROM pick p) END AS score,
+                 CASE WHEN ${chosen}::jsonb IS NULL THEN NULL
+                      ELSE (SELECT jsonb_object_agg(p.criterion, jsonb_build_object('levelId', p.level, 'points', p.points))
+                              FROM pick p WHERE p.level IS NOT NULL) END AS selection,
+                 CASE WHEN ${chosen}::jsonb IS NULL
+                        THEN CASE WHEN cur.type = 'writing' AND cur.criteria IS NOT NULL THEN 'rubric_required'
+                                  WHEN ${v.score}::numeric > cur.points THEN 'score_too_high' ELSE 'ok' END
+                      WHEN NOT EXISTS (SELECT 1 FROM pick) OR EXISTS (SELECT 1 FROM pick p WHERE p.level IS NULL)
+                           OR (SELECT count(*) FROM jsonb_object_keys(${chosen}::jsonb)) <> (SELECT count(*) FROM pick)
+                           OR (SELECT sum(p.best) FROM pick p) <= 0 THEN 'rubric_invalid'
+                      ELSE 'ok' END AS verdict
+            FROM cur),
         upd AS (
           UPDATE lms.attempt_questions aq
-             SET score = ${v.score}, feedback = ${v.feedback}, manual_state = 'graded',
+             SET score = mark.score, rubric_selection = mark.selection, feedback = ${v.feedback}, manual_state = 'graded',
                  graded_by = ${a.userId}::uuid, graded_at = now()
-            FROM cur
+            FROM cur, mark
            WHERE aq.tenant_id = cur.tenant_id AND aq.attempt_id = cur.attempt_id AND aq.position = cur.position
-             AND ${v.score} <= cur.points
+             AND mark.verdict = 'ok'
           RETURNING aq.attempt_id),
         tot AS (
-          SELECT coalesce(sum(CASE WHEN x.position = ${position} THEN ${v.score}::numeric ELSE x.score END) FILTER (WHERE NOT x.dropped), 0) AS score,
+          SELECT coalesce(sum(CASE WHEN x.position = ${position} THEN (SELECT score FROM mark) ELSE x.score END) FILTER (WHERE NOT x.dropped), 0) AS score,
                  count(*) FILTER (WHERE x.position <> ${position} AND x.manual_state = 'pending')::int AS pending
             FROM lms.attempt_questions x
            WHERE x.tenant_id = ${T(a)} AND x.attempt_id = ${attemptId}::uuid AND EXISTS (SELECT 1 FROM upd)),
@@ -634,17 +667,18 @@ export function createAssessmentsRepository() {
                  status = CASE WHEN tot.pending = 0 THEN 'graded' ELSE 'submitted' END,
                  graded_at = CASE WHEN tot.pending = 0 THEN now() ELSE NULL END
             FROM tot
-           WHERE at.tenant_id = ${T(a)} AND at.id = ${attemptId}::uuid
+           WHERE at.tenant_id = ${T(a)} AND at.id = ${attemptId}::uuid AND EXISTS (SELECT 1 FROM upd)
           RETURNING at.status, at.score, at.pending_manual)
         SELECT (SELECT to_jsonb(acc) FROM acc) AS acc, EXISTS (SELECT 1 FROM cur) AS found,
-               (SELECT ${v.score} <= cur.points FROM cur) AS score_ok,
+               (SELECT verdict FROM mark) AS verdict, (SELECT score FROM mark) AS score,
                (SELECT to_jsonb(att) FROM att) AS row`);
       const r = res.rows[0];
       return {
         acc: asAcc(r?.acc),
         row: (r?.row as Row | null) ?? null,
         found: r?.found === true,
-        scoreOk: r?.score_ok === true,
+        verdict: (r?.verdict as 'ok' | null) ?? null,
+        score: r?.score == null ? null : Number(r.score),
       };
     },
 
@@ -753,7 +787,7 @@ export function createAssessmentsRepository() {
             p.action === 'rekey'
               ? sql`EXISTS (SELECT 1 FROM tv) AND NOT EXISTS (
                       SELECT 1 FROM aff JOIN lms.question_versions ov ON ov.tenant_id = ${t} AND ov.id = aff.scored_version_id, tv
-                       WHERE ov.type <> tv.type OR ${optionIds(sql`ov`)} IS DISTINCT FROM ${optionIds(sql`tv`)})`
+                       WHERE ov.type <> tv.type OR lms.question_shape(ov.presentation) IS DISTINCT FROM lms.question_shape(tv.presentation))`
               : sql`true`
           } AS ok),
         calc AS MATERIALIZED (

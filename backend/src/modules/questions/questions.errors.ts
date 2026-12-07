@@ -26,7 +26,10 @@ export class InvalidQuestionError extends BadRequestError {
 
 export class InvalidQuestionFileError extends BadRequestError {
   constructor() {
-    super('invalid_file', 'An image is missing, not ready, not a PNG or JPEG, or not yours to use');
+    super(
+      'invalid_file',
+      'A file is missing, not ready, of the wrong type (image: PNG or JPEG; listening: audio), or not yours to use',
+    );
   }
 }
 

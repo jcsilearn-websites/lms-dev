@@ -15,6 +15,12 @@ export const QUESTION_TYPES = [
   'numeric',
   'short_answer',
   'essay',
+  'matching',
+  'ordering',
+  'fill_blank',
+  'listening',
+  'writing',
+  'speaking',
 ] as const;
 export type QuestionType = (typeof QUESTION_TYPES)[number];
 
@@ -32,6 +38,12 @@ const TypeField = Type.Union([
   Type.Literal('numeric'),
   Type.Literal('short_answer'),
   Type.Literal('essay'),
+  Type.Literal('matching'),
+  Type.Literal('ordering'),
+  Type.Literal('fill_blank'),
+  Type.Literal('listening'),
+  Type.Literal('writing'),
+  Type.Literal('speaking'),
 ]);
 
 export const QuestionTypeSchema = TypeField;
@@ -49,6 +61,43 @@ export const QuestionOptionInputSchema = Type.Object({
 export const QuestionImageSchema = Type.Object({
   fileId: Id,
   alt: Type.String({ maxLength: 300 }),
+});
+
+// ------------------------------------------------------------------ the parts of the newer types (step 15 B)
+export const MAX_PARTS = 20;
+export const MIN_SPEAKING_SECONDS = 5;
+export const MAX_SPEAKING_SECONDS = 600;
+/** ids are drawn by the server; send one back only to keep that part through an edit */
+const PartId = Type.Optional(Type.String({ minLength: 4, maxLength: 24, pattern: '^[a-z0-9]+$' }));
+const Accepted = Type.Array(Type.String({ minLength: 1, maxLength: 200 }), {
+  minItems: 1,
+  maxItems: 30,
+});
+export const MatchingPairInputSchema = Type.Object({
+  id: PartId,
+  left: RichTextSchema,
+  targetId: PartId,
+  right: RichTextSchema,
+});
+export const TextPartInputSchema = Type.Object({ id: PartId, text: RichTextSchema });
+export const BlankInputSchema = Type.Object({
+  id: PartId,
+  label: Type.Optional(Type.String({ maxLength: 200 })),
+  accepted: Accepted,
+});
+export const ListeningKindSchema = Type.Union([
+  Type.Literal('choice'),
+  Type.Literal('blank'),
+  Type.Literal('text'),
+]);
+export const ListeningItemInputSchema = Type.Object({
+  id: PartId,
+  kind: ListeningKindSchema,
+  prompt: RichTextSchema,
+  /** choice items */
+  options: Type.Optional(Type.Array(QuestionOptionInputSchema, { maxItems: MAX_OPTIONS })),
+  /** fill-in and short-text items */
+  accepted: Type.Optional(Accepted),
 });
 
 /** The content of a question (create, or a new version). Which fields apply depends on `type`. */
@@ -79,7 +128,26 @@ export const QuestionInputSchema = Type.Object({
       ),
     }),
   ),
-  /** essay: a soft word limit shown to the learner */
+  /** matching: the pairs (each left with its right) and extra right-hand entries that match nothing */
+  pairs: Type.Optional(Type.Array(MatchingPairInputSchema, { maxItems: MAX_PARTS })),
+  distractors: Type.Optional(Type.Array(TextPartInputSchema, { maxItems: MAX_PARTS })),
+  /** ordering: the parts in their CORRECT order */
+  sequence: Type.Optional(Type.Array(TextPartInputSchema, { maxItems: MAX_PARTS })),
+  /** fill in the blanks */
+  blanks: Type.Optional(Type.Array(BlankInputSchema, { maxItems: MAX_PARTS })),
+  /** fill in the blanks and listening: how typed answers are compared (both default to true) */
+  ignoreCase: Type.Optional(Type.Boolean()),
+  collapseSpace: Type.Optional(Type.Boolean()),
+  /** listening: the audio prompt (an uploaded audio file of the course) and what is asked about it */
+  audio: Type.Optional(Type.Object({ fileId: Id })),
+  items: Type.Optional(Type.Array(ListeningItemInputSchema, { maxItems: MAX_PARTS })),
+  /** writing (required) and speaking (optional): the course rubric the answer is judged by */
+  rubricId: Type.Optional(Id),
+  /** speaking: the longest recording */
+  maxSeconds: Type.Optional(
+    Type.Integer({ minimum: MIN_SPEAKING_SECONDS, maximum: MAX_SPEAKING_SECONDS }),
+  ),
+  /** essay and writing: a soft word limit shown to the learner */
   maxWords: Type.Optional(Type.Integer({ minimum: 1, maximum: 5000 })),
   /** shown with the answers when results are released */
   explanation: Type.Optional(RichTextSchema),
@@ -122,6 +190,40 @@ export const QuestionSchema = Type.Object({
     }),
   ),
   maxWords: Nullable(Type.Integer()),
+  /** present only for the types that have them */
+  pairs: Type.Optional(
+    Type.Array(
+      Type.Object({
+        id: Type.String(),
+        left: RichTextSchema,
+        targetId: Type.String(),
+        right: RichTextSchema,
+      }),
+    ),
+  ),
+  distractors: Type.Optional(Type.Array(Type.Object({ id: Type.String(), text: RichTextSchema }))),
+  sequence: Type.Optional(Type.Array(Type.Object({ id: Type.String(), text: RichTextSchema }))),
+  blanks: Type.Optional(
+    Type.Array(
+      Type.Object({ id: Type.String(), label: Type.String(), accepted: Type.Array(Type.String()) }),
+    ),
+  ),
+  ignoreCase: Type.Optional(Type.Boolean()),
+  collapseSpace: Type.Optional(Type.Boolean()),
+  audio: Type.Optional(Type.Object({ fileId: Id })),
+  items: Type.Optional(
+    Type.Array(
+      Type.Object({
+        id: Type.String(),
+        kind: ListeningKindSchema,
+        prompt: RichTextSchema,
+        options: Type.Array(QuestionOptionSchema),
+        accepted: Type.Array(Type.String()),
+      }),
+    ),
+  ),
+  rubricId: Type.Optional(Nullable(Id)),
+  maxSeconds: Type.Optional(Type.Integer()),
   explanation: Nullable(RichTextSchema),
   tags: Type.Array(Type.String()),
   createdAt: DateTime,
