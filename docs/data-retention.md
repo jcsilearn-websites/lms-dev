@@ -98,7 +98,7 @@ old pseudonym.
 | Provider events of those e-mails                                    | address removed                                                                                                                                                                                                                                                                                                                    |
 | Staged import rows that carry the address                           | scrubbed (they are in any case deleted 7 days after the import ends)                                                                                                                                                                                                                                                               |
 | Data export archives of the member                                  | expired; the files are deleted by the purge job                                                                                                                                                                                                                                                                                    |
-| Recorded spoken answers (audio) | marked in the same transaction; the objects are deleted from storage by the sweeper, at the earliest 15 minutes after the recording was started (its upload URL is dead by then). The mark of the answer stays with the academic record |
+| Recorded spoken answers (audio)                                     | marked in the same transaction; the objects are deleted from storage by the sweeper, at the earliest 15 minutes after the recording was started (its upload URL is dead by then). The mark of the answer stays with the academic record                                                                                            |
 | Audit trail                                                         | **kept**; only addresses are removed from the rows about the member (`ip`, `email`, `toEmail`, `address`, `recipient`, and the phone, designation, register number and employee id inside the `before` / `after` of their profile rows); nothing is deleted or rewritten otherwise                                                 |
 | Suppressed address (an address that bounced)                        | the **keyed hash** (HMAC-SHA256 with a key of the deployment) is stored beside it. The plain address stays while the global account exists (the address is still in use: it can be invited from another college and must stay suppressed); account-level erasure replaces it by an unmatchable placeholder, leaving only the hash. |
 
@@ -144,14 +144,19 @@ and that the verification page shows only name, program, level, college and date
 
 A recording of a learner's voice is personal data. The bytes are in object storage only; `speaking_recordings` holds ids, type, length and a checksum.
 
-| When | What happens |
-| --- | --- |
-| An upload is never finished, or is refused by the server's checks | deleted by the sweeper (an unfinished one after 1 day) |
-| A finished recording that no answer names, once the attempt is over | deleted by the sweeper after 1 day |
-| The recording that IS the answer | kept as long as the college keeps the academic record. **COUNSEL:** whether audio of a person may be kept as long as a mark, or needs a shorter period of its own |
-| The person is erased from the college, or their account is erased | deleted (above); a restore of an older backup is followed by the ledger, which marks it again |
-| The person asks for their data | the audio files are in the archive (`recordings/`, listed in `recordings.csv`) |
+| When                                                                | What happens                                                                                                                                                      |
+| ------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| An upload is never finished, or is refused by the server's checks   | deleted by the sweeper (an unfinished one after 1 day)                                                                                                            |
+| A finished recording that no answer names, once the attempt is over | deleted by the sweeper after 1 day                                                                                                                                |
+| The recording that IS the answer                                    | kept as long as the college keeps the academic record. **COUNSEL:** whether audio of a person may be kept as long as a mark, or needs a shorter period of its own |
+| The person is erased from the college, or their account is erased   | deleted (above); a restore of an older backup is followed by the ledger, which marks it again                                                                     |
+| The person asks for their data                                      | the audio files are in the archive (`recordings/`, listed in `recordings.csv`)                                                                                    |
 
 Who can hear one: the learner, the instructors and assistants of the offering, an institution administrator (`recording.review`). Every link
 handed out is audited (`recording.fetch`) and lives 2 minutes. A bucket with object versioning keeps old versions for its own retention
 window: set a lifecycle rule that deletes noncurrent versions, or an erased recording survives there.
+
+## Bulk question imports
+
+Question files hold course material, not learner data. The uploaded file is deleted as soon as it has been checked (at the latest by the purge). An import nobody confirms is cancelled after 7 days; the staged rows go 7 days after an
+import ended. The import record (who, when, file name, counts) and its audit entries stay. The file name is what the uploader chose.

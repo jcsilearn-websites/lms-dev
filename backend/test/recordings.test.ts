@@ -313,6 +313,79 @@ describe('limits', () => {
   });
 });
 
+describe('time decisions, at explicit instants', () => {
+  // long ago, so that the other recordings of this file are never due and the sweep of this test touches only its own
+  const T = new Date('2026-01-10T18:29:00Z');
+  const at = (seconds: number) => new Date(T.getTime() + seconds * 1000).toISOString();
+  const day = 86_400;
+
+  it('closes at the deadline plus grace, counts one hour back, and sweeps after a day and 15 minutes', async () => {
+    const one = await exam(owner, t, A, admin, st, 1);
+    const learner = one.learners[0]!;
+    const mine = await addAssessment(one, {
+      slots: [
+        fixed(
+          (
+            await addQuestion(one.instructor.client, one.courseId, {
+              type: 'speaking',
+              stem: doc('When?'),
+              maxSeconds: 10,
+            })
+          ).id,
+        ),
+      ],
+    });
+    const attemptId = (await startAttempt(one, learner, mine.id)).attemptId;
+    await owner.query('UPDATE lms.attempts SET deadline_at = $2 WHERE id = $1', [
+      attemptId,
+      at(600),
+    ]);
+    const dbBegin = async (seconds: number) => {
+      const id = randomUUID();
+      const r = await owner.query(
+        `SELECT lms.recording_begin($1, $2, $3, $4, 1, $5, $6, 'audio/wav', 100, 30, $7) AS r`,
+        [A.tenantId, learner.userId, one.offeringId, attemptId, randomUUID(), id, at(seconds)],
+      );
+      return { result: r.rows[0].r.result as string, id };
+    };
+    expect((await dbBegin(631)).result).toBe('closed');
+    const first = await dbBegin(630);
+    expect(first.result).toBe('ok');
+
+    // 60 an hour for one learner, whatever the question: refused ones are removed so that the cap of the question stays out of it
+    const free = () =>
+      owner.query(
+        `UPDATE lms.speaking_recordings SET status = 'deleted', deleted_reason = 'rejected', deleted_at = $2 WHERE attempt_id = $1`,
+        [attemptId, at(630)],
+      );
+    await owner.query('UPDATE lms.attempts SET deadline_at = $2 WHERE id = $1', [
+      attemptId,
+      at(day),
+    ]);
+    for (let i = 1; i < 60; i++) {
+      await free();
+      expect((await dbBegin(630)).result).toBe('ok');
+    }
+    await free();
+    expect((await dbBegin(630 + 3599)).result).toBe('rate_limited');
+    const last = await dbBegin(630 + 3600);
+    expect(last.result).toBe('ok');
+
+    const sweep = async (seconds: number) =>
+      (await owner.query('SELECT r_id FROM lms.recording_sweep($1, 500)', [at(seconds)])).rows.map(
+        (r) => r.r_id as string,
+      );
+    // a refused recording is handed out for deletion 15 minutes after it was started, not before
+    expect(await sweep(630 + 899)).not.toContain(first.id);
+    expect(await sweep(630 + 900)).toContain(first.id);
+    // an unfinished one is abandoned after one day
+    await sweep(630 + 3600 + day - 1);
+    expect((await rowOf(last.id)).status).toBe('pending');
+    expect(await sweep(630 + 3600 + day)).toContain(last.id);
+    expect(await rowOf(last.id)).toMatchObject({ status: 'deleted', deleted_reason: 'abandoned' });
+  });
+});
+
 describe('privacy: the export and the erasure', () => {
   const fileOf = (key: string) => path.resolve(t.app.modules.config.storage.localDir, key);
 

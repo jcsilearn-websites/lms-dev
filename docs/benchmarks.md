@@ -1077,3 +1077,25 @@ and one step more on Video (item, video, playback session, poster image). Shorte
 
 What was cut: the bundler now knows the shared contracts have no side effects (`vite.config.ts`), so unused schema files are left out. The shared chunk (13.4 KB gzip) is gone and total JavaScript is 10.5 KB gzip smaller; the assignment page's download is byte-for-byte the same
 (35 chunks, 152.11 KB), and alternating A/B runs of the two item pages differ only by noise. No budget or exception changed.
+
+## Step 15 B: bulk question import, and attempts with the new question types (2026-12-07)
+
+`pnpm --filter @lms/backend run bench:question-types` (a migrated database; a throwaway college, autovacuum off on the question and exam
+tables), one laptop, PostgreSQL 17, one request at a time through the app in process.
+
+| Import of 5,000 rows (395 KB CSV; a quarter each true / false, matching, ordering, fill in the blanks) | Time   | Longest event-loop delay |
+| ------------------------------------------------------------------------------------------------------ | ------ | ------------------------ |
+| Upload request (stores the file, queues the job)                                                       | 212 ms |                          |
+| Check job (parse, validate, stage in batches of 500)                                                   | 715 ms | 52 ms                    |
+| Commit job (every question in one statement)                                                           | 648 ms | 7 ms                     |
+
+| 300 attempts, 50 questions each drawn from the imported bank | Start p50 / p95 | Save p50 / p95 | Hand-in p50 / p95 |
+| ------------------------------------------------------------ | --------------- | -------------- | ----------------- |
+| true / false                                                 | 15 / 19 ms      | 5 / 7 ms       | 7 / 9 ms          |
+| matching, ordering, fill in the blanks                       | 27 / 32 ms      | 5 / 7 ms       | 15 / 18 ms        |
+
+**Found and fixed by this run (migration 0088):** starting an attempt took 929 ms (pool of 1,250) and 2,545 ms (pool of 3,750). The pool query of
+`lms.assessment_draw` (unchanged since step 9, measured then against a 300-question bank) was quadratic without statistics. It now takes the
+candidates from one index range and reaches each question and version by its key: 21 ms and 26 ms on the same data.
+
+Not measured: concurrent hand-ins with the new types (step 9's burst benchmark uses the old types), and Cloud SQL.

@@ -1,6 +1,6 @@
 # Industry Readiness Certification: the backend in one page
 
-Step 15, part A (backend only). Reasoning: [adr/0028-programs-skills-certificates.md](adr/0028-programs-skills-certificates.md). Numbers: [benchmarks.md](benchmarks.md) ("Step 15").
+Step 15, parts A and B (backend only). Reasoning: [adr/0028-programs-skills-certificates.md](adr/0028-programs-skills-certificates.md). Numbers: [benchmarks.md](benchmarks.md) ("Step 15").
 Privacy: [data-retention.md](data-retention.md), [legal-questions.md](legal-questions.md) question 11. Permissions and every route: [permissions.md](permissions.md).
 
 ## What exists
@@ -13,6 +13,17 @@ Privacy: [data-retention.md](data-retention.md), [legal-questions.md](legal-ques
 - **Certificates**: approval (optional platform approval), signed immutable record with a check-digit number, public verification, revocation, PDF job.
 - **Monitor** of a batch (who is behind, eligible, level counts), a counts-only summary, private trainer notes.
 - **Privacy**: data export of enrolments and certificates, erasure scrubs notes and deletes the PDF, retention in `data-retention.md`.
+
+## Part B: question types, spoken answers, bulk import
+
+- **Types**: matching, ordering, fill in the blanks (case and spacing rules per question), listening (audio prompt, several items), writing (rubric), speaking. Skill scores stay exact fractions. An attempt with work a person has to mark is
+  "pending review": the evaluator says "awaiting review", never zero.
+- **Spoken answers** ([adr/0029-audio-answers.md](adr/0029-audio-answers.md)): object storage only, checked from the bytes (10 MB, the question's own length, at most 10 minutes), heard by the learner, the offering's instructors and assistants and
+  an administrator of the college, every fetch audited, in the data export, deleted by both kinds of erasure.
+- **Bulk import** (`/courses/:courseId/question-bulk-imports`): templates (CSV, XLSX), upload with a `requestKey`, check in the background with a per-row error report, confirm, all rows or none. 5,000 rows, 5 MB, 500 characters a cell. The same
+  rows are never created twice in a course. Skill tags (`key:weight;key`) need a person who may manage skills and teaches the course.
+- **Measured**: [benchmarks.md](benchmarks.md) ("Step 15 B"): 5,000 rows checked in 0.7 s and created in 0.65 s.
+- **No screens yet** for any of Part B.
 
 ## Installing a program: `pnpm program:install`
 
@@ -59,4 +70,4 @@ percentage in the key skills, the final assessment passed, and three levels.
 
 ## Not built
 
-Package install from the product, upgrades, scheduled batch re-evaluation, certificate PDF font embedding: [post-launch.md](post-launch.md) section 5. **Part B** (new question types, audio, bulk import) is not started.
+Package install from the product, upgrades, scheduled batch re-evaluation, certificate PDF font embedding: [post-launch.md](post-launch.md) section 5. Screens for Part B; speech recognition (by design); malware scanning of audio; Part C is not started.
