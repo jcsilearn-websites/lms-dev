@@ -1139,3 +1139,15 @@ the developer laptop. Measured without statistics (a new college) and after ANAL
 
 The two rebuilds are slower without statistics but grow linearly (half the learners, half the time). They run in the worker, never in a
 request. Not measured: several colleges at once, concurrent awards and reads, Cloud SQL.
+
+## Step 15 D (2026-12-08): reads after migration 0096
+
+Same benchmark (`bench:rewards`, 5,000 learners, 500,000 ledger rows), fresh / analyzed. Two reads now check membership status:
+
+| Measurement                         | Before (fresh / analyzed) | After (fresh / analyzed) |
+| ----------------------------------- | ------------------------- | ------------------------ |
+| Board read: access and own position | 3.5 / 3.1 ms              | 5.7 / 3.7 ms             |
+| Board read: first 101 rows          | 2.4 / 2.5 ms              | 2.7 / 2.9 ms             |
+| Program numbers: read (5,000)       | 8.5 / 6.3 ms              | 15 / 14 ms               |
+
+The board header probes the 101 rows of the head; the program read probes every counted member once. Rebuild times are unchanged.

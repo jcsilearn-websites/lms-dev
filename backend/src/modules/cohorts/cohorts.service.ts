@@ -10,18 +10,23 @@ import type { CohortDoc, CohortsRepository } from './cohorts.repository';
 
 const percent = (n: number, of: number): number => (of > 0 ? Math.round((n * 1000) / of) / 10 : 0);
 
-/** what leaves the service: below the cohort minimum, the head count and nothing else */
+/**
+ * What leaves the service. Below the cohort minimum: the head count and nothing else. When somebody the numbers counted is no longer an
+ * active member (`updating`), the head count is the live one and the numbers wait for the next run, which takes such scopes first.
+ */
 export function shape(programId: string, batchId: string | null, doc: CohortDoc): CohortAnalytics {
   const s = doc.stats;
   const learners = Number(s?.learners ?? 0);
   const suppressed = s !== null && learners < COHORT_MINIMUM;
-  const open = s !== null && !suppressed;
+  const updating = s?.updating === true;
+  const open = s !== null && !suppressed && !updating;
   return {
     programId,
     batchId,
     asOf: s?.asOf ? new Date(s.asOf as string).toISOString() : null,
     learners,
     suppressed,
+    updating,
     summary: open
       ? {
           completed: Number(s.completed),

@@ -1009,6 +1009,19 @@ migrations 0091-0095 (**the next migration is 0096**; not applied to the dev dat
 - **Privacy**: all of it is in the data export and is deleted by `privacy_erase_core` (`test/rewards.privacy.test.ts`); a new per-learner table of this area goes into both.
 - Round trips are pinned in `test/query-budget.rewards.test.ts`; `bench:rewards` is the regression check.
 
+## Part C hardening (step 15 D; migration 0096; **the next migration is 0097**)
+
+- Every Part C reference has a composite tenant foreign key (`test/rewards.hardening.test.ts` proves each refusal with RLS bypassed). Board tables have generated `batch_ref` / `program_ref`
+  columns for it: **an `INSERT ... SELECT *` into them fails; name the columns.** A new reference gets a composite key in the same migration.
+- A membership that is not `active` is filtered at READ time (boards incl. the cached head, recommendations, program head counts). Program rollups store `member_ids`; a stale scope answers
+  `updating: true` with the live head count only, and is rebuilt first. No trigger edits rollups or board versions (deadlock with a running rebuild).
+- `test/resilience.rollups.test.ts` kills real worker processes mid-job; `test/rewards.observability.test.ts` and `test/rewards.account-erasure.test.ts` cover spans / counters and account erasure.
+- A migration reports what it cleaned with `RAISE WARNING` (the runner prints it).
+
+## IRC frontend (in progress)
+
+Stages, status and decisions: **`docs/irc-frontend-progress.md`** (read it first when resuming).
+
 ## Backend design review (after 14c)
 
 `docs/system-design-review.md`: consistency, every route's rate-limit tier, caching, resilience, observability, lifecycle, scalability, and the prioritised follow-ups. Rules it added:

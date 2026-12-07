@@ -7,6 +7,9 @@ import type { Executor } from '../../db/client';
 
 export type Row = Record<string, unknown>;
 
+/** how many rows of the head of a board one cached entry holds */
+export const HEAD_ROWS = 101;
+
 const U = (v: string): SQL => sql`${v}::uuid`;
 const ts = (d: Date): SQL => sql`${d.toISOString()}::timestamptz`;
 const me = (t: string, userId: string): SQL =>
@@ -151,6 +154,7 @@ export function createRewardsRepository() {
       version: string | null;
       refreshedAt: string | null;
       current: boolean;
+      gone: string[];
       myName: string | null;
       me: { rank: number; xp: number } | null;
     }> {
@@ -169,6 +173,13 @@ export function createRewardsRepository() {
                s.refreshed_at::text AS "refreshedAt",
                coalesce(${o.period} = 'all' OR s.week_start >= date_trunc('week',
                  lms.local_day(${ts(o.now)}, lms.tenant_tz(${U(t)}))::timestamp)::date, false) AS current,
+               -- who in the (possibly cached) head of the board is no longer an active member: never shown, whatever the cache holds
+               ARRAY(SELECT x.membership_id::text FROM lms.leaderboard_rows x
+                      CROSS JOIN LATERAL (SELECT 1 FROM lms.tenant_memberships tm
+                                           WHERE tm.id = x.membership_id AND tm.tenant_id = x.tenant_id AND tm.status <> 'active'
+                                          OFFSET 0) g
+                      WHERE x.tenant_id = ${U(t)} AND x.board_kind = ${o.kind} AND x.board_id = ${board} AND x.period = ${o.period}
+                        AND x.rank <= ${HEAD_ROWS}) AS gone,
                (SELECT u.display_name FROM me JOIN lms.member_identity u ON u.tenant_id = ${U(t)} AND u.membership_id = me.id) AS "myName",
                (SELECT json_build_object('rank', x.rank, 'xp', x.xp) FROM lms.leaderboard_rows x
                  WHERE x.tenant_id = ${U(t)} AND x.board_kind = ${o.kind} AND x.board_id = ${board} AND x.period = ${o.period}
@@ -197,6 +208,8 @@ export function createRewardsRepository() {
           FROM lms.leaderboard_rows x
          WHERE x.tenant_id = ${U(t)} AND x.board_kind = ${o.kind} AND x.board_id = ${U(o.boardId)} AND x.period = ${o.period}
            AND x.rank > ${o.after}
+           AND EXISTS (SELECT 1 FROM lms.tenant_memberships tm
+                        WHERE tm.id = x.membership_id AND tm.tenant_id = x.tenant_id AND tm.status = 'active')
          ORDER BY x.rank LIMIT ${o.limit}`);
       return r.rows as never;
     },

@@ -64,13 +64,23 @@ read, cached 30 s per learner and program, dropped when the skill rollup or the 
 than 15 minutes: running it twice changes nothing, an interrupted run resumes. Every answer carries `asOf`. **Below 5 learners only the head
 count is returned**; a skill row also needs 5 learners with evidence. Administrators see the college; a trainer sees the batches they train.
 
+## Members who stop being active, and tenant keys (migration 0096)
+
+- A member whose membership is not `active` is filtered out of every board read (the cached head included), has no recommendations, and is not
+  counted in program head counts. No cache or rebuild has to happen first. Ranks keep a gap until the status change's rebuild mark is processed.
+- A program rollup remembers whom it counted (`program_stats.member_ids`). When one of them is no longer active the head count is the current
+  one and the numbers are withheld (`updating: true`) until the next run, which takes such scopes first. A trigger that edits the numbers or the
+  board versions during the removal was rejected: it would lock rows a running rebuild holds and could deadlock with it.
+- Every reference of the Part C tables has a composite `(tenant_id, ...)` foreign key. A board id is a batch or a program, so two generated
+  columns carry the keys. The XP ledger restricts the delete of what it refers to; queues and derived rows cascade.
+- `xp_ledger.source_id` and `xp_events.source_id` have no key: they point at an item, an assessment, a stage or a program by `source_type`.
+
 ## Consequences and limits
 
 - XP appears after the next worker pass (`REWARDS_REFRESH_SECONDS`, 60), not at the moment of completion.
 - Past completions are **not** backfilled: XP starts with this release.
 - No clawback: a regrade that turns a pass into a fail keeps the XP.
 - A new or changed badge applies at the learner's next award, or after `rewards:rebuild`.
-- A member who is removed (not erased) can stay on a board until that board is rebuilt (at the latest in the next week).
 - Recommendations can lag an item completion by up to 30 s.
 - A forged progress claim earns what the progress rules let it earn (ADR 0016), bounded by the daily cap.
 - A completion rate in a small group above the minimum can still narrow down who has not finished (5 of 6).

@@ -230,6 +230,8 @@ export const CohortAnalyticsSchema = Type.Object({
   learners: Type.Integer(),
   /** true: fewer learners than the minimum, so nothing but the head count is returned */
   suppressed: Type.Boolean(),
+  /** true: a counted member is no longer active; the head count is current, the numbers return after the next refresh */
+  updating: Type.Boolean(),
   summary: Nullable(
     Type.Object({
       completed: Type.Integer(),

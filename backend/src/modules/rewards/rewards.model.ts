@@ -1,3 +1,4 @@
+import { sql } from 'drizzle-orm';
 import {
   bigint,
   boolean,
@@ -12,6 +13,15 @@ import { createdAt, lms } from '../../db/lms-schema';
 
 // Migrations 0091 (XP ledger, streaks, badges) and 0092 (leaderboards), step 15 C, ADR 0030.
 const at = (name: string) => timestamp(name, { withTimezone: true });
+// migration 0096: derived from board_kind / board_id so that each can carry a tenant foreign key
+const boardRefs = () => ({
+  batchRef: uuid('batch_ref').generatedAlwaysAs(
+    sql`CASE WHEN board_kind = 'batch' THEN board_id END`,
+  ),
+  programRef: uuid('program_ref').generatedAlwaysAs(
+    sql`CASE WHEN board_kind = 'program' THEN board_id END`,
+  ),
+});
 
 export const xpEvents = lms.table('xp_events', {
   tenantId: uuid('tenant_id').notNull(),
@@ -86,6 +96,7 @@ export const leaderboardMarks = lms.table(
     boardKind: text('board_kind').notNull(),
     boardId: uuid('board_id').notNull(),
     id: uuid('id').notNull(),
+    ...boardRefs(),
   },
   (t) => [primaryKey({ columns: [t.tenantId, t.boardKind, t.boardId, t.id] })],
 );
@@ -97,6 +108,7 @@ export const leaderboardState = lms.table('leaderboard_state', {
   version: bigint('version', { mode: 'number' }).notNull(),
   refreshedAt: at('refreshed_at').notNull(),
   weekStart: date('week_start').notNull(),
+  ...boardRefs(),
 });
 
 export const leaderboardRows = lms.table('leaderboard_rows', {
@@ -107,4 +119,5 @@ export const leaderboardRows = lms.table('leaderboard_rows', {
   rank: integer('rank').notNull(),
   membershipId: uuid('membership_id').notNull(),
   xp: integer('xp').notNull(),
+  ...boardRefs(),
 });

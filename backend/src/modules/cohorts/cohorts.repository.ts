@@ -46,9 +46,10 @@ export function createCohortsRepository() {
         who AS (SELECT sc.program_id, (${o.wholeCollege}::boolean OR ${trains}) AS allowed FROM sc),
         st AS (SELECT x.* FROM who sc JOIN lms.program_stats x ON ${key} WHERE sc.allowed)
         SELECT sc.program_id AS "programId", sc.allowed,
-          (SELECT json_build_object('learners', st.learners, 'asOf', st.computed_at,
+          (SELECT json_build_object('learners', st.learners - g.n, 'updating', g.n > 0, 'asOf', st.computed_at,
              'completed', st.completed, 'averageDaysToComplete', st.avg_days_to_complete, 'certificates', st.certificates,
-             'xpTotal', st.xp_total, 'xpWeek', st.xp_week, 'activeThisWeek', st.active_week, 'onStreak', st.on_streak) FROM st) AS stats,
+             'xpTotal', st.xp_total, 'xpWeek', st.xp_week, 'activeThisWeek', st.active_week, 'onStreak', st.on_streak)
+             FROM st CROSS JOIN LATERAL (SELECT lms.cohort_inactive(${U(t)}, st.member_ids) AS n OFFSET 0) g) AS stats,
           coalesce((SELECT json_agg(json_build_object('itemId', x.item_id, 'title', i.title, 'completed', x.completed)
                                     ORDER BY ts.position, m.position, i.position, i.id)
                       FROM st

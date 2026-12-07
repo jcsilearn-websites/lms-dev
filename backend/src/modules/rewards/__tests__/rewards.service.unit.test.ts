@@ -19,6 +19,7 @@ const header = (over: Record<string, unknown> = {}) => ({
   refreshedAt: NOW.toISOString(),
   current: true,
   me: { rank: 1, xp: 30 },
+  gone: [] as string[],
   ...over,
 });
 const rows = [
@@ -64,6 +65,18 @@ describe('rewards service', () => {
     now += 30_001;
     await read();
     expect(boardRows).toHaveBeenCalledTimes(3);
+  });
+
+  it('leaves out of the cached head a person who is no longer a member', async () => {
+    let gone: string[] = [];
+    const boardRows = vi.fn(async () => rows);
+    const { service } = make({ boardHeader: async () => header({ gone }), boardRows });
+    const ranks = async () =>
+      (await service.board(member(), 'batch', BOARD, {})).items.map((i) => i.rank);
+    expect(await ranks()).toEqual([1, 2]);
+    gone = [rows[1]?.membershipId as string];
+    expect(await ranks()).toEqual([1]);
+    expect(boardRows).toHaveBeenCalledTimes(1); // the cache still holds, the filter is applied to it
   });
 
   it('hides a board from someone who is neither enrolled nor staff, like one that does not exist', async () => {

@@ -173,7 +173,7 @@ All of it is personal data. None of it is part of the academic record, so erasur
 | `leaderboard_rows`                        | rank and XP on a batch or program board               | rebuilt by the worker                                                     | `leaderboards.csv`               | deleted from every board at once       |
 | `leaderboard_prefs`                       | whether the person shows their name (default: no)     | while the membership exists                                               | `account.json`                   | deleted                                |
 | `diagnostic_scores`                       | skill scores of a placement test                      | while the program names that test                                         | `placement-profile.csv`          | deleted, never recomputed for them     |
-| `program_stats` and its item / skill rows | counts and sums of a batch or program, no person      | rebuilt by the worker                                                     | no                               | the next rebuild leaves the person out |
+| `program_stats` and its item / skill rows | counts and sums; the membership ids counted           | rebuilt by the worker                                                     | no                               | the next rebuild leaves the person out |
 - Both erasure levels and the re-apply from the erasure ledger after a restore go through the same function (`privacy_erase_core`), which takes the
   award run's lock first, so nothing is written back. The ledger of erasures needs no new field.
 - A board never shows a name unless its owner chose that, to staff either.

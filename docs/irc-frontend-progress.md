@@ -1,0 +1,57 @@
+# IRC hardening and frontend: progress
+
+Read this and `CLAUDE.md` to resume. Work in order; after each stage: full verification, commit, push to `main`, CI green, then the next.
+
+## The task (owner, 2026-12-08)
+
+Standing rules: never weaken a test, widen an allowlist, lower a budget or add a Lighthouse / bundle exception; a blocked shell command is
+reported (exact command and message), not retried. Frontend rules for stages 2-6: existing design system (blue palette, sparing yellow-orange,
+Phosphor only, Plus Jakarta Sans + Inter, left sidebar, logo untouched); every new page its own lazy chunk, entry budget must not grow; no
+heavy dependency (justify any here); loading / empty / error / permission-denied states, mobile layout, keyboard, visible focus, labels,
+Lighthouse accessibility 100, axe in E2E; key pages in the Lighthouse list at budget 90 with at least 2 points to spare in CI; one request for
+item plus data, no waterfalls; existing API client / CSRF / error mapping / idempotency keys; plain error words, no raw ids or stack traces;
+`/api` never cached by the service worker, no takeover mid-exam; a missing API = the smallest backend change with a query budget, rate-limit
+tier and cross-tenant test, reported; Playwright specs per stage (happy path + main failure) against the real backend; demo seeds extended with
+IRC data and still refusing production hosts.
+
+| Stage | Content                                                                                                                                                                                                                                                                      |
+| ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1     | Backend hardening (Part D): composite tenant FKs, read-time active-membership filter, account-erasure test, worker-kill and telemetry tests, `reward.manage`, trainer's class list, flaky E2E specs                                                                          |
+| 2     | Learner screens: my programs (locked items with the rule in words), skills profile, XP / streak / badges, leaderboards (opt-in name), placement + recommendations, certificates + public verification page                                                                   |
+| 3     | Exam player: listening, speaking (recorder, signed upload, retry, resume, 2-minute grace), writing, matching, ordering, fill-in, numeric, short answer; "Pending review"; keyboard-accessible                                                                                |
+| 4     | Trainer screens: manual grading queue (batch / assessment / status, audio, rubric), bulk question import wizard, program analytics for own batches                                                                                                                           |
+| 5     | Admin screens: programs, stages, unlock rules, batches, participants, trainers (0083 behaviour in a sentence), skills / tags, badge and XP rules, certificate template / signing status, college analytics + formula-safe export, read-only audio retention / erasure status |
+| 6     | Responsive pass 360 / 768 / 1280, screenshots in `docs/ui-review/`, demo walkthrough, three CI Lighthouse runs, one flakiness dispatch, `docs/irc-frontend.md`, audio ADR, CLAUDE.md, irc-backend.md                                                                         |
+
+Final report (short, one table per stage): built and tested / partly / deferred; migrations; every backend change made for the frontend;
+decisions made for the owner; not verified; final commit and CI state; every Lighthouse score of the final runs.
+
+## Status
+
+| Stage | Status      | Commit |
+| ----- | ----------- | ------ |
+| 1     | pushed, CI  |        |
+| 2-6   | not started |        |
+
+## Stage 1
+
+Migration `0096_part_c_hardening.sql` (the dev database is at 0074: `pnpm db:migrate` is the owner's; it therefore has no Part C rows and no orphans).
+
+- Composite tenant keys: `xp_events` / `xp_ledger` (offering, program), `leaderboard_marks` / `_state` / `_rows` (batch or program through generated columns),
+  `program_stats` (batch within its program), `program_item_stats` (item), `program_skill_stats` (skill), `diagnostic_scores` (program, skill). Added `NOT VALID`, then validated.
+- Orphans: the migration removes them first and prints a count per table. On the freshly migrated test databases every count is 0; no database with Part C data exists to count.
+- Read-time filter: boards, recommendations, program numbers (`updating` flag added to `CohortAnalytics`).
+- `reward.manage`: held by `institution_admin` only; a trainer gets 403 on all its routes and on changing a role. The matrix already had a row per route.
+- A trainer's "normal member list" is the class list of the offering (`GET /offerings/:id/participants`); `GET /members` and the batch learner list are the administrator's. Stage 4 adds a trainer's own batch view.
+
+Decisions made for the owner:
+1. Program numbers are withheld (not recomputed in the request, not patched) between a removal and the next refresh.
+2. `source_id` of the XP ledger stays without a key (polymorphic).
+3. The ledger restricts deletes; queues and derived rows cascade.
+4. Board ranks keep a gap until the next refresh.
+
+Local verification: backend 2,919 + 102 serial tests, frontend 464, E2E 107 (both formerly flaky specs passed, nothing changed in them), demo E2E 5,
+lint, typecheck, build, `bundle:check`, `docs:permissions --check`, secrets scan. Lighthouse on the laptop: one page under budget (Class
+progress 88; runs 87 / 95 / 88; the page and its code are unchanged in this stage; the last CI run had it at 96): CI is the check.
+
+Open items: none yet.

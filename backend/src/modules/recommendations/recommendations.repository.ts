@@ -26,7 +26,7 @@ export function createRecommendationsRepository() {
                  (SELECT s.last_run_at::text FROM lms.skill_rollup_state s WHERE s.tenant_id = tm.tenant_id),
                  (SELECT x.updated_at::text FROM lms.tenant_settings x WHERE x.tenant_id = tm.tenant_id AND x.key = 'recommendations')) AS stamp
           FROM lms.tenant_memberships tm
-         WHERE tm.tenant_id = ${U(t)} AND tm.user_id = ${U(userId)}
+         WHERE tm.tenant_id = ${U(t)} AND tm.user_id = ${U(userId)} AND tm.status = 'active'
            AND EXISTS (SELECT 1 FROM lms.batch_learners bl WHERE bl.tenant_id = tm.tenant_id AND bl.membership_id = tm.id
                           AND bl.program_id = ${U(programId)} AND bl.status = 'active')`);
       return (r.rows[0] as never) ?? null;

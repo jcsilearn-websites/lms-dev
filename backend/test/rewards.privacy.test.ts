@@ -193,11 +193,20 @@ describe('erasure', () => {
       'UPDATE lms.tenant_memberships SET status = $2, search_name = $3, search_email = $4 WHERE id = $1',
       [me.membershipId, membership.status, membership.search_name, membership.search_email],
     );
-    for (const [table, row] of backup)
+    for (const [table, row] of backup) {
+      // generated columns (migration 0096) are made by the database, not restored
+      const columns = (
+        await owner.query(
+          `SELECT string_agg(quote_ident(column_name), ', ' ORDER BY ordinal_position) AS c FROM information_schema.columns
+            WHERE table_schema = 'lms' AND table_name = $1 AND is_generated = 'NEVER'`,
+          [table],
+        )
+      ).rows[0].c as string;
       await owner.query(
-        `INSERT INTO lms.${table} SELECT * FROM json_populate_record(null::lms.${table}, $1::json) ON CONFLICT DO NOTHING`,
+        `INSERT INTO lms.${table} (${columns}) SELECT ${columns} FROM json_populate_record(null::lms.${table}, $1::json) ON CONFLICT DO NOTHING`,
         [JSON.stringify(row)],
       );
+    }
     expect(await countOf('xp_ledger', me.membershipId)).toBe(mine.xp_ledger);
     const r = await reapplyErasures(testEnv(env()));
     expect(r.reapplied).toBeGreaterThanOrEqual(1);

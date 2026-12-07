@@ -1,3 +1,4 @@
+import { sql } from 'drizzle-orm';
 import { bigint, integer, numeric, timestamp, uuid } from 'drizzle-orm/pg-core';
 import { lms } from '../../db/lms-schema';
 
@@ -15,6 +16,10 @@ export const programStats = lms.table('program_stats', {
   activeWeek: integer('active_week').notNull(),
   onStreak: integer('on_streak').notNull(),
   computedAt: timestamp('computed_at', { withTimezone: true }).notNull(),
+  batchRef: uuid('batch_ref').generatedAlwaysAs(
+    sql`NULLIF(batch_id, '00000000-0000-0000-0000-000000000000'::uuid)`,
+  ),
+  memberIds: uuid('member_ids').array().notNull().default([]),
 });
 
 export const programItemStats = lms.table('program_item_stats', {

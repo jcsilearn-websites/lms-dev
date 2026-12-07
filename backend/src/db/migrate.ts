@@ -82,6 +82,10 @@ async function migrateLocked(
   const appliedChecksums = new Map(rows.map((r) => [r.filename, r.checksum]));
 
   const result: MigrateResult = { applied: [], skipped: [], passwordChanged: false };
+  // a migration reports what it cleaned up with RAISE WARNING; show it
+  client.on('notice', (n) => {
+    if (n.severity === 'WARNING') log(`warning: ${n.message}`);
+  });
   for (const file of files) {
     const sql = await readFile(`${dir}/${file}`, 'utf8');
     const checksum = sha256(sql);

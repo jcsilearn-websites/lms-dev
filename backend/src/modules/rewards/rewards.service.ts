@@ -23,10 +23,8 @@ import {
   BoardNotFoundError,
   NotAMemberError,
 } from './rewards.errors';
-import type { RewardsRepository, Row } from './rewards.repository';
+import { HEAD_ROWS, type RewardsRepository, type Row } from './rewards.repository';
 
-/** how many rows of the head of a board one cached entry holds, and how long it may be used */
-const TOP_ROWS = 101;
 const CACHE_ENTRIES = 500;
 
 type BoardRow = Awaited<ReturnType<RewardsRepository['boardRows']>>[number];
@@ -216,6 +214,8 @@ export function createRewardsService(deps: {
           if (!head.exists || !(head.enrolled || can(ctx, 'training.read')))
             throw new BoardNotFoundError();
           let rows: BoardRow[] = [];
+          // the head was cut off: there may be rows after it even if filtering left a page that is not full
+          let headFull = false;
           if (head.version !== null && head.current) {
             if (after === 0) {
               const key = `${t}:${kind}:${boardId}:${period}`;
@@ -231,10 +231,15 @@ export function createRewardsService(deps: {
                   boardId,
                   period,
                   after: 0,
-                  limit: TOP_ROWS,
+                  limit: HEAD_ROWS,
                 });
                 if (top.size >= CACHE_ENTRIES) top.delete(top.keys().next().value as string);
                 top.set(key, { stamp, until: now.getTime() + ttl, rows });
+              }
+              headFull = rows.length === HEAD_ROWS;
+              if (head.gone.length > 0) {
+                const gone = new Set(head.gone);
+                rows = rows.filter((r) => !gone.has(r.membershipId));
               }
             } else {
               rows = await repo.boardRows(tx, t, {
@@ -261,7 +266,7 @@ export function createRewardsService(deps: {
             period,
             asOf: head.refreshedAt ? new Date(head.refreshedAt).toISOString() : null,
             items,
-            nextCursor: rows.length > limit ? (items.at(-1)?.rank ?? null) : null,
+            nextCursor: rows.length > limit || headFull ? (items.at(-1)?.rank ?? null) : null,
             me: head.current ? head.me : null,
           };
         },
