@@ -11,6 +11,10 @@ import type {
   QuestionImportDto,
   QuestionInput,
   QuestionPage,
+  RecordingBeginRequest,
+  RecordingBeginResponse,
+  RecordingConfirmResponse,
+  RecordingLink,
   RegradeResponse,
   RequestUploadResponse,
   ResultDto,
@@ -231,6 +235,24 @@ export const submitAttempt = (offeringId: string, attemptId: string, retry?: Bus
     `/offerings/${offeringId}/attempts/${attemptId}/submit`,
     { method: 'POST', body: {}, ...(retry ? { retryBusy: retry } : {}) },
   );
+/** A spoken answer: ask where to put it, put it there, confirm. The request key makes every step safe to repeat. */
+export const beginRecording = (
+  offeringId: string,
+  attemptId: string,
+  body: RecordingBeginRequest,
+) =>
+  api<RecordingBeginResponse>(`/offerings/${offeringId}/attempts/${attemptId}/recordings`, {
+    method: 'POST',
+    body,
+  });
+export const confirmRecording = (offeringId: string, attemptId: string, recordingId: string) =>
+  api<RecordingConfirmResponse>(
+    `/offerings/${offeringId}/attempts/${attemptId}/recordings/${recordingId}/confirm`,
+    { method: 'POST', body: {} },
+  );
+/** A short-lived link to hear a recording. Never logged, never cached. */
+export const recordingLink = (offeringId: string, recordingId: string) =>
+  api<RecordingLink>(`/offerings/${offeringId}/recordings/${recordingId}`);
 export const getResult = (offeringId: string, attemptId: string, signal?: AbortSignal) =>
   api<ResultDto>(`/offerings/${offeringId}/attempts/${attemptId}/result`, { signal });
 export const attemptImage = (offeringId: string, attemptId: string, fileId: string) =>

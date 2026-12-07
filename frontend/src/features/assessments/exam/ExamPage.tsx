@@ -1,7 +1,16 @@
 import type { AttemptDto } from '@lms/backend/contracts';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate, useParams } from '@tanstack/react-router';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 import { ApiError } from '../../../shared/api/client';
 import { describeError } from '../../../shared/api/errors';
 import { RichTextView } from '../../../shared/richtext/RichTextView';
@@ -34,6 +43,15 @@ import {
   unansweredPositions,
   wordCount,
 } from './examState';
+import { Criteria } from './types/Criteria';
+import { recordingUploads } from './types/recordingUploads';
+
+// chosen by the paper; fetched when it opens, so that losing the connection later does not take an input away
+const loadParts = () => import('./types/PartInputs');
+const loadSpeaking = () => import('./types/SpeakingInput');
+const PartInputs = lazy(loadParts);
+const SpeakingInput = lazy(loadSpeaking);
+const PART_TYPES = new Set(['matching', 'ordering', 'fill_blank', 'listening']);
 
 // The learner's exam screen (step 9). Light on purpose (students on cheap phones on mobile data): no editor, no
 // validators, no charts. The deadline is the server's; the answers go through a durable queue (answerQueue.ts).
@@ -203,6 +221,30 @@ function Exam({
     };
   }, [attemptId, offeringId, questions, clock, toResult]);
 
+  useEffect(() => {
+    if (questions.some((x) => PART_TYPES.has(x.type))) void loadParts().catch(() => {});
+    if (questions.some((x) => x.type === 'speaking')) void loadSpeaking().catch(() => {});
+  }, [questions]);
+
+  // a recording that reached the server becomes the answer of its question (after the queue above exists)
+  useSyncExternalStore(recordingUploads.subscribe, recordingUploads.version);
+  const applied = useRef(new Set<string>());
+  useEffect(() => {
+    const apply = () => {
+      const queue = queueRef.current;
+      for (const e of recordingUploads.forAttempt(attemptId)) {
+        if (!queue || finished.current || e.state.phase !== 'saved') continue;
+        if (applied.current.has(e.state.recordingId)) continue;
+        applied.current.add(e.state.recordingId);
+        queue.set(e.take.position, { answer: { r: e.state.recordingId } });
+        setState(toMap(queue.snapshot()));
+        void queue.flushNow();
+      }
+    };
+    apply();
+    return recordingUploads.subscribe(apply);
+  }, [attemptId]);
+
   // ---- the countdown (the deadline is the server's) and the warnings at 10 / 5 / 1 minute
   const finish = useCallback(
     async (timeIsUp: boolean) => {
@@ -272,6 +314,7 @@ function Exam({
   const q = questions[index] as Question;
   const st = state[q.position];
   const unanswered = unansweredPositions(paper);
+  const uploading = recordingUploads.unsaved(attemptId);
   const flagged = flaggedPositions(paper);
 
   return (
@@ -375,6 +418,8 @@ function Exam({
         ))}
         <AnswerInput
           key={q.position}
+          offeringId={offeringId}
+          attemptId={attemptId}
           question={q}
           answer={st?.answer ?? null}
           onChange={(answer) => change(q.position, { answer })}
@@ -389,7 +434,7 @@ function Exam({
             />
             Flag for review
           </label>
-          {st?.answer && (
+          {st?.answer && q.type !== 'speaking' && (
             <Button variant="ghost" onClick={() => change(q.position, { answer: null })}>
               Clear answer
             </Button>
@@ -445,6 +490,13 @@ function Exam({
           {flagged.length > 0 && (
             <p>Flagged for review: {flagged.map((p) => `Question ${p}`).join(', ')}.</p>
           )}
+          {uploading.length > 0 && (
+            <p role="alert" className="rounded-md border border-warning p-3 font-medium">
+              {uploading.map((p) => `Question ${p}`).join(', ')}: the recording has not finished
+              uploading. Wait until it says it is saved. If you submit now, it counts only if the
+              upload has started and finishes within two minutes.
+            </p>
+          )}
           <p className="text-muted-foreground">After you submit you cannot change your answers.</p>
         </div>
         <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
@@ -487,15 +539,28 @@ function useOnline(): boolean {
 const toMap = (states: QuestionState[]): Record<number, QuestionState> =>
   Object.fromEntries(states.map((s) => [s.position, s]));
 
-function AnswerInput({
-  question: q,
-  answer,
-  onChange,
-}: {
+function AnswerInput(props: {
   question: Question;
   answer: QuestionState['answer'];
   onChange: (a: QuestionState['answer']) => void;
+  offeringId: string;
+  attemptId: string;
 }) {
+  const { question: q, answer, onChange } = props;
+  if (PART_TYPES.has(q.type) || q.type === 'speaking') {
+    return (
+      <Suspense fallback={<ListSkeleton rows={2} label="Loading the question" />}>
+        {q.type === 'speaking' ? (
+          <div className="space-y-3">
+            {q.criteria && <Criteria criteria={q.criteria} />}
+            <SpeakingInput {...props} />
+          </div>
+        ) : (
+          <PartInputs {...props} />
+        )}
+      </Suspense>
+    );
+  }
   const chosen = new Set(answer?.o ?? []);
   if (q.type === 'single_choice' || q.type === 'true_false' || q.type === 'multiple_choice') {
     const multi = q.type === 'multiple_choice';
@@ -545,7 +610,12 @@ function AnswerInput({
       </label>
     );
   }
-  return <EssayInput maxWords={q.maxWords} answer={answer} onChange={onChange} />;
+  return (
+    <div className="space-y-3">
+      {q.criteria && <Criteria criteria={q.criteria} />}
+      <EssayInput maxWords={q.maxWords} answer={answer} onChange={onChange} />
+    </div>
+  );
 }
 
 function NumericInput({

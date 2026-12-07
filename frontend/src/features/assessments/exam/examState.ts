@@ -1,11 +1,9 @@
 // Pure helpers of the exam screen: what counts as answered, how a question shows in the navigation, which questions a
 // submit would leave unanswered. No React, no network: unit tested.
 
-export interface PaperAnswer {
-  o?: string[];
-  n?: number;
-  t?: string;
-}
+import type { Answer } from '@lms/backend/contracts';
+
+export type PaperAnswer = Answer;
 
 export interface PaperQuestion {
   position: number;
@@ -19,7 +17,16 @@ export function isAnswered(q: Pick<PaperQuestion, 'type' | 'answer'>): boolean {
   const a = q.answer;
   if (!a) return false;
   if (q.type === 'numeric') return typeof a.n === 'number' && Number.isFinite(a.n);
-  if (q.type === 'short_answer' || q.type === 'essay') return (a.t ?? '').trim().length > 0;
+  if (q.type === 'short_answer' || q.type === 'essay' || q.type === 'writing')
+    return (a.t ?? '').trim().length > 0;
+  if (q.type === 'matching') return Object.keys(a.m ?? {}).length > 0;
+  if (q.type === 'ordering') return (a.s?.length ?? 0) > 0;
+  if (q.type === 'fill_blank') return Object.values(a.b ?? {}).some((v) => v.trim() !== '');
+  if (q.type === 'listening')
+    return Object.values(a.i ?? {}).some(
+      (v) => (v.o?.length ?? 0) > 0 || (v.t ?? '').trim() !== '',
+    );
+  if (q.type === 'speaking') return Boolean(a.r);
   return Array.isArray(a.o) && a.o.length > 0;
 }
 

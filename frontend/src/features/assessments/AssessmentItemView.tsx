@@ -176,7 +176,7 @@ function LearnerView({
                 </span>
                 <span className="flex items-center gap-3">
                   {x.status === 'in_progress' && <Badge tone="warning">In progress</Badge>}
-                  {x.pendingGrading && <Badge>Being graded</Badge>}
+                  {x.pendingGrading && <Badge>Pending review</Badge>}
                   {x.score != null && x.maxScore != null && (
                     <span className="tabular-nums">
                       {x.score} / {x.maxScore}

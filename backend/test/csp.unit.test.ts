@@ -41,12 +41,18 @@ describe('SPA policy', () => {
     expect(d['form-action']).toEqual(["'self'"]);
   });
 
-  it('a storage origin (production) is added to connect-src and img-src and to nothing else', () => {
+  it('a storage origin (production) is added to connect-src, img-src and media-src and to nothing else', () => {
     const origin = 'https://storage.googleapis.com';
     const withStorage = directives(spaContentSecurityPolicy({ storageOrigin: origin }));
     expect(withStorage['connect-src']).toEqual(["'self'", origin]);
     expect(withStorage['img-src']).toEqual(["'self'", 'data:', origin]);
-    expect({ ...withStorage, 'connect-src': d['connect-src'], 'img-src': d['img-src'] }).toEqual(d);
+    expect(withStorage['media-src']).toEqual(["'self'", 'blob:', origin]);
+    expect({
+      ...withStorage,
+      'connect-src': d['connect-src'],
+      'img-src': d['img-src'],
+      'media-src': d['media-src'],
+    }).toEqual(d);
     expect(spaSecurityHeaders({ storageOrigin: origin })['content-security-policy']).toContain(
       origin,
     );
@@ -69,6 +75,8 @@ describe('SPA policy', () => {
     expect(lighthouse['cross-origin-opener-policy']).toBeUndefined();
     expect(lighthouse['content-security-policy']).toBe(csp);
     expect(h['permissions-policy']).toContain('camera=()');
+    // our own pages may ask for the microphone (speaking questions); a frame of another site may not
+    expect(h['permissions-policy']).toContain('microphone=(self)');
   });
 });
 

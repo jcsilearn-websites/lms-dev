@@ -1023,6 +1023,8 @@ migrations 0091-0095 (**the next migration is 0096**; not applied to the dev dat
 Stages, status and decisions: **`docs/irc-frontend-progress.md`** (read it first when resuming).
 - A new area of screens is ONE lazy section route (`/x`, `/x/$`) with a lazy chunk per page and a `preload(queryClient, pathname)` called by the route loader
   (`features/learning/LearningSection.tsx`): the router must not grow with each page. A controlled checkbox saved by a mutation keeps the choice in local state.
+- Exam inputs of the newer types: `features/assessments/exam/types/` (lazy, fetched when the paper opens). An upload of a recording lives in `recordingUploads.ts`, never in a screen.
+  The SPA's `Permissions-Policy` allows the microphone to its own origin only (`contracts/csp.ts`).
 
 ## Backend design review (after 14c)
 

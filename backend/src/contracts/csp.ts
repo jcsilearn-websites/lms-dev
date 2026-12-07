@@ -23,7 +23,8 @@ export interface SpaCspOptions {
   reportPath?: string | null;
   /**
    * The origin of the object storage, when signed upload / download URLs are not on the app's own origin (production: Cloud Storage).
-   * Added to connect-src (upload, text preview) and img-src (question and submission images) and nowhere else.
+   * Added to connect-src (upload, text preview), img-src (question and submission images) and media-src (audio of listening
+   * questions and recorded answers) and nowhere else.
    */
   storageOrigin?: string;
 }
@@ -37,7 +38,7 @@ export function spaContentSecurityPolicy(opts: SpaCspOptions = {}): string {
     "style-src 'self'",
     `img-src 'self' data:${storage}`,
     "font-src 'self'",
-    "media-src 'self' blob:",
+    `media-src 'self' blob:${storage}`,
     `connect-src 'self'${storage}`,
     // hls.js runs its transmuxer in a blob: worker; the service worker is a same-origin script
     "worker-src 'self' blob:",
@@ -65,7 +66,8 @@ export function spaSecurityHeaders(opts: SpaHeaderOptions = {}): Record<string, 
     'x-content-type-options': 'nosniff',
     // pages that play video override this with no-referrer (their playback link is a credential)
     'referrer-policy': 'same-origin',
-    'permissions-policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
+    // the microphone is for the app's OWN pages only: speaking questions record in the exam (step 15)
+    'permissions-policy': 'camera=(), microphone=(self), geolocation=(), payment=(), usb=()',
   };
   if (!opts.omitCoop) headers['cross-origin-opener-policy'] = 'same-origin';
   return headers;

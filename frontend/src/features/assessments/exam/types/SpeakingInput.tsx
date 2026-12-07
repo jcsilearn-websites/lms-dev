@@ -1,0 +1,224 @@
+import type { Answer, AttemptQuestion } from '@lms/backend/contracts';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { describeError } from '../../../../shared/api/errors';
+import { Button } from '../../../../shared/ui/button';
+import { recordingLink } from '../../assessments.api';
+import {
+  BITS_PER_SECOND,
+  canRecord,
+  clock,
+  MAX_RECORDING_MB,
+  MAX_TAKES,
+  microphoneProblem,
+  pickMimeType,
+  UNSUPPORTED,
+  uploadType,
+} from './recorder';
+import { recordingUploads } from './recordingUploads';
+
+// A spoken answer: record, listen, record again. The upload starts the moment recording stops (not at hand-in), because a
+// recording only counts when it reaches the server before the exam closes, or within two minutes of that if it had begun.
+
+type Phase = 'idle' | 'asking' | 'recording';
+
+export default function SpeakingInput({
+  question: q,
+  answer,
+  offeringId,
+  attemptId,
+}: {
+  question: AttemptQuestion;
+  answer: Answer | null;
+  offeringId: string;
+  attemptId: string;
+  onChange: (a: Answer | null) => void;
+}) {
+  const maxSeconds = q.maxSeconds ?? 120;
+  const [phase, setPhase] = useState<Phase>('idle');
+  const [elapsed, setElapsed] = useState(0);
+  const [problem, setProblem] = useState<string | null>(null);
+  const recorder = useRef<MediaRecorder | null>(null);
+  useSyncExternalStore(recordingUploads.subscribe, recordingUploads.version);
+  const entry = recordingUploads.get(attemptId, q.position);
+  const take = entry?.take.blob;
+  const takeUrl = useObjectUrl(take);
+
+  // leaving the question while recording keeps what was said: stop, and the upload goes on without this screen
+  useEffect(
+    () => () => {
+      if (recorder.current?.state === 'recording') recorder.current.stop();
+    },
+    [],
+  );
+  useEffect(() => {
+    if (phase !== 'recording') return;
+    const from = performance.now();
+    const tick = window.setInterval(() => {
+      const s = (performance.now() - from) / 1000;
+      setElapsed(s);
+      if (s >= maxSeconds && recorder.current?.state === 'recording') recorder.current.stop();
+    }, 250);
+    return () => window.clearInterval(tick);
+  }, [phase, maxSeconds]);
+
+  async function record() {
+    setProblem(null);
+    if (!canRecord()) return setProblem(UNSUPPORTED);
+    const mimeType = pickMimeType((t) => MediaRecorder.isTypeSupported(t));
+    const contentType = mimeType ? uploadType(mimeType) : null;
+    if (!mimeType || !contentType) return setProblem(UNSUPPORTED);
+    setPhase('asking');
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const chunks: Blob[] = [];
+      const r = new MediaRecorder(stream, { mimeType, audioBitsPerSecond: BITS_PER_SECOND });
+      r.ondataavailable = (e) => {
+        if (e.data.size > 0) chunks.push(e.data);
+      };
+      r.onstop = () => {
+        for (const t of stream.getTracks()) t.stop();
+        setPhase('idle');
+        const blob = new Blob(chunks, { type: contentType });
+        if (blob.size === 0) return setProblem('Nothing was recorded. Try again.');
+        if (blob.size > MAX_RECORDING_MB * 1024 * 1024)
+          return setProblem(`The recording is over ${MAX_RECORDING_MB} MB. Record a shorter one.`);
+        recordingUploads.start({
+          offeringId,
+          attemptId,
+          position: q.position,
+          blob,
+          contentType,
+        });
+      };
+      recorder.current = r;
+      r.start(1000);
+      setElapsed(0);
+      setPhase('recording');
+    } catch (err) {
+      setPhase('idle');
+      setProblem(microphoneProblem(err));
+    }
+  }
+
+  const state = entry?.state;
+  const has = Boolean(take) || Boolean(answer?.r);
+  return (
+    <div className="space-y-3">
+      <p className="text-sm">
+        Record your answer: up to {clock(maxSeconds)} minutes, at most {MAX_RECORDING_MB} MB. You
+        can record up to {MAX_TAKES} times; the last recording that is saved is the one marked.
+      </p>
+      {phase === 'recording' ? (
+        <div className="flex flex-wrap items-center gap-3">
+          <Button variant="danger" onClick={() => recorder.current?.stop()}>
+            Stop recording
+          </Button>
+          <p className="text-sm font-semibold tabular-nums" role="timer">
+            {clock(elapsed)} of {clock(maxSeconds)}
+          </p>
+        </div>
+      ) : (
+        <Button loading={phase === 'asking'} onClick={() => void record()}>
+          {has ? 'Record again' : 'Record'}
+        </Button>
+      )}
+      <p role="status" className="text-sm font-medium">
+        {phase === 'recording'
+          ? 'Recording…'
+          : state?.phase === 'uploading'
+            ? `Uploading your recording… ${Math.round(state.progress * 100)}%`
+            : state?.phase === 'waiting'
+              ? 'The connection failed. Trying again; keep this page open.'
+              : state?.phase === 'saved'
+                ? `Your recording is saved (${clock(state.seconds)}).`
+                : !state && answer?.r
+                  ? 'A recording is saved for this question.'
+                  : ''}
+      </p>
+      {state?.phase === 'failed' && (
+        <div role="alert" className="space-y-2 rounded-md border border-danger p-3 text-sm">
+          <p>{state.message}</p>
+          {state.canRetry && (
+            <Button
+              variant="secondary"
+              onClick={() => recordingUploads.retry(attemptId, q.position)}
+            >
+              Try the upload again
+            </Button>
+          )}
+        </div>
+      )}
+      {problem && (
+        <p role="alert" className="rounded-md border border-danger p-3 text-sm">
+          {problem}
+        </p>
+      )}
+      {takeUrl && (
+        // biome-ignore lint/a11y/useMediaCaption: the learner's own voice, just recorded
+        <audio controls src={takeUrl} aria-label="Your recording" className="w-full max-w-md" />
+      )}
+      {!take && answer?.r && <SavedRecording offeringId={offeringId} recordingId={answer.r} />}
+    </div>
+  );
+}
+
+function useObjectUrl(blob: Blob | undefined): string | null {
+  const [url, setUrl] = useState<string | null>(null);
+  useEffect(() => {
+    if (!blob || typeof URL.createObjectURL !== 'function') return setUrl(null);
+    const next = URL.createObjectURL(blob);
+    setUrl(next);
+    return () => URL.revokeObjectURL(next);
+  }, [blob]);
+  return url;
+}
+
+/** A recording already on the server: the link is asked for only when the learner wants to hear it (each time is audited). */
+export function SavedRecording({
+  offeringId,
+  recordingId,
+}: {
+  offeringId: string;
+  recordingId: string;
+}) {
+  const [url, setUrl] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
+  async function load() {
+    setLoading(true);
+    setProblem(null);
+    try {
+      setUrl((await recordingLink(offeringId, recordingId)).url);
+    } catch (err) {
+      setProblem(describeError(err));
+    } finally {
+      setLoading(false);
+    }
+  }
+  return (
+    <div className="space-y-2">
+      {url ? (
+        // biome-ignore lint/a11y/useMediaCaption: the learner's own spoken answer
+        <audio
+          controls
+          src={url}
+          aria-label="Your saved recording"
+          className="w-full max-w-md"
+          onError={() => {
+            setUrl(null);
+            setProblem('The recording could not be played. Ask for it again.');
+          }}
+        />
+      ) : (
+        <Button variant="secondary" loading={loading} onClick={() => void load()}>
+          Listen to the saved recording
+        </Button>
+      )}
+      {problem && (
+        <p role="alert" className="text-sm text-danger">
+          {problem}
+        </p>
+      )}
+    </div>
+  );
+}

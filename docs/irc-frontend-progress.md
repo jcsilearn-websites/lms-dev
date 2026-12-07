@@ -31,8 +31,9 @@ decisions made for the owner; not verified; final commit and CI state; every Lig
 | Stage | Status                | Commit  | CI                    |
 | ----- | --------------------- | ------- | --------------------- |
 | 1     | done                  | 90b4523 | run 47912400830 green |
-| 2     | built, being verified |         |                       |
-| 3-6   | not started           |         |                       |
+| 2     | done                  | d50ed6f | run 47928062062 green |
+| 3     | built, being verified |         |                       |
+| 4-6   | not started           |         |                       |
 
 ## Stage 1
 
@@ -79,3 +80,23 @@ Decisions made for the owner:
 6. In the demo, the instructor who trains batch A now also instructs the second course.
 
 Open items: demo questions of the listening / speaking / writing types come with stage 3.
+
+## Stage 3: the exam player for the newer question types
+
+No migration. Code: `frontend/src/features/assessments/exam/types/` (inputs, recorder, upload store, audio player, rubric view),
+`assessments/ResultParts.tsx`. Matching uses selects, ordering uses up / down buttons: nothing depends on dragging. The recording is uploaded the
+moment it stops; the upload lives outside the screen (up to 6 tries with backoff, then a button; again when the connection returns), one request key per take.
+
+Backend changes made for the frontend:
+1. `Permissions-Policy`: `microphone=()` -> `microphone=(self)` (the old value made recording impossible in any browser).
+2. CSP `media-src` also gets the storage origin when one is configured (production Cloud Storage), or the audio could not play there.
+3. Demo: `backend/src/demo/practice.ts` (a practice quiz with the six newer types; two classmates handed it in, so two attempts wait for a grade).
+
+Verified in a real browser: Chromium records WebM / Opus from a fake microphone and the server's byte check accepts it. MP4 / AAC and Ogg are
+accepted by the server's parser (its unit tests) but were NOT recorded by a real Safari or Firefox.
+
+Decisions made for the owner:
+1. "Replay limit" and "transcript" are NOT built: a question has neither field, and a limit kept only in the browser would not be one.
+2. A take not yet uploaded is kept in memory only: a reload during an upload loses it (the browser warns before leaving).
+3. Handing in does not wait for an upload; the dialog says which question is still uploading, and the result page says how each ended.
+4. The question bank screen still cannot WRITE the six newer types (they come from the API or the demo): not asked for in any stage.

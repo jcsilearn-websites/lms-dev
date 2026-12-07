@@ -1,4 +1,4 @@
-import type { SaveRequest, SaveResponse } from '@lms/backend/contracts';
+import type { Answer, SaveRequest, SaveResponse } from '@lms/backend/contracts';
 import { ApiError, busyDelayMs } from '../../../shared/api/client';
 
 // The answer queue of the exam screen (step 9). Plain TypeScript, no React: its timing, retry, durability and
@@ -22,11 +22,7 @@ import { ApiError, busyDelayMs } from '../../../shared/api/client';
 //  * One request at a time, in order. A failed one stays queued and is retried with a growing delay; the same request
 //    twice changes nothing on the server (same revision), so a lost answer is just sent again.
 
-export interface Answer {
-  o?: string[];
-  n?: number;
-  t?: string;
-}
+export type { Answer };
 
 export interface QuestionState {
   position: number;

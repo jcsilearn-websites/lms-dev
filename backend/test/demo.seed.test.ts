@@ -162,6 +162,8 @@ async function inventory(tenantId: string) {
     },
     history: {
       attempts: await mine('attempts', "AND status = 'graded'"),
+      awaitingReview: await mine('attempts', "AND status = 'submitted'"),
+      recordings: await mine('speaking_recordings', "AND status = 'ready'"),
       submissions: await mine('submissions'),
       handedInFiles: await mine('submission_files'),
       gradesReleased: await mine('assignment_grades', 'AND released_at IS NOT NULL'),
@@ -217,7 +219,7 @@ describe('the seed', () => {
         modules: 5,
       },
       content: [
-        { code: 'CS201', kind: 'assessment', items: 2 },
+        { code: 'CS201', kind: 'assessment', items: 3 },
         { code: 'CS201', kind: 'assignment', items: 2 },
         { code: 'CS201', kind: 'link', items: 1 },
         { code: 'CS201', kind: 'text', items: 5 },
@@ -231,13 +233,15 @@ describe('the seed', () => {
         'Assignment 1: free body diagrams',
         'Assignment 1: linked list operations',
         'Assignment 2: a queue from two stacks',
+        'Practice: communication skills',
         'Timed quiz: stacks and queues',
         'Unit test 1',
         'Unit test 1',
       ],
       assessed: {
-        questions: 14,
-        quizSlots: 22,
+        // 14 choice questions, and one of each of the six newer types in the practice set
+        questions: 20,
+        quizSlots: 28,
         rubrics: 2,
         assignmentsWithRubric: 3,
         gradebookCategories: 4,
@@ -247,11 +251,14 @@ describe('the seed', () => {
       // 22 of the 30 learners are active (4 fell behind, 4 never came), in two courses
       history: {
         attempts: 44,
+        // two classmates handed in the practice set; their writing and speaking wait for a grade
+        awaitingReview: 2,
+        recordings: 2,
         submissions: 44,
         handedInFiles: 12,
         gradesReleased: 22,
         gradesWaiting: 6,
-        progressRows: 247,
+        progressRows: 249,
       },
       training: {
         skills: 5,
@@ -283,7 +290,7 @@ describe('the seed', () => {
       courses: 2,
       lectures: 3,
       ready_videos: 3,
-      questions: 14,
+      questions: 20,
       rubrics: 2,
       gradebooks: ['draft', 'submitted'],
     });

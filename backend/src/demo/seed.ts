@@ -17,6 +17,7 @@ import {
   SECOND_COLLEGE,
 } from './data';
 import { assertDemoTarget } from './guard';
+import { handInPractice, seedPractice } from './practice';
 import {
   type Browser,
   type DemoOptions,
@@ -331,6 +332,8 @@ interface BuiltCourse {
   timedQuizItemId: string | null;
   assignmentItemId: string;
   openAssignmentItemId: string | null;
+  /** the newer question types (first course only) */
+  practiceItemId: string | null;
 }
 
 async function buildCourse(args: {
@@ -496,6 +499,16 @@ async function buildCourse(args: {
       )
     : null;
 
+  const practiceItemId = dataStructures
+    ? await seedPractice({
+        teacher,
+        courseId: course.id,
+        offeringId: offering.id,
+        moduleId: modules[1] as string,
+        rubricId: rubric.id,
+      })
+    : null;
+
   await teacher.post(`${O}/publish`);
   return {
     spec,
@@ -510,6 +523,7 @@ async function buildCourse(args: {
     timedQuizItemId,
     assignmentItemId,
     openAssignmentItemId,
+    practiceItemId,
   };
 }
 
@@ -863,6 +877,15 @@ export async function seedDemo(opts: SeedOptions): Promise<SeedResult> {
     log('> what 30 learners have done: progress, quizzes, hand-ins');
     for (const [i, learner] of people.learners.entries()) {
       await learnerHistory(runtime, learner, i, password, courses);
+    }
+
+    const practised = courses[0];
+    if (practised?.practiceItemId) {
+      for (const classmate of people.learners.slice(1, 3)) {
+        const browser = runtime.browser();
+        await browser.signIn(classmate.email, password);
+        await handInPractice(browser, practised.offeringId, practised.practiceItemId);
+      }
     }
 
     log('> grading and gradebooks');

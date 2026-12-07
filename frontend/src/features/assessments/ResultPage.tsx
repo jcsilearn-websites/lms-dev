@@ -9,6 +9,7 @@ import { cn } from '../../shared/utils/cn';
 import { assessmentKeys, attemptImage, getResult } from './assessments.api';
 import { queueKey } from './exam/answerQueue';
 import { clearPaper } from './exam/examCache';
+import { HAS_OWN_ANSWER, RecordingNotices, ResultParts } from './ResultParts';
 
 // The result of an attempt, as far as the assessment lets the learner see it: nothing until released (a plain
 // message), then the score, then the marks and feedback per question, then (only if the settings allow it) the correct
@@ -70,6 +71,7 @@ export function ResultPage() {
       <div className="space-y-4">
         {back}
         <PageHeader title={`Attempt ${r.attempt.attemptNo}`} />
+        <RecordingNotices attemptId={attemptId} />
         <Card>
           <p className="font-medium">Your answers are in.</p>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -90,11 +92,12 @@ export function ResultPage() {
     <div className="space-y-6">
       {back}
       <PageHeader title={`Attempt ${a.attemptNo}: result`} />
+      <RecordingNotices attemptId={attemptId} />
       <Card>
         {a.pendingGrading ? (
           <p>
-            <strong>Not graded completely yet.</strong> Some of your answers wait for your
-            instructor; the score appears when they are done.
+            <strong>Pending review.</strong> Some of your answers wait for your instructor; the
+            score appears when they are done.
           </p>
         ) : (
           <div className="flex flex-wrap items-center gap-4">
@@ -152,7 +155,7 @@ function QuestionResult({
           {q.dropped ? (
             <Badge>Does not count</Badge>
           ) : q.pendingGrading ? (
-            <Badge tone="warning">Waiting for a grade</Badge>
+            <Badge tone="warning">Pending review</Badge>
           ) : q.score != null ? (
             <span>
               {q.score} / {q.points}
@@ -170,7 +173,7 @@ function QuestionResult({
           alt={img.alt}
         />
       ))}
-      {q.options.length > 0 && (
+      {q.options.length > 0 && !HAS_OWN_ANSWER.has(q.type) && (
         <ul className="mt-3 space-y-2">
           {q.options.map((o) => {
             const picked = mine.has(o.id);
@@ -211,7 +214,10 @@ function QuestionResult({
           {q.answer.t ?? q.answer.n}
         </p>
       )}
-      {!q.answer && (
+      {(HAS_OWN_ANSWER.has(q.type) || q.criteria) && (
+        <ResultParts offeringId={offeringId} attemptId={attemptId} q={q} />
+      )}
+      {!q.answer && !HAS_OWN_ANSWER.has(q.type) && (
         <p className="mt-3 text-sm text-muted-foreground">You did not answer this question.</p>
       )}
       {key && key.value !== undefined && (
