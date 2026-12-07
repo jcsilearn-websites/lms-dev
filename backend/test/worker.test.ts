@@ -20,11 +20,13 @@ describe('worker lifecycle', () => {
   it('boots, connects to the database and shuts down gracefully (idempotent stop)', async () => {
     const worker = await startWorker(env(), silent);
     // the purges are scheduled: a system job per time slot on the queue
-    expect(worker.scheduled).toBe(20);
+    expect(worker.scheduled).toBe(22);
     expect(Object.keys(worker.handlers).sort()).toEqual([
       'analytics.rollup', // the dashboard rollups: scheduled
       'assessments.sweep', // auto-submit: scheduled every few seconds
       'auth.purge_tokens',
+      'certificates.pdf', // one job per issued certificate: not scheduled
+      'certificates.purge_pdfs', // objects of erased holders and revoked certificates: scheduled
       'content.copy', // enqueued by a large copy: not scheduled
       'courses.sync', // queued by database triggers: not scheduled
       'email.purge', // finished outbox rows: scheduled
@@ -42,9 +44,11 @@ describe('worker lifecycle', () => {
       'privacy.erasure_run', // erasures that are due, undecided requests that expired, the ledger: scheduled
       'privacy.export', // one job per "download my data" request, queued with it: not scheduled
       'privacy.purge_exports', // archives past their 7 days: scheduled
+      'programs.evaluate_batch', // queued by the batch evaluation: not scheduled
       'questions.purge_imports',
       'ratelimit.purge', // shared rate-limit windows that ended: scheduled
       'sessions.purge_dead',
+      'skills.rollup', // skill scores from the change marks: scheduled
       'usage.close_months', // freezes the months that ended: scheduled
       'video', // enqueued when an upload is complete: not scheduled
       'video.expire_sources',

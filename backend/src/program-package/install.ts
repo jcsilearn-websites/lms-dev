@@ -1,8 +1,10 @@
 import { createHash } from 'node:crypto';
+import { drizzle } from 'drizzle-orm/node-postgres';
 import pg from 'pg';
 import { loadDotEnv, parseOwnerEnv } from '../config/env';
 import { newId } from '../core/uuid';
 import { connectionConfig } from '../db/connection';
+import { createAuditRecorder, createAuditRepository } from '../modules/audit';
 import { type ProgramDefinition, validateDefinition } from './definition';
 import { assertInstallTarget, type InstallTarget } from './guard';
 
@@ -23,6 +25,8 @@ export interface InstallSummary {
   items: number;
   stages: number;
 }
+
+const recordAudit = createAuditRecorder(createAuditRepository());
 
 const NIL = '00000000-0000-0000-0000-000000000000';
 const DOC = '{"type":"doc","content":[]}';
@@ -259,22 +263,20 @@ export async function installProgram(
     }
 
     // audited in the same transaction; no actor (the owner's command), the source says so
-    await client.query(
-      `INSERT INTO lms.audit_log (id, tenant_id, actor_user_id, action, target_type, target_id, metadata)
-       VALUES (lms.uuid_v7(), $1, NULL, 'program.package_installed', 'training_program', $2, $3::jsonb)`,
-      [
-        t,
-        programId,
-        JSON.stringify({
-          source: 'owner-cli',
-          code: def.code,
-          version: def.version,
-          courses: summary.courses,
-          items: summary.items,
-          skills: summary.skills,
-        }),
-      ],
-    );
+    await recordAudit(drizzle({ client: client as pg.Client }), t, {
+      actorUserId: null,
+      action: 'program.package_installed',
+      targetType: 'training_program',
+      targetId: programId,
+      metadata: {
+        source: 'owner-cli',
+        code: def.code,
+        version: def.version,
+        courses: summary.courses,
+        items: summary.items,
+        skills: summary.skills,
+      },
+    });
     if (opts.dryRun) {
       await client.query('ROLLBACK');
       log('dry run: nothing was written');

@@ -9,6 +9,7 @@ export {
   type AuditEntryInput,
   type AuditListInput,
   type AuditService,
+  createAuditRecorder,
   createAuditService,
 } from './audit.service';
 export { type AuditCteEntry, auditInsertFrom } from './audit.sql';

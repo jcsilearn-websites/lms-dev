@@ -5,7 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { makeApp, type TestApp } from './app';
 import { type Exam, exam } from './assessments-helpers';
 import { TestClient } from './client';
-import { type Json, loginAs, ok, type Structure, structure } from './courses-helpers';
+import { doc, type Json, loginAs, ok, type Structure, structure } from './courses-helpers';
 import {
   type AuthFixture,
   createAuthFixture,
@@ -68,6 +68,16 @@ const CEILING: Record<string, number> = {
   'GET platform pending': 2,
   'POST platform approve': 2,
   'GET public verify': 1,
+  // the downloads check the certificate and write their audit row in separate statements
+  'GET /certificates/:id/download': 5,
+  'GET /me/certificates/:id/download': 5,
+  'POST /skills': 6,
+  'PATCH /skills/:id': 6,
+  'PUT /skill-tags': 9,
+  'POST unlock rule': 6,
+  'POST unlock override': 5,
+  'DELETE unlock override': 5,
+  'DELETE unlock rule': 5,
 };
 const run = async (
   name: string,
@@ -311,6 +321,22 @@ describe('Step 15 round-trip budgets', () => {
       4,
     );
     await run('GET /me/certificates', async () => e.learners[0]!.client.get('/me/certificates'), 4);
+    ok(
+      await t.app.modules.certificates.service
+        .buildPdf(A.tenantId, certId, { attempt: 1, maxAttempts: 5 })
+        .then((r) => ({ statusCode: r.built === 1 ? 200 : 500, body: '', json: () => r })),
+    );
+    await run(
+      'GET /certificates/:id/download',
+      () => admin.get(`/certificates/${certId}/download`),
+      4,
+    );
+    await run(
+      'GET /me/certificates/:id/download',
+      () => e.learners[0]!.client.get(`/me/certificates/${certId}/download`),
+      4,
+    );
+    await run('POST /certificates/:id/pdf', () => admin.post(`/certificates/${certId}/pdf`), 4);
     await run(
       'POST revoke',
       () => admin.post(`/certificates/${certId}/revoke`, { reason: 'budget test' }),
@@ -330,6 +356,94 @@ describe('Step 15 round-trip budgets', () => {
         }) as Promise<{ statusCode: number; body: string }>,
       3,
     );
+
+    // skills and their tags
+    let skillId = '';
+    await run(
+      'POST /skills',
+      async () => {
+        const r = await admin.post('/skills', { key: 'budget_skill', name: 'Budget skill' });
+        skillId = r.json().id;
+        return r;
+      },
+      4,
+    );
+    await run(
+      'PATCH /skills/:id',
+      () => admin.patch(`/skills/${skillId}`, { name: 'Budget skill 2' }),
+      4,
+    );
+    const target = { targetKind: 'assessment_item', targetId: z.item.id };
+    await run(
+      'PUT /skill-tags',
+      () => admin.put('/skill-tags', { ...target, tags: [{ skillId, weight: 2 }] }),
+      4,
+    );
+    await run(
+      'GET /skill-tags',
+      () => admin.get('/skill-tags', { query: `targetKind=assessment_item&targetId=${z.item.id}` }),
+      4,
+    );
+
+    // unlock rules and overrides
+    const item = ok(
+      await e.instructor.client.post(`/offerings/${e.offeringId}/modules/${e.moduleId}/items`, {
+        kind: 'text',
+        title: 'Budget locked',
+        body: doc('x'),
+        published: true,
+      }),
+    );
+    const participantId = (
+      await owner.query(
+        'SELECT id FROM lms.course_participants WHERE offering_id = $1 AND membership_id = $2',
+        [e.offeringId, m0],
+      )
+    ).rows[0].id;
+    const U = `/offerings/${e.offeringId}`;
+    let ruleId = '';
+    await run(
+      'POST unlock rule',
+      async () => {
+        const r = await e.instructor.client.post(`${U}/unlock-rules`, {
+          targetKind: 'item',
+          targetId: item.id,
+          ruleKind: 'date',
+          unlockAt: '2099-01-01T00:00:00.000Z',
+        });
+        ruleId = r.json().id;
+        return r;
+      },
+      4,
+    );
+    await run('GET unlock rules', () => e.instructor.client.get(`${U}/unlock-rules`), 4);
+    let overrideId = '';
+    await run(
+      'POST unlock override',
+      async () => {
+        const r = await admin.post(`${U}/unlock-overrides`, {
+          participantId,
+          targetKind: 'item',
+          targetId: item.id,
+          reason: 'budget test',
+        });
+        overrideId = r.json().id;
+        return r;
+      },
+      4,
+    );
+    await run('GET unlock overrides', () => admin.get(`${U}/unlock-overrides`), 4);
+    await run(
+      'DELETE unlock override',
+      () => admin.delete(`${U}/unlock-overrides/${overrideId}`),
+      4,
+    );
+    await run(
+      'DELETE unlock rule',
+      () => e.instructor.client.delete(`${U}/unlock-rules/${ruleId}`),
+      4,
+    );
+
     expect(over.join('\n')).toBe('');
     expect(programId && batchId && stageId).toBeTruthy();
   });

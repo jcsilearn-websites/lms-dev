@@ -33,6 +33,9 @@ afterAll(async () => {
 
 const PLATFORM_FUNCTIONS = [
   'platform_admin_invite',
+  // step 15 (migration 0079): the platform step of a certificate's approval
+  'platform_certificates_pending',
+  'platform_certificate_approve',
   // step 13 (migration 0052): email suppressions, the verified From address, the platform admins' inbox
   'platform_email_suppression_clear',
   'platform_email_suppressions',

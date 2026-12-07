@@ -85,18 +85,22 @@ function toFilter(input: AuditListInput) {
   };
 }
 
-export function createAuditService(deps: {
-  db: Pick<Database, 'withTenant' | 'withoutTenant'>;
-  auditRepo: AuditRepository;
-}) {
-  const { db, auditRepo } = deps;
-  function assertAction(action: string): void {
-    if (action.length < 1 || action.length > 100) {
-      throw new InvalidAuditEntryError('action must be 1-100 characters');
-    }
+function assertAction(action: string): void {
+  if (action.length < 1 || action.length > 100) {
+    throw new InvalidAuditEntryError('action must be 1-100 characters');
   }
+}
 
-  async function recordIn(tx: Executor, tenantId: string, entry: AuditEntryInput): Promise<void> {
+/**
+ * `recordIn` on its own, for a caller that holds a transaction but no application database (the owner-side program installer).
+ * It can only write inside the transaction it is given.
+ */
+export function createAuditRecorder(auditRepo: AuditRepository) {
+  return async function recordIn(
+    tx: Executor,
+    tenantId: string,
+    entry: AuditEntryInput,
+  ): Promise<void> {
     assertAction(entry.action);
     await auditRepo.insert(tx, {
       id: newId(),
@@ -107,7 +111,15 @@ export function createAuditService(deps: {
       targetId: entry.targetId ?? null,
       metadata: entry.metadata ?? {},
     });
-  }
+  };
+}
+
+export function createAuditService(deps: {
+  db: Pick<Database, 'withTenant' | 'withoutTenant'>;
+  auditRepo: AuditRepository;
+}) {
+  const { db, auditRepo } = deps;
+  const recordIn = createAuditRecorder(auditRepo);
 
   return {
     /**
