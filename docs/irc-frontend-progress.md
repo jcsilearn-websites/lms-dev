@@ -28,14 +28,14 @@ decisions made for the owner; not verified; final commit and CI state; every Lig
 
 ## Status
 
-| Stage | Status                | Commit  | CI                    |
-| ----- | --------------------- | ------- | --------------------- |
-| 1     | done                  | 90b4523 | run 47912400830 green |
-| 2     | done                  | d50ed6f | run 47928062062 green |
-| 3     | done                  | bd0cc4c | run 47940500406 green |
-| 4     | done                  | 376a3b9 | run 47950863471 green |
-| 5     | done                  | 7a9d727 | run 47978246870 green |
-| 6     | built, being verified |         |                       |
+| Stage | Status | Commit  | CI                    |
+| ----- | ------ | ------- | --------------------- |
+| 1     | done   | 90b4523 | run 47912400830 green |
+| 2     | done   | d50ed6f | run 47928062062 green |
+| 3     | done   | bd0cc4c | run 47940500406 green |
+| 4     | done   | 376a3b9 | run 47950863471 green |
+| 5     | done   | 7a9d727 | run 47978246870 green |
+| 6     | done   | 72cde88 | runs below green      |
 
 Noticed, not caused by this work: the "Deploy" workflow run 47900009265 (commit dfa394a) ended in `startup_failure`.
 
@@ -167,3 +167,10 @@ about three times higher on every page of this run).
 
 Local verification: backend 2,947 + 102 serial tests, frontend 501, E2E 107, demo E2E 18, lint, typecheck, build, `bundle:check`,
 `docs:permissions --check`, secrets scan. Local Lighthouse: Class progress 89, every other page 90 or more (CI is the check).
+
+CI of 72cde88: push run 47986994432 green; dispatch run 47987021493 green including `flakiness`. Three Lighthouse runs (both runs above and a
+rerun of the push run's job), all budgets met, accessibility 100 everywhere. Every page was 92 or more in runs 1 and 2; in run 3 Class progress
+scored 91 (94 and 95 before; blocking time 233 ms against 86 to 118: a slower runner). The page is not changed by this work, but the "2 points
+above budget" rule was missed once.
+
+All stages are finished. Open for the owner: `docs/irc-frontend.md` "Not built" and "Not verified"; `pnpm db:migrate` on the dev database.
