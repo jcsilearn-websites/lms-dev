@@ -104,6 +104,7 @@ export function ItemPage() {
       {back}
       <PageHeader title={it.title} />
       {!it.published && <Badge tone="warning">Hidden from learners</Badge>}
+      {it.openedForYou && <Badge tone="success">Opened for you</Badge>}
       {learner && status && (
         <p className="flex flex-wrap items-center gap-2 text-sm">
           <ItemStatusBadge status={status} />

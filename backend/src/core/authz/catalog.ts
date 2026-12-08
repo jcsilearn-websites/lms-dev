@@ -25,6 +25,7 @@ export const PERMISSION_GROUPS = {
     'course.manage',
     'offering.manage',
     'participant.read',
+    'unlock.override',
     'course.edit',
     'course.publish',
     'content.view',
@@ -99,6 +100,8 @@ export const PERMISSION_DESCRIPTIONS: Readonly<Record<Permission, string>> = {
   'course.manage': 'Change and archive courses',
   'offering.manage':
     'Create and change offerings (a course in a term), assign instructors and assistants, enrol sections and learners',
+  'unlock.override':
+    'Open locked content for ONE learner, with a reason: instructors and assistants of THAT offering, institution admins',
   'participant.read':
     'See the class list and the section list of an offering: instructors and assistants of THAT offering, institution admins',
   'course.edit': 'Edit the content of an offering (modules, items, files)',

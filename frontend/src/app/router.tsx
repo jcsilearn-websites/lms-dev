@@ -261,6 +261,10 @@ const classProgressRoute = child(
   '/offerings/$id/progress',
   lazyPage(() => import('../features/progress/ClassProgressPage'), 'ClassProgressPage'),
 );
+const overridesRoute = child(
+  '/offerings/$id/overrides',
+  lazyPage(() => import('../features/courses/OverridesPage'), 'OverridesPage'),
+);
 const peopleRoute = child(
   '/offerings/$id/people',
   lazyPage(() => import('../features/courses/PeoplePage'), 'PeoplePage'),
@@ -554,6 +558,7 @@ function buildRouteTree() {
           offeringsRoute,
           offeringRoute,
           classProgressRoute,
+          overridesRoute,
           builderRoute,
           peopleRoute,
           itemRoute,

@@ -79,12 +79,21 @@ export async function installProgram(
 
     const existing = (
       await client.query(
-        'SELECT id, package_code, package_version FROM lms.training_programs WHERE tenant_id = $1 AND code = $2',
+        'SELECT id, package_code, package_version, deleted_at FROM lms.training_programs WHERE tenant_id = $1 AND code = $2',
         [t, def.code],
       )
     ).rows[0] as
-      | { id: string; package_code: string | null; package_version: number | null }
+      | {
+          id: string;
+          package_code: string | null;
+          package_version: number | null;
+          deleted_at: Date | null;
+        }
       | undefined;
+    if (existing?.deleted_at)
+      throw new InstallError(
+        `the program ${def.code} was deleted in this college and its code stays taken`,
+      );
     if (existing) {
       if (existing.package_code === def.code && existing.package_version === def.version) {
         await client.query('ROLLBACK');

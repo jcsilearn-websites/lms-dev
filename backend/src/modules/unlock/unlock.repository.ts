@@ -9,6 +9,13 @@ const ok = sql`EXISTS (SELECT 1 FROM acc WHERE acc.visible AND acc.allowed)`;
 const ruleJson = sql`jsonb_build_object('id', r.id, 'targetKind', r.target_kind, 'targetId', r.target_id,
   'ruleKind', r.rule_kind, 'refItemId', r.ref_item_id, 'minPercent', r.min_percent, 'unlockAt', r.unlock_at, 'createdAt', r.created_at)`;
 
+/** One override (alias o) as the caller who may grant it sees it: with the learner's name and the reason. */
+const overrideJson = sql`jsonb_build_object('id', o.id, 'participantId', o.participant_id, 'targetKind', o.target_kind,
+  'targetId', o.target_id, 'reason', o.reason, 'grantedAt', o.granted_at, 'expiresAt', o.expires_at, 'revokedAt', o.revoked_at,
+  'learnerName', coalesce((SELECT u.display_name FROM lms.course_participants p
+      JOIN lms.member_identity u ON u.tenant_id = p.tenant_id AND u.membership_id = p.membership_id
+     WHERE p.tenant_id = o.tenant_id AND p.id = o.participant_id), ''))`;
+
 export interface NewRule {
   id: string;
   targetKind: string;
@@ -106,10 +113,11 @@ export function createUnlockRepository() {
       const r = await tx.execute(sql`
         WITH ${accessCte(a)}
         SELECT (SELECT to_jsonb(acc) FROM acc) AS acc,
-               coalesce((SELECT jsonb_agg(jsonb_build_object('id', o.id, 'participantId', o.participant_id, 'targetKind', o.target_kind,
-                           'targetId', o.target_id, 'grantedAt', o.granted_at, 'revokedAt', o.revoked_at) ORDER BY o.granted_at, o.id)
-                           FROM lms.unlock_overrides o
-                          WHERE o.tenant_id = ${a.tenantId}::uuid AND o.offering_id = ${a.offeringId}::uuid AND ${ok}), '[]'::jsonb) AS rows`);
+               coalesce((SELECT jsonb_agg(${overrideJson} ORDER BY o.granted_at, o.id)
+                           FROM (SELECT * FROM lms.unlock_overrides x
+                                  WHERE x.tenant_id = ${a.tenantId}::uuid AND x.offering_id = ${a.offeringId}::uuid AND ${ok}
+                                  -- the live ones first, then the newest history: a bounded answer
+                                  ORDER BY (x.revoked_at IS NULL) DESC, x.granted_at DESC, x.id LIMIT 500) o), '[]'::jsonb) AS rows`);
       return { acc: asAcc(r.rows[0]?.acc), rows: (r.rows[0]?.rows as Row[]) ?? [] };
     },
 
@@ -123,6 +131,7 @@ export function createUnlockRepository() {
         targetKind: string;
         targetId: string;
         reason: string;
+        expiresAt: string | null;
         userId: string;
       },
     ): Promise<{ acc: AccessRow | null; verdict: string; row: Row | null; created: boolean }> {
@@ -138,12 +147,18 @@ export function createUnlockRepository() {
           UNION ALL
           SELECT 1 FROM lms.content_items i WHERE ${n.targetKind} = 'item' AND i.tenant_id = ${T} AND i.offering_id = ${O} AND i.id = ${n.targetId}::uuid),
         chk AS (SELECT CASE WHEN NOT EXISTS (SELECT 1 FROM part) THEN 'participant_not_found'
-                            WHEN NOT EXISTS (SELECT 1 FROM tgt) THEN 'target_not_found' ELSE 'ok' END AS v),
+                            WHEN NOT EXISTS (SELECT 1 FROM tgt) THEN 'target_not_found'
+                            WHEN ${n.expiresAt}::timestamptz <= now() THEN 'expired' ELSE 'ok' END AS v),
         ins AS (
-          INSERT INTO lms.unlock_overrides (id, tenant_id, offering_id, participant_id, target_kind, target_id, reason, granted_by)
-          SELECT ${n.id}::uuid, ${T}, ${O}, ${n.participantId}::uuid, ${n.targetKind}, ${n.targetId}::uuid, ${n.reason}, ${n.userId}::uuid
+          INSERT INTO lms.unlock_overrides AS old
+                 (id, tenant_id, offering_id, participant_id, target_kind, target_id, reason, granted_by, expires_at)
+          SELECT ${n.id}::uuid, ${T}, ${O}, ${n.participantId}::uuid, ${n.targetKind}, ${n.targetId}::uuid, ${n.reason},
+                 ${n.userId}::uuid, ${n.expiresAt}::timestamptz
             FROM chk WHERE chk.v = 'ok' AND ${ok}
-          ON CONFLICT (tenant_id, participant_id, target_kind, target_id) WHERE revoked_at IS NULL DO NOTHING
+          -- a live override is left as it is; one that has EXPIRED is granted again (the audit log keeps both grants)
+          ON CONFLICT (tenant_id, participant_id, target_kind, target_id) WHERE revoked_at IS NULL DO UPDATE
+             SET reason = EXCLUDED.reason, granted_by = EXCLUDED.granted_by, granted_at = now(), expires_at = EXCLUDED.expires_at
+           WHERE old.expires_at <= now()
           RETURNING *),
         cur AS (SELECT * FROM ins
                 UNION ALL
@@ -153,8 +168,7 @@ export function createUnlockRepository() {
                    AND o.target_kind = ${n.targetKind} AND o.target_id = ${n.targetId}::uuid AND o.revoked_at IS NULL)
         SELECT (SELECT to_jsonb(acc) FROM acc) AS acc, (SELECT v FROM chk) AS verdict,
                EXISTS (SELECT 1 FROM ins) AS created,
-               (SELECT jsonb_build_object('id', c.id, 'participantId', c.participant_id, 'targetKind', c.target_kind,
-                        'targetId', c.target_id, 'grantedAt', c.granted_at, 'revokedAt', c.revoked_at) FROM cur c LIMIT 1) AS row`);
+               (SELECT ${overrideJson} FROM cur o LIMIT 1) AS row`);
       const r = res.rows[0];
       return {
         acc: asAcc(r?.acc),
@@ -175,8 +189,7 @@ export function createUnlockRepository() {
                  WHERE o.tenant_id = ${a.tenantId}::uuid AND o.offering_id = ${a.offeringId}::uuid AND o.id = ${id}::uuid AND ${ok}
                 RETURNING o.*)
         SELECT (SELECT to_jsonb(acc) FROM acc) AS acc,
-               (SELECT jsonb_build_object('id', u.id, 'participantId', u.participant_id, 'targetKind', u.target_kind,
-                        'targetId', u.target_id, 'grantedAt', u.granted_at, 'revokedAt', u.revoked_at) FROM upd u) AS row`);
+               (SELECT ${overrideJson} FROM upd o) AS row`);
       return { acc: asAcc(r.rows[0]?.acc), row: (r.rows[0]?.row as Row | null) ?? null };
     },
   };

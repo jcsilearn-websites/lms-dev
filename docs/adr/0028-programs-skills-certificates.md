@@ -52,7 +52,9 @@ assignments and a gradebook; none of them knows a "programme", a skill, a prereq
   assessment at least X percent) or `date`. The ONE verdict is `lms.unlock_blocked(...)`. It is enforced in `lms.learner_item_access` (the gate EVERY learner call on an
   item already goes through: progress, attempt start / save / submit, assignment upload and hand-in) and in the content reads (outline lock, item, file download,
   video playback), so a direct request for a locked item or a direct attempt start is refused exactly like a date-locked item (403 `not_visible` family), not just hidden in a list.
-  Staff are never blocked. An **override** (`unlock_overrides`: per learner and target, reason mandatory, revoked never deleted) is audited with the reason. A rule cannot point at
+  Staff are never blocked. An **override** (`unlock_overrides`: per learner and target, reason mandatory, optional end, revoked never deleted) is audited with the reason; permission
+  `unlock.override` (instructors and assistants of the class, institution admins); the learner sees that the item was opened for them, never the reason. It sets aside unlock RULES only,
+  not an item's own opening date. A rule cannot point at
   an item of its own module/item, and a rule that would close a cycle is refused (an advisory lock per offering serialises the check).
   Consequence worth knowing: adding a rule while a learner has an attempt in progress blocks their further saves of THAT attempt; rules should be set before a batch starts.
 - **Program completion** (`completion_rules` of the program: minimum learning completion percentage, mandatory assessments passed, minimum percentage per skill,
@@ -105,3 +107,10 @@ the database as erasures (`core/erasure-ledger.ts`, level `certificate`: certifi
 job writes what is still owed, and `pnpm privacy:reapply-erasures` revokes again (idempotent, audited as `certificate.revoked_after_restore` with no
 actor). The reason is free text and is not written outside the database: a re-applied revocation says so instead. Between a revocation and the next
 run of the job (`PRIVACY_ERASURE_SCAN_SECONDS`) a restore can still lose it, as with an erasure.
+
+## Deleting a program (added later, migration 0099)
+
+- A **soft delete** (`training_programs.deleted_at`): certificates, evaluations and audit entries point at the row. Refused (409 `program_has_learners`) while any batch has an
+  active learner. The batches are closed first, which takes their row locks, so an enrolment in flight is counted or finds the batch closed.
+- A deleted program and its batches are 404 on the program, batch, report and trainer lists. Its code stays taken (also for `pnpm program:install`). There is no restore screen.
+- A **stage** is still removed for good, and only while the program has no batch at all, so no learner's history can hang on it.

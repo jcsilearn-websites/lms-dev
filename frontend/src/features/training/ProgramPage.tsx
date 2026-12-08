@@ -1,8 +1,10 @@
 import type { ProgramDetail } from '@lms/backend/contracts';
 import { useInfiniteQuery, useQueries, useQuery } from '@tanstack/react-query';
-import { Link, useRouterState } from '@tanstack/react-router';
+import { Link, useNavigate, useRouterState } from '@tanstack/react-router';
 import { useState } from 'react';
+import { describeError } from '../../shared/api/errors';
 import { Button } from '../../shared/ui/button';
+import { ConfirmDialog } from '../../shared/ui/dialog';
 import { Field } from '../../shared/ui/field';
 import { Badge, Card, PageHeader } from '../../shared/ui/layout';
 import { Select } from '../../shared/ui/select';
@@ -14,11 +16,15 @@ import {
   addStage,
   batches,
   createBatch,
+  deleteProgram,
+  deleteStage,
   keys,
   patchProgram,
   program,
   renameStage,
+  reorderStages,
   setProgramSkills,
+  setStageMilestone,
   setStageOfferings,
   skills,
 } from './training.api';
@@ -37,8 +43,10 @@ export function ProgramPage() {
       <Details key={`details-${p.updatedAt}`} p={p} manage={manage} />
       <Stages p={p} manage={manage} />
       <Rules key={`rules-${p.updatedAt}`} p={p} manage={manage} />
+      <Levels key={`levels-${p.updatedAt}`} p={p} manage={manage} />
       <ProgramSkills key={`skills-${p.skills.length}`} p={p} manage={manage} />
       <Batches programId={p.id} manage={manage} />
+      {manage && <DeleteProgram p={p} />}
     </div>
   );
 }
@@ -122,12 +130,42 @@ function Stages({ p, manage }: { p: ProgramDetail; manage: boolean }) {
     keys.program(p.id),
     keys.programs,
   ]);
+  const order = useWrite(
+    (ids: string[]) => reorderStages(p.id, ids),
+    'Order of the stages saved.',
+    [keys.program(p.id)],
+  );
+  const move = (from: number, to: number) => {
+    const ids = p.stages.map((s) => s.id);
+    const [moved] = ids.splice(from, 1);
+    if (moved) order.mutate(ids.toSpliced(to, 0, moved));
+  };
   return (
     <Card title="Stages and their courses">
       <ol className="space-y-4">
         {p.stages.map((s, n) => (
-          <li key={`${s.id}-${s.title}-${s.offerings.length}`}>
+          <li key={`${s.id}-${s.title}-${s.offerings.length}-${s.milestoneItemId ?? ''}`}>
             <Stage programId={p.id} stage={s} number={n + 1} manage={manage} />
+            {manage && p.stages.length > 1 && (
+              <div className="mt-1 flex flex-wrap gap-2">
+                <Button
+                  variant="secondary"
+                  disabled={n === 0 || order.isPending}
+                  aria-label={`Move up: stage ${s.title}`}
+                  onClick={() => move(n, n - 1)}
+                >
+                  Move up
+                </Button>
+                <Button
+                  variant="secondary"
+                  disabled={n === p.stages.length - 1 || order.isPending}
+                  aria-label={`Move down: stage ${s.title}`}
+                  onClick={() => move(n, n + 1)}
+                >
+                  Move down
+                </Button>
+              </div>
+            )}
           </li>
         ))}
       </ol>
@@ -178,6 +216,19 @@ function Stage({
     stale,
     () => setChoosing(false),
   );
+  const [removing, setRemoving] = useState(false);
+  const remove = useWrite(
+    () => deleteStage(programId, stage.id),
+    'Stage removed.',
+    [keys.program(programId), keys.programs],
+    () => setRemoving(false),
+  );
+  const items = useItems(stage.offerings.map((o) => o.offeringId));
+  const milestone = useWrite(
+    (itemId: string) => setStageMilestone(programId, stage.id, itemId || null),
+    'Milestone saved.',
+    stale,
+  );
   const offerings = useInfiniteQuery({
     queryKey: courseKeys.offeringList({}),
     queryFn: ({ pageParam, signal }) => listOfferings({}, pageParam, signal),
@@ -225,11 +276,47 @@ function Stage({
         ))}
         {stage.offerings.length === 0 && <li className="text-muted-foreground">No course yet.</li>}
       </ul>
-      {manage && !choosing && (
-        <Button variant="secondary" className="mt-2" onClick={() => setChoosing(true)}>
-          Choose courses
-        </Button>
+      {stage.offerings.length > 0 && (
+        <Select
+          label={`Milestone assessment of ${stage.title}`}
+          className="mt-2"
+          value={stage.milestoneItemId ?? ''}
+          disabled={!manage || milestone.isPending}
+          onChange={(e) => milestone.mutate(e.target.value)}
+        >
+          <option value="">None</option>
+          {items
+            .filter((i) => i.kind === 'assessment')
+            .map((i) => (
+              <option key={i.id} value={i.id}>
+                {i.title}
+              </option>
+            ))}
+        </Select>
       )}
+      {manage && !choosing && (
+        <div className="mt-2 flex flex-wrap gap-2">
+          <Button variant="secondary" onClick={() => setChoosing(true)}>
+            Choose courses
+          </Button>
+          <Button
+            variant="secondary"
+            aria-label={`Remove stage ${stage.title}`}
+            onClick={() => setRemoving(true)}
+          >
+            Remove stage
+          </Button>
+        </div>
+      )}
+      <ConfirmDialog
+        open={removing}
+        onClose={() => setRemoving(false)}
+        onConfirm={() => remove.mutate(undefined)}
+        pending={remove.isPending}
+        title={`Remove the stage "${stage.title}"?`}
+        description="Its courses stay, they just leave the program. A stage cannot be removed once the program has a batch."
+        confirmLabel="Remove stage"
+      />
       {choosing && (
         <fieldset className="mt-3 space-y-1">
           <legend className="text-sm font-semibold">Classes in this stage</legend>
@@ -264,18 +351,55 @@ function Stage({
   );
 }
 
-function Rules({ p, manage }: { p: ProgramDetail; manage: boolean }) {
-  const offeringIds = [...new Set(p.stages.flatMap((s) => s.offerings.map((o) => o.offeringId)))];
+/** Every item of the classes given, from their outlines. */
+function useItems(offeringIds: string[]) {
   const outlines = useQueries({
     queries: offeringIds.map((id) => ({
       queryKey: courseKeys.outline(id),
       queryFn: ({ signal }: { signal: AbortSignal }) => getOutline(id, signal),
     })),
   });
-  const items = outlines.flatMap((o) => o.data?.modules.flatMap((m) => m.items) ?? []);
+  return outlines.flatMap((o) => o.data?.modules.flatMap((m) => m.items) ?? []);
+}
+
+function ItemChoice({
+  title,
+  items,
+  chosen,
+  onChange,
+}: {
+  title: string;
+  items: { id: string; title: string }[];
+  chosen: string[];
+  onChange: (next: (c: string[]) => string[]) => void;
+}) {
+  return (
+    <details>
+      <summary className="min-h-11 cursor-pointer py-2 text-sm font-semibold">
+        {title} ({chosen.length})
+      </summary>
+      {items.map((i) => (
+        <Check
+          key={i.id}
+          label={i.title}
+          checked={chosen.includes(i.id)}
+          onChange={(on) => onChange((c) => (on ? [...c, i.id] : c.filter((x) => x !== i.id)))}
+        />
+      ))}
+      {items.length === 0 && (
+        <p className="text-sm text-muted-foreground">The courses of this program have none.</p>
+      )}
+    </details>
+  );
+}
+
+function Rules({ p, manage }: { p: ProgramDetail; manage: boolean }) {
+  const offeringIds = [...new Set(p.stages.flatMap((s) => s.offerings.map((o) => o.offeringId)))];
+  const items = useItems(offeringIds);
   const rules = p.completionRules;
   const [final, setFinal] = useState(p.finalItemId ?? '');
   const [mandatory, setMandatory] = useState<string[]>(rules.mandatoryItemIds ?? []);
+  const [practical, setPractical] = useState<string[]>(rules.practicalItemIds ?? []);
   const save = useWrite(
     (body: Record<string, unknown>) => patchProgram(p.id, body),
     'Completion rules saved.',
@@ -296,6 +420,7 @@ function Rules({ p, manage }: { p: ProgramDetail; manage: boolean }) {
               ...(learning ? { minLearningPercent: Number(learning) } : {}),
               ...(finalPercent ? { minFinalPercent: Number(finalPercent) } : {}),
               mandatoryItemIds: mandatory,
+              practicalItemIds: practical,
             },
           });
         }}
@@ -334,21 +459,18 @@ function Rules({ p, manage }: { p: ProgramDetail; manage: boolean }) {
                 </option>
               ))}
           </Select>
-          <details>
-            <summary className="min-h-11 cursor-pointer py-2 text-sm font-semibold">
-              Items every learner must finish ({mandatory.length})
-            </summary>
-            {items.map((i) => (
-              <Check
-                key={i.id}
-                label={i.title}
-                checked={mandatory.includes(i.id)}
-                onChange={(on) =>
-                  setMandatory((c) => (on ? [...c, i.id] : c.filter((x) => x !== i.id)))
-                }
-              />
-            ))}
-          </details>
+          <ItemChoice
+            title="Assessments every learner must finish"
+            items={items.filter((i) => i.kind === 'assessment')}
+            chosen={mandatory}
+            onChange={setMandatory}
+          />
+          <ItemChoice
+            title="Practical assignments every learner must finish"
+            items={items.filter((i) => i.kind === 'assignment')}
+            chosen={practical}
+            onChange={setPractical}
+          />
           {manage && (
             <Button type="submit" loading={save.isPending}>
               Save rules
@@ -356,6 +478,127 @@ function Rules({ p, manage }: { p: ProgramDetail; manage: boolean }) {
           )}
         </fieldset>
       </form>
+    </Card>
+  );
+}
+
+function Levels({ p, manage }: { p: ProgramDetail; manage: boolean }) {
+  const [rows, setRows] = useState(() =>
+    p.levelThresholds.map((l, key) => ({ key, name: l.name, min: String(l.minPercent) })),
+  );
+  const save = useWrite(
+    () =>
+      patchProgram(p.id, {
+        levelThresholds: rows.map((r) => ({ name: r.name.trim(), minPercent: Number(r.min) })),
+      }),
+    'Levels saved.',
+    [keys.program(p.id)],
+  );
+  const set = (key: number, change: { name?: string; min?: string }) =>
+    setRows((all) => all.map((r) => (r.key === key ? { ...r, ...change } : r)));
+  return (
+    <Card title="Levels">
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          save.mutate(undefined);
+        }}
+      >
+        <fieldset disabled={!manage} className="space-y-3">
+          <legend className="text-sm text-muted-foreground">
+            The level a learner reaches by their score. List them from the lowest; each starts
+            higher than the one before.
+          </legend>
+          {rows.map((r, n) => (
+            <div key={r.key} className="grid gap-3 sm:grid-cols-[1fr_10rem_auto] sm:items-end">
+              <Field
+                label={`Level ${n + 1} name`}
+                name={`level-${r.key}`}
+                value={r.name}
+                onChange={(e) => set(r.key, { name: e.target.value })}
+                required
+                maxLength={40}
+              />
+              <Field
+                label={`Level ${n + 1} from (%)`}
+                name={`level-min-${r.key}`}
+                type="number"
+                min={0}
+                max={100}
+                step="0.01"
+                value={r.min}
+                onChange={(e) => set(r.key, { min: e.target.value })}
+                required
+              />
+              {manage && rows.length > 1 && (
+                <Button
+                  variant="secondary"
+                  aria-label={`Remove level ${n + 1}`}
+                  onClick={() => setRows((all) => all.filter((x) => x.key !== r.key))}
+                >
+                  Remove
+                </Button>
+              )}
+            </div>
+          ))}
+          {manage && (
+            <div className="flex flex-wrap gap-2">
+              {rows.length < 6 && (
+                <Button
+                  variant="secondary"
+                  onClick={() =>
+                    setRows((all) => [
+                      ...all,
+                      { key: Math.max(...all.map((x) => x.key)) + 1, name: '', min: '' },
+                    ])
+                  }
+                >
+                  Add level
+                </Button>
+              )}
+              <Button type="submit" loading={save.isPending}>
+                Save levels
+              </Button>
+            </div>
+          )}
+        </fieldset>
+      </form>
+    </Card>
+  );
+}
+
+function DeleteProgram({ p }: { p: ProgramDetail }) {
+  const [asking, setAsking] = useState(false);
+  const navigate = useNavigate();
+  const remove = useWrite(
+    () => deleteProgram(p.id),
+    'Program deleted.',
+    [keys.programs],
+    () => void navigate({ to: '/training' as '/' }),
+  );
+  return (
+    <Card title="Delete this program">
+      <p className="mb-3 text-sm text-muted-foreground">
+        The program and its batches disappear from the lists. Certificates already issued stay
+        valid, and the program code stays taken. It is refused while learners are enrolled.
+      </p>
+      {remove.isError && (
+        <p role="alert" className="mb-3 text-sm font-semibold text-danger">
+          {describeError(remove.error)}
+        </p>
+      )}
+      <Button variant="danger" onClick={() => setAsking(true)}>
+        Delete program
+      </Button>
+      <ConfirmDialog
+        open={asking}
+        onClose={() => setAsking(false)}
+        onConfirm={() => remove.mutate(undefined, { onSettled: () => setAsking(false) })}
+        pending={remove.isPending}
+        title={`Delete "${p.title}"?`}
+        description="This cannot be undone from the screens."
+        confirmLabel="Delete program"
+      />
     </Card>
   );
 }

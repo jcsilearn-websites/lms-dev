@@ -1,8 +1,8 @@
-import { Type } from '@sinclair/typebox';
 import {
   COMMON_ERRORS,
   UnlockOfferingParamsSchema,
   UnlockOverrideInputSchema,
+  UnlockOverrideListSchema,
   UnlockOverrideParamsSchema,
   UnlockOverrideSchema,
   UnlockRuleInputSchema,
@@ -12,7 +12,6 @@ import {
 } from '../../contracts';
 
 const tags = ['unlock'];
-const OverrideList = Type.Object({ items: Type.Array(UnlockOverrideSchema) });
 export const listRulesSchema = {
   tags,
   summary: 'The unlock rules of an offering',
@@ -37,7 +36,7 @@ export const listOverridesSchema = {
   tags,
   summary: 'The unlock overrides of an offering',
   params: UnlockOfferingParamsSchema,
-  response: { 200: OverrideList, ...COMMON_ERRORS },
+  response: { 200: UnlockOverrideListSchema, ...COMMON_ERRORS },
 };
 export const grantOverrideSchema = {
   tags,

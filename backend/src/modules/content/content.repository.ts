@@ -53,19 +53,28 @@ function posCte(
  * the unlock rules of step 15 (`lms.unlock_blocked`: prerequisite, score, date; an administrator's override opens it for one
  * learner). The same verdict stands in `lms.learner_item_access`, so a direct request is refused like a hidden one.
  */
-const lockOf = (staff: SQL, a?: AccessSpec): SQL => sql`
+const lockOf = (staff: SQL, a?: AccessSpec): SQL => {
+  // the caller's own learner participation in the item's offering (null for anybody else)
+  const learner = a
+    ? sql`(SELECT p.id FROM lms.course_participants p
+             JOIN lms.tenant_memberships mm ON mm.tenant_id = p.tenant_id AND mm.id = p.membership_id
+            WHERE p.tenant_id = i.tenant_id AND p.offering_id = i.offering_id AND mm.user_id = ${a.userId}::uuid
+              AND p.participation = 'learner' AND p.status = 'active' LIMIT 1)`
+    : sql`NULL::uuid`;
+  return sql`
   SELECT greatest(i.available_from, mo.available_from) AS eff,
          (NOT ${staff} AND (greatest(i.available_from, mo.available_from) > now()
-            ${
-              a
-                ? sql`OR lms.unlock_blocked(i.tenant_id,
-                      (SELECT p.id FROM lms.course_participants p
-                         JOIN lms.tenant_memberships mm ON mm.tenant_id = p.tenant_id AND mm.id = p.membership_id
-                        WHERE p.tenant_id = i.tenant_id AND p.offering_id = i.offering_id AND mm.user_id = ${a.userId}::uuid
-                          AND p.participation = 'learner' AND p.status = 'active' LIMIT 1),
-                      i.id, i.module_id, now()) IS NOT NULL`
-                : sql``
-            })) AS locked`;
+            ${a ? sql`OR lms.unlock_blocked(i.tenant_id, me.id, i.id, i.module_id, now()) IS NOT NULL` : sql``})) AS locked,
+         (NOT ${staff} AND EXISTS (
+            SELECT 1 FROM lms.unlock_overrides ov
+             WHERE ov.tenant_id = i.tenant_id AND ov.participant_id = me.id AND ov.revoked_at IS NULL
+               AND (ov.expires_at IS NULL OR ov.expires_at > now())
+               AND (ov.target_kind, ov.target_id) IN (('item', i.id), ('module', i.module_id))
+               AND EXISTS (SELECT 1 FROM lms.unlock_rules r
+                            WHERE r.tenant_id = ov.tenant_id AND r.target_kind = ov.target_kind
+                              AND r.target_id = ov.target_id))) AS opened
+    FROM (SELECT ${learner} AS id OFFSET 0) me`;
+};
 
 /** One item as JSON for the caller (alias i: item, m: module, f: file). */
 const itemJson = (
@@ -79,7 +88,7 @@ const itemJson = (
     'required', i.required, 'completion', i.completion,
     'hasProgress', (${staff} AND EXISTS (SELECT 1 FROM lms.item_progress ip
                      WHERE ip.tenant_id = i.tenant_id AND ip.item_id = i.id)),
-    'availableFrom', l.eff, 'locked', l.locked,
+    'availableFrom', l.eff, 'locked', l.locked, 'openedForYou', l.opened,
     'url', CASE WHEN l.locked THEN NULL ELSE i.url END,
     'file', CASE WHEN l.locked OR f.id IS NULL THEN NULL ELSE jsonb_build_object(
               'id', f.id, 'name', f.original_name, 'size', f.size_bytes, 'contentType', f.content_type) END,

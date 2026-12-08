@@ -116,6 +116,13 @@ export function createProgramsController(deps: { programsService: ProgramsServic
           request.params.stageId,
         ),
       ),
+    deleteProgram: async (
+      request: FastifyRequest<{ Params: { programId: string } }>,
+      reply: FastifyReply,
+    ) => {
+      await svc.deleteProgram(contextFrom(request), request.params.programId);
+      return reply.code(204).send();
+    },
     createBatch: async (
       request: FastifyRequest<P & { Body: Static<typeof BatchInputSchema> }>,
       reply: FastifyReply,

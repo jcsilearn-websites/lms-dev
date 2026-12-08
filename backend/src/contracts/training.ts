@@ -366,17 +366,26 @@ export const UnlockOverrideInputSchema = Type.Object(
     targetKind: Type.Union([Type.Literal('module'), Type.Literal('item')]),
     targetId: Id,
     reason: Type.String({ minLength: 3, maxLength: 500 }),
+    // when the override ends by itself; left out: it lasts until somebody revokes it
+    expiresAt: Type.Optional(Type.String({ format: 'date-time' })),
   },
   { additionalProperties: false },
 );
 export const UnlockOverrideSchema = Type.Object({
   id: Id,
   participantId: Id,
+  learnerName: Type.String(),
+  reason: Type.String(),
+  expiresAt: Nullable(DateTime),
   targetKind: Type.String(),
   targetId: Id,
   grantedAt: DateTime,
   revokedAt: Nullable(DateTime),
 });
+
+export type UnlockOverrideDto = Static<typeof UnlockOverrideSchema>;
+export const UnlockOverrideListSchema = Type.Object({ items: Type.Array(UnlockOverrideSchema) });
+export type UnlockOverrideList = Static<typeof UnlockOverrideListSchema>;
 
 // ------------------------------------------------------------------ skill reports (read the stored scores, never recompute)
 const SkillScoreSchema = Type.Object({

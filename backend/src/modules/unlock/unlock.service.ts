@@ -19,6 +19,7 @@ const MESSAGES: Record<string, string> = {
   ref_not_assessment: 'a score rule needs an assessment',
   self: 'content cannot wait for itself',
   participant_not_found: 'not an active learner of this offering',
+  expired: 'give a time in the future',
 };
 
 export function createUnlockService(deps: {
@@ -131,7 +132,7 @@ export function createUnlockService(deps: {
     },
 
     async listOverrides(ctx: RequestContext, offeringId: string) {
-      const a = spec(ctx, offeringId, 'offering.manage');
+      const a = spec(ctx, offeringId, 'unlock.override');
       const r = await db.withTenant(a.tenantId, (tx) => repo.listOverrides(tx, a));
       assertAccess(r.acc);
       return { items: r.rows };
@@ -145,28 +146,37 @@ export function createUnlockService(deps: {
         targetKind: 'module' | 'item';
         targetId: string;
         reason: string;
+        expiresAt?: string | undefined;
       },
     ) {
-      const a = spec(ctx, offeringId, 'offering.manage');
+      const a = spec(ctx, offeringId, 'unlock.override');
       const id = newId();
       const reason = input.reason.trim();
       if (reason.length < 3)
         throw new InvalidUnlockRuleError([{ path: 'reason', message: 'give a reason' }]);
       const r = await db.withTenant(a.tenantId, async (tx) => {
-        const w = await repo.grantOverride(tx, a, { id, ...input, reason, userId: ctx.userId });
-        if (w.created)
+        const w = await repo.grantOverride(tx, a, {
+          id,
+          ...input,
+          expiresAt: input.expiresAt ?? null,
+          reason,
+          userId: ctx.userId,
+        });
+        if (w.created && w.row)
           // the reason is part of the audit entry: an override of a rule is a decision someone must be able to explain
           await audit.recordIn(tx, a.tenantId, {
             actorUserId: ctx.userId,
             action: 'unlock.override.grant',
             targetType: 'unlock_override',
-            targetId: id,
+            // a renewed (expired) override keeps its row id
+            targetId: w.row.id as string,
             metadata: {
               offeringId,
               participantId: input.participantId,
               targetKind: input.targetKind,
               targetId: input.targetId,
               reason,
+              expiresAt: input.expiresAt ?? null,
             },
           });
         return w;
@@ -174,13 +184,16 @@ export function createUnlockService(deps: {
       assertAccess(r.acc);
       if (!r.row)
         throw new InvalidUnlockRuleError([
-          { path: 'participantId', message: MESSAGES[r.verdict] ?? 'not valid' },
+          {
+            path: r.verdict === 'expired' ? 'expiresAt' : 'participantId',
+            message: MESSAGES[r.verdict] ?? 'not valid',
+          },
         ]);
       return r.row;
     },
 
     async revokeOverride(ctx: RequestContext, offeringId: string, overrideId: string) {
-      const a = spec(ctx, offeringId, 'offering.manage');
+      const a = spec(ctx, offeringId, 'unlock.override');
       const r = await db.withTenant(a.tenantId, async (tx) => {
         const w = await repo.revokeOverride(tx, a, overrideId);
         if (w.row)

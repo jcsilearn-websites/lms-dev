@@ -170,12 +170,12 @@ export function createProgramsRepository() {
       id: string,
     ): Promise<{ id: string; status: string } | null> {
       const r = await tx.execute(sql`SELECT id, status FROM lms.training_programs
-        WHERE tenant_id = ${t}::uuid AND id = ${id}::uuid FOR NO KEY UPDATE`);
+        WHERE tenant_id = ${t}::uuid AND id = ${id}::uuid AND deleted_at IS NULL FOR NO KEY UPDATE`);
       return (r.rows[0] as { id: string; status: string } | undefined) ?? null;
     },
     async getProgram(tx: Executor, t: string, id: string): Promise<Row | null> {
       const r = await tx.execute(sql`SELECT ${detailJson} AS j FROM lms.training_programs p
-        WHERE p.tenant_id = ${t}::uuid AND p.id = ${id}::uuid`);
+        WHERE p.tenant_id = ${t}::uuid AND p.id = ${id}::uuid AND p.deleted_at IS NULL`);
       return (r.rows[0]?.j as Row | undefined) ?? null;
     },
     async listPrograms(
@@ -190,7 +190,7 @@ export function createProgramsRepository() {
                  'batchCount', (SELECT count(*) FROM lms.training_batches b WHERE b.tenant_id = p.tenant_id AND b.program_id = p.id)::integer) AS j,
                p.id
           FROM lms.training_programs p
-         WHERE p.tenant_id = ${t}::uuid AND (${f.status}::text IS NULL OR p.status = ${f.status})
+         WHERE p.tenant_id = ${t}::uuid AND p.deleted_at IS NULL AND (${f.status}::text IS NULL OR p.status = ${f.status})
            AND (${f.after}::uuid IS NULL OR p.id < ${f.after}::uuid)
          ORDER BY p.id DESC LIMIT ${f.limit + 1}`);
       return r.rows.map((x) => ({ ...(x.j as Row), id: x.id }));
@@ -363,6 +363,21 @@ export function createProgramsRepository() {
       return Number(r.rows[0]?.n ?? 0);
     },
 
+    /** Closes every batch of the program: the row locks make a running enrolment finish first and a later one find it closed. */
+    async closeBatches(tx: Executor, t: string, programId: string): Promise<void> {
+      await tx.execute(sql`UPDATE lms.training_batches SET status = 'closed', updated_at = now()
+        WHERE tenant_id = ${t}::uuid AND program_id = ${programId}::uuid`);
+    },
+    async activeLearnerCount(tx: Executor, t: string, programId: string): Promise<number> {
+      const r = await tx.execute(sql`SELECT count(*)::integer AS n FROM lms.batch_learners
+        WHERE tenant_id = ${t}::uuid AND program_id = ${programId}::uuid AND status = 'active'`);
+      return Number(r.rows[0]?.n ?? 0);
+    },
+    async softDeleteProgram(tx: Executor, t: string, programId: string): Promise<void> {
+      await tx.execute(sql`UPDATE lms.training_programs SET deleted_at = now(), status = 'archived', updated_at = now()
+        WHERE tenant_id = ${t}::uuid AND id = ${programId}::uuid`);
+    },
+
     // ------------------------------------------------------------ batches
     async insertBatch(
       tx: Executor,
@@ -395,7 +410,9 @@ export function createProgramsRepository() {
     },
     async getBatch(tx: Executor, t: string, id: string): Promise<Row | null> {
       const r = await tx.execute(sql`SELECT ${batchJson(sql`b`)} AS j FROM lms.training_batches b
-        WHERE b.tenant_id = ${t}::uuid AND b.id = ${id}::uuid`);
+        WHERE b.tenant_id = ${t}::uuid AND b.id = ${id}::uuid
+          AND EXISTS (SELECT 1 FROM lms.training_programs p
+                       WHERE p.tenant_id = b.tenant_id AND p.id = b.program_id AND p.deleted_at IS NULL)`);
       return (r.rows[0]?.j as Row | undefined) ?? null;
     },
     /** Locks the batch row (enrolment of one batch is serialised) and says which program it runs. */
@@ -427,13 +444,19 @@ export function createProgramsRepository() {
       t: string,
       id: string,
       patch: { name?: string; startDate?: string; status?: string },
-    ): Promise<void> {
+    ): Promise<boolean> {
       const set: SQL[] = [sql`updated_at = now()`];
       if (patch.name !== undefined) set.push(sql`name = ${patch.name}`);
       if (patch.startDate !== undefined) set.push(sql`start_date = ${patch.startDate}::date`);
       if (patch.status !== undefined) set.push(sql`status = ${patch.status}`);
-      await tx.execute(sql`UPDATE lms.training_batches SET ${sql.join(set, sql`, `)}
-        WHERE tenant_id = ${t}::uuid AND id = ${id}::uuid`);
+      // the program is asked about HERE, in a statement that starts after the batch lock was granted: a deletion that held it
+      // has committed by now, and a deleted program's batch is never opened again
+      const r = await tx.execute(sql`UPDATE lms.training_batches b SET ${sql.join(set, sql`, `)}
+        WHERE b.tenant_id = ${t}::uuid AND b.id = ${id}::uuid
+          AND EXISTS (SELECT 1 FROM lms.training_programs p
+                       WHERE p.tenant_id = b.tenant_id AND p.id = b.program_id AND p.deleted_at IS NULL)
+        RETURNING b.id`);
+      return r.rows.length > 0;
     },
     /** Which of the requested memberships exist, and with which status. */
     async memberStatuses(tx: Executor, t: string, ids: string[]): Promise<Map<string, string>> {

@@ -34,6 +34,7 @@ export const trainingPrograms = lms.table('training_programs', {
   createdBy: uuid('created_by').notNull(),
   createdAt: createdAt(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  deletedAt: timestamp('deleted_at', { withTimezone: true }),
 });
 
 export const programSkills = lms.table('program_skills', {

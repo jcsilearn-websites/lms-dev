@@ -61,6 +61,8 @@ export const OutlineItemSchema = Type.Object({
   availableFrom: Nullable(DateTime),
   /** The learner cannot open it yet: only the title and `availableFrom` are sent. */
   locked: Type.Boolean(),
+  /** A learner only: a rule on it (or its module) is set aside for them by an override that is in force. */
+  openedForYou: Type.Optional(Type.Boolean()),
   url: Nullable(Type.String()),
   file: Type.Union([Type.Null(), OutlineFileSchema]),
   /** A video item's video (null for other kinds and for a locked item). */
@@ -99,6 +101,7 @@ export const ItemSchema = Type.Object({
   completion: CompletionRuleSchema,
   availableFrom: Nullable(DateTime),
   locked: Type.Boolean(),
+  openedForYou: Type.Optional(Type.Boolean()),
   url: Nullable(Type.String()),
   file: Type.Union([Type.Null(), OutlineFileSchema]),
   video: Type.Union([Type.Null(), ItemVideoSchema]),

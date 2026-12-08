@@ -23,6 +23,7 @@ DELETE /api/sections/:id  ->  default
 DELETE /api/terms/:id  ->  default
 DELETE /api/training-batches/:batchId/learners/:membershipId  ->  default
 DELETE /api/training-batches/:batchId/trainers/:membershipId  ->  default
+DELETE /api/training-programs/:programId  ->  default
 DELETE /api/training-programs/:programId/stages/:stageId  ->  default
 GET /api/academic-years  ->  default
 GET /api/academic-years/:id  ->  default

@@ -909,7 +909,7 @@ Own sessions in Postgres; no third-party auth provider. Modules: `auth` (flows),
 
 ## Two-factor sign-in (step 14c: built, parts 0-3)
 
-Full design, decisions and numbers: **`docs/adr/0026-mfa.md`**; procedures: `docs/mfa-runbook.md`. Migrations 0069-0072 (0073 is the offering copy; **step 15 took 0075-0095; the next migration is 0099**) (the agent does not apply them to the dev
+Full design, decisions and numbers: **`docs/adr/0026-mfa.md`**; procedures: `docs/mfa-runbook.md`. Migrations 0069-0072 (0073 is the offering copy; **step 15 took 0075-0095; the next migration is 0100**) (the agent does not apply them to the dev
 database: `pnpm db:migrate`). **`MFA_ENFORCEMENT` is `required` by default and production refuses `off`.** Tests that sign an administrator in with a password alone switch it off in ONE place
 (`testEnv` in `test/app.ts`; the E2E stack in `frontend/scripts/stack.mjs`; the benches); two-factor tests switch it back on with `makeApp({ env: { MFA_ENFORCEMENT: 'required' } })`, and E2E
 spec 20 uses a SECOND API instance (ports 3101 / 4175, `withStack(..., { mfa: true })`, its own platform admins `mfa-root1..3@e2e.test`).
@@ -1000,7 +1000,7 @@ Audio: `docs/adr/0029-audio-answers.md`. Privacy: `docs/data-retention.md`. Numb
 ## XP, leaderboards, recommendations, program numbers (step 15 C: backend only; built)
 
 Full reasoning and limits: `docs/adr/0030-xp-ledger.md`. Numbers: `docs/benchmarks.md` ("Step 15 C"). Modules `rewards` (XP, streaks, badges, boards), `recommendations` (placement, gaps, suggestions), `cohorts` (program / batch numbers);
-migrations 0091-0095 (**the next migration is 0099**; not applied to the dev database by the agent). Permission `reward.manage` (institution admin).
+migrations 0091-0095 (**the next migration is 0100**; not applied to the dev database by the agent). Permission `reward.manage` (institution admin).
 - **XP**: triggers write `xp_events` in the change's transaction; `rewards.award` turns them into `xp_ledger` rows (unique per learner, source type, source id; append-only for everyone except an executing erasure). Totals, streaks
   and badges are derived and rebuilt by `pnpm rewards:rebuild --slug <college>|--all`. Assessment XP only once the result is visible to the learner. A new kind of award is a new event source, never a direct ledger insert.
 - **Lock order**: `rewards:<tenant><membership>` -> `xp_events` rows -> `learner_rewards` row (learners in membership order; the erasure core takes the same lock after its request and membership locks);
@@ -1011,7 +1011,7 @@ migrations 0091-0095 (**the next migration is 0099**; not applied to the dev dat
 - **Privacy**: all of it is in the data export and is deleted by `privacy_erase_core` (`test/rewards.privacy.test.ts`); a new per-learner table of this area goes into both.
 - Round trips are pinned in `test/query-budget.rewards.test.ts`; `bench:rewards` is the regression check.
 
-## Part C hardening (step 15 D; migration 0096; **the next migration is 0099**: 0097 is the certificate revocation ledger, 0098 the listening replay limit)
+## Part C hardening (step 15 D; migration 0096; **the next migration is 0100**: 0097 is the certificate revocation ledger, 0098 the listening replay limit)
 
 - Every Part C reference has a composite tenant foreign key (`test/rewards.hardening.test.ts` proves each refusal with RLS bypassed). Board tables have generated `batch_ref` / `program_ref`
   columns for it: **an `INSERT ... SELECT *` into them fails; name the columns.** A new reference gets a composite key in the same migration.
@@ -1044,6 +1044,13 @@ Full reasoning and the honest limits: `docs/adr/0031-audio-recorder-and-upload.m
 - Listening: `maxPlays` / `transcript` / `showTranscript` per question version; plays are counted only by `lms.attempt_audio_play` (migration 0098), and `attemptFile`
   refuses a limited prompt while an attempt that limits it is open. A new way to hand a learner a question's file must keep that refusal.
 - E2E spec 24 runs on Chromium, Firefox and WebKit (`playwright.config.ts`); only WebKit may be unable to record.
+
+## Program editing and per-learner unlock (step 15 E, stage 5; migration 0099; **the next migration is 0100**)
+
+- A program is SOFT deleted (`deleted_at`), refused while a learner is enrolled: **a new reader of `training_programs` / `training_batches` for a screen filters deleted programs**
+  (certificates keep joining them on purpose). `updateBatch` asks about the program inside its own UPDATE, after the batch lock.
+- `unlock.override` (instructor, assistant, institution admin) opens locked content for one learner, with a reason and an optional `expiresAt`; `lms.unlock_blocked` and the
+  outline's `openedForYou` both honour the end. The learner is never sent the reason.
 
 ## Backend design review (after 14c)
 
@@ -1434,7 +1441,7 @@ Only what is NOT already in the sections above, the ADRs (`docs/adr/`), `docs/be
   - **Rules for new code**: (1) never write an audit row after the change in a separate call; (2) a definer function that reads, decides, then writes must lock what it decided on (`FOR UPDATE` / advisory lock) or put the condition INTO the write (`UPDATE ... WHERE status = ...`,
     `INSERT ... ON CONFLICT`); (3) a read-merge-write of JSON settings takes the advisory lock first, in its own statement (the read must be a new snapshot).
 - **Migrations 0058 and 0059** are applied to the dev database by the agent in step 14a follow-ups; 0059 replaces `auth_accept_invite`, `auth_login_complete`, `platform_admin_invite`, `assignment_upload_begin` (same signatures: grants stay) and adds three `auth_*` functions (listed in `test/auth.functions.test.ts`).
-- **Where we are (step 14a built, 14b not)**: step 14a (production hardening) is built and described above; its verification is in the previous bullet. **The next migration is 0099 (0075-0095 are step 15; 0074 the common sign-in, 0073 offering-copy requests, 0060 / 0061 are step 14b-1 part 1, 0062 part 2, 0063-0065 part 3, 0066 / 0067 part 4, 0068 the lock mode of the college erasure, 0069-0072 step 14c; the agent applies none of the newer ones to the dev database: `pnpm db:migrate`).** Passwords: minimum 12 characters for NEW and CHANGED ones (existing 10-11 character passwords still sign in). Step 14b notes: `docs/step-14b-notes.md` (the owner's message about erasure was CUT OFF: ask for the rest before building it). Steps 1-13 are built (13 = notifications and real email, see its section; 12 = dashboards, rollups, at-risk, usage metering). Steps 1-11c are built (1 foundation, 1b module restructure, 2 auth + tenants, 2b budgets + cleanup jobs, 4 permissions
+- **Where we are (step 14a built, 14b not)**: step 14a (production hardening) is built and described above; its verification is in the previous bullet. **The next migration is 0100 (0075-0095 are step 15; 0074 the common sign-in, 0073 offering-copy requests, 0060 / 0061 are step 14b-1 part 1, 0062 part 2, 0063-0065 part 3, 0066 / 0067 part 4, 0068 the lock mode of the college erasure, 0069-0072 step 14c; the agent applies none of the newer ones to the dev database: `pnpm db:migrate`).** Passwords: minimum 12 characters for NEW and CHANGED ones (existing 10-11 character passwords still sign in). Step 14b notes: `docs/step-14b-notes.md` (the owner's message about erasure was CUT OFF: ask for the rest before building it). Steps 1-13 are built (13 = notifications and real email, see its section; 12 = dashboards, rollups, at-risk, usage metering). Steps 1-11c are built (1 foundation, 1b module restructure, 2 auth + tenants, 2b budgets + cleanup jobs, 4 permissions
   and member/tenant management, 5 academics + profiles + import + job queue, 5b its frontend, 6 courses + content + files, 6b soft
   removal + PostgreSQL 17, 7 video, 8 learning progress, 9 quizzes and exams, 10 assignments, 10b / 10c deadline fairness under load with
   payload-bound receipts, 11 gradebook, 11b / 11c its performance, the planner-settings matrix and loose ends). Step 8 was verified once in full: backend 1,005 + 65 serial tests, frontend

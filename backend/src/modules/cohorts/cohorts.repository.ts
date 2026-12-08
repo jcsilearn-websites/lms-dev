@@ -34,7 +34,7 @@ export function createCohortsRepository() {
       const batch = o.batchId ?? WHOLE_PROGRAM;
       const scope = o.batchId
         ? sql`SELECT b.program_id FROM lms.training_batches b WHERE b.tenant_id = ${U(t)} AND b.id = ${U(o.batchId)}`
-        : sql`SELECT p.id AS program_id FROM lms.training_programs p WHERE p.tenant_id = ${U(t)} AND p.id = ${U(o.programId as string)}`;
+        : sql`SELECT p.id AS program_id FROM lms.training_programs p WHERE p.tenant_id = ${U(t)} AND p.id = ${U(o.programId as string)} AND p.deleted_at IS NULL`;
       // a trainer sees the batches they train; nobody but a holder of training.read sees a whole program
       const trains = o.batchId
         ? sql`EXISTS (SELECT 1 FROM lms.batch_trainers bt JOIN lms.tenant_memberships tm ON tm.tenant_id = bt.tenant_id AND tm.id = bt.membership_id

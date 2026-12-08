@@ -54,6 +54,7 @@ const COURSE_PAGES: Record<string, string> = {
   build: 'Content builder',
   people: 'People',
   progress: 'Class progress',
+  overrides: 'Unlock for a learner',
   gradebook: 'Gradebook',
   grades: 'My grades',
   dashboard: 'Course dashboard',

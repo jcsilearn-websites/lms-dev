@@ -599,7 +599,7 @@ export function createAssessmentsRepository() {
                              ORDER BY p.title, b.name)
               FROM lms.batch_trainers t
               JOIN lms.training_batches b ON b.tenant_id = t.tenant_id AND b.id = t.batch_id
-              JOIN lms.training_programs p ON p.tenant_id = t.tenant_id AND p.id = t.program_id
+              JOIN lms.training_programs p ON p.tenant_id = t.tenant_id AND p.id = t.program_id AND p.deleted_at IS NULL
              WHERE t.tenant_id = ${tenantId}::uuid AND t.status = 'active' AND t.membership_id = (SELECT id FROM me)), '[]'::jsonb),
           'assessments', coalesce((
             SELECT jsonb_agg(jsonb_build_object('offeringId', cp.offering_id, 'itemId', i.id, 'title', i.title,

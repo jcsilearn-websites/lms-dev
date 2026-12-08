@@ -17,12 +17,13 @@ screenshots are in [ui-review/irc/](ui-review/README.md); the demo script is [de
 | Trainer           | `/trainer/batches`                              | Numbers of own batches                                                                             |
 | Trainer           | `/trainer/import/:courseId`                     | Bulk question import with a per-row report                                                         |
 | Trainer           | `/courses/:courseId/questions`                  | Question editor for every type, with the learner's preview, audio prompts, rubrics                 |
-| Administrator     | `/training`, `/training/programs/:id`           | Programs, stages and classes, completion rules, skills with targets, batches                       |
+| Administrator     | `/training`, `/training/programs/:id`           | Programs, stages (order, milestone), completion rules, levels, skills, batches, delete a program   |
 | Administrator     | `/training/batches/:id`                         | Trainers and learners; issue a certificate                                                         |
 | Administrator     | `/training/skills`, `/training/rewards`         | Skills and question tags; XP rules and badges                                                      |
 | Administrator     | `/training/certificates`, `/training/analytics` | Certificates: revoke, re-issue; program numbers with a CSV export                                  |
 | Administrator     | `/training/audio`                               | How many recordings are held (read only)                                                           |
 | Instructor, admin | `/training/unlock/:offeringId`                  | Unlock rules of a class (the class's instructor writes, an administrator reads)                    |
+| Staff, admin      | `/offerings/:id/overrides`                      | Open locked content for one learner, with a reason and an optional end                             |
 
 ## How it is built
 
@@ -34,10 +35,9 @@ screenshots are in [ui-review/irc/](ui-review/README.md); the demo script is [de
 
 ## Not built
 
-A certificate design editor; unlock overrides for one learner; editing skill or program level
-thresholds, stage order, stage deletion, the milestone item or the practical items.
+A certificate design editor; editing the level thresholds of ONE skill inside a program; restoring a deleted program.
 
 ## Not verified
 
-Recording in a real Safari (Chromium and Firefox record in the E2E suite; WebKit's Windows test build cannot); any of these screens on a real phone (they are checked at 360 px in Chromium); screen-reader use by a
+Recording in a real Safari (Chromium and Firefox record in the E2E suite; WebKit's test builds on Windows and on the CI's Linux have no `MediaRecorder`); any of these screens on a real phone (they are checked at 360 px in Chromium); screen-reader use by a
 person (automated checks only); Cloud Storage uploads of recordings against a real bucket.

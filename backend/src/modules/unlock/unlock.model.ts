@@ -27,4 +27,5 @@ export const unlockOverrides = lms.table('unlock_overrides', {
   grantedBy: uuid('granted_by').notNull(),
   grantedAt: timestamp('granted_at', { withTimezone: true }).notNull().defaultNow(),
   revokedAt: timestamp('revoked_at', { withTimezone: true }),
+  expiresAt: timestamp('expires_at', { withTimezone: true }),
 });

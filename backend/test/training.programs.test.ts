@@ -417,3 +417,97 @@ describe('batches and enrolment', () => {
     ).toBe(404);
   });
 });
+
+describe('deleting a program', () => {
+  const withBatch = async () => {
+    const p = await newProgram();
+    const batch = ok(
+      await admin.post(`/training-programs/${p.id}/batches`, {
+        requestKey: randomUUID(),
+        name: 'Del',
+        startDate: '2027-02-01',
+      }),
+    );
+    return { p, batch };
+  };
+
+  it('is refused with the reason while a learner is enrolled, and changes nothing', async () => {
+    const { p, batch } = await withBatch();
+    const l: Person = await person(owner, t, A, 'DelL');
+    ok(
+      await admin.post(`/training-batches/${batch.id}/learners`, {
+        membershipIds: [l.membershipId],
+      }),
+    );
+    const res = await admin.delete(`/training-programs/${p.id}`);
+    expect(errorCode(res)).toBe('program_has_learners');
+    expect(res.json().error.message).toContain('1 now');
+    expect(ok(await admin.get(`/training-batches/${batch.id}`)).status).not.toBe('closed');
+    ok(await admin.delete(`/training-batches/${batch.id}/learners/${l.membershipId}`));
+    expect((await admin.delete(`/training-programs/${p.id}`)).statusCode).toBe(204);
+  });
+
+  it('hides it and its batches everywhere, keeps the rows, the code and an audit entry', async () => {
+    const { p, batch } = await withBatch();
+    expect((await adminB.delete(`/training-programs/${p.id}`)).statusCode).toBe(404);
+    expect((await admin.delete(`/training-programs/${p.id}`)).statusCode).toBe(204);
+    expect((await admin.delete(`/training-programs/${p.id}`)).statusCode).toBe(404);
+    expect((await admin.get(`/training-programs/${p.id}`)).statusCode).toBe(404);
+    expect((await admin.get(`/training-programs/${p.id}/batches`)).statusCode).toBe(404);
+    expect((await admin.get(`/training-batches/${batch.id}`)).statusCode).toBe(404);
+    expect(
+      (await admin.patch(`/training-batches/${batch.id}`, { status: 'running' })).statusCode,
+    ).toBe(404);
+    const list = ok(await admin.get('/training-programs?limit=100'));
+    expect(list.items.map((x: Json) => x.id)).not.toContain(p.id);
+    const row = await owner.query(
+      `SELECT p.deleted_at, b.status FROM lms.training_programs p
+         JOIN lms.training_batches b ON b.program_id = p.id WHERE p.id = $1`,
+      [p.id],
+    );
+    expect(row.rows[0].deleted_at).not.toBeNull();
+    expect(row.rows[0].status).toBe('closed');
+    const audit = await owner.query(
+      `SELECT 1 FROM lms.audit_log WHERE action = 'training.program.delete' AND target_id = $1`,
+      [p.id],
+    );
+    expect(audit.rows).toHaveLength(1);
+    const reuse = await admin.post('/training-programs', {
+      requestKey: randomUUID(),
+      code: p.code,
+      title: 'Again',
+    });
+    expect(errorCode(reuse)).toBe('program_code_taken');
+  });
+
+  it('waits for an enrolment in flight and then refuses', async () => {
+    const { p, batch } = await withBatch();
+    const l: Person = await person(owner, t, A, 'RaceL');
+    const holder = await owner.connect();
+    try {
+      await holder.query('BEGIN');
+      await holder.query('SELECT 1 FROM lms.training_batches WHERE id = $1 FOR NO KEY UPDATE', [
+        batch.id,
+      ]);
+      await holder.query(
+        `INSERT INTO lms.batch_learners (tenant_id, batch_id, program_id, membership_id) VALUES ($1, $2, $3, $4)`,
+        [A.tenantId, batch.id, p.id, l.membershipId],
+      );
+      const pending = admin.delete(`/training-programs/${p.id}`).then((r) => r);
+      let waiting = 0;
+      for (let i = 0; i < 200 && waiting === 0; i++) {
+        waiting = (
+          await owner.query(
+            `SELECT 1 FROM pg_stat_activity WHERE datname = current_database() AND wait_event_type = 'Lock'`,
+          )
+        ).rows.length;
+        if (waiting === 0) await new Promise((r) => setTimeout(r, 25));
+      }
+      expect(waiting).toBeGreaterThan(0);
+      await holder.query('COMMIT');
+      expect(errorCode(await pending)).toBe('program_has_learners');
+    } finally {
+      holder.release();
+    }
+  });
+});

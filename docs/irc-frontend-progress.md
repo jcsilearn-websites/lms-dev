@@ -254,3 +254,18 @@ built, staging and production skipped, nothing deployed. CI of the stage's secon
   a browser never opened again keeps its copy.
 - Verification: backend 2,957 + 102 serial, frontend 529, E2E 116, demo walk 18, lint, typecheck, bundle budgets (login 119.9 KB), secrets scan,
   `docs:permissions --check`. Migration 0098 is not applied to the dev database.
+- CI run 48165235694: all jobs green. On the CI (Linux) runner too, WebKit has no `MediaRecorder`: recording in WebKit / Safari is not tested anywhere,
+  only the "cannot record" message. Chromium and Firefox record WebM / Opus there.
+
+## E5: program editing gaps
+
+- Program page: level thresholds, stage order (move up / down), remove a stage, a milestone assessment per stage, practical assignments in the completion rules, delete the program.
+  Milestone and practical items were small (the API had them): both are built.
+- Soft delete of a program (migration 0099, `DELETE /training-programs/:programId`, 8 round trips), refused with the number of enrolled learners.
+- `/offerings/:id/overrides`: one learner, one locked module or item, reason, optional end; the learner sees "Opened for you".
+- Decisions: new permission `unlock.override` for instructors AND assistants of the class and institution admins (before: administrators only); a stage is still deleted for
+  good (only while there is no batch); granting over an override in force changes nothing (revoke first); the end time is entered in the browser's own time zone.
+- Fixed on the way: the completion rules offered every item as "must finish" although the server takes assessments only; a rule-locked item without a date read "Available from"
+  with nothing after it.
+- Tests: `training.programs.test.ts` (deletion, a held-lock race), `training.unlock.test.ts` (trainers, expiry, other college), `program-editing.test.tsx`, E2E spec 25.
+  The one old assertion that an instructor gets 403 for an override was changed: the rule changed.

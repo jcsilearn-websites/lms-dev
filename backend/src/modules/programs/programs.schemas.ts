@@ -110,6 +110,12 @@ export const deleteStageSchema = {
   params: StageParamsSchema,
   response: detail,
 };
+export const deleteProgramSchema = {
+  tags,
+  summary: 'Delete a program (soft; refused while learners are enrolled)',
+  params: ProgramParamsSchema,
+  response: { 204: { type: 'null' }, ...COMMON_ERRORS },
+};
 export const createBatchSchema = {
   tags,
   summary: 'Create a batch (cohort) of a program (idempotent by requestKey)',

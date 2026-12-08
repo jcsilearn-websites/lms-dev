@@ -25,6 +25,7 @@ import {
   LearnerNotEnrolledError,
   ProgramCodeTakenError,
   ProgramHasBatchesError,
+  ProgramHasLearnersError,
   ProgramNotFoundError,
   RequestKeyReusedError,
   StageNotFoundError,
@@ -463,6 +464,22 @@ export function createProgramsService(deps: {
       });
     },
 
+    /**
+     * Soft delete: the row stays for the certificates, evaluations and audit entries that point at it. Refused while anybody is
+     * enrolled. Closing the batches first takes their row locks, so the count (a later statement) cannot miss an enrolment.
+     */
+    async deleteProgram(ctx: RequestContext, programId: string): Promise<void> {
+      const t = need(ctx, 'training.manage');
+      await db.withTenant(t, async (tx) => {
+        if (!(await repo.lockProgram(tx, t, programId))) throw new ProgramNotFoundError();
+        await repo.closeBatches(tx, t, programId);
+        const learners = await repo.activeLearnerCount(tx, t, programId);
+        if (learners > 0) throw new ProgramHasLearnersError(learners);
+        await repo.softDeleteProgram(tx, t, programId);
+        await record(tx, ctx, t, 'training.program.delete', 'training_program', programId);
+      });
+    },
+
     // ------------------------------------------------------------ batches
     async createBatch(
       ctx: RequestContext,
@@ -535,11 +552,12 @@ export function createProgramsService(deps: {
       try {
         return await db.withTenant(t, async (tx) => {
           if (!(await repo.lockBatch(tx, t, id))) throw new BatchNotFoundError();
-          await repo.updateBatch(tx, t, id, {
+          const changed = await repo.updateBatch(tx, t, id, {
             ...(patch.name !== undefined ? { name: patch.name.trim() } : {}),
             ...(patch.startDate !== undefined ? { startDate: patch.startDate } : {}),
             ...(patch.status !== undefined ? { status: patch.status } : {}),
           });
+          if (!changed) throw new BatchNotFoundError();
           await record(tx, ctx, t, 'training.batch.update', 'training_batch', id, {
             fields: Object.keys(patch),
           });

@@ -348,7 +348,7 @@ describe('administrator override', () => {
       targetId: b.id,
       reason: 'Transferred mid-course',
     };
-    expect((await e.instructor.client.post(url, body)).statusCode).toBe(403);
+    expect((await e.learners[0]!.client.post(url, body)).statusCode).toBe(403);
     const g = ok(await admin.post(url, body));
     const again = ok(await admin.post(url, body));
     expect(again.id).toBe(g.id);
@@ -369,5 +369,114 @@ describe('administrator override', () => {
     expect(
       (await owner.query(`SELECT 1 FROM lms.unlock_overrides WHERE id = $1`, [g.id])).rows,
     ).toHaveLength(1);
+  });
+});
+
+describe('override by a trainer, with an end', () => {
+  const locked = async (title: string) => {
+    const a = await ins.text(`${title}-first`);
+    const b = await ins.text(`${title}-second`);
+    ok(
+      await addRule(e.instructor.client, {
+        targetKind: 'item',
+        targetId: b.id,
+        ruleKind: 'after_complete',
+        refItemId: a.id,
+      }),
+    );
+    return b.id as string;
+  };
+  const participantOf = async (membershipId: string): Promise<string> =>
+    (
+      await owner.query(
+        `SELECT id FROM lms.course_participants WHERE offering_id = $1 AND membership_id = $2`,
+        [e.offeringId, membershipId],
+      )
+    ).rows[0].id;
+  const outlineItem = async (c: TestClient, id: string): Promise<Json> =>
+    ok(await c.get(`/offerings/${e.offeringId}/outline`))
+      .modules.flatMap((m: Json) => m.items)
+      .find((i: Json) => i.id === id);
+  const url = () => `/offerings/${e.offeringId}/unlock-overrides`;
+
+  it('instructors and assistants of the offering may open it; the learner is told; others are refused', async () => {
+    const target = await locked('Trainer');
+    const l = e.learners[0]!;
+    const body = {
+      participantId: await participantOf(l.membershipId),
+      targetKind: 'item',
+      targetId: target,
+      reason: 'Was in hospital',
+    };
+    expect((await outlineItem(l.client, target)).openedForYou).toBe(false);
+    const g = ok(await e.assistant.client.post(url(), body));
+    expect(g.learnerName).toContain('Learner1');
+    expect(g.expiresAt).toBeNull();
+    const mine = await outlineItem(l.client, target);
+    expect(mine.locked).toBe(false);
+    expect(mine.openedForYou).toBe(true);
+    // the reason is for the people who may grant it, never for the learner
+    expect(JSON.stringify(mine)).not.toContain('hospital');
+    expect((await e.learners[1]!.client.get(url())).statusCode).toBe(403);
+    const list = ok(await e.instructor.client.get(url()));
+    expect(list.items.find((o: Json) => o.id === g.id).reason).toBe('Was in hospital');
+    // staff see content as it is, without the learner's badge
+    expect((await outlineItem(e.instructor.client, target)).openedForYou).toBe(false);
+    ok(await e.instructor.client.delete(`${url()}/${g.id}`));
+    expect((await outlineItem(l.client, target)).locked).toBe(true);
+  });
+
+  it('ends by itself at expiresAt, refuses a past time, and can be granted again', async () => {
+    const target = await locked('Expiry');
+    const l = e.learners[1]!;
+    const body = {
+      participantId: await participantOf(l.membershipId),
+      targetKind: 'item',
+      targetId: target,
+      reason: 'One week more',
+    };
+    const past = await e.instructor.client.post(url(), {
+      ...body,
+      expiresAt: '2020-01-01T00:00:00.000Z',
+    });
+    expect(past.statusCode).toBe(400);
+    expect(past.json().error.details[0].path).toBe('expiresAt');
+    const until = new Date(Date.now() + 30 * 86_400_000).toISOString();
+    const g = ok(await e.instructor.client.post(url(), { ...body, expiresAt: until }));
+    expect(g.expiresAt).not.toBeNull();
+    expect(ok(await itemOf(l.client, target)).openedForYou).toBe(true);
+    await owner.query(
+      `UPDATE lms.unlock_overrides SET expires_at = now() - interval '1 second' WHERE id = $1`,
+      [g.id],
+    );
+    const after = ok(await itemOf(l.client, target));
+    expect(after.locked).toBe(true);
+    expect(after.openedForYou).toBe(false);
+    const renewed = ok(await e.instructor.client.post(url(), { ...body, reason: 'Again' }));
+    expect(renewed.id).toBe(g.id);
+    expect(renewed.reason).toBe('Again');
+    expect(renewed.expiresAt).toBeNull();
+    expect(ok(await itemOf(l.client, target)).locked).toBe(false);
+    const audit = await owner.query(
+      `SELECT metadata FROM lms.audit_log WHERE action = 'unlock.override.grant' AND target_id = $1 ORDER BY created_at, id`,
+      [g.id],
+    );
+    expect(audit.rows.map((r) => r.metadata.reason)).toEqual(['One week more', 'Again']);
+  });
+
+  it('is invisible to another college and to an instructor of another offering', async () => {
+    const B = await createAuthFixture(owner, 'ul-b');
+    const adminB = await loginAs(t, B.host, B.adminEmail);
+    expect((await adminB.get(url())).statusCode).toBe(404);
+    const body = {
+      participantId: await participantOf(e.learners[0]!.membershipId),
+      targetKind: 'item',
+      targetId: await locked('Other'),
+      reason: 'Not yours',
+    };
+    expect((await adminB.post(url(), body)).statusCode).toBe(404);
+    const other = await exam(owner, t, A, admin, st, 1);
+    expect((await other.instructor.client.post(url(), body)).statusCode).toBe(404);
+    expect((await other.instructor.client.get(url())).statusCode).toBe(404);
   });
 });

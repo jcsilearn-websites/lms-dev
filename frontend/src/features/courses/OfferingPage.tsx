@@ -132,6 +132,11 @@ export function OfferingPage() {
               </Link>
             )}
             {staff && (
+              <Link to={`/offerings/${id}/overrides` as '/'} className={linkBtn}>
+                Unlock for a learner
+              </Link>
+            )}
+            {staff && (
               <Link to={`/offerings/${id}/people` as '/'} className={linkBtn}>
                 {has('offering.manage') ? 'People and sections' : 'Class list'}
               </Link>
@@ -241,6 +246,7 @@ function ItemLine({
       {item.file && <span>{item.file.name}</span>}
       {!item.published && <Badge tone="warning">Hidden from learners</Badge>}
       {status && <ItemStatusBadge status={status} />}
+      {item.openedForYou && <Badge tone="success">Opened for you</Badge>}
       {status && !item.required && <Badge>Optional</Badge>}
     </span>
   );
@@ -251,7 +257,9 @@ function ItemLine({
         <span className="flex min-w-0 flex-col gap-1">
           <span className="font-medium">{item.title}</span>
           <span className="text-sm">
-            <Badge>Available from {when(item.availableFrom)}</Badge>
+            <Badge>
+              {item.availableFrom ? `Available from ${when(item.availableFrom)}` : 'Locked'}
+            </Badge>
           </span>
         </span>
       </li>

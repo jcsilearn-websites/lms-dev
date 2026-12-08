@@ -65,6 +65,12 @@ export const setProgramSkills = (
 export const addStage = (id: string, title: string) => post(`${P(id)}/stages`, { title });
 export const renameStage = (id: string, stageId: string, title: string) =>
   patch(`${P(id)}/stages/${stageId}`, { title });
+export const deleteProgram = (id: string) => del(P(id));
+export const reorderStages = (id: string, stageIds: string[]) =>
+  post(`${P(id)}/stages/reorder`, { stageIds });
+export const deleteStage = (id: string, stageId: string) => del(`${P(id)}/stages/${stageId}`);
+export const setStageMilestone = (id: string, stageId: string, milestoneItemId: string | null) =>
+  patch(`${P(id)}/stages/${stageId}`, { milestoneItemId });
 export const setStageOfferings = (id: string, stageId: string, offeringIds: string[]) =>
   put(`${P(id)}/stages/${stageId}/offerings`, { offeringIds });
 

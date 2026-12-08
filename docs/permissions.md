@@ -53,6 +53,7 @@ Account roles are `platform_admin` (admin host only), `institution_admin` and `m
 | `course.manage` |  | yes |  |  |  |  | Change and archive courses |
 | `offering.manage` |  | yes |  |  |  |  | Create and change offerings (a course in a term), assign instructors and assistants, enrol sections and learners |
 | `participant.read` |  | yes |  | yes | yes |  | See the class list and the section list of an offering: instructors and assistants of THAT offering, institution admins |
+| `unlock.override` |  | yes |  | yes | yes |  | Open locked content for ONE learner, with a reason: instructors and assistants of THAT offering, institution admins |
 | `course.edit` |  |  |  | yes |  |  | Edit the content of an offering (modules, items, files) |
 | `course.publish` |  |  |  | yes |  |  | Publish and unpublish an offering; copy content from another offering |
 | `content.view` |  | yes |  | yes | yes | yes | View the content of an offering |
@@ -89,7 +90,7 @@ Account roles are `platform_admin` (admin host only), `institution_admin` and `m
 | `platform.mfa_reset.manage` | yes |  |  |  |  |  | Reset the second factor of a person who lost it: file, approve (a third person), reject or cancel (admin host) |
 | `platform.certificate.approve` | yes |  |  |  |  |  | Give the second approval of a certificate of a program that asks for one: list the waiting certificates and approve (admin host, step-up) |
 
-64 permissions. Notes:
+65 permissions. Notes:
 
 - An institution admin has read-only `content.view` on every course of the college but edits, publishes, creates assessments and grades only as a participant of that course.
 - "in the offering": the permission comes from the caller's participation in that offering (instructor, assistant or learner), or, for read access, from an account-level permission. The route only requires a session; the service answers 404 to a member who does not participate (offerings cannot be enumerated) and 403 to a participant without the permission.
@@ -377,9 +378,9 @@ Every route declares exactly one of `config.permission`, `config.authenticated` 
 | GET | `/api/offerings/:id/sections` | `participant.read` in the offering |
 | POST | `/api/offerings/:id/sections` | `offering.manage` in the offering |
 | DELETE | `/api/offerings/:id/sections/:sectionId` | `offering.manage` in the offering |
-| GET | `/api/offerings/:id/unlock-overrides` | `offering.manage` in the offering |
-| POST | `/api/offerings/:id/unlock-overrides` | `offering.manage` in the offering |
-| DELETE | `/api/offerings/:id/unlock-overrides/:overrideId` | `offering.manage` in the offering |
+| GET | `/api/offerings/:id/unlock-overrides` | `unlock.override` in the offering |
+| POST | `/api/offerings/:id/unlock-overrides` | `unlock.override` in the offering |
+| DELETE | `/api/offerings/:id/unlock-overrides/:overrideId` | `unlock.override` in the offering |
 | GET | `/api/offerings/:id/unlock-rules` | `participant.read` in the offering |
 | POST | `/api/offerings/:id/unlock-rules` | `course.edit` in the offering |
 | DELETE | `/api/offerings/:id/unlock-rules/:ruleId` | `course.edit` in the offering |
@@ -481,6 +482,7 @@ Every route declares exactly one of `config.permission`, `config.authenticated` 
 | GET | `/api/training-batches/:batchId/weak-skills` | `training.read` |
 | GET | `/api/training-programs` | `training.read` |
 | POST | `/api/training-programs` | `training.manage` |
+| DELETE | `/api/training-programs/:programId` | `training.manage` |
 | GET | `/api/training-programs/:programId` | `training.read` |
 | PATCH | `/api/training-programs/:programId` | `training.manage` |
 | GET | `/api/training-programs/:programId/analytics` | `training.read` |

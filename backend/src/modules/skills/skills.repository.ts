@@ -131,7 +131,7 @@ export function createSkillsRepository() {
     // ---- reports: the stored scores only
     async programExists(tx: Executor, t: string, id: string): Promise<boolean> {
       const r = await tx.execute(
-        sql`SELECT 1 FROM lms.training_programs WHERE tenant_id = ${t}::uuid AND id = ${id}::uuid`,
+        sql`SELECT 1 FROM lms.training_programs WHERE tenant_id = ${t}::uuid AND id = ${id}::uuid AND deleted_at IS NULL`,
       );
       return r.rows.length > 0;
     },

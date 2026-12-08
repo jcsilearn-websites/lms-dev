@@ -76,6 +76,8 @@ const CEILING: Record<string, number> = {
   'PUT /skill-tags': 9,
   'POST unlock rule': 6,
   'POST unlock override': 5,
+  // lock, close the batches, count the learners, delete, audit
+  'DELETE program': 8,
   'DELETE unlock override': 5,
   'DELETE unlock rule': 5,
 };
@@ -443,6 +445,16 @@ describe('Step 15 round-trip budgets', () => {
       () => e.instructor.client.delete(`${U}/unlock-rules/${ruleId}`),
       4,
     );
+
+    const spare = ok(
+      await admin.post('/training-programs', {
+        requestKey: randomUUID(),
+        code: 'BUDGET-DEL',
+        title: 'To be deleted',
+        durationWeeks: 4,
+      }),
+    );
+    await run('DELETE program', () => admin.delete(`/training-programs/${spare.id}`), 4);
 
     expect(over.join('\n')).toBe('');
     expect(programId && batchId && stageId).toBeTruthy();

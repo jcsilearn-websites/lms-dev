@@ -33,6 +33,7 @@ export const ACCOUNT_ROLE_PERMISSIONS: Readonly<Record<AccountRole, ReadonlySet<
     'course.manage',
     'offering.manage',
     'participant.read',
+    'unlock.override',
     'content.view',
     'progress.view_class',
     'question.read',
@@ -72,6 +73,7 @@ export const PARTICIPATION_PERMISSIONS: Readonly<
   instructor: new Set<Permission>([
     'content.view',
     'participant.read',
+    'unlock.override',
     'course.edit',
     'course.publish',
     'progress.view_class',
@@ -95,6 +97,7 @@ export const PARTICIPATION_PERMISSIONS: Readonly<
   assistant: new Set<Permission>([
     'content.view',
     'participant.read',
+    'unlock.override',
     'progress.view_class',
     'question.read',
     'rubric.read',

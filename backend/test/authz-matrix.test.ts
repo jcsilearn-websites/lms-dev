@@ -379,6 +379,7 @@ const ROWS: Row[] = [
   tenantPerm('GET', '/recommendations/settings', 200),
   tenantPerm('PATCH', '/recommendations/settings', 400, {}),
   tenantPerm('GET', `/training-programs/${U}/analytics`, 404),
+  tenantPerm('DELETE', `/training-programs/${U}`, 404),
   memberOnly('GET', `/training-batches/${U}/analytics`, 404),
   offeringScoped('GET', `/offerings/${U}/unlock-rules`, 404),
   offeringScoped('POST', `/offerings/${U}/unlock-rules`, 400, {}),

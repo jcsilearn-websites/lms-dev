@@ -45,6 +45,14 @@ export class ProgramHasBatchesError extends ConflictError {
     super('program_has_batches', 'A stage cannot be removed from a program that has batches');
   }
 }
+export class ProgramHasLearnersError extends ConflictError {
+  constructor(learners: number) {
+    super(
+      'program_has_learners',
+      `This program cannot be deleted while learners are enrolled (${learners} now). Remove them from its batches first.`,
+    );
+  }
+}
 export class InvalidProgramError extends BadRequestError {
   constructor(details: ErrorDetail[]) {
     super('invalid_program', 'The program is not valid', details);

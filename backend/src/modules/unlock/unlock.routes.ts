@@ -5,7 +5,7 @@ import * as s from './unlock.schemas';
 // `scope: 'offering'`: the hook needs a session, the service puts the access CTE into the same statement as the work.
 const read = { permission: 'participant.read', scope: 'offering' } as const;
 const edit = { permission: 'course.edit', scope: 'offering' } as const;
-const manage = { permission: 'offering.manage', scope: 'offering' } as const;
+const override = { permission: 'unlock.override', scope: 'offering' } as const;
 
 export function createUnlockRoutes(deps: {
   unlockController: UnlockController;
@@ -29,17 +29,17 @@ export function createUnlockRoutes(deps: {
     );
     app.get(
       '/offerings/:id/unlock-overrides',
-      { config: manage, schema: s.listOverridesSchema },
+      { config: override, schema: s.listOverridesSchema },
       c.listOverrides,
     );
     app.post(
       '/offerings/:id/unlock-overrides',
-      { config: manage, schema: s.grantOverrideSchema },
+      { config: override, schema: s.grantOverrideSchema },
       c.grantOverride,
     );
     app.delete(
       '/offerings/:id/unlock-overrides/:overrideId',
-      { config: manage, schema: s.revokeOverrideSchema },
+      { config: override, schema: s.revokeOverrideSchema },
       c.revokeOverride,
     );
   };

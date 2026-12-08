@@ -30,6 +30,11 @@ export function createProgramsRoutes(deps: {
       { config: manage, schema: s.patchProgramSchema },
       c.patchProgram,
     );
+    app.delete(
+      '/training-programs/:programId',
+      { config: manage, schema: s.deleteProgramSchema },
+      c.deleteProgram,
+    );
     app.put(
       '/training-programs/:programId/skills',
       { config: manage, schema: s.programSkillsSchema },

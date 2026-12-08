@@ -57,7 +57,7 @@ export function createRecommendationsRepository() {
 
     async programExists(tx: Executor, t: string, programId: string): Promise<boolean> {
       const r = await tx.execute(
-        sql`SELECT 1 FROM lms.training_programs WHERE tenant_id = ${U(t)} AND id = ${U(programId)}`,
+        sql`SELECT 1 FROM lms.training_programs WHERE tenant_id = ${U(t)} AND id = ${U(programId)} AND deleted_at IS NULL`,
       );
       return r.rows.length > 0;
     },

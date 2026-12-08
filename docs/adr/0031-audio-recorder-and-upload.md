@@ -52,6 +52,6 @@ question while it plays uses up the play.
 - A session that expires in the middle of an exam answers 401, which deletes the kept take like a sign-out.
 - A reload after the exam has closed does not resume an upload.
 - Recording is tested in Chromium and Firefox with their fake microphones (both produce WebM / Opus, accepted by the server). **WebKit's test build
-  on Windows has no `MediaRecorder`**: there the page says it cannot record, and only the listening limit and the deletion at sign-out run. CI runs
-  the Linux build; what it can do is printed in its log. No real Safari has been tried: its fragmented MP4 is covered by a server test with a file
-  made by ffmpeg. **Try a real iPhone and Mac before a speaking exam is set for marks.**
+  has no `MediaRecorder`, on Windows and on CI's Linux** (run 48165235694 printed "nothing (no MediaRecorder)"): there the page says it cannot
+  record, and only the listening limit and the deletion at sign-out run. No real Safari has been tried: its fragmented MP4 is covered by a server
+  test with a file made by ffmpeg. **Try a real iPhone and Mac before a speaking exam is set for marks.**
