@@ -16,6 +16,7 @@ screenshots are in [ui-review/irc/](ui-review/README.md); the demo script is [de
 | Trainer           | `/trainer`, `/trainer/attempts/...`             | Marking queue across courses, rubric marking, recordings                                           |
 | Trainer           | `/trainer/batches`                              | Numbers of own batches                                                                             |
 | Trainer           | `/trainer/import/:courseId`                     | Bulk question import with a per-row report                                                         |
+| Trainer           | `/courses/:courseId/questions`                  | Question editor for every type, with the learner's preview, audio prompts, rubrics                 |
 | Administrator     | `/training`, `/training/programs/:id`           | Programs, stages and classes, completion rules, skills with targets, batches                       |
 | Administrator     | `/training/batches/:id`                         | Trainers and learners                                                                              |
 | Administrator     | `/training/skills`, `/training/rewards`         | Skills and question tags; XP rules and badges                                                      |
@@ -34,8 +35,8 @@ screenshots are in [ui-review/irc/](ui-review/README.md); the demo script is [de
 ## Not built
 
 A certificate design editor; screens to issue or revoke a certificate; unlock overrides for one learner; editing skill or program level
-thresholds, stage order, stage deletion, the milestone item or the practical items; writing the six newer question types in the question editor
-(they come from the bulk import or the API); a replay limit or transcript for listening questions; keeping an unsent recording across a reload.
+thresholds, stage order, stage deletion, the milestone item or the practical items; a replay limit or transcript for listening questions;
+keeping an unsent recording across a reload.
 
 ## Not verified
 

@@ -7,7 +7,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query';
 import { Link, useParams } from '@tanstack/react-router';
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { describeError } from '../../../shared/api/errors';
 import { plainText, RichTextView } from '../../../shared/richtext/RichTextView';
 import { Button } from '../../../shared/ui/button';
@@ -31,7 +31,12 @@ import {
   uploadQuestionImport,
 } from '../assessments.api';
 import { TYPE_LABEL, typeName } from '../labels';
-import { QuestionDialog } from './QuestionDialog';
+import type { QuestionKind } from './editor/model';
+
+// the editor is large (every type, a preview): it is fetched when it is opened
+const QuestionDialog = lazy(() =>
+  import('./QuestionDialog').then((m) => ({ default: m.QuestionDialog })),
+);
 
 // The question bank of a COURSE: shared by every offering of it. Instructors (of any offering) manage, assistants and
 // administrators read. Lists are keyset "load more"; a change patches the cached pages instead of refetching them.
@@ -43,11 +48,17 @@ export function BankPage() {
   const qc = useQueryClient();
   const [filters, setFilters] = useState<QuestionFilters>({});
   const [dialog, setDialog] = useState<
-    | { type: 'edit'; question?: QuestionDto }
+    | { type: 'edit'; question?: QuestionDto; initialType?: QuestionKind }
     | { type: 'versions'; question: QuestionDto }
     | { type: 'import' }
     | null
-  >(null);
+  >(() => {
+    // ?new=<type> opens the editor on that type (the import page links here)
+    const wanted = new URLSearchParams(window.location.search).get('new');
+    return wanted && wanted in TYPE_LABEL
+      ? { type: 'edit', initialType: wanted as QuestionKind }
+      : null;
+  });
   const list = useInfiniteQuery({
     queryKey: assessmentKeys.questionList(courseId, filters),
     queryFn: ({ pageParam, signal }) => listQuestions(courseId, filters, pageParam, signal),
@@ -223,17 +234,20 @@ export function BankPage() {
       )}
 
       {dialog?.type === 'edit' && (
-        <QuestionDialog
-          courseId={courseId}
-          question={dialog.question}
-          onClose={() => setDialog(null)}
-          onSaved={(saved, created) => {
-            setDialog(null);
-            if (created) refreshLists();
-            else patchLists((xs) => xs.map((x) => (x.id === saved.id ? saved : x)));
-            qc.setQueryData(assessmentKeys.question(courseId, saved.id), saved);
-          }}
-        />
+        <Suspense fallback={<ListSkeleton rows={3} label="Loading the editor" />}>
+          <QuestionDialog
+            courseId={courseId}
+            question={dialog.question}
+            initialType={dialog.initialType}
+            onClose={() => setDialog(null)}
+            onSaved={(saved, created) => {
+              setDialog(null);
+              if (created) refreshLists();
+              else patchLists((xs) => xs.map((x) => (x.id === saved.id ? saved : x)));
+              qc.setQueryData(assessmentKeys.question(courseId, saved.id), saved);
+            }}
+          />
+        </Suspense>
       )}
       {dialog?.type === 'versions' && (
         <VersionsDialog

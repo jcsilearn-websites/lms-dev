@@ -25,6 +25,12 @@ export const IMPORT_MAX_MB = 5;
 export const IMPORT_MAX_ROWS = 5000;
 export const IMPORT_MAX_CELL = 500;
 export const IMPORT_UPLOADS_PER_MINUTE = 10;
+const NOT_IN_FILES = [
+  ['essay', 'essay'],
+  ['writing', 'writing'],
+  ['listening', 'listening'],
+  ['speaking', 'speaking'],
+] as const;
 
 export function ImportPage() {
   const path = useRouterState({ select: (s) => s.location.pathname });
@@ -88,6 +94,25 @@ function Upload({ courseId }: { courseId: string }) {
             Download Excel template
           </Button>
         </div>
+      </Card>
+      <Card title="What a file can hold">
+        <p className="text-sm">
+          Single choice, multiple choice, true / false, numeric, short answer, fill in the blanks,
+          ordering and matching questions.
+        </p>
+        <p className="mt-2 text-sm">Create these one by one in the question bank:</p>
+        <ul className="mt-1 flex flex-wrap gap-x-4 text-sm">
+          {NOT_IN_FILES.map(([type, name]) => (
+            <li key={type}>
+              <a
+                href={`/courses/${courseId}/questions?new=${type}`}
+                className="inline-flex min-h-11 items-center font-semibold text-primary underline sm:min-h-9"
+              >
+                New {name} question
+              </a>
+            </li>
+          ))}
+        </ul>
       </Card>
       <Card title="2. Upload your file">
         <form

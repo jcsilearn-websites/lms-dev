@@ -2,8 +2,8 @@ import { ApiError } from '../../shared/api/client';
 import { ownOriginOnly } from '../../shared/api/uploadTarget';
 import { confirmUpload, requestCourseUpload } from './assessments.api';
 
-/** Uploads ONE image for a question of a course: signed URL, the bytes straight to it (with progress), then confirm. */
-export async function uploadQuestionImage(
+/** Uploads ONE picture or audio prompt for a question of a course: signed URL, the bytes straight to it (with progress), then confirm. */
+export async function uploadQuestionFile(
   courseId: string,
   file: File,
   onProgress: (fraction: number) => void,

@@ -9,11 +9,14 @@ export function Dialog({
   onClose,
   title,
   children,
+  wide = false,
 }: {
   open: boolean;
   onClose: () => void;
   title: string;
   children: ReactNode;
+  /** for a long form with several fields in a row */
+  wide?: boolean;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   // one id per dialog: the step-up dialog opens over another one
@@ -34,7 +37,7 @@ export function Dialog({
       onClick={(e) => {
         if (e.target === ref.current) onClose(); // click on the backdrop
       }}
-      className="m-auto w-[min(32rem,calc(100vw-2rem))] rounded-xl border border-t-4 border-border border-t-primary bg-surface p-0 text-foreground shadow-pop"
+      className={`m-auto ${wide ? 'w-[min(46rem,calc(100vw-1rem))]' : 'w-[min(32rem,calc(100vw-2rem))]'} rounded-xl border border-t-4 border-border border-t-primary bg-surface p-0 text-foreground shadow-pop`}
     >
       {open && (
         <div className="rise-in space-y-4 p-5 sm:p-6">

@@ -157,6 +157,8 @@ test('the instructor builds a question bank: one question in the form, essay, an
   await essay.getByRole('textbox', { name: 'Question text' }).click();
   await page.keyboard.type('Explain why the sky is blue.');
   await essay.getByRole('button', { name: 'Add question' }).click();
+  // the editor itself holds the words (text box and preview): the bank is only proven once it has closed
+  await expect(essay).toBeHidden();
   await expect(page.getByText('Explain why the sky is blue.')).toBeVisible();
 
   // a CSV: 6 easy and 6 hard questions with the tag e2epool, one row whose answer names no option (refused)

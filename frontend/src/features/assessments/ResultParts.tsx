@@ -144,17 +144,16 @@ export function RecordingNotices({ attemptId }: { attemptId: string }) {
   return (
     <ul aria-label="Your recordings" className="space-y-2">
       {entries.map((e) => (
-        <li
-          key={e.take.position}
-          role={e.state.phase === 'failed' ? 'alert' : 'status'}
-          className="rounded-md border border-border p-3 text-sm"
-        >
-          Question {e.take.position}:{' '}
-          {e.state.phase === 'saved'
-            ? 'your recording is saved.'
-            : e.state.phase === 'failed'
-              ? e.state.message
-              : 'your recording is still uploading. Keep this page open.'}
+        <li key={e.take.position} className="rounded-md border border-border p-3 text-sm">
+          {/* the live region is inside the item: a role on the <li> itself would take it out of the list */}
+          <p role={e.state.phase === 'failed' ? 'alert' : 'status'}>
+            Question {e.take.position}:{' '}
+            {e.state.phase === 'saved'
+              ? 'your recording is saved.'
+              : e.state.phase === 'failed'
+                ? e.state.message
+                : 'your recording is still uploading. Keep this page open.'}
+          </p>
         </li>
       ))}
     </ul>

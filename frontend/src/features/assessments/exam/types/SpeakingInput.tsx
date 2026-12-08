@@ -26,12 +26,14 @@ export default function SpeakingInput({
   answer,
   offeringId,
   attemptId,
+  preview,
 }: {
   question: AttemptQuestion;
   answer: Answer | null;
   offeringId: string;
   attemptId: string;
   onChange: (a: Answer | null) => void;
+  preview?: object | undefined;
 }) {
   const maxSeconds = q.maxSeconds ?? 120;
   const [phase, setPhase] = useState<Phase>('idle');
@@ -118,7 +120,11 @@ export default function SpeakingInput({
           </p>
         </div>
       ) : (
-        <Button loading={phase === 'asking'} onClick={() => void record()}>
+        <Button
+          loading={phase === 'asking'}
+          disabled={preview !== undefined}
+          onClick={() => void record()}
+        >
           {has ? 'Record again' : 'Record'}
         </Button>
       )}

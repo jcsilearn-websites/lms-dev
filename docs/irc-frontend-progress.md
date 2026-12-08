@@ -200,3 +200,26 @@ Found while reading the file, a real defect that would have failed the first sta
 literal `\n`, which the shell passes to `docker build` as an extra argument `n`. The build commands are now `infra/build-images.sh`,
 the workflow has a `dry_run` input that runs exactly them without a cloud account, and the CI job `workflows` runs actionlint 1.7.12
 (pinned, checksum) with shellcheck. Not run locally: shellcheck (not installed here).
+
+The dry run (`gh workflow run deploy.yml -f target=staging -f commit=4c488a1... -f dry_run=true`) is run 48115797323: all four images
+built, staging and production skipped, nothing deployed. CI of the stage's second commit (e316a90): run 48117014834.
+
+## E2: the question editor writes every type
+
+- The editor (the same dialog, wider, now a lazy chunk) writes all 12 types, with a preview drawn by the exam's own inputs
+  (`exam/AnswerInput.tsx`), a "Before you can save" list, and the sentence that an edit never rescores finished attempts.
+- Listening and speaking: audio prompt through the signed course upload, limits shown (25 MB, 15 minutes; a test fails when they drift
+  from the server's), player, replace, remove. Writing and speaking: choose or build a rubric inside the dialog.
+- Skill tags with weights, shown only with `skill.manage`, saved by a second call after the question.
+- The import page says which types a file holds and links to `?new=<type>` for the others.
+- No backend change, no migration.
+- Decisions: the editor requires a rubric for speaking too (the server requires it for writing only); the preview orders matching choices
+  and ordering steps by text.
+- Found and fixed on the way: reopening a question showed the skills cached from before the save (a later save would have removed them);
+  an axe failure in the recording notices of the result page; the essay step of spec 10 could pass before the question was saved.
+- Tests: `frontend/test/question-editor.test.tsx`, E2E `23-question-editor.spec.ts` (author every type, a learner answers each, scores and
+  pending review, an edit leaves the past score alone).
+- Verification: frontend tests (508), lint, typecheck, build, bundle budgets, full E2E (109 passed, 1 failed), `docs:permissions --check`,
+  secrets scan. The backend suite was not run locally (no backend file changed; CI runs it).
+- OPEN: the failed test is spec 19 "THE BUILD WITH THE WORKER OFF" (the installed worker was still registered after 40 s). It also failed once
+  in 10 repetitions of that test alone, then passed 60 times in a row with extra logging. No service-worker file changed in this stage.

@@ -1,11 +1,10 @@
-import type { RubricDetail, RubricInput, RubricSummary } from '@lms/backend/contracts';
+import type { RubricDetail, RubricSummary } from '@lms/backend/contracts';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useParams } from '@tanstack/react-router';
 import { useState } from 'react';
 import { describeError } from '../../shared/api/errors';
 import { Button } from '../../shared/ui/button';
 import { Dialog } from '../../shared/ui/dialog';
-import { Field } from '../../shared/ui/field';
 import { Badge, PageHeader } from '../../shared/ui/layout';
 import { EmptyState, ErrorState, ListSkeleton } from '../../shared/ui/states';
 import { toast } from '../../shared/ui/toast';
@@ -17,69 +16,17 @@ import {
   setRubricArchived,
   updateRubric,
 } from './assignments.api';
+import {
+  blankRubric,
+  fromDetail,
+  type RubricDraft,
+  RubricFields,
+  rubricComplete,
+  toRubricInput,
+} from './RubricFields';
 
 // The rubrics of a course: criteria x levels x points. An edit adds a NEW version: assignments keep the version they were
 // graded with. Assistants may read; instructors manage.
-
-interface Level {
-  id?: string;
-  title: string;
-  description: string;
-  points: string;
-}
-interface Criterion {
-  id?: string;
-  title: string;
-  description: string;
-  levels: Level[];
-}
-interface Draft {
-  title: string;
-  criteria: Criterion[];
-}
-
-const blankLevels = (): Level[] => [
-  { title: 'Not met', description: '', points: '0' },
-  { title: 'Met', description: '', points: '5' },
-];
-const blank = (): Draft => ({
-  title: '',
-  criteria: [{ title: '', description: '', levels: blankLevels() }],
-});
-const fromDetail = (r: RubricDetail): Draft => ({
-  title: r.title,
-  criteria: r.criteria.map((c) => ({
-    id: c.id,
-    title: c.title,
-    description: c.description,
-    levels: c.levels.map((l) => ({
-      id: l.id,
-      title: l.title,
-      description: l.description,
-      points: String(l.points),
-    })),
-  })),
-});
-const toInput = (d: Draft): RubricInput => ({
-  title: d.title.trim(),
-  criteria: d.criteria.map((c) => ({
-    ...(c.id ? { id: c.id } : {}),
-    title: c.title.trim(),
-    ...(c.description.trim() ? { description: c.description.trim() } : {}),
-    levels: c.levels.map((l) => ({
-      ...(l.id ? { id: l.id } : {}),
-      title: l.title.trim(),
-      ...(l.description.trim() ? { description: l.description.trim() } : {}),
-      points: Number(l.points) || 0,
-    })),
-  })),
-});
-/** the maximum: the best level of every criterion */
-export const maxOf = (d: Draft): number =>
-  d.criteria.reduce(
-    (sum, c) => sum + Math.max(0, ...c.levels.map((l) => Number(l.points) || 0)),
-    0,
-  );
 
 export function RubricsPage() {
   const { courseId } = useParams({ strict: false }) as { courseId: string };
@@ -89,7 +36,7 @@ export function RubricsPage() {
     queryKey: [...assignmentKeys.rubrics(courseId), archived],
     queryFn: ({ signal }) => listRubrics(courseId, archived, signal),
   });
-  const [editing, setEditing] = useState<{ id: string | null; draft: Draft } | null>(null);
+  const [editing, setEditing] = useState<{ id: string | null; draft: RubricDraft } | null>(null);
   const open = useMutation({
     mutationFn: (r: RubricSummary) => getRubric(courseId, r.id),
     onSuccess: (r) => setEditing({ id: r.id, draft: fromDetail(r) }),
@@ -112,7 +59,7 @@ export function RubricsPage() {
         title="Rubrics"
         description="Criteria with levels and points, used to grade assignments. Editing adds a new version; graded work keeps the version it used."
         actions={
-          <Button onClick={() => setEditing({ id: null, draft: blank() })}>New rubric</Button>
+          <Button onClick={() => setEditing({ id: null, draft: blankRubric() })}>New rubric</Button>
         }
       />
       <label className="flex min-h-11 items-center gap-2 text-sm sm:min-h-0">
@@ -199,28 +146,17 @@ function RubricDialog({
 }: {
   courseId: string;
   id: string | null;
-  initial: Draft;
+  initial: RubricDraft;
   onClose: () => void;
   onSaved: (r: RubricDetail) => void;
 }) {
-  const [d, setD] = useState<Draft>(initial);
+  const [d, setD] = useState<RubricDraft>(initial);
   const save = useMutation({
     mutationFn: () =>
-      id ? updateRubric(courseId, id, toInput(d)) : createRubric(courseId, toInput(d)),
+      id ? updateRubric(courseId, id, toRubricInput(d)) : createRubric(courseId, toRubricInput(d)),
     onSuccess: onSaved,
     onError: (err) => toast.error(describeError(err)),
   });
-  const setCrit = (i: number, fn: (c: Criterion) => Criterion) =>
-    setD((x) => ({ ...x, criteria: x.criteria.map((c, j) => (j === i ? fn(c) : c)) }));
-  const valid =
-    d.title.trim() !== '' &&
-    d.criteria.every(
-      (c) =>
-        c.title.trim() !== '' &&
-        c.levels.length >= 2 &&
-        c.levels.every((l) => l.title.trim() !== ''),
-    ) &&
-    maxOf(d) > 0;
   return (
     <Dialog open onClose={onClose} title={id ? 'Edit the rubric (adds a version)' : 'New rubric'}>
       <form
@@ -231,106 +167,12 @@ function RubricDialog({
           save.mutate();
         }}
       >
-        <Field
-          label="Name"
-          value={d.title}
-          maxLength={200}
-          onChange={(e) => setD({ ...d, title: e.target.value })}
-        />
-        {d.criteria.map((c, i) => (
-          <fieldset
-            key={c.id ?? `new-${i}`}
-            className="space-y-2 rounded-md border border-border p-3"
-          >
-            <legend className="px-1 text-sm font-semibold">Criterion {i + 1}</legend>
-            <Field
-              label={`Criterion ${i + 1} name`}
-              value={c.title}
-              maxLength={150}
-              onChange={(e) => setCrit(i, (x) => ({ ...x, title: e.target.value }))}
-            />
-            {c.levels.map((l, j) => (
-              <div key={l.id ?? `new-${j}`} className="grid grid-cols-[1fr_6rem] items-end gap-2">
-                <Field
-                  label={`Criterion ${i + 1} level ${j + 1}`}
-                  value={l.title}
-                  maxLength={100}
-                  onChange={(e) =>
-                    setCrit(i, (x) => ({
-                      ...x,
-                      levels: x.levels.map((y, k) =>
-                        k === j ? { ...y, title: e.target.value } : y,
-                      ),
-                    }))
-                  }
-                />
-                <Field
-                  label={`Points of criterion ${i + 1} level ${j + 1}`}
-                  inputMode="decimal"
-                  value={l.points}
-                  onChange={(e) =>
-                    setCrit(i, (x) => ({
-                      ...x,
-                      levels: x.levels.map((y, k) =>
-                        k === j ? { ...y, points: e.target.value } : y,
-                      ),
-                    }))
-                  }
-                />
-              </div>
-            ))}
-            <div className="flex flex-wrap gap-2">
-              <Button
-                variant="secondary"
-                disabled={c.levels.length >= 8}
-                onClick={() =>
-                  setCrit(i, (x) => ({
-                    ...x,
-                    levels: [...x.levels, { title: '', description: '', points: '0' }],
-                  }))
-                }
-              >
-                Add a level to criterion {i + 1}
-              </Button>
-              <Button
-                variant="secondary"
-                disabled={c.levels.length <= 2}
-                onClick={() => setCrit(i, (x) => ({ ...x, levels: x.levels.slice(0, -1) }))}
-              >
-                Remove the last level
-              </Button>
-              <Button
-                variant="secondary"
-                disabled={d.criteria.length <= 1}
-                onClick={() =>
-                  setD((x) => ({ ...x, criteria: x.criteria.filter((_, j) => j !== i) }))
-                }
-              >
-                Remove criterion {i + 1}
-              </Button>
-            </div>
-          </fieldset>
-        ))}
-        <Button
-          variant="secondary"
-          disabled={d.criteria.length >= 20}
-          onClick={() =>
-            setD((x) => ({
-              ...x,
-              criteria: [...x.criteria, { title: '', description: '', levels: blankLevels() }],
-            }))
-          }
-        >
-          Add a criterion
-        </Button>
-        <p className="text-sm" data-testid="rubric-max">
-          Maximum: <strong>{maxOf(d)}</strong> points (the best level of every criterion)
-        </p>
+        <RubricFields value={d} onChange={setD} />
         <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           <Button variant="secondary" onClick={onClose} disabled={save.isPending}>
             Cancel
           </Button>
-          <Button type="submit" loading={save.isPending} disabled={!valid}>
+          <Button type="submit" loading={save.isPending} disabled={!rubricComplete(d)}>
             {id ? 'Save as a new version' : 'Create rubric'}
           </Button>
         </div>

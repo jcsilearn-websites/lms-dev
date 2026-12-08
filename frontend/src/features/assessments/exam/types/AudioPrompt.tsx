@@ -8,15 +8,19 @@ export function AudioPrompt({
   offeringId,
   attemptId,
   fileId,
+  url,
 }: {
   offeringId: string;
   attemptId: string;
   fileId: string;
+  /** the editor's preview gives the address itself (null: not known yet); an exam leaves this out */
+  url?: string | null | undefined;
 }) {
   const target = useQuery({
     queryKey: ['attempt-audio', attemptId, fileId],
     queryFn: () => attemptImage(offeringId, attemptId, fileId),
     staleTime: 4 * 60_000,
+    enabled: url === undefined,
   });
   const [broken, setBroken] = useState(false);
   if (target.isError || broken) {
@@ -35,7 +39,8 @@ export function AudioPrompt({
       </div>
     );
   }
-  if (!target.data)
+  const src = url === undefined ? target.data?.url : url;
+  if (!src)
     return (
       <div className="h-12 w-full max-w-md animate-pulse rounded-md bg-muted" aria-hidden="true" />
     );
@@ -44,7 +49,7 @@ export function AudioPrompt({
     <audio
       controls
       preload="auto"
-      src={target.data.url}
+      src={src}
       aria-label="Audio for this question"
       className="w-full max-w-md"
       onError={() => setBroken(true)}

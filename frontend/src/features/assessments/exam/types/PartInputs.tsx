@@ -14,6 +14,7 @@ interface Props {
   onChange: (a: Answer | null) => void;
   offeringId: string;
   attemptId: string;
+  preview?: { audioUrl: string | null } | undefined;
 }
 
 const INPUT =
@@ -159,7 +160,7 @@ function FillBlank({ question: q, answer, onChange }: Props) {
   );
 }
 
-function Listening({ question: q, answer, onChange, offeringId, attemptId }: Props) {
+function Listening({ question: q, answer, onChange, offeringId, attemptId, preview }: Props) {
   const set = (itemId: string, value: { o?: string[]; t?: string }) => {
     const i = { ...(answer?.i ?? {}) };
     if ((value.o?.length ?? 0) === 0 && (value.t ?? '').trim() === '') delete i[itemId];
@@ -169,7 +170,12 @@ function Listening({ question: q, answer, onChange, offeringId, attemptId }: Pro
   return (
     <div className="space-y-4">
       {q.audio && (
-        <AudioPrompt offeringId={offeringId} attemptId={attemptId} fileId={q.audio.fileId} />
+        <AudioPrompt
+          offeringId={offeringId}
+          attemptId={attemptId}
+          fileId={q.audio.fileId}
+          url={preview?.audioUrl}
+        />
       )}
       <ol className="space-y-4">
         {(q.items ?? []).map((item, n) => {

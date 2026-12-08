@@ -6,10 +6,6 @@ export const TYPE_LABEL: Record<string, string> = {
   numeric: 'Numeric',
   short_answer: 'Short answer',
   essay: 'Essay (graded by hand)',
-};
-
-// Types that can be answered, marked and imported but not authored in the question editor (its menu is the list above).
-const MORE_TYPES: Record<string, string> = {
   matching: 'Matching',
   ordering: 'Ordering',
   fill_blank: 'Fill in the blanks',
@@ -17,4 +13,4 @@ const MORE_TYPES: Record<string, string> = {
   writing: 'Writing',
   speaking: 'Speaking',
 };
-export const typeName = (type: string): string => TYPE_LABEL[type] ?? MORE_TYPES[type] ?? type;
+export const typeName = (type: string): string => TYPE_LABEL[type] ?? type;
