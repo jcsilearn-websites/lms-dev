@@ -52,3 +52,20 @@ export type RecordingConfirmResponse = Static<typeof RecordingConfirmResponseSch
 
 export const RecordingLinkSchema = Type.Object({ url: Type.String(), expiresAt: DateTime });
 export type RecordingLink = Static<typeof RecordingLinkSchema>;
+
+/** What the college holds of spoken answers: counts only, nobody's name and no file. */
+export const RecordingStatusSchema = Type.Object({
+  /** stored and playable */
+  kept: Type.Integer(),
+  /** upload begun, not confirmed (given up on after a day) */
+  waitingForUpload: Type.Integer(),
+  /** marked for deletion, the file not yet removed */
+  waitingForRemoval: Type.Integer(),
+  /** files removed, by why */
+  removed: Type.Object({
+    erased: Type.Integer(),
+    rejected: Type.Integer(),
+    abandoned: Type.Integer(),
+  }),
+});
+export type RecordingStatus = Static<typeof RecordingStatusSchema>;

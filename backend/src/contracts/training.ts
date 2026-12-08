@@ -29,6 +29,7 @@ export const SkillSchema = Type.Object({
 });
 export type SkillDto = Static<typeof SkillSchema>;
 export const SkillPageSchema = page(SkillSchema);
+export type SkillPageDto = Static<typeof SkillPageSchema>;
 export const SkillParamsSchema = Type.Object({ skillId: Id });
 export const SkillListQuerySchema = Type.Object({
   limit: Type.Optional(Type.Integer({ minimum: 1, maximum: 100 })),
@@ -97,6 +98,7 @@ export const SkillTagsSchema = Type.Object({
     Type.Object({ skillId: Id, key: Type.String(), name: Type.String(), weight: Type.Integer() }),
   ),
 });
+export type SkillTagsDto = Static<typeof SkillTagsSchema>;
 
 // ------------------------------------------------------------------ programs
 export const ProgramParamsSchema = Type.Object({ programId: Id });
@@ -198,6 +200,7 @@ export const ProgramSummarySchema = Type.Object({
   createdAt: DateTime,
 });
 export const ProgramPageSchema = page(ProgramSummarySchema);
+export type ProgramPageDto = Static<typeof ProgramPageSchema>;
 export const TrainingProgramListQuerySchema = Type.Object({
   limit: Type.Optional(Type.Integer({ minimum: 1, maximum: 100 })),
   after: Type.Optional(Id),
@@ -278,6 +281,7 @@ export const TrainingBatchSchema = Type.Object({
 });
 export type TrainingBatchDto = Static<typeof TrainingBatchSchema>;
 export const BatchPageSchema = page(TrainingBatchSchema);
+export type BatchPageDto = Static<typeof BatchPageSchema>;
 export const MAX_BATCH_ENROL = 500;
 export const BatchEnrolInputSchema = Type.Object(
   { membershipIds: Type.Array(Id, { minItems: 1, maxItems: MAX_BATCH_ENROL }) },
@@ -311,6 +315,19 @@ export const BatchLearnerSchema = Type.Object({
   enrolledAt: DateTime,
 });
 export const BatchLearnerPageSchema = page(BatchLearnerSchema);
+export type BatchLearnerPage = Static<typeof BatchLearnerPageSchema>;
+/** the trainers of a batch; a batch has a handful (the list is cut at 200) */
+export const BatchTrainerListSchema = Type.Object({
+  items: Type.Array(
+    Type.Object({
+      membershipId: Id,
+      name: Type.String(),
+      email: Type.String(),
+      participation: Type.String(),
+    }),
+  ),
+});
+export type BatchTrainerList = Static<typeof BatchTrainerListSchema>;
 
 // ------------------------------------------------------------------ unlock rules (offering scope)
 export const UnlockOfferingParamsSchema = Type.Object({ id: Id });
@@ -342,6 +359,7 @@ export const UnlockRuleSchema = Type.Object({
   createdAt: DateTime,
 });
 export const UnlockRuleListSchema = Type.Object({ items: Type.Array(UnlockRuleSchema) });
+export type UnlockRuleList = Static<typeof UnlockRuleListSchema>;
 export const UnlockOverrideInputSchema = Type.Object(
   {
     participantId: Id,
@@ -482,6 +500,7 @@ export const CertificateSchema = Type.Object({
 });
 export type CertificateDto = Static<typeof CertificateSchema>;
 export const CertificatePageSchema = page(CertificateSchema);
+export type CertificatePageDto = Static<typeof CertificatePageSchema>;
 export const CertificateParamsSchema = Type.Object({ certificateId: Id });
 export const CertificateApproveInputSchema = Type.Object(
   { requestKey: Id },

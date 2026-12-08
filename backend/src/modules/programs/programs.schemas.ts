@@ -13,6 +13,7 @@ import {
   BatchRemoveResultSchema,
   BatchSummarySchema,
   BatchTrainerInputSchema,
+  BatchTrainerListSchema,
   BatchTrainerResultSchema,
   COMMON_ERRORS,
   TrainingPageQuerySchema as EvalPageQuerySchema,
@@ -156,6 +157,12 @@ export const learnersSchema = {
   params: BatchParamsSchema,
   querystring: TrainingPageQuerySchema,
   response: { 200: BatchLearnerPageSchema, ...COMMON_ERRORS },
+};
+export const trainersSchema = {
+  tags,
+  summary: 'The trainers of a batch',
+  params: BatchParamsSchema,
+  response: { 200: BatchTrainerListSchema, ...COMMON_ERRORS },
 };
 export const addTrainerSchema = {
   tags,

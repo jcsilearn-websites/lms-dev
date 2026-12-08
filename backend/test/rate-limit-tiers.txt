@@ -170,6 +170,7 @@ GET /api/privacy/erasure-requests  ->  default
 GET /api/programs  ->  default
 GET /api/programs/:id  ->  default
 GET /api/recommendations/settings  ->  default
+GET /api/recordings/status  ->  default
 GET /api/reports/:table  ->  default
 GET /api/reports/:table/export  ->  default
 GET /api/reports/active-users  ->  default
@@ -188,6 +189,7 @@ GET /api/training-batches/:batchId/learners  ->  default
 GET /api/training-batches/:batchId/monitor  ->  default
 GET /api/training-batches/:batchId/skills  ->  default
 GET /api/training-batches/:batchId/summary  ->  default
+GET /api/training-batches/:batchId/trainers  ->  default
 GET /api/training-batches/:batchId/weak-skills  ->  default
 GET /api/training-programs  ->  default
 GET /api/training-programs/:programId  ->  default

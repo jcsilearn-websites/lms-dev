@@ -8,6 +8,7 @@ export { default as CertificateFillIcon } from '@phosphor-icons/core/assets/fill
 export { default as ChalkboardTeacherFillIcon } from '@phosphor-icons/core/assets/fill/chalkboard-teacher-fill.svg?raw';
 export { default as ChartBarFillIcon } from '@phosphor-icons/core/assets/fill/chart-bar-fill.svg?raw';
 export { default as ChartLineFillIcon } from '@phosphor-icons/core/assets/fill/chart-line-fill.svg?raw';
+export { default as ChartPieFillIcon } from '@phosphor-icons/core/assets/fill/chart-pie-fill.svg?raw';
 export { default as CheckCircleFillIcon } from '@phosphor-icons/core/assets/fill/check-circle-fill.svg?raw';
 export { default as CheckSquareFillIcon } from '@phosphor-icons/core/assets/fill/check-square-fill.svg?raw';
 export { default as ClockCounterClockwiseFillIcon } from '@phosphor-icons/core/assets/fill/clock-counter-clockwise-fill.svg?raw';
@@ -18,11 +19,15 @@ export { default as GearSixFillIcon } from '@phosphor-icons/core/assets/fill/gea
 export { default as GraduationCapFillIcon } from '@phosphor-icons/core/assets/fill/graduation-cap-fill.svg?raw';
 export { default as HouseFillIcon } from '@phosphor-icons/core/assets/fill/house-fill.svg?raw';
 export { default as MedalFillIcon } from '@phosphor-icons/core/assets/fill/medal-fill.svg?raw';
+export { default as MicrophoneFillIcon } from '@phosphor-icons/core/assets/fill/microphone-fill.svg?raw';
 export { default as PathFillIcon } from '@phosphor-icons/core/assets/fill/path-fill.svg?raw';
 export { default as RankingFillIcon } from '@phosphor-icons/core/assets/fill/ranking-fill.svg?raw';
+export { default as SealCheckFillIcon } from '@phosphor-icons/core/assets/fill/seal-check-fill.svg?raw';
 export { default as ShieldCheckFillIcon } from '@phosphor-icons/core/assets/fill/shield-check-fill.svg?raw';
 export { default as SlidersFillIcon } from '@phosphor-icons/core/assets/fill/sliders-fill.svg?raw';
+export { default as TargetFillIcon } from '@phosphor-icons/core/assets/fill/target-fill.svg?raw';
 export { default as TreeStructureFillIcon } from '@phosphor-icons/core/assets/fill/tree-structure-fill.svg?raw';
+export { default as TrophyFillIcon } from '@phosphor-icons/core/assets/fill/trophy-fill.svg?raw';
 export { default as UploadSimpleFillIcon } from '@phosphor-icons/core/assets/fill/upload-simple-fill.svg?raw';
 export { default as UserMinusFillIcon } from '@phosphor-icons/core/assets/fill/user-minus-fill.svg?raw';
 export { default as UsersFourFillIcon } from '@phosphor-icons/core/assets/fill/users-four-fill.svg?raw';
@@ -42,6 +47,7 @@ export { default as CertificateIcon } from '@phosphor-icons/core/assets/regular/
 export { default as ChalkboardTeacherIcon } from '@phosphor-icons/core/assets/regular/chalkboard-teacher.svg?raw';
 export { default as ChartBarIcon } from '@phosphor-icons/core/assets/regular/chart-bar.svg?raw';
 export { default as ChartLineIcon } from '@phosphor-icons/core/assets/regular/chart-line.svg?raw';
+export { default as ChartPieIcon } from '@phosphor-icons/core/assets/regular/chart-pie.svg?raw';
 export { default as CheckCircleIcon } from '@phosphor-icons/core/assets/regular/check-circle.svg?raw';
 export { default as CheckSquareIcon } from '@phosphor-icons/core/assets/regular/check-square.svg?raw';
 export { default as ClipboardTextIcon } from '@phosphor-icons/core/assets/regular/clipboard-text.svg?raw';
@@ -68,6 +74,7 @@ export { default as LinkIcon } from '@phosphor-icons/core/assets/regular/link.sv
 export { default as ListIcon } from '@phosphor-icons/core/assets/regular/list.svg?raw';
 export { default as LockSimpleIcon } from '@phosphor-icons/core/assets/regular/lock-simple.svg?raw';
 export { default as MedalIcon } from '@phosphor-icons/core/assets/regular/medal.svg?raw';
+export { default as MicrophoneIcon } from '@phosphor-icons/core/assets/regular/microphone.svg?raw';
 export { default as MonitorIcon } from '@phosphor-icons/core/assets/regular/monitor.svg?raw';
 export { default as MoonIcon } from '@phosphor-icons/core/assets/regular/moon.svg?raw';
 export { default as PathIcon } from '@phosphor-icons/core/assets/regular/path.svg?raw';
@@ -80,9 +87,11 @@ export { default as SidebarSimpleIcon } from '@phosphor-icons/core/assets/regula
 export { default as SignOutIcon } from '@phosphor-icons/core/assets/regular/sign-out.svg?raw';
 export { default as SlidersIcon } from '@phosphor-icons/core/assets/regular/sliders.svg?raw';
 export { default as SunIcon } from '@phosphor-icons/core/assets/regular/sun.svg?raw';
+export { default as TargetIcon } from '@phosphor-icons/core/assets/regular/target.svg?raw';
 export { default as TrayIcon } from '@phosphor-icons/core/assets/regular/tray.svg?raw';
 export { default as TreeStructureIcon } from '@phosphor-icons/core/assets/regular/tree-structure.svg?raw';
 export { default as TrendUpIcon } from '@phosphor-icons/core/assets/regular/trend-up.svg?raw';
+export { default as TrophyIcon } from '@phosphor-icons/core/assets/regular/trophy.svg?raw';
 export { default as UploadSimpleIcon } from '@phosphor-icons/core/assets/regular/upload-simple.svg?raw';
 export { default as UserIcon } from '@phosphor-icons/core/assets/regular/user.svg?raw';
 export { default as UserCircleIcon } from '@phosphor-icons/core/assets/regular/user-circle.svg?raw';

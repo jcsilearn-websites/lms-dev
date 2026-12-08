@@ -11,6 +11,11 @@ export function createRecordingsRoutes(deps: {
 }): FastifyPluginAsyncTypebox {
   const { recordingsController: c } = deps;
   return async (app) => {
+    app.get(
+      '/recordings/status',
+      { config: { permission: 'privacy.erasure.approve' }, schema: s.statusRouteSchema },
+      c.status,
+    );
     app.post(
       A,
       // per SESSION (a college lab shares one address); the database also caps a learner per hour and per question

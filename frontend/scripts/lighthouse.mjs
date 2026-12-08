@@ -303,6 +303,17 @@ const rows = await withStack(
         cookie: teacherCookie,
       },
       {
+        // the administrator's training area: the list, and one program with every form of it
+        name: 'Training programs',
+        url: `http://e2e-one.localhost:${webPort}/training`,
+        cookie,
+      },
+      {
+        name: 'Training program',
+        url: `http://e2e-one.localhost:${webPort}/training/programs/${training.programId}`,
+        cookie,
+      },
+      {
         // public, no session
         name: 'Certificate check',
         url: `http://e2e-one.localhost:${webPort}/verify/AAAA-AAAA-AAAA-AAAA-A`,

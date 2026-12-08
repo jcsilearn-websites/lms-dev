@@ -155,6 +155,8 @@ export function createProgramsController(deps: { programsService: ProgramsServic
       as<never>(
         await svc.listLearners(contextFrom(request), request.params.batchId, request.query),
       ),
+    trainers: async (request: FastifyRequest<B>) =>
+      as<never>(await svc.listTrainers(contextFrom(request), request.params.batchId)),
     addTrainer: async (
       request: FastifyRequest<B & { Body: Static<typeof BatchTrainerInputSchema> }>,
     ) =>

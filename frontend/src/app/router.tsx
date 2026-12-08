@@ -8,6 +8,7 @@ import {
   type RouterHistory,
   redirect,
 } from '@tanstack/react-router';
+import type { ReactNode } from 'react';
 import { meKey } from '../features/auth/auth.api';
 import { LoginPage } from '../features/auth/LoginPage';
 import { loadMe, meQueryOptions } from '../features/auth/useMe';
@@ -462,36 +463,43 @@ const platformAuditRoute = child(
   'platform.audit.read',
 );
 
-// the learner's training screens and the public certificate check (IRC): one lazy section, a chunk per page inside it
-const learning = lazyRouteComponent(
+// One lazy section per area (IRC screens): its component, and a loader that starts the page's code and first data together.
+function section<K extends string>(
+  load: () => Promise<
+    Record<K, () => ReactNode> & { preload(queryClient: QueryClient, path: string): void }
+  >,
+  name: K,
+) {
+  const loader = ({
+    context,
+    location,
+  }: {
+    context: RouterContext;
+    location: { pathname: string };
+  }) => prefetch(load().then((m) => m.preload(context.queryClient, location.pathname)));
+  return [lazyRouteComponent(load, name), { loader }] as const;
+}
+// the learner's training screens and the public certificate check
+const [learning, learnStart] = section(
   () => import('../features/learning/LearningSection'),
   'LearningSection',
 );
-const learnStart = {
-  loader: ({ context, location }: { context: RouterContext; location: { pathname: string } }) =>
-    prefetch(
-      import('../features/learning/LearningSection').then((m) =>
-        m.preload(context.queryClient, location.pathname),
-      ),
-    ),
-};
 const learnRoute = child('/learn', learning, undefined, learnStart);
 const learnPagesRoute = child('/learn/$', learning, undefined, learnStart);
-// the trainer's screens: the same shape, one lazy section
-const trainer = lazyRouteComponent(
+// the trainer's screens
+const [trainer, trainerStart] = section(
   () => import('../features/trainer/TrainerSection'),
   'TrainerSection',
 );
-const trainerStart = {
-  loader: ({ context, location }: { context: RouterContext; location: { pathname: string } }) =>
-    prefetch(
-      import('../features/trainer/TrainerSection').then((m) =>
-        m.preload(context.queryClient, location.pathname),
-      ),
-    ),
-};
 const trainerRoute = child('/trainer', trainer, undefined, trainerStart);
 const trainerPagesRoute = child('/trainer/$', trainer, undefined, trainerStart);
+// the administrator's training screens
+const [training, trainingStart] = section(
+  () => import('../features/training/TrainingSection'),
+  'TrainingSection',
+);
+const trainingRoute = child('/training', training, undefined, trainingStart);
+const trainingPagesRoute = child('/training/$', training, undefined, trainingStart);
 // no session needed; on the main address and on college addresses
 const verifyRoute = createRoute({
   getParentRoute: () => rootRoute,
@@ -537,6 +545,8 @@ function buildRouteTree() {
           learnPagesRoute,
           trainerRoute,
           trainerPagesRoute,
+          trainingRoute,
+          trainingPagesRoute,
           meRoute,
           membersRoute,
           memberRoute,

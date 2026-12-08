@@ -74,6 +74,17 @@ export function createRecordingsRepository() {
         WITH ${accessCte(a)} SELECT to_jsonb(acc) AS acc FROM acc`);
       return ((res.rows[0] as { acc?: AccessRow } | undefined)?.acc ?? null) as AccessRow | null;
     },
+    async status(tx: Executor, tenantId: string): Promise<Record<string, number>> {
+      const res = await tx.execute(sql`
+        SELECT count(*) FILTER (WHERE status = 'ready')::int AS kept,
+               count(*) FILTER (WHERE status = 'pending')::int AS "waitingForUpload",
+               count(*) FILTER (WHERE status = 'deleted' AND removed_at IS NULL)::int AS "waitingForRemoval",
+               count(*) FILTER (WHERE removed_at IS NOT NULL AND deleted_reason = 'erased')::int AS erased,
+               count(*) FILTER (WHERE removed_at IS NOT NULL AND deleted_reason = 'rejected')::int AS rejected,
+               count(*) FILTER (WHERE removed_at IS NOT NULL AND deleted_reason = 'abandoned')::int AS abandoned
+          FROM lms.speaking_recordings WHERE tenant_id = ${tenantId}::uuid`);
+      return res.rows[0] as Record<string, number>;
+    },
     async sweep(conn: Executor, now: Date, limit: number): Promise<{ id: string; key: string }[]> {
       const res = await conn.execute(
         sql`SELECT r_id AS id, r_key AS key FROM lms.recording_sweep(${now.toISOString()}::timestamptz, ${limit}::integer)`,

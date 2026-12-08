@@ -433,6 +433,7 @@ Every route declares exactly one of `config.permission`, `config.authenticated` 
 | POST | `/api/programs/:id/unarchive` | `academic.manage` |
 | GET | `/api/recommendations/settings` | `reward.manage` |
 | PATCH | `/api/recommendations/settings` | `reward.manage` |
+| GET | `/api/recordings/status` | `privacy.erasure.approve` |
 | GET | `/api/reports/:table` | `report.view` |
 | GET | `/api/reports/:table/export` | `report.view` |
 | GET | `/api/reports/active-users` | `report.view` |
@@ -473,6 +474,7 @@ Every route declares exactly one of `config.permission`, `config.authenticated` 
 | GET | `/api/training-batches/:batchId/monitor` | `training.read` |
 | GET | `/api/training-batches/:batchId/skills` | `training.read` |
 | GET | `/api/training-batches/:batchId/summary` | `training.read` |
+| GET | `/api/training-batches/:batchId/trainers` | `training.read` |
 | POST | `/api/training-batches/:batchId/trainers` | `training.manage` |
 | DELETE | `/api/training-batches/:batchId/trainers/:membershipId` | `training.manage` |
 | GET | `/api/training-batches/:batchId/weak-skills` | `training.read` |

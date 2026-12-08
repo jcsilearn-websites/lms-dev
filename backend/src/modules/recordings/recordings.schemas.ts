@@ -5,6 +5,7 @@ import {
   RecordingBeginResponseSchema,
   RecordingConfirmResponseSchema,
   RecordingLinkSchema,
+  RecordingStatusSchema,
 } from '../../contracts';
 
 const tags = ['recordings'];
@@ -33,4 +34,9 @@ export const linkRouteSchema = {
     'A short-lived URL to hear a recording (the learner, the staff of the offering, an administrator); audited',
   params: RecordingParams,
   response: { 200: RecordingLinkSchema, ...COMMON_ERRORS },
+};
+export const statusRouteSchema = {
+  tags,
+  summary: 'How many spoken answers the college holds, and what happened to the removed ones',
+  response: { 200: RecordingStatusSchema, ...COMMON_ERRORS },
 };

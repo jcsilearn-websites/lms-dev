@@ -640,6 +640,15 @@ export function createProgramsService(deps: {
       });
     },
 
+    async listTrainers(ctx: RequestContext, batchId: string) {
+      const t = need(ctx, 'training.read');
+      const items = await db.withTenant(t, async (tx) => {
+        if (!(await repo.getBatch(tx, t, batchId))) throw new BatchNotFoundError();
+        return repo.listBatchTrainers(tx, t, batchId);
+      });
+      return { items };
+    },
+
     async listLearners(
       ctx: RequestContext,
       batchId: string,

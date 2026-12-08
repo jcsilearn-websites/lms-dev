@@ -4,6 +4,7 @@ import {
   type RecordingBeginResponse,
   type RecordingConfirmResponse,
   type RecordingLink,
+  type RecordingStatus,
 } from '../../contracts';
 import { probeAudio } from '../../core/audio';
 import { can, type Permission, participationsGranting } from '../../core/authz';
@@ -244,6 +245,20 @@ export function createRecordingsService(deps: {
      * The worker: marks abandoned uploads, deletes the objects of everything marked, then records that they are gone. A crash in
      * between is harmless: the next round deletes again (a missing object is not an error).
      */
+    /** Counts for the privacy screens: whoever decides erasures may see what is held. */
+    async status(ctx: RequestContext): Promise<RecordingStatus> {
+      const tenantId = ctx.tenantId;
+      if (!tenantId || !can(ctx, 'privacy.erasure.approve')) throw new ForbiddenError();
+      const c = await db.withTenant(tenantId, (tx) => repo.status(tx, tenantId));
+      const n = (k: string) => Number(c[k] ?? 0);
+      return {
+        kept: n('kept'),
+        waitingForUpload: n('waitingForUpload'),
+        waitingForRemoval: n('waitingForRemoval'),
+        removed: { erased: n('erased'), rejected: n('rejected'), abandoned: n('abandoned') },
+      };
+    },
+
     async sweep(signal?: AbortSignal): Promise<number> {
       let total = 0;
       for (let i = 0; i < MAX_SWEEP_BATCHES && !signal?.aborted; i++) {

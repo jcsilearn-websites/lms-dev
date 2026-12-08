@@ -28,6 +28,12 @@ const TOP: Record<string, string> = {
 };
 
 const FIXED: Record<string, string> = {
+  '/training': 'Training programs',
+  '/training/skills': 'Skills',
+  '/training/rewards': 'XP and badges',
+  '/training/certificates': 'Certificates',
+  '/training/analytics': 'Program analytics',
+  '/training/audio': 'Spoken answers',
   '/trainer': 'Grading queue',
   '/trainer/batches': 'Batch analytics',
   '/learn': 'My programs',
@@ -62,6 +68,13 @@ export function crumbsFor(pathname: string, canBrowse: boolean): Crumb[] {
   const fixed = FIXED[path];
   if (fixed) return [{ label: fixed }];
   const [first = '', id, third, fourth, fifth, sixth] = path.slice(1).split('/');
+  if (first === 'training') {
+    const programs: Crumb = { label: 'Training programs', to: '/training' };
+    if (id === 'programs') return [programs, { label: 'Program' }];
+    if (id === 'batches') return [programs, { label: 'Batch' }];
+    // instructors reach the rules from their class and may not open the program list
+    return [...home, { label: 'Course', to: `/offerings/${third}` }, { label: 'Unlock rules' }];
+  }
   if (first === 'trainer' && id === 'attempts')
     return [{ label: 'Grading queue', to: '/trainer' }, { label: 'Attempt' }];
   if (first === 'trainer' && id === 'import' && third)

@@ -292,6 +292,19 @@ describe('recording an answer', () => {
       rm(path.resolve(t.app.modules.config.storage.localDir, row.storage_key)),
     ).rejects.toThrow(/ENOENT/);
   });
+
+  it('is counted for the privacy screen as the rows stand', async () => {
+    const { rows } = await owner.query(
+      `SELECT count(*) FILTER (WHERE status = 'ready')::int AS kept,
+              count(*) FILTER (WHERE removed_at IS NOT NULL AND deleted_reason = 'erased')::int AS erased
+         FROM lms.speaking_recordings WHERE tenant_id = $1`,
+      [A.tenantId],
+    );
+    const status = ok(await admin.get('/recordings/status'));
+    expect(status).toMatchObject({ kept: rows[0].kept, removed: { erased: rows[0].erased } });
+    expect(rows[0].erased).toBe(1);
+    expect(ok(await adminB.get('/recordings/status')).removed.erased).toBe(0);
+  });
 });
 
 describe('logs', () => {

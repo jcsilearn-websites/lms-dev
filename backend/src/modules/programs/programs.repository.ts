@@ -510,6 +510,15 @@ export function createProgramsRepository() {
                              AND so2.offering_id = cp.offering_id)`);
       return true;
     },
+    async listBatchTrainers(tx: Executor, t: string, batchId: string): Promise<Row[]> {
+      const r = await tx.execute(sql`
+        SELECT bt.membership_id AS "membershipId", u.display_name AS name, u.email, bt.participation::text AS participation
+          FROM lms.batch_trainers bt
+          JOIN lms.member_identity u ON u.tenant_id = bt.tenant_id AND u.membership_id = bt.membership_id
+         WHERE bt.tenant_id = ${t}::uuid AND bt.batch_id = ${batchId}::uuid AND bt.status = 'active'
+         ORDER BY bt.membership_id LIMIT 200`);
+      return r.rows;
+    },
     /** The class list of a batch; names go through the identity view (an erased member shows only the pseudonym). */
     async listBatchLearners(
       tx: Executor,

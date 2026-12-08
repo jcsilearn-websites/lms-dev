@@ -25,6 +25,7 @@ export function createRecordingsController(deps: { recordingsService: Recordings
         request.params.attemptId,
         request.params.recordingId,
       ),
+    status: (request: FastifyRequest) => svc.status(contextFrom(request)),
     link: (request: FastifyRequest<{ Params: Static<typeof RecordingParams> }>) =>
       svc.link(contextFrom(request), request.params.id, request.params.recordingId),
   };

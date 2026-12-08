@@ -226,6 +226,14 @@ export function BuilderPage() {
                 Question bank
               </Link>
             )}
+            {offering.data?.myParticipation === 'instructor' && (
+              <Link
+                to={`/training/unlock/${id}` as '/'}
+                className="inline-flex min-h-11 items-center rounded-md border border-input px-4 text-sm sm:min-h-9"
+              >
+                Unlock rules
+              </Link>
+            )}
             <Button variant="secondary" onClick={() => setDialog({ type: 'copy' })}>
               Copy content from…
             </Button>

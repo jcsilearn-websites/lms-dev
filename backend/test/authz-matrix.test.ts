@@ -327,6 +327,8 @@ const ROWS: Row[] = [
   tenantPerm('GET', `/training-programs/${U}/learners/${U}/evaluations`, 404),
   tenantPerm('POST', `/training-batches/${U}/evaluate`, 404),
   tenantPerm('GET', `/training-batches/${U}/monitor`, 404),
+  tenantPerm('GET', `/training-batches/${U}/trainers`, 404),
+  tenantPerm('GET', '/recordings/status', 200),
   tenantPerm('GET', `/training-batches/${U}/summary`, 404),
   tenantPerm('POST', `/training-programs/${U}/learners/${U}/interventions`, 400, {}),
   tenantPerm('GET', `/training-programs/${U}/learners/${U}/interventions`, 404),

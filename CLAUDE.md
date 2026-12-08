@@ -1028,6 +1028,9 @@ Stages, status and decisions: **`docs/irc-frontend-progress.md`** (read it first
 - Trainer screens: `features/trainer/` (section `/trainer`). The cross-course marking queue is `GET /me/grading-queue` / `/me/teaching-options` (assessments module).
   Display names of question types come from `typeName()` (`assessments/labels.ts`); `TYPE_LABEL` is the list the question editor can author. The import page states the
   server's limits; `frontend/test/trainer.test.tsx` fails when they drift.
+- Administrator screens: `features/training/` (section `/training`; a page needs its line in `TrainingSection`'s `pageFor` / `NEEDS` / `preload`). Writes go through
+  `useWrite` (`parts.tsx`). Anything exported from the browser goes through `csvCell` (`training/export.ts`). An error toast stays until closed and can cover a
+  button at the foot of a page: an E2E walk dismisses it.
 
 ## Backend design review (after 14c)
 

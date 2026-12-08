@@ -91,6 +91,11 @@ export function createProgramsRoutes(deps: {
       { config: manage, schema: s.removeLearnerSchema },
       c.removeLearner,
     );
+    app.get(
+      '/training-batches/:batchId/trainers',
+      { config: read, schema: s.trainersSchema },
+      c.trainers,
+    );
     app.post(
       '/training-batches/:batchId/trainers',
       { config: manage, schema: s.addTrainerSchema },

@@ -33,8 +33,9 @@ decisions made for the owner; not verified; final commit and CI state; every Lig
 | 1     | done                  | 90b4523 | run 47912400830 green |
 | 2     | done                  | d50ed6f | run 47928062062 green |
 | 3     | done                  | bd0cc4c | run 47940500406 green |
-| 4     | built, being verified |         |                       |
-| 5-6   | not started           |         |                       |
+| 4     | done                  | 376a3b9 | run 47950863471 green |
+| 5     | built, being verified |         |                       |
+| 6     | not started           |         |                       |
 
 Noticed, not caused by this work: the "Deploy" workflow run 47900009265 (commit dfa394a) ended in `startup_failure`.
 
@@ -124,3 +125,31 @@ Decisions made for the owner:
 3. The question editor's type menu is unchanged; the newer types got display names in lists and grading screens (they showed the raw code or nothing).
 4. The import page does not ask first whether the person may import: the server's refusal is shown when they try.
 5. The batch numbers have no export here (the college-wide export is in stage 5).
+
+CI Lighthouse of 376a3b9: Grading queue 95, Batch analytics 95 (accessibility 100); every other page 95 or more.
+
+## Stage 5: admin screens
+
+No migration. One lazy section (`/training`, `/training/$`, `frontend/src/features/training/`): programs, a program (details, stages and classes,
+completion rules, skills with targets, batches), a batch (trainers, learners, the removal sentence), skills and question tags, XP and badges,
+certificates and their signing state, program analytics with a CSV export, spoken-answer counts (read only), unlock rules of a class
+(`/training/unlock/:offeringId`, linked from the program page and, for the class's instructor, from the course builder). Navigation group "Training".
+
+Backend changes made for the frontend:
+1. `GET /training-batches/:batchId/trainers` (`training.read`, at most 200, names through `lms.member_identity`).
+2. `GET /recordings/status` (`privacy.erasure.approve`, counts only).
+3. Type exports for the admin contracts. Both routes: authz matrix, default rate tier, cross-college test (`backend/test/training.admin-reads.test.ts`,
+   `recordings.test.ts`).
+
+Decisions made for the owner:
+1. There is no certificate template editor: the backend has one fixed layout. The page says so. Issuing and revoking certificates have no screen.
+2. The CSV export is made in the browser from the numbers on screen; cells starting `= + - @` tab or CR get an apostrophe.
+3. Unlock rules are written by instructors of the class only (the existing server rule); administrators read them.
+4. Not editable here (kept as they are when a form is saved): skill level thresholds, program level thresholds, stage order and deletion, milestone
+   item, practical items, "final passed". Unlock overrides for one learner have no screen. Skill tags are set on questions only.
+
+Local verification: backend 2,947 + 102 serial tests, frontend 501, E2E 107, demo E2E 18, lint, typecheck, build, `bundle:check` (login load
+119.7 KB, as after stage 4; it was 119.5 after stage 2: each new section adds its two routes), `docs:permissions --check`, secrets scan.
+Two browser runs failed first because Windows ran out of virtual memory (Resource-Exhaustion events at the minutes the API and the test runner
+died; the PDF viewer spec was only the first one running); the third run passed unchanged. Lighthouse on the laptop under the same memory
+pressure missed four pages (Class progress 87, Exam result 86, Program 89, Training program 89): CI is the check.

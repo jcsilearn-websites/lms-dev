@@ -62,6 +62,41 @@ export const TENANT_NAV: NavGroup[] = [
     ],
   },
   {
+    heading: 'Training',
+    items: [
+      item(
+        '/training',
+        'Training programs',
+        i.GraduationCapIcon,
+        i.GraduationCapFillIcon,
+        'training.manage',
+      ),
+      item('/training/skills', 'Skills', i.TargetIcon, i.TargetFillIcon, 'skill.manage'),
+      item('/training/rewards', 'XP and badges', i.TrophyIcon, i.TrophyFillIcon, 'reward.manage'),
+      item(
+        '/training/certificates',
+        'Certificates',
+        i.SealCheckIcon,
+        i.SealCheckFillIcon,
+        'certificate.read',
+      ),
+      item(
+        '/training/analytics',
+        'Program analytics',
+        i.ChartPieIcon,
+        i.ChartPieFillIcon,
+        'training.manage',
+      ),
+      item(
+        '/training/audio',
+        'Spoken answers',
+        i.MicrophoneIcon,
+        i.MicrophoneFillIcon,
+        'privacy.erasure.approve',
+      ),
+    ],
+  },
+  {
     heading: 'People',
     items: [
       item('/members', 'Members', i.UsersThreeIcon, i.UsersThreeFillIcon, 'member.read'),
