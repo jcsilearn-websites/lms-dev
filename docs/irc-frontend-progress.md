@@ -183,3 +183,20 @@ replaced, and a browser does not replace a worker that has an event in progress.
 worker left 7 of 8 pages in exactly that state; about 130 runs without that traffic never did (at one a second it is rare: it did not recur in the
 harness). The spec (and the same wait in the exam-update test) now waits for the page's own reload and only then asks the new worker.
 No application code changed: the app sends the old worker nothing on a timer.
+
+# Part E: gaps of the IRC frontend report (owner, 2026-12-08)
+
+Stages: 1 deploy workflow; 2 question editor for the newer types; 3 certificates (list, revoke, re-issue); 4 recording safety;
+5 program editing gaps; 6 Lighthouse margin and proof. After each: full verification, commit, push, CI green.
+
+## E1: deploy workflow
+
+Run 47900009265 (`startup_failure`, 0 jobs, over after 2 seconds). No defect of the workflow file explains it: the same file ran
+normally 54 times before and after (run 42 at 18:48 UTC and run 44 at 20:53 UTC on 2026-12-07), and actionlint accepts it. GitHub's
+status page has a critical "Disruption with GitHub Actions", opened 19:29 UTC, ten minutes after the run (19:19 UTC). That the outage
+caused it is the likely reading, not a proven one: the run has no log.
+
+Found while reading the file, a real defect that would have failed the first staging deployment: the web image's build command held a
+literal `\n`, which the shell passes to `docker build` as an extra argument `n`. The build commands are now `infra/build-images.sh`,
+the workflow has a `dry_run` input that runs exactly them without a cloud account, and the CI job `workflows` runs actionlint 1.7.12
+(pinned, checksum) with shellcheck. Not run locally: shellcheck (not installed here).

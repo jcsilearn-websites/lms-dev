@@ -18,6 +18,25 @@ permissions:
 
 # Every job runs on ubuntu-24.04, NOT ubuntu-latest: the OS changes only when we decide (CLAUDE.md, "CI runner").
 jobs:
+  # The workflows themselves and the deploy scripts: actionlint (with the runner's shellcheck for every `run:` block) and shellcheck.
+  # A mistake in deploy.yml shows only when someone deploys, so it is looked for on every push.
+  workflows:
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install actionlint (pinned, checksum verified)
+        run: |
+          VERSION=1.7.12
+          curl -sSfL -o actionlint.tar.gz "https://github.com/rhysd/actionlint/releases/download/v${VERSION}/actionlint_${VERSION}_linux_amd64.tar.gz"
+          echo "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8  actionlint.tar.gz" | sha256sum -c -
+          tar -xzf actionlint.tar.gz actionlint
+      - name: shellcheck is there (actionlint skips the scripts silently without it)
+        run: shellcheck --version
+      - run: ./actionlint -color
+      - run: shellcheck infra/*.sh .github/scripts/*.sh
+
   # Secret scan of the FULL history (and so of every new commit / PR commit). Rules: .gitleaks.toml.
   secrets:
     if: github.event_name != 'schedule'
@@ -388,7 +407,7 @@ jobs:
           grep -q "cache-control: public, max-age=31536000, immutable" <<<"$(headers "$asset")"
           test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/assets/missing.js)" = 404
           curl -s -o /dev/null "http://localhost:8080/unsubscribe?token=CI-SENTINEL"
-          ! docker logs web 2>&1 | grep -q CI-SENTINEL
+          if docker logs web 2>&1 | grep -q CI-SENTINEL; then echo "the token reached the log"; exit 1; fi
       - name: Container logs of a failed run
         if: failure()
         run: for c in api worker web; do echo "== $c"; docker logs "$c" 2>&1 | tail -50; done

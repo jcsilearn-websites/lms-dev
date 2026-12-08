@@ -350,6 +350,9 @@ In the repository's Settings:
 How it behaves: every green CI run on `main` deploys to **staging** by itself. **Production** is deployed only by a person: Actions,
 "Deploy", "Run workflow", target `production`, paste the commit id that staging runs. No keys are stored anywhere.
 
+**Dry run** (no cloud account needed, nothing is pushed or deployed: it builds the four images of a commit and checks the deploy
+scripts): `gh workflow run deploy.yml -f target=staging -f commit=<full commit id> -f dry_run=true`.
+
 **Check:** run it once for staging; then once for production. Who may press the button is who has write access to the repository: keep that
 list short.
 

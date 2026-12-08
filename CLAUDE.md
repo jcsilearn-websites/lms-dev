@@ -1087,7 +1087,7 @@ Run the manual `flakiness` workflow (`gh workflow run CI`) on the new image befo
 
 Images (`infra/docker`: one backend Dockerfile with `api` / `worker` / `migrate` targets, one web image), Terraform (`infra/terraform`, asia-south1, one project per environment; **never apply it for the owner**),
 `infra/deploy.sh` (migrations first, then worker, API, web; `MIGRATE=false` = rollback) and `infra/smoke.sh`. Production deploys only by a manual workflow run. A new secret or env variable: `docs/production-config.md`, `iam.tf` (`all_secrets`) /
-`run.tf`, and the runbook's secret table. A new client-side route prefix or CDN path: `loadbalancer.tf`. Docker is not on the dev machine: the CI job `containers` is what builds and starts the images.
+`run.tf`, and the runbook's secret table. A new client-side route prefix or CDN path: `loadbalancer.tf`. Docker is not on the dev machine: the CI job `containers` is what builds and starts the images. The release build commands are `infra/build-images.sh`; `gh workflow run deploy.yml -f target=staging -f commit=<id> -f dry_run=true` tries them without a cloud account. The CI job `workflows` runs actionlint and shellcheck.
 
 ## Secrets
 
