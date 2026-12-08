@@ -1,5 +1,8 @@
 // biome-ignore-all lint/style/noNonNullAssertion: test fixtures: the arrays hold what the setup just created
 import { randomUUID } from 'node:crypto';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import type pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { generateCertificateCode, parseCertificateCode } from '../src/core/certificate-code';
@@ -36,10 +39,15 @@ let admin: TestClient;
 let adminB: TestClient;
 let root: TestClient;
 let st: Structure;
+let ledgerDir: string;
 
 beforeAll(async () => {
   owner = testOwnerPool();
-  t = makeApp({ logLevel: 'error', env: { TENANT_CACHE_TTL_MS: '3600000' } });
+  ledgerDir = await mkdtemp(join(tmpdir(), 'lms-cert-ledger-'));
+  t = makeApp({
+    logLevel: 'error',
+    env: { TENANT_CACHE_TTL_MS: '3600000', ERASURE_LEDGER_DIR: ledgerDir },
+  });
   A = await createAuthFixture(owner, 'ce-a');
   B = await createAuthFixture(owner, 'ce-b');
   const plat = await createPlatformAdmin(owner, 'root@ce.test');
@@ -53,6 +61,7 @@ beforeAll(async () => {
 afterAll(async () => {
   await t.close();
   await owner.end();
+  await rm(ledgerDir, { recursive: true, force: true });
 });
 
 const THRESHOLDS = [
@@ -398,6 +407,9 @@ describe('revocation', () => {
       (await e.instructor.client.post(`/certificates/${c.id}/revoke`, { reason: 'x' })).statusCode,
     ).toBe(403);
     expect((await admin.post(`/certificates/${c.id}/revoke`, {})).statusCode).toBe(400);
+    expect((await admin.post(`/certificates/${c.id}/revoke`, { reason: '   ' })).statusCode).toBe(
+      400,
+    );
     // the owner sees the status but never the reason
     const mine = ok(await e.learners[0]!.client.get('/me/certificates'));
     expect(mine.items[0]).toMatchObject({ id: c.id, status: 'revoked', revokeReason: null });
@@ -413,6 +425,53 @@ describe('revocation', () => {
         .items,
     ).toHaveLength(1);
     expect(ok(await adminB.get('/certificates')).items).toEqual([]);
+  });
+});
+
+describe('a restore of an older backup', () => {
+  it('cannot make a revoked certificate valid again: the revocation is in the ledger outside the database, without the reason', async () => {
+    const { pg, e } = await fixture([9]);
+    const c = (await issue(admin, pg.programId, e.learners[0]!.membershipId)).json();
+    ok(await admin.post(`/certificates/${c.id}/revoke`, { reason: 'ZQLEDGER private words' }));
+    const service = t.app.modules.certificates.service;
+    expect((await service.writeRevocationLedger()).written).toBeGreaterThanOrEqual(1);
+    expect(await service.writeRevocationLedger()).toEqual({ written: 0 });
+
+    const text = await readFile(join(ledgerDir, 'erasure-ledger.jsonl'), 'utf8');
+    expect(text).not.toContain('ZQLEDGER');
+    const entry = text
+      .trim()
+      .split('\n')
+      .map((line) => JSON.parse(line))
+      .find((x) => x.requestId === c.id);
+    expect(Object.keys(entry).sort()).toEqual(['at', 'level', 'requestId', 'tenantId', 'v']);
+    expect(entry).toMatchObject({ level: 'certificate', tenantId: A.tenantId });
+    // the erasure re-apply does not mistake it for a person
+    expect(await t.app.modules.privacy.erasureService.reapplyFromLedger()).toMatchObject({
+      entries: 0,
+    });
+
+    // "restore" a state from before the revocation (the guard refuses this to everyone, so it is switched off for it)
+    await owner.query('ALTER TABLE lms.certificates DISABLE TRIGGER certificates_guard');
+    await owner.query(
+      `UPDATE lms.certificates SET status = 'issued', revoked_at = NULL, revoked_by = NULL, revoke_reason = NULL,
+              revocation_ledger_at = NULL WHERE id = $1`,
+      [c.id],
+    );
+    await owner.query('ALTER TABLE lms.certificates ENABLE TRIGGER certificates_guard');
+    expect((await verify(parseCertificateCode(c.code)!)).json().status).toBe('valid');
+
+    const first = await service.reapplyRevocations();
+    expect(first.reapplied).toBe(1);
+    const after = (await verify(parseCertificateCode(c.code)!)).json();
+    expect(after).toMatchObject({ status: 'revoked', revokedAt: entry.at });
+    expect(JSON.stringify(after)).not.toContain('restore');
+    const audit = await owner.query(
+      `SELECT actor_user_id FROM lms.audit_log WHERE target_id = $1 AND action = 'certificate.revoked_after_restore'`,
+      [c.id],
+    );
+    expect(audit.rows).toEqual([{ actor_user_id: null }]);
+    expect(await service.reapplyRevocations()).toMatchObject({ reapplied: 0 });
   });
 });
 

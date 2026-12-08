@@ -1,7 +1,7 @@
 import type { TrainingBatchDto } from '@lms/backend/contracts';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { Link, useRouterState } from '@tanstack/react-router';
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { Button } from '../../shared/ui/button';
 import { ConfirmDialog } from '../../shared/ui/dialog';
 import { Field } from '../../shared/ui/field';
@@ -10,6 +10,7 @@ import { Select } from '../../shared/ui/select';
 import { ErrorState, ListSkeleton } from '../../shared/ui/states';
 import { usePermissions } from '../auth/useMe';
 import { listMembers } from '../members/members.api';
+import { IssueCertificateDialog } from './IssueCertificateDialog';
 import { field, LoadMore, useWrite } from './parts';
 import {
   addTrainer,
@@ -163,6 +164,7 @@ function People({
   leaving,
   setLeaving,
   remove,
+  action,
 }: {
   rows: (Person & { detail: string })[];
   none: string;
@@ -174,6 +176,8 @@ function People({
   leaving: Person | null;
   setLeaving: (p: Person | null) => void;
   remove: (membershipId: string) => void;
+  /** a second thing that can be done with one person */
+  action?: (p: Person) => ReactNode;
 }) {
   return (
     <>
@@ -187,15 +191,18 @@ function People({
               {p.name}
               {p.detail ? ` · ${p.detail}` : ''}
             </span>
-            {manage && (
-              <Button
-                variant="secondary"
-                onClick={() => setLeaving(p)}
-                aria-label={`Remove ${kind} ${p.name}`}
-              >
-                Remove
-              </Button>
-            )}
+            <span className="flex flex-wrap gap-2">
+              {action?.(p)}
+              {manage && (
+                <Button
+                  variant="secondary"
+                  onClick={() => setLeaving(p)}
+                  aria-label={`Remove ${kind} ${p.name}`}
+                >
+                  Remove
+                </Button>
+              )}
+            </span>
           </li>
         ))}
         {rows.length === 0 && <li className="text-sm text-muted-foreground">{none}</li>}
@@ -279,6 +286,8 @@ function Learners({ b, manage }: { b: TrainingBatchDto; manage: boolean }) {
   });
   const stale = [keys.learners(b.id), keys.batch(b.id)];
   const [leaving, setLeaving] = useState<Person | null>(null);
+  const [certifying, setCertifying] = useState<Person | null>(null);
+  const { has } = usePermissions();
   const add = useWrite((m: string) => enrol(b.id, [m]), 'Learner added.', stale);
   const remove = useWrite(
     (m: string) => removeLearner(b.id, m),
@@ -304,6 +313,27 @@ function Learners({ b, manage }: { b: TrainingBatchDto; manage: boolean }) {
           leaving={leaving}
           setLeaving={setLeaving}
           remove={(m) => remove.mutate(m)}
+          action={
+            has('certificate.approve')
+              ? (p) => (
+                  <Button
+                    variant="secondary"
+                    onClick={() => setCertifying(p)}
+                    aria-label={`Issue a certificate to ${p.name}`}
+                  >
+                    Certificate
+                  </Button>
+                )
+              : undefined
+          }
+        />
+      )}
+      {certifying && (
+        <IssueCertificateDialog
+          programId={b.programId}
+          membershipId={certifying.membershipId}
+          name={certifying.name}
+          onClose={() => setCertifying(null)}
         />
       )}
       <LoadMore list={list} />

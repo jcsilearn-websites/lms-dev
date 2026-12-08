@@ -3,7 +3,7 @@ import { appendFile, mkdir, open, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { createGcsApi, type GcsApiOptions } from './storage';
 
-// The ERASURE LEDGER (step 14b, data protection): an append-only record of who was erased, kept OUTSIDE the database, so that a
+// The ERASURE LEDGER (step 14b, data protection; certificate revocations since Part E): an append-only record of who was erased, kept OUTSIDE the database, so that a
 // restore of an OLDER backup cannot bring an erased person back: `pnpm privacy:reapply-erasures` reads the ledger and erases them
 // again. It holds IDS ONLY (request, membership, user, college, level, time): no name, no address, nothing about the person.
 //
@@ -29,7 +29,19 @@ export interface AccountLedgerEntry {
   level: 'account';
   at: string;
 }
-export type LedgerEntry = CollegeLedgerEntry | AccountLedgerEntry;
+/**
+ * A revoked certificate. Not an erasure: it shares the ledger because it has the same need (a restore of an older backup must not undo it).
+ * `requestId` is the certificate's id (a certificate is revoked once and for ever). The reason is free text and is never written here.
+ */
+export interface RevocationLedgerEntry {
+  v: 1;
+  requestId: string;
+  tenantId: string;
+  level: 'certificate';
+  /** when it was revoked (ISO) */
+  at: string;
+}
+export type LedgerEntry = CollegeLedgerEntry | AccountLedgerEntry | RevocationLedgerEntry;
 
 export interface ErasureLedger {
   readonly driver: 'local' | 'gcs';
@@ -47,21 +59,24 @@ const valid = (e: unknown): e is LedgerEntry => {
   if (x?.v !== 1 || typeof x.at !== 'string' || Number.isNaN(Date.parse(x.at))) return false;
   if (x.level === 'college') return ids(x, ['requestId', 'tenantId', 'membershipId', 'userId']);
   if (x.level === 'account') return ids(x, ['requestId', 'userId']);
+  if (x.level === 'certificate') return ids(x, ['requestId', 'tenantId']);
   return false;
 };
 /** ONLY the known fields of the level are written, whatever the caller passes: the ledger can never hold a name or an address */
 const project = (e: LedgerEntry): LedgerEntry =>
-  e.level === 'college'
-    ? {
-        v: 1,
-        requestId: e.requestId,
-        tenantId: e.tenantId,
-        membershipId: e.membershipId,
-        userId: e.userId,
-        level: 'college',
-        at: e.at,
-      }
-    : { v: 1, requestId: e.requestId, userId: e.userId, level: 'account', at: e.at };
+  e.level === 'certificate'
+    ? { v: 1, requestId: e.requestId, tenantId: e.tenantId, level: 'certificate', at: e.at }
+    : e.level === 'college'
+      ? {
+          v: 1,
+          requestId: e.requestId,
+          tenantId: e.tenantId,
+          membershipId: e.membershipId,
+          userId: e.userId,
+          level: 'college',
+          at: e.at,
+        }
+      : { v: 1, requestId: e.requestId, userId: e.userId, level: 'account', at: e.at };
 
 /**
  * A crash in the middle of an earlier append leaves a last line without its newline. That fragment was never acknowledged (the database

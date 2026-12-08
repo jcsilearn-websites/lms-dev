@@ -114,6 +114,20 @@ describe('the account level and a torn write', () => {
     expect(await ledger.readAll()).toEqual([a]);
   });
 
+  it('a certificate revocation holds the certificate, the college and a time, never the reason', async () => {
+    const ledger = createLocalLedger({ dir: join(dir, 'r') });
+    const revoked: LedgerEntry = {
+      v: 1,
+      requestId: newId(),
+      tenantId: newId(),
+      level: 'certificate',
+      at: '2026-03-18T09:00:00.000Z',
+    };
+    await ledger.append({ ...revoked, reason: 'copied the work' } as unknown as LedgerEntry);
+    expect(await ledger.readAll()).toEqual([revoked]);
+    expect(await readFile(join(dir, 'r', 'erasure-ledger.jsonl'), 'utf8')).not.toContain('copied');
+  });
+
   it('a last line without its newline is a torn write: it is ignored, and the next append cuts it off', async () => {
     const ledger = createLocalLedger({ dir: join(dir, 'e') });
     const first = entry();

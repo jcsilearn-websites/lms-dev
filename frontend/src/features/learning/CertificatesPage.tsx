@@ -51,6 +51,12 @@ function Certificate({ c }: { c: CertificateDto }) {
         {c.level}, issued to {c.holderName} on {new Date(c.issuedAt).toLocaleDateString('en-GB')}.
         Number {c.code}
       </p>
+      {c.status === 'revoked' && (
+        <p className="text-sm">
+          Revoked{c.revokedAt ? ` on ${new Date(c.revokedAt).toLocaleDateString('en-GB')}` : ''}. It
+          is no longer valid. Your college office can tell you why.
+        </p>
+      )}
       {c.status === 'issued' && (
         <>
           <p className="text-sm break-all">

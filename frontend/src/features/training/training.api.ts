@@ -3,6 +3,7 @@ import type {
   BatchLearnerPage,
   BatchPageDto,
   BatchTrainerList,
+  CertificateDto,
   CertificatePageDto,
   CohortAnalytics,
   ProgramDetail,
@@ -117,6 +118,11 @@ export const certificates = (status: string, after: string | undefined, signal?:
     ...page(after),
     ...(status ? { status } : {}),
   });
+export const revokeCertificate = (id: string, reason: string) =>
+  post<CertificateDto>(`/certificates/${id}/revoke`, { reason });
+/** The same approval as the first time: the rules are checked again; one request key makes at most one certificate. */
+export const issueCertificate = (programId: string, membershipId: string, requestKey: string) =>
+  post<CertificateDto>(`${P(programId)}/learners/${membershipId}/certificate`, { requestKey });
 export const certificateDownload = (id: string) =>
   get<{ url: string }>(`/certificates/${id}/download`);
 export const programAnalytics = (programId: string, signal?: AbortSignal) =>

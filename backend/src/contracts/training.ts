@@ -507,7 +507,8 @@ export const CertificateApproveInputSchema = Type.Object(
   { additionalProperties: false },
 );
 export const CertificateRevokeInputSchema = Type.Object(
-  { reason: Type.String({ minLength: 1, maxLength: 1000 }) },
+  // at least one character that is not a space: the service trims it and the record refuses an empty reason
+  { reason: Type.String({ minLength: 1, maxLength: 1000, pattern: '\\S' }) },
   { additionalProperties: false },
 );
 export const CertificateListQuerySchema = Type.Object({

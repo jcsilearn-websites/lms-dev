@@ -137,6 +137,9 @@ What the person's own data export holds from this area: their program enrolments
 certificates (`certificates.csv`: number, program, level, status, dates). It does NOT hold staff notes about them, evaluation snapshots, a
 revocation reason, the signature, a certificate still waiting for the platform's approval, or anything about other people.
 
+A **revocation** is also written to the ledger outside the database (certificate id, college id, instant; never the reason or a name), so that
+a restore of an older backup cannot make a revoked certificate valid again. It is kept as long as the ledger is.
+
 **Decisions for counsel** (`docs/legal-questions.md`, question 11): that a certificate record outlives the person's erasure (with the pseudonym),
 and that the verification page shows only name, program, level, college and dates to anyone who holds the number.
 

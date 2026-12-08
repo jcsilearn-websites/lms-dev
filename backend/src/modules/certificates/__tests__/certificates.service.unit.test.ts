@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { fakeDb } from '../../../../test/fakes';
 import { ctx, fakeAudit, member, platformCtx, TENANT, USER } from '../../../../test/unit-ctx';
 import { generateCertificateCode } from '../../../core/certificate-code';
+import type { ErasureLedger } from '../../../core/erasure-ledger';
 import { ForbiddenError } from '../../../core/errors';
 import { createKeyRing, seal } from '../../../core/keyring';
 import type { StorageProvider } from '../../../core/storage';
@@ -48,6 +49,7 @@ function make(
   repo: Record<string, unknown>,
   evaluate: () => Promise<unknown> = async () => eligible,
   storage: Record<string, unknown> = {},
+  ledger: Record<string, unknown> = {},
 ) {
   const audit = fakeAudit();
   const log = { warn: vi.fn() };
@@ -58,6 +60,7 @@ function make(
     programsService: { evaluate: vi.fn(evaluate) as never },
     storage: storage as unknown as StorageProvider,
     ring,
+    ledger: ledger as unknown as ErasureLedger,
     config: { verifyOrigin: 'https://x.test', purgeBatch: 2 },
     clock: () => NOW,
     log,
@@ -233,6 +236,60 @@ describe('platform approval', () => {
   ])('maps %s to %s', async (result, code) => {
     const { service } = make({ platformApprove: vi.fn(async () => ({ result })) });
     await expect(service.platformApprove(platformCtx(), newId())).rejects.toMatchObject({ code });
+  });
+});
+
+describe('the revocation ledger', () => {
+  const owed = (id: string) => ({ tenantId: TENANT, id, revokedAt: NOW.toISOString() });
+
+  it('marks only what was written: a failed append stays owed', async () => {
+    const [a, b] = [newId(), newId()];
+    const revocationsLedgered = vi.fn();
+    const append = vi.fn(async (e: { requestId: string }) => {
+      if (e.requestId === a) throw new Error('bucket down');
+    });
+    const { service, log } = make(
+      { revocationsUnledgered: vi.fn(async () => [owed(a), owed(b)]), revocationsLedgered },
+      undefined,
+      {},
+      { append },
+    );
+    await expect(service.writeRevocationLedger()).resolves.toEqual({ written: 1 });
+    expect(revocationsLedgered).toHaveBeenCalledWith(expect.anything(), [b], NOW);
+    expect(append).toHaveBeenLastCalledWith({
+      v: 1,
+      requestId: b,
+      tenantId: TENANT,
+      level: 'certificate',
+      at: NOW.toISOString(),
+    });
+    expect(log.warn).toHaveBeenCalledTimes(1);
+  });
+
+  it('re-applies revocations only, and counts each answer', async () => {
+    const answers = ['reapplied', 'nothing'];
+    const revocationReapply = vi.fn(async () => answers.shift());
+    const entry = (level: string) => ({
+      v: 1,
+      requestId: newId(),
+      tenantId: TENANT,
+      level,
+      at: NOW.toISOString(),
+    });
+    const { service } = make(
+      { revocationReapply },
+      undefined,
+      {},
+      {
+        readAll: vi.fn(async () => [entry('college'), entry('certificate'), entry('certificate')]),
+      },
+    );
+    await expect(service.reapplyRevocations()).resolves.toEqual({
+      entries: 2,
+      reapplied: 1,
+      already: 0,
+      nothing: 1,
+    });
   });
 });
 

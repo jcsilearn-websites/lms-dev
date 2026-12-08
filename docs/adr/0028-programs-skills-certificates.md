@@ -97,3 +97,11 @@ assignments and a gradebook; none of them knows a "programme", a skill, a prereq
 ## Not decided here / out of scope of part A
 
 See `docs/post-launch.md` "Programs, skills and certificates".
+
+## Revocations survive a restore (Part E, migration 0097)
+
+A restore of a backup older than a revocation would bring the certificate back as valid. Revocations therefore go into the same ledger outside
+the database as erasures (`core/erasure-ledger.ts`, level `certificate`: certificate id, college id, instant). The `certificates.revocation_ledger`
+job writes what is still owed, and `pnpm privacy:reapply-erasures` revokes again (idempotent, audited as `certificate.revoked_after_restore` with no
+actor). The reason is free text and is not written outside the database: a re-applied revocation says so instead. Between a revocation and the next
+run of the job (`PRIVACY_ERASURE_SCAN_SECONDS`) a restore can still lose it, as with an erasure.

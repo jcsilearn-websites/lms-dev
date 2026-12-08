@@ -9,6 +9,7 @@ import {
 } from '../../core/certificate-code';
 import { type CertificateFacts, renderCertificatePdf } from '../../core/certificate-pdf';
 import type { RequestContext } from '../../core/context';
+import type { ErasureLedger } from '../../core/erasure-ledger';
 import { ForbiddenError, NotFoundError } from '../../core/errors';
 import type { JobContext } from '../../core/handlers';
 import { type KeyRing, open, seal } from '../../core/keyring';
@@ -66,6 +67,8 @@ export function createCertificatesService(deps: {
   programsService: Pick<ProgramsService, 'evaluate'>;
   storage: StorageProvider;
   ring: KeyRing;
+  /** outside the database: revocations are written here so that a restore cannot undo them */
+  ledger: ErasureLedger;
   config: { verifyOrigin: string; purgeBatch?: number };
   clock?: () => Date;
   log?: { warn: (o: object, m: string) => void };
@@ -410,6 +413,51 @@ export function createCertificatesService(deps: {
           await db.withoutTenant((c) => repo.pdfFail(c, tenantId, id));
         throw err;
       }
+    },
+
+    /**
+     * Writes the revocations the ledger does not have yet (ids and the instant), then records that it was done. An entry that could not be
+     * written stays owed and the next run writes it: never lost, never "done" without being written.
+     */
+    async writeRevocationLedger(): Promise<{ written: number }> {
+      const pending = await db.withoutTenant((c) => repo.revocationsUnledgered(c, 200));
+      const done: string[] = [];
+      for (const p of pending) {
+        try {
+          await deps.ledger.append({
+            v: 1,
+            requestId: p.id,
+            tenantId: p.tenantId,
+            level: 'certificate',
+            at: p.revokedAt,
+          });
+          done.push(p.id);
+        } catch {
+          deps.log?.warn({ event: 'certificate_ledger_failed' }, 'a revocation is still owed');
+        }
+      }
+      if (done.length > 0)
+        await db.withoutTenant((c) => repo.revocationsLedgered(c, done, clock()));
+      return { written: done.length };
+    },
+
+    /** After a restore of an older backup: every revocation in the ledger is applied again. Idempotent. */
+    async reapplyRevocations() {
+      const out = { entries: 0, reapplied: 0, already: 0, nothing: 0 };
+      for (const e of await deps.ledger.readAll()) {
+        if (e.level !== 'certificate') continue;
+        out.entries += 1;
+        const result = await db.withoutTenant((c) =>
+          repo.revocationReapply(c, {
+            tenantId: e.tenantId,
+            id: e.requestId,
+            revokedAt: e.at,
+            now: clock(),
+          }),
+        );
+        out[result] += 1;
+      }
+      return out;
     },
 
     /** Deletes the objects of erased holders and revoked certificates, then clears the keys (the row stays). */

@@ -1019,6 +1019,10 @@ export function createModules(db: Database, config: ModulesConfig) {
     }),
   );
   // ---- erasure inside a college (14b-1 part 3): the keyed hash of an address, the ledger OUTSIDE the database, the request workflow
+  const erasureLedger =
+    config.storage.driver === 'local'
+      ? createLocalLedger({ dir: config.privacy.ledgerDir })
+      : createGcsLedger({ bucket: config.privacy.ledgerBucket ?? '' });
   const erasureService = traced(
     'privacy.erasure',
     createErasureService({
@@ -1026,10 +1030,7 @@ export function createModules(db: Database, config: ModulesConfig) {
       erasureRepo: createErasureRepository(),
       passwords: { confirm: (ctx, password) => authService.confirmPassword(ctx, password) },
       hasher: createAddressHasher(config.privacy.hashKeys),
-      ledger:
-        config.storage.driver === 'local'
-          ? createLocalLedger({ dir: config.privacy.ledgerDir })
-          : createGcsLedger({ bucket: config.privacy.ledgerBucket ?? '' }),
+      ledger: erasureLedger,
     }),
   );
   // ---- video (step 7). `local` = ffmpeg in the worker + HLS served by this API: development and CI only.
@@ -1202,6 +1203,7 @@ export function createModules(db: Database, config: ModulesConfig) {
         legacyEnabled: false,
       }),
       config: config.certificates,
+      ledger: erasureLedger,
     }),
   );
   const skillsService = traced(
@@ -1292,6 +1294,7 @@ export function createModules(db: Database, config: ModulesConfig) {
     ...createCertificatesHandlers({
       certificatesService,
       purge: { everyMs: config.purge.everyMs },
+      ledger: { everyMs: config.privacy.scanEveryMs },
     }),
     ...createSkillsHandlers({
       skillsService,

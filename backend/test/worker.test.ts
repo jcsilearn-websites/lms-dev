@@ -20,13 +20,14 @@ describe('worker lifecycle', () => {
   it('boots, connects to the database and shuts down gracefully (idempotent stop)', async () => {
     const worker = await startWorker(env(), silent);
     // the purges are scheduled: a system job per time slot on the queue
-    expect(worker.scheduled).toBe(27);
+    expect(worker.scheduled).toBe(28);
     expect(Object.keys(worker.handlers).sort()).toEqual([
       'analytics.rollup', // the dashboard rollups: scheduled
       'assessments.sweep', // auto-submit: scheduled every few seconds
       'auth.purge_tokens',
       'certificates.pdf', // one job per issued certificate: not scheduled
       'certificates.purge_pdfs', // objects of erased holders and revoked certificates: scheduled
+      'certificates.revocation_ledger', // revocations written outside the database: scheduled
       'cohorts.refresh', // program and batch numbers that are old: scheduled
       'content.copy', // enqueued by a large copy: not scheduled
       'courses.sync', // queued by database triggers: not scheduled

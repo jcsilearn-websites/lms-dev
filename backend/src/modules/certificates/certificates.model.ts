@@ -20,6 +20,7 @@ export const certificates = lms.table('certificates', {
   revokedAt: timestamp('revoked_at', { withTimezone: true }),
   revokedBy: uuid('revoked_by'),
   revokeReason: text('revoke_reason'),
+  revocationLedgerAt: timestamp('revocation_ledger_at', { withTimezone: true }),
   requestKey: uuid('request_key').notNull(),
   pdfState: text('pdf_state').notNull().default('none'),
   pdfKey: text('pdf_key'),

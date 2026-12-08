@@ -221,5 +221,19 @@ built, staging and production skipped, nothing deployed. CI of the stage's secon
   pending review, an edit leaves the past score alone).
 - Verification: frontend tests (508), lint, typecheck, build, bundle budgets, full E2E (109 passed, 1 failed), `docs:permissions --check`,
   secrets scan. The backend suite was not run locally (no backend file changed; CI runs it).
-- OPEN: the failed test is spec 19 "THE BUILD WITH THE WORKER OFF" (the installed worker was still registered after 40 s). It also failed once
-  in 10 repetitions of that test alone, then passed 60 times in a row with extra logging. No service-worker file changed in this stage.
+- The failed test is spec 19 "THE BUILD WITH THE WORKER OFF" (the installed worker was still registered after 40 s). Reproduced: the retiring
+  worker was installed but still waiting, the old one active. Fixed in the next stage's commits (below). CI of this stage: run 48134604141.
+
+## E3: certificates
+
+- A real weakness found while fixing the failure above: with `VITE_SERVICE_WORKER=off`, removal depended on the browser activating the retiring
+  worker, which it can hold back. The page now removes an installed worker itself. (First attempt, unregistering inside the worker's `install`,
+  deadlocks and was dropped.)
+- Certificates: issue from the batch page, revoke with a required reason and re-issue on `/training/certificates`; the holder sees "revoked" with
+  the date. Revoke and approve already had step-up, an audit row in the same function and cross-tenant tests; the public check was unchanged.
+- Backend: no new endpoint. Migration 0097: revocations are written to the ledger outside the database and re-applied after a restore. A reason of
+  spaces only is now a 400 (it would have been a 500).
+- Decision: the revocation reason is not written to the ledger (free text, possibly about the person).
+- Tests: `certificates-admin.test.tsx`, a restore case in `training.certificates.test.ts`, revoke and re-issue in the demo walk.
+- Verification: backend 2,951 + 102 serial, frontend 514, E2E 110, demo walk 18, lint, typecheck, bundle budgets, secrets scan,
+  `docs:permissions --check`; the worker-off test 40 times in a row. Migration 0097 is not applied to the dev database.

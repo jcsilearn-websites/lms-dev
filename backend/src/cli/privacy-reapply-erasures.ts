@@ -9,7 +9,7 @@ import { createDb } from '../db/client';
 // application accepts traffic:
 //   pnpm privacy:reapply-erasures --yes
 // It is idempotent (a person who is already erased is skipped; a person the restored database does not know is "nothing to do"),
-// so running it twice is harmless. It connects as lms_app, like the worker.
+// so running it twice is harmless. It connects as lms_app, like the worker. Certificates revoked since the backup are revoked again too.
 
 export interface ReapplyResult {
   entries: number;
@@ -18,6 +18,8 @@ export interface ReapplyResult {
   nothing: number;
   /** an account whose college erasure was not re-applied yet: run the command again */
   blocked: number;
+  /** certificate revocations in the same ledger */
+  revocations: { entries: number; reapplied: number; already: number; nothing: number };
 }
 
 export async function reapplyErasures(env: ApiEnv): Promise<ReapplyResult> {
@@ -32,7 +34,9 @@ export async function reapplyErasures(env: ApiEnv): Promise<ReapplyResult> {
   try {
     const logger = createLogger(env);
     const modules = createModules(db, modulesConfigFromEnv(env, logger));
-    return await modules.privacy.erasureService.reapplyFromLedger();
+    const erasures = await modules.privacy.erasureService.reapplyFromLedger();
+    const revocations = await modules.certificates.service.reapplyRevocations();
+    return { ...erasures, revocations };
   } finally {
     await db.close().catch(() => {});
   }
@@ -48,6 +52,10 @@ async function main(): Promise<void> {
   const r = await reapplyErasures(parseApiEnv());
   console.log(
     `erasure ledger: ${r.entries} entr${r.entries === 1 ? 'y' : 'ies'}; erased again ${r.reapplied}, already erased ${r.already}, not in this database ${r.nothing}${r.blocked > 0 ? `, WAITING for a college erasure ${r.blocked} (run the command again)` : ''}`,
+  );
+  const v = r.revocations;
+  console.log(
+    `certificate revocations: ${v.entries}; revoked again ${v.reapplied}, already revoked ${v.already}, not in this database ${v.nothing}`,
   );
   if (r.blocked > 0) process.exitCode = 2;
 }

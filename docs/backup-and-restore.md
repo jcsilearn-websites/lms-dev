@@ -100,7 +100,9 @@ With `--finish` (needs `LMS_APP_PASSWORD` and the application's own variables):
 
 7. `db:verify-roles --fix`: the role, its defaults, its password, a real sign-in.
 8. `db:migrate`: brings an older backup up to the current schema and checks the migration checksums.
-9. `pnpm privacy:reapply-erasures --yes`: **the erasure ledger**. Everyone erased since the backup was taken is erased again. Exit code 2 means an account is
+9. `pnpm privacy:reapply-erasures --yes`: **the erasure ledger**. Everyone erased since the backup was taken is erased again, and every
+   certificate revoked since then is revoked again (a certificate that was also ISSUED after the backup does not exist any more: the public
+   check answers "not found"). Exit code 2 means an account is
    still waiting for its college's erasure: run it again until it exits 0.
 
 **Do not start the application on a restored database before step 9 has finished.** Until then a person who asked to be forgotten is visible again.

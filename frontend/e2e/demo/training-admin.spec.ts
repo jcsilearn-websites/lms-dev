@@ -142,6 +142,31 @@ test('an administrator sets up and looks after training', async ({ page }) => {
   await open(page, '/training/certificates', 'Certificates');
   await expect(page.getByRole('listitem').getByText('Signed and valid').first()).toBeVisible();
   await checkScreen(page, 'certificates');
+
+  // revoke with a reason, see what the public sees, issue a new one (the second step of this sign-in is still fresh)
+  const revoke = page.getByRole('button', { name: /^Revoke certificate/ }).first();
+  const number = /certificate (\S+) of/.exec((await revoke.getAttribute('aria-label')) ?? '')?.[1];
+  await revoke.click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByRole('textbox').fill('Walk-through: issued in error');
+  await expectAccessible(page, 'revoke dialog');
+  await dialog.getByRole('button', { name: 'Revoke certificate' }).click();
+  await expect(page.getByText(/Revoked .*: Walk-through: issued in error/)).toBeVisible();
+  const outside = await page.context().browser()?.newContext();
+  const anyone = (await outside?.newPage()) as Page;
+  await anyone.goto(`${ORIGIN}/verify/${number}`);
+  await expect(anyone.getByText('This certificate has been revoked')).toBeVisible();
+  await expect(anyone.getByText(/issued in error/)).toHaveCount(0);
+  await expectAccessible(anyone, 'public check of a revoked certificate');
+  await outside?.close();
+  await page
+    .getByRole('button', { name: /^Issue a new certificate to/ })
+    .first()
+    .click();
+  await dialog.getByRole('button', { name: 'Issue certificate' }).click();
+  await expect(page.getByText(/now holds certificate|waits for platform approval/)).toBeVisible();
+  await expect(dialog).toHaveCount(0);
+
   await open(page, '/training/analytics', 'Program analytics');
   await page.getByLabel('Program').selectOption({ label: 'Industry readiness certificate' });
   await expect(page.getByText(/learners · As of /)).toBeVisible();

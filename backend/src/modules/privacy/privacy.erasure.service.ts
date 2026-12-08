@@ -443,7 +443,8 @@ export function createErasureService(deps: {
       /** an account whose college erasure was not re-applied yet (run the command again) */
       blocked: number;
     }> {
-      const entries = await ledger.readAll();
+      // certificate revocations share the ledger; the certificates module re-applies those
+      const entries = (await ledger.readAll()).filter((e) => e.level !== 'certificate');
       let reapplied = 0;
       let already = 0;
       let nothing = 0;

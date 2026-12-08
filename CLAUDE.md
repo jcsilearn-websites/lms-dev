@@ -796,7 +796,7 @@ as `/sw.js`, no hash in its name), `frontend/sw/sw-retire.js`, page side in `fro
   (`EXAM_BUSY?`) and stays waiting if one says yes; sign-out and a 401 delete every cache of the origin; cache names carry the build id (`BUILD_ID` env, else a timestamp).
 - **Kill switch**: `/sw-control.json` `{"unregister": true, "deleteCaches": true}`, served `no-cache, no-store, must-revalidate` like `/sw.js` (`serve.mjs` NEVER_CACHED; the production gateway must send the same,
   README "Production routing"). The worker reads it at activation and on EVERY navigation (never throttled: "the next load obeys" is the promise); the page reads it before registering. An order waits for a running exam.
-  **`VITE_SERVICE_WORKER=off` at BUILD time** = the app never registers and the build emits the retiring worker, which removes installed ones (a deleted sw.js would NOT: a 404 keeps the old worker).
+  **`VITE_SERVICE_WORKER=off` at BUILD time** = the app never registers, REMOVES an installed worker itself (idle time, never in an exam) and the build emits the retiring worker for pages that never load (a deleted sw.js would NOT: a 404 keeps the old worker). The page does not rely on the retiring worker: a browser activates it only once the old one is idle. Never await `registration.unregister()` inside a worker's `install`: it deadlocks.
 - **Registration** = `load`, then 12 s (`REGISTER_DELAY_MS`), then `requestIdleCallback`; assets are precached through the HTTP cache (hashed names), the shell with `cache: 'reload'`. Why: the first version cost
   Lighthouse 2-5 points on mobile (A/B, same machine); with the delay a 7-run A/B on the Assignment page is 91 vs 91. The login page's initial JS is 124.2 KB of the 125 KB budget: **the entry chunk has almost no room left**.
 - **Error boundary and reports**: `app/ErrorBoundary.tsx` (global + the router's default error component), `shared/errors/clientErrors.ts` (5 a minute, 20 a page, each error once, never an `ApiError`), `POST /api/client-errors`
@@ -909,7 +909,7 @@ Own sessions in Postgres; no third-party auth provider. Modules: `auth` (flows),
 
 ## Two-factor sign-in (step 14c: built, parts 0-3)
 
-Full design, decisions and numbers: **`docs/adr/0026-mfa.md`**; procedures: `docs/mfa-runbook.md`. Migrations 0069-0072 (0073 is the offering copy; **step 15 took 0075-0095; the next migration is 0096**) (the agent does not apply them to the dev
+Full design, decisions and numbers: **`docs/adr/0026-mfa.md`**; procedures: `docs/mfa-runbook.md`. Migrations 0069-0072 (0073 is the offering copy; **step 15 took 0075-0095; the next migration is 0098**) (the agent does not apply them to the dev
 database: `pnpm db:migrate`). **`MFA_ENFORCEMENT` is `required` by default and production refuses `off`.** Tests that sign an administrator in with a password alone switch it off in ONE place
 (`testEnv` in `test/app.ts`; the E2E stack in `frontend/scripts/stack.mjs`; the benches); two-factor tests switch it back on with `makeApp({ env: { MFA_ENFORCEMENT: 'required' } })`, and E2E
 spec 20 uses a SECOND API instance (ports 3101 / 4175, `withStack(..., { mfa: true })`, its own platform admins `mfa-root1..3@e2e.test`).
@@ -954,6 +954,8 @@ Modules `programs` (programs, stages, batches, learners / trainers, evaluator, m
 - **Certificates**: issued by approval (`requirePlatformApproval` adds a platform step), ONE live per person and program, an immutable record (guard trigger; only revocation changes it), a signature by the key ring's `seal` over ids,
   level and instants WITHOUT the name, a 17-character number with a check character, the public check `GET /api/certificates/verify/:code` (no session, strict limit, `no-store`, a typo / unknown / pending answer the same),
   a deterministic hand-written PDF with a QR code made by the `certificates.pdf` job. A new certificate field goes into the signature payload only with a plan for old records.
+  **A revocation survives a restore** (migration 0097): the `certificates.revocation_ledger` job writes ids to the erasure ledger and
+  `pnpm privacy:reapply-erasures` revokes again. Screens: issue from the batch page, revoke (reason required) and re-issue on `/training/certificates`.
 - **Monitor / notes**: `lms.batch_monitor` is one inlinable function (no CTE, no SET clause); "behind" is the rule of `lms.atrisk_flags` (parity test); no risk score, no ranking. Notes (`learner_interventions`) are private to staff,
   the app can only SELECT and INSERT, the audit row has no text, the erasure core scrubs the text.
 - **Privacy**: the data export has the enrolments and certificates; erasure deletes the PDF and scrubs notes, the certificate record stays as the academic fact (counsel question 11); `test/training.privacy.test.ts`.
@@ -998,7 +1000,7 @@ Audio: `docs/adr/0029-audio-answers.md`. Privacy: `docs/data-retention.md`. Numb
 ## XP, leaderboards, recommendations, program numbers (step 15 C: backend only; built)
 
 Full reasoning and limits: `docs/adr/0030-xp-ledger.md`. Numbers: `docs/benchmarks.md` ("Step 15 C"). Modules `rewards` (XP, streaks, badges, boards), `recommendations` (placement, gaps, suggestions), `cohorts` (program / batch numbers);
-migrations 0091-0095 (**the next migration is 0096**; not applied to the dev database by the agent). Permission `reward.manage` (institution admin).
+migrations 0091-0095 (**the next migration is 0098**; not applied to the dev database by the agent). Permission `reward.manage` (institution admin).
 - **XP**: triggers write `xp_events` in the change's transaction; `rewards.award` turns them into `xp_ledger` rows (unique per learner, source type, source id; append-only for everyone except an executing erasure). Totals, streaks
   and badges are derived and rebuilt by `pnpm rewards:rebuild --slug <college>|--all`. Assessment XP only once the result is visible to the learner. A new kind of award is a new event source, never a direct ledger insert.
 - **Lock order**: `rewards:<tenant><membership>` -> `xp_events` rows -> `learner_rewards` row (learners in membership order; the erasure core takes the same lock after its request and membership locks);
@@ -1009,7 +1011,7 @@ migrations 0091-0095 (**the next migration is 0096**; not applied to the dev dat
 - **Privacy**: all of it is in the data export and is deleted by `privacy_erase_core` (`test/rewards.privacy.test.ts`); a new per-learner table of this area goes into both.
 - Round trips are pinned in `test/query-budget.rewards.test.ts`; `bench:rewards` is the regression check.
 
-## Part C hardening (step 15 D; migration 0096; **the next migration is 0097**)
+## Part C hardening (step 15 D; migration 0096; **the next migration is 0098**: 0097 is the certificate revocation ledger)
 
 - Every Part C reference has a composite tenant foreign key (`test/rewards.hardening.test.ts` proves each refusal with RLS bypassed). Board tables have generated `batch_ref` / `program_ref`
   columns for it: **an `INSERT ... SELECT *` into them fails; name the columns.** A new reference gets a composite key in the same migration.
@@ -1423,7 +1425,7 @@ Only what is NOT already in the sections above, the ADRs (`docs/adr/`), `docs/be
   - **Rules for new code**: (1) never write an audit row after the change in a separate call; (2) a definer function that reads, decides, then writes must lock what it decided on (`FOR UPDATE` / advisory lock) or put the condition INTO the write (`UPDATE ... WHERE status = ...`,
     `INSERT ... ON CONFLICT`); (3) a read-merge-write of JSON settings takes the advisory lock first, in its own statement (the read must be a new snapshot).
 - **Migrations 0058 and 0059** are applied to the dev database by the agent in step 14a follow-ups; 0059 replaces `auth_accept_invite`, `auth_login_complete`, `platform_admin_invite`, `assignment_upload_begin` (same signatures: grants stay) and adds three `auth_*` functions (listed in `test/auth.functions.test.ts`).
-- **Where we are (step 14a built, 14b not)**: step 14a (production hardening) is built and described above; its verification is in the previous bullet. **The next migration is 0096 (0075-0095 are step 15; 0074 the common sign-in, 0073 offering-copy requests, 0060 / 0061 are step 14b-1 part 1, 0062 part 2, 0063-0065 part 3, 0066 / 0067 part 4, 0068 the lock mode of the college erasure, 0069-0072 step 14c; the agent applies none of the newer ones to the dev database: `pnpm db:migrate`).** Passwords: minimum 12 characters for NEW and CHANGED ones (existing 10-11 character passwords still sign in). Step 14b notes: `docs/step-14b-notes.md` (the owner's message about erasure was CUT OFF: ask for the rest before building it). Steps 1-13 are built (13 = notifications and real email, see its section; 12 = dashboards, rollups, at-risk, usage metering). Steps 1-11c are built (1 foundation, 1b module restructure, 2 auth + tenants, 2b budgets + cleanup jobs, 4 permissions
+- **Where we are (step 14a built, 14b not)**: step 14a (production hardening) is built and described above; its verification is in the previous bullet. **The next migration is 0098 (0075-0095 are step 15; 0074 the common sign-in, 0073 offering-copy requests, 0060 / 0061 are step 14b-1 part 1, 0062 part 2, 0063-0065 part 3, 0066 / 0067 part 4, 0068 the lock mode of the college erasure, 0069-0072 step 14c; the agent applies none of the newer ones to the dev database: `pnpm db:migrate`).** Passwords: minimum 12 characters for NEW and CHANGED ones (existing 10-11 character passwords still sign in). Step 14b notes: `docs/step-14b-notes.md` (the owner's message about erasure was CUT OFF: ask for the rest before building it). Steps 1-13 are built (13 = notifications and real email, see its section; 12 = dashboards, rollups, at-risk, usage metering). Steps 1-11c are built (1 foundation, 1b module restructure, 2 auth + tenants, 2b budgets + cleanup jobs, 4 permissions
   and member/tenant management, 5 academics + profiles + import + job queue, 5b its frontend, 6 courses + content + files, 6b soft
   removal + PostgreSQL 17, 7 video, 8 learning progress, 9 quizzes and exams, 10 assignments, 10b / 10c deadline fairness under load with
   payload-bound receipts, 11 gradebook, 11b / 11c its performance, the planner-settings matrix and loose ends). Step 8 was verified once in full: backend 1,005 + 65 serial tests, frontend

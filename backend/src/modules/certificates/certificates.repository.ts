@@ -76,6 +76,31 @@ export function createCertificatesRepository() {
         ${a.now.toISOString()}::timestamptz) AS r`);
       return r.rows[0]?.r as Row;
     },
+    async revocationsUnledgered(tx: Executor, limit: number) {
+      const r = await tx.execute(
+        sql`SELECT r_tenant_id, r_id, r_revoked_at FROM lms.certificate_revocations_unledgered(${limit}::integer)`,
+      );
+      return r.rows.map((x) => ({
+        tenantId: String(x.r_tenant_id),
+        id: String(x.r_id),
+        revokedAt: new Date(x.r_revoked_at as string | Date).toISOString(),
+      }));
+    },
+    async revocationsLedgered(tx: Executor, ids: string[], now: Date): Promise<void> {
+      await tx.execute(
+        sql`SELECT lms.certificate_revocations_ledgered(${sql.param(ids)}::uuid[], ${now.toISOString()}::timestamptz)`,
+      );
+    },
+    async revocationReapply(
+      tx: Executor,
+      a: { tenantId: string; id: string; revokedAt: string; now: Date },
+    ): Promise<'reapplied' | 'already' | 'nothing'> {
+      const r = await tx.execute(
+        sql`SELECT lms.certificate_revocation_reapply(${a.tenantId}::uuid, ${a.id}::uuid, ${a.revokedAt}::timestamptz,
+        ${a.now.toISOString()}::timestamptz) AS r`,
+      );
+      return r.rows[0]?.r as 'reapplied' | 'already' | 'nothing';
+    },
     async pdfRequest(
       tx: Executor,
       a: { tenantId: string; id: string; actorId: string },
