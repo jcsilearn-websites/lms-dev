@@ -553,6 +553,93 @@ export function createAssessmentsRepository() {
       };
     },
 
+    /** What a grader can filter by: the batches they train, the assessments of their courses with answers a person marks. */
+    async teachingOptions(
+      tx: Executor,
+      tenantId: string,
+      userId: string,
+      participations: readonly string[],
+    ): Promise<Row> {
+      const res = await tx.execute(sql`
+        WITH me AS (
+          SELECT tm.id FROM lms.tenant_memberships tm
+           WHERE tm.tenant_id = ${tenantId}::uuid AND tm.user_id = ${userId}::uuid AND tm.status = 'active')
+        SELECT jsonb_build_object(
+          'batches', coalesce((
+            SELECT jsonb_agg(jsonb_build_object('batchId', b.id, 'name', b.name, 'programId', p.id, 'programTitle', p.title)
+                             ORDER BY p.title, b.name)
+              FROM lms.batch_trainers t
+              JOIN lms.training_batches b ON b.tenant_id = t.tenant_id AND b.id = t.batch_id
+              JOIN lms.training_programs p ON p.tenant_id = t.tenant_id AND p.id = t.program_id
+             WHERE t.tenant_id = ${tenantId}::uuid AND t.status = 'active' AND t.membership_id = (SELECT id FROM me)), '[]'::jsonb),
+          'assessments', coalesce((
+            SELECT jsonb_agg(jsonb_build_object('offeringId', cp.offering_id, 'itemId', i.id, 'title', i.title,
+                                                'courseTitle', c.title) ORDER BY c.title, i.title)
+              FROM lms.course_participants cp
+              JOIN lms.course_offerings o ON o.tenant_id = cp.tenant_id AND o.id = cp.offering_id
+              JOIN lms.courses c ON c.tenant_id = o.tenant_id AND c.id = o.course_id
+              JOIN lms.content_items i ON i.tenant_id = cp.tenant_id AND i.offering_id = cp.offering_id
+                                      AND i.kind = 'assessment' AND i.deleted_at IS NULL
+             WHERE cp.tenant_id = ${tenantId}::uuid AND cp.membership_id = (SELECT id FROM me) AND cp.status = 'active'
+               AND cp.participation::text = ANY(${pgArray([...participations])}::text[])
+               AND EXISTS (SELECT 1 FROM lms.attempts a
+                             JOIN lms.attempt_questions q ON q.tenant_id = a.tenant_id AND q.attempt_id = a.id
+                                                          AND q.manual_state <> 'na'
+                            WHERE a.tenant_id = i.tenant_id AND a.assessment_item_id = i.id)), '[]'::jsonb)) AS row`);
+      return res.rows[0]?.row as Row;
+    },
+
+    /** Attempts of the caller's courses that wait for a person (or were marked by one), oldest first. */
+    async gradingQueue(
+      tx: Executor,
+      tenantId: string,
+      userId: string,
+      participations: readonly string[],
+      f: {
+        state: 'pending' | 'graded';
+        batchId: string | null;
+        itemId: string | null;
+        limit: number;
+        after: string | null;
+      },
+    ): Promise<Row[]> {
+      const res = await tx.execute(sql`
+        WITH me AS (
+          SELECT tm.id FROM lms.tenant_memberships tm
+           WHERE tm.tenant_id = ${tenantId}::uuid AND tm.user_id = ${userId}::uuid AND tm.status = 'active'),
+        mine AS MATERIALIZED (
+          SELECT cp.offering_id, c.title AS course_title
+            FROM lms.course_participants cp
+            JOIN lms.course_offerings o ON o.tenant_id = cp.tenant_id AND o.id = cp.offering_id
+            JOIN lms.courses c ON c.tenant_id = o.tenant_id AND c.id = o.course_id
+           WHERE cp.tenant_id = ${tenantId}::uuid AND cp.membership_id = (SELECT id FROM me) AND cp.status = 'active'
+             AND cp.participation::text = ANY(${pgArray([...participations])}::text[]))
+        SELECT a.id AS "attemptId", a.offering_id AS "offeringId", a.assessment_item_id AS "itemId", i.title,
+               m.course_title AS "courseTitle", u.display_name AS "learnerName", a.attempt_no AS "attemptNo",
+               a.submitted_at AS "submittedAt", a.pending_manual AS "pendingManual"
+          FROM mine m
+          JOIN lms.attempts a ON a.tenant_id = ${tenantId}::uuid AND a.offering_id = m.offering_id
+          JOIN lms.content_items i ON i.tenant_id = a.tenant_id AND i.id = a.assessment_item_id AND i.deleted_at IS NULL
+          JOIN lms.course_participants lp ON lp.tenant_id = a.tenant_id AND lp.id = a.participant_id
+          JOIN lms.member_identity u ON u.tenant_id = lp.tenant_id AND u.membership_id = lp.membership_id
+         WHERE ${
+           f.state === 'pending'
+             ? sql`a.status = 'submitted' AND a.pending_manual > 0`
+             : sql`a.status = 'graded' AND EXISTS (SELECT 1 FROM lms.attempt_questions q
+                     WHERE q.tenant_id = a.tenant_id AND q.attempt_id = a.id AND q.manual_state = 'graded')`
+         }
+           AND (${f.itemId}::uuid IS NULL OR a.assessment_item_id = ${f.itemId}::uuid)
+           AND (${f.after}::uuid IS NULL OR a.id > ${f.after}::uuid)
+           AND (${f.batchId}::uuid IS NULL OR EXISTS (
+                 SELECT 1 FROM lms.batch_trainers t
+                   JOIN lms.batch_learners l ON l.tenant_id = t.tenant_id AND l.batch_id = t.batch_id AND l.status = 'active'
+                  WHERE t.tenant_id = a.tenant_id AND t.batch_id = ${f.batchId}::uuid AND t.status = 'active'
+                    AND t.membership_id = (SELECT id FROM me) AND l.membership_id = lp.membership_id))
+         ORDER BY a.id
+         LIMIT ${f.limit + 1}`);
+      return res.rows as Row[];
+    },
+
     /** One whole attempt for the instructor: answers, keys, marks, feedback, the integrity log. */
     async script(
       tx: Executor,
@@ -582,7 +669,10 @@ export function createAssessmentsRepository() {
                                                             ORDER BY array_position(aq.option_order, o ->> 'id'))
                                              FROM jsonb_array_elements(coalesce(v.presentation -> 'options', '[]'::jsonb)) o), '[]'::jsonb),
                       'answer', aq.answer, 'key', k.answer_key, 'score', aq.score, 'state', aq.manual_state,
-                      'feedback', aq.feedback, 'spentSeconds', aq.spent_ms / 1000, 'rubric', aq.rubric_selection)
+                      'feedback', aq.feedback, 'spentSeconds', aq.spent_ms / 1000, 'rubric', aq.rubric_selection,
+                      'gradedAt', aq.graded_at,
+                      'gradedByName', (SELECT g.display_name FROM lms.member_identity g
+                                        WHERE g.tenant_id = aq.tenant_id AND g.user_id = aq.graded_by))
                       || lms.question_public(v.presentation, aq.attempt_id) ORDER BY aq.position)
                       FROM lms.attempt_questions aq
                       JOIN LATERAL (SELECT vv.type, vv.presentation FROM lms.question_versions vv

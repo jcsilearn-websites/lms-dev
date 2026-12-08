@@ -28,7 +28,7 @@ import {
   type Script,
   setAttemptFeedback,
 } from '../assessments.api';
-import { TYPE_LABEL } from '../labels';
+import { typeName } from '../labels';
 
 // Grading and results (instructors; assistants grade, only instructors regrade, release and see the analysis).
 // Tabs: the attempts, grading by question (fast, keyboard friendly), regrade, item analysis.
@@ -379,7 +379,7 @@ function ScriptQuestion({
   return (
     <div className="space-y-2 rounded-md border border-border p-3">
       <p className="text-xs font-semibold text-muted-foreground">
-        Question {q.position} · {q.points} points · {TYPE_LABEL[q.type] ?? q.type}
+        Question {q.position} · {q.points} points · {typeName(q.type)}
         {q.dropped ? ' · does not count' : ''} · {q.spentSeconds}s
       </p>
       <RichTextView doc={q.stem} />
@@ -476,7 +476,7 @@ function GradeTab({ offeringId, itemId }: { offeringId: string; itemId: string }
               className="flex min-h-11 w-full flex-wrap items-center justify-between gap-2 rounded-md border border-input p-3 text-left text-sm aria-pressed:border-primary"
             >
               <span className="min-w-0 break-words">
-                <Badge>{TYPE_LABEL[q.type] ?? q.type}</Badge> {plainText(q.stem).slice(0, 100)}
+                <Badge>{typeName(q.type)}</Badge> {plainText(q.stem).slice(0, 100)}
               </span>
               <span className="tabular-nums">
                 {q.pending} to grade · {q.graded} graded
@@ -916,7 +916,7 @@ function AnalysisTab({ offeringId, itemId }: { offeringId: string; itemId: strin
             <Card>
               <div className="mb-2 flex flex-wrap items-center gap-3 text-sm">
                 <span className="font-semibold">{i + 1}.</span>
-                <Badge>{TYPE_LABEL[q.type] ?? q.type}</Badge>
+                <Badge>{typeName(q.type)}</Badge>
                 <span className="tabular-nums">Correct: {q.correctPercent ?? '—'}%</span>
                 <span className="tabular-nums">Average: {q.averagePercent ?? '—'}%</span>
                 <span className="tabular-nums">

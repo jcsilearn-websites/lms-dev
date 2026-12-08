@@ -6,7 +6,7 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query';
-import { useParams } from '@tanstack/react-router';
+import { Link, useParams } from '@tanstack/react-router';
 import { useState } from 'react';
 import { describeError } from '../../../shared/api/errors';
 import { plainText, RichTextView } from '../../../shared/richtext/RichTextView';
@@ -30,7 +30,7 @@ import {
   setQuestionArchived,
   uploadQuestionImport,
 } from '../assessments.api';
-import { TYPE_LABEL } from '../labels';
+import { TYPE_LABEL, typeName } from '../labels';
 import { QuestionDialog } from './QuestionDialog';
 
 // The question bank of a COURSE: shared by every offering of it. Instructors (of any offering) manage, assistants and
@@ -87,6 +87,12 @@ export function BankPage() {
         description="Questions of this course, shared by all its classes. Editing a question saves a new version: past attempts keep what they showed."
         actions={
           <>
+            <Link
+              to={`/trainer/import/${courseId}` as '/'}
+              className="inline-flex min-h-11 items-center rounded-md px-2 text-sm font-semibold text-primary underline sm:min-h-10"
+            >
+              Import many questions
+            </Link>
             <Button variant="secondary" onClick={() => setDialog({ type: 'import' })}>
               Import from CSV
             </Button>
@@ -159,7 +165,7 @@ export function BankPage() {
           {items.map((q) => (
             <li key={q.id} className="space-y-2 card p-3">
               <div className="flex flex-wrap items-center gap-2">
-                <Badge>{TYPE_LABEL[q.type]}</Badge>
+                <Badge>{typeName(q.type)}</Badge>
                 <Badge
                   tone={
                     q.difficulty === 'hard'

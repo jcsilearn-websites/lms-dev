@@ -177,9 +177,13 @@ function useObjectUrl(blob: Blob | undefined): string | null {
 export function SavedRecording({
   offeringId,
   recordingId,
+  button = 'Listen to the saved recording',
+  label = 'Your saved recording',
 }: {
   offeringId: string;
   recordingId: string;
+  button?: string;
+  label?: string;
 }) {
   const [url, setUrl] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -198,11 +202,11 @@ export function SavedRecording({
   return (
     <div className="space-y-2">
       {url ? (
-        // biome-ignore lint/a11y/useMediaCaption: the learner's own spoken answer
+        // biome-ignore lint/a11y/useMediaCaption: a spoken answer has no captions
         <audio
           controls
           src={url}
-          aria-label="Your saved recording"
+          aria-label={label}
           className="w-full max-w-md"
           onError={() => {
             setUrl(null);
@@ -211,7 +215,7 @@ export function SavedRecording({
         />
       ) : (
         <Button variant="secondary" loading={loading} onClick={() => void load()}>
-          Listen to the saved recording
+          {button}
         </Button>
       )}
       {problem && (

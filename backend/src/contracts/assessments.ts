@@ -485,6 +485,7 @@ export const GradeRequestSchema = Type.Object({
   ),
   feedback: Type.Optional(Nullable(Type.String({ maxLength: 5000 }))),
 });
+export type GradeRequest = Static<typeof GradeRequestSchema>;
 export const GradeResponseSchema = Type.Object({
   attemptId: Id,
   position: Type.Integer(),
@@ -520,9 +521,59 @@ export const ScriptSchema = Type.Object({
       spentSeconds: Type.Integer(),
       ...NewTypeFields,
       rubric: Type.Optional(Nullable(RubricSelectionSchema)),
+      /** who gave the mark and when; null for what the machine scored or nobody has marked */
+      gradedByName: Type.Optional(Nullable(Type.String())),
+      gradedAt: Type.Optional(Nullable(DateTime)),
     }),
   ),
 });
+
+export type ScriptDto = Static<typeof ScriptSchema>;
+
+// ------------------------------------------------------------------ a grader's own queue, across their courses
+export const TeachingOptionsSchema = Type.Object({
+  /** the training batches the caller trains */
+  batches: Type.Array(
+    Type.Object({
+      batchId: Id,
+      name: Type.String(),
+      programId: Id,
+      programTitle: Type.String(),
+    }),
+  ),
+  /** the assessments of the caller's courses that have answers a person marks */
+  assessments: Type.Array(
+    Type.Object({ offeringId: Id, itemId: Id, title: Type.String(), courseTitle: Type.String() }),
+  ),
+});
+export type TeachingOptions = Static<typeof TeachingOptionsSchema>;
+
+export const ReviewQueueQuerySchema = Type.Object({
+  state: Type.Optional(Type.Union([Type.Literal('pending'), Type.Literal('graded')])),
+  /** only learners of this batch; the caller must train it */
+  batchId: Type.Optional(Id),
+  itemId: Type.Optional(Id),
+  limit: Type.Optional(Type.Integer({ minimum: 1, maximum: 100 })),
+  after: Type.Optional(Id),
+});
+export type ReviewQueueQuery = Static<typeof ReviewQueueQuerySchema>;
+export const ReviewQueueSchema = Type.Object({
+  items: Type.Array(
+    Type.Object({
+      attemptId: Id,
+      offeringId: Id,
+      itemId: Id,
+      title: Type.String(),
+      courseTitle: Type.String(),
+      learnerName: Type.String(),
+      attemptNo: Type.Integer(),
+      submittedAt: Nullable(DateTime),
+      pendingManual: Type.Integer(),
+    }),
+  ),
+  nextCursor: Nullable(Id),
+});
+export type ReviewQueue = Static<typeof ReviewQueueSchema>;
 
 // ------------------------------------------------------------------ regrade, release, analysis
 export const RegradeRequestSchema = Type.Object({

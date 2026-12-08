@@ -155,6 +155,7 @@ const rows = await withStack(
       password,
       offeringId: demo.offeringId,
       learnerEmail: demo.learnerEmail,
+      instructorEmail: demo.instructorEmail,
     });
     const learnerCookie = await signIn(webPort, password, demo.learnerEmail);
     const teacherCookie = await signIn(webPort, password, demo.instructorEmail);
@@ -289,6 +290,17 @@ const rows = await withStack(
         name: 'Leaderboards',
         url: `http://e2e-one.localhost:${webPort}/learn/leaderboards`,
         cookie: learnerCookie,
+      },
+      {
+        // the trainer's marking queue and one batch's numbers (one lazy section)
+        name: 'Grading queue',
+        url: `http://e2e-one.localhost:${webPort}/trainer`,
+        cookie: teacherCookie,
+      },
+      {
+        name: 'Batch analytics',
+        url: `http://e2e-one.localhost:${webPort}/trainer/batches`,
+        cookie: teacherCookie,
       },
       {
         // public, no session

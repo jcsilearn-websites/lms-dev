@@ -32,11 +32,14 @@ import {
   ReplaceSlotsRequestSchema,
   ReplaceSlotsResponseSchema,
   ResultSchema,
+  ReviewQueueQuerySchema,
+  ReviewQueueSchema,
   SaveRequestSchema,
   SaveResponseSchema,
   ScriptSchema,
   StartAttemptResponseSchema,
   SubmitResponseSchema,
+  TeachingOptionsSchema,
   UpdateSettingsRequestSchema,
 } from '../../contracts';
 
@@ -154,6 +157,17 @@ export const gradingAnswersRouteSchema = {
   params: item,
   querystring: GradingAnswersQuerySchema,
   response: { 200: GradingAnswersSchema, ...COMMON_ERRORS },
+};
+export const teachingOptionsRouteSchema = {
+  tags,
+  summary: 'My training batches and the assessments I mark by hand',
+  response: { 200: TeachingOptionsSchema, ...COMMON_ERRORS },
+};
+export const gradingQueueRouteSchema = {
+  tags,
+  summary: 'Attempts of my courses that wait for a grade (or have one), oldest first',
+  querystring: ReviewQueueQuerySchema,
+  response: { 200: ReviewQueueSchema, ...COMMON_ERRORS },
 };
 export const scriptRouteSchema = {
   tags,

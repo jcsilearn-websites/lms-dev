@@ -226,6 +226,7 @@ Every route declares exactly one of `config.permission`, `config.authenticated` 
 | POST | `/api/me/erasure` | any signed-in user |
 | POST | `/api/me/erasure/cancel` | any signed-in user |
 | GET | `/api/me/erasure/preview` | any signed-in user |
+| GET | `/api/me/grading-queue` | any signed-in user |
 | GET | `/api/me/leaderboard-preference` | any signed-in user |
 | PUT | `/api/me/leaderboard-preference` | any signed-in user |
 | GET | `/api/me/leaderboards` | any signed-in user |
@@ -245,6 +246,7 @@ Every route declares exactly one of `config.permission`, `config.authenticated` 
 | GET | `/api/me/progress` | any signed-in user |
 | GET | `/api/me/rewards` | any signed-in user |
 | GET | `/api/me/rewards/ledger` | any signed-in user |
+| GET | `/api/me/teaching-options` | any signed-in user |
 | GET | `/api/me/teaching/dashboard` | any signed-in user |
 | GET | `/api/members` | `member.read` |
 | DELETE | `/api/members/:userId` | `member.remove` + step-up |

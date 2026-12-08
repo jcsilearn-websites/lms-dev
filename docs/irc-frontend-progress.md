@@ -32,8 +32,11 @@ decisions made for the owner; not verified; final commit and CI state; every Lig
 | ----- | --------------------- | ------- | --------------------- |
 | 1     | done                  | 90b4523 | run 47912400830 green |
 | 2     | done                  | d50ed6f | run 47928062062 green |
-| 3     | built, being verified |         |                       |
-| 4-6   | not started           |         |                       |
+| 3     | done                  | bd0cc4c | run 47940500406 green |
+| 4     | built, being verified |         |                       |
+| 5-6   | not started           |         |                       |
+
+Noticed, not caused by this work: the "Deploy" workflow run 47900009265 (commit dfa394a) ended in `startup_failure`.
 
 ## Stage 1
 
@@ -100,3 +103,24 @@ Decisions made for the owner:
 2. A take not yet uploaded is kept in memory only: a reload during an upload loses it (the browser warns before leaving).
 3. Handing in does not wait for an upload; the dialog says which question is still uploading, and the result page says how each ended.
 4. The question bank screen still cannot WRITE the six newer types (they come from the API or the demo): not asked for in any stage.
+
+## Stage 4: trainer screens
+
+No migration. Routes: `/trainer` (grading queue), `/trainer/attempts/:offeringId/:attemptId`, `/trainer/batches`, `/trainer/import/:courseId[/:importId]`
+(linked from the question bank). One lazy section, a chunk per page (`frontend/src/features/trainer/`). Navigation: "Grading queue" and "Batch analytics" for
+people who teach.
+
+Backend changes made for the frontend:
+1. `GET /me/grading-queue` (filters: pending / graded, the caller's own batch, assessment; keyset) and `GET /me/teaching-options` (the caller's batches and the
+   assessments with hand-marked answers). Signed-in members; only courses where the caller may grade; budget 4, default rate tier, cross-college and
+   cross-course tests in `backend/test/grading-queue.test.ts`.
+2. The grading script also returns `gradedByName` and `gradedAt` per question.
+3. Type exports `ScriptDto` and `GradeRequest`.
+4. Lighthouse data (`frontend/scripts/demo-programs.mjs`): the instructor trains the batch, which has five learners.
+
+Decisions made for the owner:
+1. The queue is across all of the grader's courses; the existing per-assessment grading page stays as it was.
+2. Writing and speaking are marked by the rubric only on these screens (the API also takes a plain score).
+3. The question editor's type menu is unchanged; the newer types got display names in lists and grading screens (they showed the raw code or nothing).
+4. The import page does not ask first whether the person may import: the server's refusal is shown when they try.
+5. The batch numbers have no export here (the college-wide export is in stage 5).

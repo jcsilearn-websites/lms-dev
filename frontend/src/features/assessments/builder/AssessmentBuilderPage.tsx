@@ -28,7 +28,7 @@ import {
   type SlotInput,
   updateSettings,
 } from '../assessments.api';
-import { TYPE_LABEL } from '../labels';
+import { TYPE_LABEL, typeName } from '../labels';
 
 // The assessment builder (instructors): settings, the questions (fixed ones and random pools), a preview of a sample
 // paper as a learner gets it, and the accommodations (extra time, a later close date) of individual learners.
@@ -360,7 +360,7 @@ function QuestionsCard({
                 {s.kind === 'fixed' ? (
                   <>
                     <Badge>Fixed</Badge>
-                    {s.type && <Badge>{TYPE_LABEL[s.type]}</Badge>}
+                    {s.type && <Badge>{typeName(s.type)}</Badge>}
                     <span className="min-w-0 flex-1 break-words text-sm">
                       {s.summary ?? 'Question'}
                     </span>
@@ -595,7 +595,7 @@ function PickerDialog({
               className="flex items-start justify-between gap-3 rounded-md border border-border p-2 text-sm"
             >
               <span className="min-w-0">
-                <Badge>{TYPE_LABEL[q.type]}</Badge> {plainText(q.stem).slice(0, 140)}
+                <Badge>{typeName(q.type)}</Badge> {plainText(q.stem).slice(0, 140)}
               </span>
               <Button variant="secondary" disabled={taken.has(q.id)} onClick={() => onPick(q)}>
                 {taken.has(q.id) ? 'Added' : 'Add'}
@@ -650,7 +650,7 @@ function PreviewDialog({
           {paper.data?.questions.map((q) => (
             <li key={q.position} className="rounded-md border border-border p-3 text-sm">
               <p className="mb-1 text-xs font-semibold text-muted-foreground">
-                Question {q.position} · {q.points} points · {TYPE_LABEL[q.type] ?? q.type}
+                Question {q.position} · {q.points} points · {typeName(q.type)}
               </p>
               <RichTextView doc={q.stem} />
               {q.options.length > 0 && (

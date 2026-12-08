@@ -14,6 +14,7 @@ import type {
   RegradeRequestSchema,
   ReleaseRequestSchema,
   ReplaceSlotsRequestSchema,
+  ReviewQueueQuery,
   SaveRequestSchema,
   UpdateSettingsRequestSchema,
 } from '../../contracts';
@@ -154,6 +155,10 @@ export function createAssessmentsController(deps: { assessmentsService: Assessme
           request.query,
         ),
       ),
+    teachingOptions: async (request: FastifyRequest) =>
+      as<never>(await svc.teachingOptions(contextFrom(request))),
+    gradingQueue: async (request: FastifyRequest<{ Querystring: ReviewQueueQuery }>) =>
+      as<never>(await svc.gradingQueue(contextFrom(request), request.query)),
     script: async (request: FastifyRequest<Attempt>) =>
       as<never>(
         await svc.script(contextFrom(request), request.params.id, request.params.attemptId),

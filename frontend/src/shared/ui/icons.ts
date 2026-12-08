@@ -12,6 +12,7 @@ export { default as CheckCircleFillIcon } from '@phosphor-icons/core/assets/fill
 export { default as CheckSquareFillIcon } from '@phosphor-icons/core/assets/fill/check-square-fill.svg?raw';
 export { default as ClockCounterClockwiseFillIcon } from '@phosphor-icons/core/assets/fill/clock-counter-clockwise-fill.svg?raw';
 export { default as EnvelopeSimpleFillIcon } from '@phosphor-icons/core/assets/fill/envelope-simple-fill.svg?raw';
+export { default as ExamFillIcon } from '@phosphor-icons/core/assets/fill/exam-fill.svg?raw';
 export { default as GaugeFillIcon } from '@phosphor-icons/core/assets/fill/gauge-fill.svg?raw';
 export { default as GearSixFillIcon } from '@phosphor-icons/core/assets/fill/gear-six-fill.svg?raw';
 export { default as GraduationCapFillIcon } from '@phosphor-icons/core/assets/fill/graduation-cap-fill.svg?raw';
@@ -24,6 +25,7 @@ export { default as SlidersFillIcon } from '@phosphor-icons/core/assets/fill/sli
 export { default as TreeStructureFillIcon } from '@phosphor-icons/core/assets/fill/tree-structure-fill.svg?raw';
 export { default as UploadSimpleFillIcon } from '@phosphor-icons/core/assets/fill/upload-simple-fill.svg?raw';
 export { default as UserMinusFillIcon } from '@phosphor-icons/core/assets/fill/user-minus-fill.svg?raw';
+export { default as UsersFourFillIcon } from '@phosphor-icons/core/assets/fill/users-four-fill.svg?raw';
 export { default as UsersThreeFillIcon } from '@phosphor-icons/core/assets/fill/users-three-fill.svg?raw';
 export { default as ArrowClockwiseIcon } from '@phosphor-icons/core/assets/regular/arrow-clockwise.svg?raw';
 export { default as ArrowLeftIcon } from '@phosphor-icons/core/assets/regular/arrow-left.svg?raw';
@@ -86,6 +88,7 @@ export { default as UserIcon } from '@phosphor-icons/core/assets/regular/user.sv
 export { default as UserCircleIcon } from '@phosphor-icons/core/assets/regular/user-circle.svg?raw';
 export { default as UserMinusIcon } from '@phosphor-icons/core/assets/regular/user-minus.svg?raw';
 export { default as UserPlusIcon } from '@phosphor-icons/core/assets/regular/user-plus.svg?raw';
+export { default as UsersFourIcon } from '@phosphor-icons/core/assets/regular/users-four.svg?raw';
 export { default as UsersThreeIcon } from '@phosphor-icons/core/assets/regular/users-three.svg?raw';
 export { default as WarningIcon } from '@phosphor-icons/core/assets/regular/warning.svg?raw';
 export { default as WarningCircleIcon } from '@phosphor-icons/core/assets/regular/warning-circle.svg?raw';

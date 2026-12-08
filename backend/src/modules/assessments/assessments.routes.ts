@@ -89,6 +89,18 @@ export function createAssessmentsRoutes(deps: {
       c.attemptImage,
     );
 
+    // ---- a grader's own queue: the service lists only what the caller's courses and batches reach
+    app.get(
+      '/me/teaching-options',
+      { config: { authenticated: true }, schema: s.teachingOptionsRouteSchema },
+      c.teachingOptions,
+    );
+    app.get(
+      '/me/grading-queue',
+      { config: { authenticated: true }, schema: s.gradingQueueRouteSchema },
+      c.gradingQueue,
+    );
+
     // ---- grading (instructors and assistants)
     app.get(`${A}/attempts`, { config: grade, schema: s.listAttemptsRouteSchema }, c.attempts);
     app.get(

@@ -1,4 +1,11 @@
-import type { AssessmentFinalScore, AssessmentSettings, SaveRequest } from '../../contracts';
+import type {
+  AssessmentFinalScore,
+  AssessmentSettings,
+  ReviewQueue,
+  ReviewQueueQuery,
+  SaveRequest,
+  TeachingOptions,
+} from '../../contracts';
 import { MAX_ATTEMPT_QUESTIONS } from '../../contracts';
 import { can, type Permission, participationsGranting } from '../../core/authz';
 import type { RequestContext } from '../../core/context';
@@ -468,6 +475,37 @@ export function createAssessmentsService(deps: {
         question: r.question,
         items: rows,
         nextCursor: more ? ((rows.at(-1)?.attemptId as string | undefined) ?? null) : null,
+      };
+    },
+
+    /** The caller's own courses decide what is listed: someone who marks nothing gets empty lists, never a refusal. */
+    async teachingOptions(ctx: RequestContext): Promise<TeachingOptions> {
+      const tenantId = tenantOf(ctx);
+      const row = await db.withTenant(tenantId, (tx) =>
+        repo.teachingOptions(tx, tenantId, ctx.userId, participationsGranting('submission.grade')),
+      );
+      return row as unknown as TeachingOptions;
+    },
+
+    async gradingQueue(ctx: RequestContext, q: ReviewQueueQuery): Promise<ReviewQueue> {
+      const tenantId = tenantOf(ctx);
+      const limit = q.limit ?? 30;
+      const rows = await db.withTenant(tenantId, (tx) =>
+        repo.gradingQueue(tx, tenantId, ctx.userId, participationsGranting('submission.grade'), {
+          state: q.state ?? 'pending',
+          batchId: q.batchId ?? null,
+          itemId: q.itemId ?? null,
+          limit,
+          after: q.after ?? null,
+        }),
+      );
+      const items = rows.slice(0, limit) as unknown as ReviewQueue['items'];
+      return {
+        items: items.map((r) => ({
+          ...r,
+          submittedAt: r.submittedAt ? new Date(r.submittedAt).toISOString() : null,
+        })),
+        nextCursor: rows.length > limit ? (items.at(-1)?.attemptId ?? null) : null,
       };
     },
 

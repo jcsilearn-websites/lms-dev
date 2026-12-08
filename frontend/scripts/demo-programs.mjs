@@ -4,7 +4,13 @@
 import { randomUUID } from 'node:crypto';
 import { request } from '@playwright/test';
 
-export async function seedProgramDemo({ webPort, password, offeringId, learnerEmail }) {
+export async function seedProgramDemo({
+  webPort,
+  password,
+  offeringId,
+  learnerEmail,
+  instructorEmail,
+}) {
   const host = `e2e-one.localhost:${webPort}`;
   const ctx = await request.newContext({
     baseURL: `http://127.0.0.1:${webPort}/api/`,
@@ -39,6 +45,21 @@ export async function seedProgramDemo({ webPort, password, offeringId, learnerEm
     const members = await call('get', `members?q=${encodeURIComponent(learnerEmail)}`);
     await call('post', `training-batches/${batch.id}/learners`, {
       membershipIds: [members.items[0].id],
+    });
+    // the trainer's screens: the instructor trains the batch, and four classmates join so the batch is large enough for numbers
+    const all = (await call('get', 'members?limit=100&role=member')).items;
+    const teacher = (await call('get', `members?q=${encodeURIComponent(instructorEmail)}`))
+      .items[0];
+    const mates = all.filter((m) => m.id !== members.items[0].id && m.id !== teacher.id);
+    await call('post', `training-batches/${batch.id}/learners`, {
+      membershipIds: mates
+        .filter((m) => m.status === 'active')
+        .slice(0, 4)
+        .map((m) => m.id),
+    });
+    await call('post', `training-batches/${batch.id}/trainers`, {
+      membershipId: teacher.id,
+      participation: 'instructor',
     });
     return { programId: program.id };
   } finally {

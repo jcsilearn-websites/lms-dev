@@ -52,6 +52,11 @@ export const TENANT_NAV: NavGroup[] = [
         ),
         teaching: true,
       },
+      { ...item('/trainer', 'Grading queue', i.ExamIcon, i.ExamFillIcon), teaching: true },
+      {
+        ...item('/trainer/batches', 'Batch analytics', i.UsersFourIcon, i.UsersFourFillIcon),
+        teaching: true,
+      },
       item('/courses', 'Courses', i.BooksIcon, i.BooksFillIcon, 'course.read'),
       item('/offerings', 'Classes', i.CalendarBlankIcon, i.CalendarBlankFillIcon, 'course.read'),
     ],

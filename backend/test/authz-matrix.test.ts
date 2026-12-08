@@ -354,6 +354,8 @@ const ROWS: Row[] = [
   tenantPerm('PUT', '/skill-tags', 400, {}),
   // ---- XP, boards, placement tests, recommendations, program analytics (step 15 C): own data needs only a session of a college
   memberOnly('GET', '/me/programs', 200),
+  memberOnly('GET', '/me/teaching-options', 200),
+  memberOnly('GET', '/me/grading-queue', 200),
   memberOnly('GET', `/me/programs/${U}`, 404),
   memberOnly('GET', `/me/programs/${U}/skills`, 404),
   memberOnly('GET', '/me/rewards', 200),

@@ -80,6 +80,7 @@ GET /api/me/data-exports/:id/download  ->  default
 GET /api/me/email-status  ->  default
 GET /api/me/erasure  ->  default
 GET /api/me/erasure/preview  ->  default
+GET /api/me/grading-queue  ->  default
 GET /api/me/leaderboard-preference  ->  default
 GET /api/me/leaderboards  ->  default
 GET /api/me/mfa  ->  default
@@ -92,6 +93,7 @@ GET /api/me/programs/:programId/skills  ->  default
 GET /api/me/progress  ->  default
 GET /api/me/rewards  ->  default
 GET /api/me/rewards/ledger  ->  default
+GET /api/me/teaching-options  ->  default
 GET /api/me/teaching/dashboard  ->  default
 GET /api/members  ->  default
 GET /api/members/:userId  ->  default

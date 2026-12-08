@@ -1025,6 +1025,9 @@ Stages, status and decisions: **`docs/irc-frontend-progress.md`** (read it first
   (`features/learning/LearningSection.tsx`): the router must not grow with each page. A controlled checkbox saved by a mutation keeps the choice in local state.
 - Exam inputs of the newer types: `features/assessments/exam/types/` (lazy, fetched when the paper opens). An upload of a recording lives in `recordingUploads.ts`, never in a screen.
   The SPA's `Permissions-Policy` allows the microphone to its own origin only (`contracts/csp.ts`).
+- Trainer screens: `features/trainer/` (section `/trainer`). The cross-course marking queue is `GET /me/grading-queue` / `/me/teaching-options` (assessments module).
+  Display names of question types come from `typeName()` (`assessments/labels.ts`); `TYPE_LABEL` is the list the question editor can author. The import page states the
+  server's limits; `frontend/test/trainer.test.tsx` fails when they drift.
 
 ## Backend design review (after 14c)
 

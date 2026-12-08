@@ -477,6 +477,21 @@ const learnStart = {
 };
 const learnRoute = child('/learn', learning, undefined, learnStart);
 const learnPagesRoute = child('/learn/$', learning, undefined, learnStart);
+// the trainer's screens: the same shape, one lazy section
+const trainer = lazyRouteComponent(
+  () => import('../features/trainer/TrainerSection'),
+  'TrainerSection',
+);
+const trainerStart = {
+  loader: ({ context, location }: { context: RouterContext; location: { pathname: string } }) =>
+    prefetch(
+      import('../features/trainer/TrainerSection').then((m) =>
+        m.preload(context.queryClient, location.pathname),
+      ),
+    ),
+};
+const trainerRoute = child('/trainer', trainer, undefined, trainerStart);
+const trainerPagesRoute = child('/trainer/$', trainer, undefined, trainerStart);
 // no session needed; on the main address and on college addresses
 const verifyRoute = createRoute({
   getParentRoute: () => rootRoute,
@@ -520,6 +535,8 @@ function buildRouteTree() {
           homeRoute,
           learnRoute,
           learnPagesRoute,
+          trainerRoute,
+          trainerPagesRoute,
           meRoute,
           membersRoute,
           memberRoute,
