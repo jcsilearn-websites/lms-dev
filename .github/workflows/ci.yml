@@ -35,7 +35,8 @@ jobs:
       - name: shellcheck is there (actionlint skips the scripts silently without it)
         run: shellcheck --version
       - run: ./actionlint -color
-      - run: shellcheck infra/*.sh .github/scripts/*.sh
+      # -x: also follow what a script sources (/etc/os-release is there on the runner)
+      - run: shellcheck -x infra/*.sh .github/scripts/*.sh
 
   # Secret scan of the FULL history (and so of every new commit / PR commit). Rules: .gitleaks.toml.
   secrets:
