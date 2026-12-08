@@ -7,7 +7,8 @@ import { isExamActive, onExamIdle } from './examLock';
 //      It is applied the moment the last exam ends.
 //   3. /sw-control.json is read at start-up with no-store: a published order to `unregister` removes every worker and clears every cache, and nothing is
 //      registered again until the order is withdrawn. (The worker reads the same file itself: a worker whose page is broken still obeys.)
-//   4. VITE_SERVICE_WORKER=off at BUILD time turns registration off entirely (the build then ships the retiring worker, which removes installed ones).
+//   4. VITE_SERVICE_WORKER=off at BUILD time turns registration off entirely: the page removes an installed worker itself, and the build ships the retiring
+//      worker for pages that never load. The page does not wait for that one: a browser activates it only when the old worker is idle, which can take minutes.
 
 export interface SwControl {
   unregister?: boolean;
@@ -143,11 +144,15 @@ const idle = (fn: () => void) => {
   }, REGISTER_DELAY_MS);
 };
 
-/** Called once at start-up: registers in idle time, after the page has loaded. A no-op when the build turned the worker off. */
+/** What a build with the worker off obeys instead of the published file: remove everything (not during an exam). */
+const removeAll = async (): Promise<SwControl> => ({ unregister: true, deleteCaches: true });
+
+/** Called once at start-up: in idle time, after the page has loaded, registers the worker, or removes it when the build turned it off. */
 export function scheduleServiceWorker(): void {
   if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator)
     answerExamQueries(navigator.serviceWorker);
-  if (!serviceWorkerEnabled()) return;
+  const off = import.meta.env.VITE_SERVICE_WORKER === 'off';
+  if (!serviceWorkerEnabled() && !(off && 'serviceWorker' in navigator)) return;
   const start = () =>
     idle(() => {
       void startServiceWorker({
@@ -155,7 +160,7 @@ export function scheduleServiceWorker(): void {
         isExamActive,
         onExamIdle,
         reload: () => window.location.reload(),
-        fetchControl: fetchControlFile,
+        fetchControl: off ? removeAll : fetchControlFile,
         clearCaches: clearServiceWorkerCaches,
         later: (fn, ms) => {
           setTimeout(fn, ms);

@@ -95,7 +95,7 @@ describe('registration', () => {
     ]);
   });
 
-  it('is off when the build says so (VITE_SERVICE_WORKER=off): nothing is scheduled, nothing registers', async () => {
+  it('is off when the build says so (VITE_SERVICE_WORKER=off): nothing registers', async () => {
     vi.stubEnv('VITE_SERVICE_WORKER', 'off');
     expect(serviceWorkerEnabled()).toBe(false);
     const register = vi.fn();
@@ -106,6 +106,33 @@ describe('registration', () => {
     scheduleServiceWorker();
     await new Promise((r) => setTimeout(r, 20));
     expect(register).not.toHaveBeenCalled();
+  });
+
+  it('with the worker off the PAGE removes an installed one, without waiting for the retiring worker to be activated', async () => {
+    vi.stubEnv('VITE_SERVICE_WORKER', 'off');
+    const installed = new FakeRegistration();
+    const container = Object.assign(new EventTarget(), {
+      register: vi.fn(),
+      getRegistrations: async () => [installed],
+      controller: null,
+    });
+    Object.defineProperty(navigator, 'serviceWorker', { configurable: true, value: container });
+    Object.defineProperty(window, 'requestIdleCallback', {
+      configurable: true,
+      value: (fn: () => void) => {
+        fn();
+        return 1;
+      },
+    });
+    Object.defineProperty(document, 'readyState', { configurable: true, value: 'complete' });
+    const network = vi.spyOn(globalThis, 'fetch');
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    scheduleServiceWorker();
+    await vi.advanceTimersByTimeAsync(REGISTER_DELAY_MS + 1);
+    vi.useRealTimers();
+    await vi.waitFor(() => expect(installed.unregister).toHaveBeenCalledOnce());
+    expect(container.register).not.toHaveBeenCalled();
+    expect(network).not.toHaveBeenCalled(); // no control file to ask: the build is the order
   });
 
   it('registers in IDLE time, after the page has loaded, never synchronously at start-up', async () => {

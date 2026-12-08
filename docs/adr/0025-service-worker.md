@@ -36,7 +36,9 @@ file, reload, the registration and every cache are gone; withdraw it, reload, a 
 
 **The environment flag.** Building with `VITE_SERVICE_WORKER=off` makes the application skip registration entirely, and emits a **retiring** `/sw.js` in place of the real one: browsers that
 already have the real worker find a different script at their next update check and install the retiring one, which deletes our caches and unregisters itself (it also waits for a running
-exam). Simply deleting `sw.js` would not work: a browser whose update check meets a 404 keeps the old worker. Tested with a real `off` build.
+exam). The application of such a build also removes the installed worker and the caches itself, in idle time and never during an exam: the retiring
+worker alone was not enough, because a browser activates it only once the old worker has nothing in progress (seen in Chromium: installed,
+`skipWaiting` called, still waiting after 50 s). Simply deleting `sw.js` would not work: a browser whose update check meets a 404 keeps the old worker. Tested with a real `off` build.
 
 **Sign-out clears every cache** of the origin (ours or not) and tells the worker to do the same, also when the server cannot be reached and on a 401.
 
