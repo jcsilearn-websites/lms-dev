@@ -110,6 +110,11 @@ export default function SpeakingInput({
         Record your answer: up to {clock(maxSeconds)} minutes, at most {MAX_RECORDING_MB} MB. You
         can record up to {MAX_TAKES} times; the last recording that is saved is the one marked.
       </p>
+      <p className="text-xs text-muted-foreground">
+        Until it reaches the server, a copy of your recording is kept in this browser so that a
+        reload does not lose it. The copy is deleted when it is saved, when you hand in or sign out,
+        and after the exam closes.
+      </p>
       {phase === 'recording' ? (
         <div className="flex flex-wrap items-center gap-3">
           <Button variant="danger" onClick={() => recorder.current?.stop()}>

@@ -35,10 +35,9 @@ screenshots are in [ui-review/irc/](ui-review/README.md); the demo script is [de
 ## Not built
 
 A certificate design editor; unlock overrides for one learner; editing skill or program level
-thresholds, stage order, stage deletion, the milestone item or the practical items; a replay limit or transcript for listening questions;
-keeping an unsent recording across a reload.
+thresholds, stage order, stage deletion, the milestone item or the practical items.
 
 ## Not verified
 
-Recording in a real Safari or Firefox; any of these screens on a real phone (they are checked at 360 px in Chromium); screen-reader use by a
+Recording in a real Safari (Chromium and Firefox record in the E2E suite; WebKit's Windows test build cannot); any of these screens on a real phone (they are checked at 360 px in Chromium); screen-reader use by a
 person (automated checks only); Cloud Storage uploads of recordings against a real bucket.

@@ -119,6 +119,8 @@ export const attemptQuestions = lms.table(
     gradedBy: uuid('graded_by'),
     gradedAt: timestamp('graded_at', { withTimezone: true }),
     dropped: boolean('dropped').notNull().default(false),
+    // plays taken of a limited listening prompt (migration 0098)
+    audioPlays: integer('audio_plays').notNull().default(0),
   },
   (t) => [primaryKey({ columns: [t.tenantId, t.attemptId, t.position] })],
 );

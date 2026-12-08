@@ -10,6 +10,7 @@ import { Dialog } from '../../../shared/ui/dialog';
 import { ErrorState, ListSkeleton } from '../../../shared/ui/states';
 import { cn } from '../../../shared/utils/cn';
 import { acquireExamLock } from '../../../sw/examLock';
+import { useMe } from '../../auth/useMe';
 import {
   assessmentKeys,
   attemptImage,
@@ -28,6 +29,7 @@ import {
   type WarningMinutes,
 } from './examClock';
 import { flaggedPositions, navItems, type PaperQuestion, unansweredPositions } from './examState';
+import { HAND_IN_WAIT_MS, waitForRecordings } from './types/handIn';
 import { recordingUploads } from './types/recordingUploads';
 
 // The learner's exam screen (step 9). Light on purpose (students on cheap phones on mobile data): no editor, no
@@ -73,8 +75,9 @@ export function ExamPage() {
   const inProgress = attempt.data?.attempt.status === 'in_progress';
   useEffect(() => (inProgress ? acquireExamLock() : undefined), [inProgress]);
   useEffect(() => {
-    if (over)
-      void navigate({ to: `/offerings/${id}/attempts/${attemptId}/result` as '/', replace: true });
+    if (!over) return;
+    void recordingUploads.forget(attemptId);
+    void navigate({ to: `/offerings/${id}/attempts/${attemptId}/result` as '/', replace: true });
   }, [over, navigate, id, attemptId]);
   if (attempt.isLoading) return <ListSkeleton rows={5} label="Loading your exam" />;
   if (attempt.isError || !attempt.data) {
@@ -129,6 +132,10 @@ function Exam({
   const enteredAt = useRef(performance.now());
   const shown = useRef(new Set<WarningMinutes>());
   const finished = useRef(false);
+  // handing in while a recording is on its way: waiting for it, or it did not get there
+  const [hold, setHold] = useState<'waiting' | 'stuck' | 'closing' | null>(null);
+  const finishing = useRef(false);
+  const keepWorking = useRef(false);
 
   const toResult = useCallback(() => {
     void navigate({
@@ -150,6 +157,7 @@ function Exam({
       onStale: () => setState(toMap(queue.snapshot())),
       onClosed: () => {
         finished.current = true;
+        void recordingUploads.forget(attemptId);
         toResult();
       },
       onClock: (now, deadline) => clock.sync(now, deadline),
@@ -203,6 +211,17 @@ function Exam({
     if (questions.some((x) => x.type === 'speaking')) void loadSpeaking().catch(() => {});
   }, [questions]);
 
+  // an unsent recording is kept in this browser under the signed-in learner's name, and sent again after a reload
+  const userId = useMe().data?.user.id;
+  const speaks = questions.some((x) => x.type === 'speaking');
+  useEffect(() => {
+    if (userId && speaks)
+      void recordingUploads.restore(attemptId, {
+        userId,
+        expiresAt: Date.now() + clock.remainingMs() + HAND_IN_WAIT_MS,
+      });
+  }, [userId, speaks, attemptId, clock]);
+
   // a recording that reached the server becomes the answer of its question (after the queue above exists)
   useSyncExternalStore(recordingUploads.subscribe, recordingUploads.version);
   const applied = useRef(new Set<string>());
@@ -224,29 +243,51 @@ function Exam({
 
   // ---- the countdown (the deadline is the server's) and the warnings at 10 / 5 / 1 minute
   const finish = useCallback(
-    async (timeIsUp: boolean) => {
+    async (timeIsUp: boolean, withoutRecording = false) => {
       const queue = queueRef.current;
-      if (!queue || finished.current) return;
-      setSubmitting(true);
-      setProblem(null);
+      if (!queue || finished.current || finishing.current) return;
+      finishing.current = true;
+      let late = timeIsUp;
       try {
+        // never hand in over a recording that is on its way: wait for it, as long as the server would still take it
+        if (!late && !withoutRecording && recordingUploads.unsaved(attemptId).length > 0) {
+          keepWorking.current = false;
+          setHold('waiting');
+          const outcome = await waitForRecordings(recordingUploads, attemptId, {
+            stop: () => keepWorking.current || clock.remainingMs() <= 0,
+          });
+          // "Keep working" wins, even when the recording arrived in the same moment
+          if (keepWorking.current) return setHold(null);
+          if (outcome === 'stuck') return setHold('stuck');
+          late = outcome === 'stopped';
+        }
+        setHold(null);
+        setSubmitting(true);
+        setProblem(null);
         await queue.flushNow();
-        const r = await submitAttempt(offeringId, attemptId, { onBusy: setSubmitBusy });
+        await submitAttempt(offeringId, attemptId, { onBusy: setSubmitBusy });
         finished.current = true;
         queue.discard();
         clearPaper(attemptId);
-        void r;
+        // the time ran out while a recording was on its way: it still counts, so stay until it has arrived
+        if (late && recordingUploads.running(attemptId)) {
+          setHold('closing');
+          await waitForRecordings(recordingUploads, attemptId);
+        }
+        void recordingUploads.forget(attemptId);
         toResult();
       } catch (err) {
         setProblem(
-          timeIsUp
+          late
             ? 'Time is up. Your answers are saved up to the last sync, and the exam is closed for you on the server within a minute. You can leave this page.'
             : `${describeError(err)} Your answers are safe: try again.`,
         );
         setSubmitting(false);
+      } finally {
+        finishing.current = false;
       }
     },
-    [offeringId, attemptId, toResult],
+    [offeringId, attemptId, toResult, clock],
   );
   useEffect(() => {
     const tick = window.setInterval(() => {
@@ -469,9 +510,8 @@ function Exam({
           )}
           {uploading.length > 0 && (
             <p role="alert" className="rounded-md border border-warning p-3 font-medium">
-              {uploading.map((p) => `Question ${p}`).join(', ')}: the recording has not finished
-              uploading. Wait until it says it is saved. If you submit now, it counts only if the
-              upload has started and finishes within two minutes.
+              {uploading.map((p) => `Question ${p}`).join(', ')}: the recording has not reached the
+              server yet. Submitting waits for it, for up to two minutes.
             </p>
           )}
           <p className="text-muted-foreground">After you submit you cannot change your answers.</p>
@@ -490,6 +530,54 @@ function Exam({
             Submit now
           </Button>
         </div>
+      </Dialog>
+
+      <Dialog
+        open={hold !== null}
+        onClose={() => {}}
+        blocking
+        title={
+          hold === 'stuck' ? 'Your recording was not saved' : 'Your recording is still uploading'
+        }
+      >
+        {hold === 'stuck' ? (
+          <>
+            <p role="alert" className="text-sm">
+              Nothing has been handed in yet. Your recording for{' '}
+              {uploading.map((p) => `Question ${p}`).join(', ')} did not reach the server. Check
+              your connection and try again.
+            </p>
+            <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+              <Button variant="secondary" onClick={() => setHold(null)}>
+                Keep working
+              </Button>
+              <Button variant="secondary" onClick={() => void finish(false, true)}>
+                Hand in without it
+              </Button>
+              <Button onClick={() => void finish(false)}>Try again</Button>
+            </div>
+          </>
+        ) : (
+          <>
+            <p role="alert" className="text-sm font-medium">
+              Your recording is still uploading, please stay on this page.
+              {hold === 'closing' ? ' Your answers are handed in.' : ''}
+            </p>
+            {hold === 'waiting' && (
+              <div className="flex justify-end">
+                <Button
+                  variant="secondary"
+                  onClick={() => {
+                    keepWorking.current = true;
+                    setHold(null);
+                  }}
+                >
+                  Keep working
+                </Button>
+              </div>
+            )}
+          </>
+        )}
       </Dialog>
     </div>
   );

@@ -177,6 +177,9 @@ const NewTypeFields = {
     ),
   ),
   audio: Type.Optional(Type.Object({ fileId: Id })),
+  /** listening: plays allowed per attempt, and the transcript when the learner may open it */
+  maxPlays: Type.Optional(Type.Integer()),
+  transcript: Type.Optional(Type.String()),
   criteria: Type.Optional(Type.Array(LearnerCriterionSchema)),
   maxSeconds: Type.Optional(Type.Integer()),
 };
@@ -194,6 +197,8 @@ export const AttemptQuestionSchema = Type.Object({
   maxWords: Nullable(Type.Integer()),
   options: Type.Array(LearnerOptionSchema),
   ...NewTypeFields,
+  /** a limited listening prompt: the plays already taken in this attempt */
+  playsUsed: Type.Optional(Type.Integer()),
   /** what was saved so far */
   answer: Nullable(AnswerSchema),
   /** the server's revision of this answer: a client continues from it */
@@ -226,6 +231,15 @@ export const AttemptSchema = Type.Object({
   questions: Type.Array(AttemptQuestionSchema),
 });
 export type AttemptDto = Static<typeof AttemptSchema>;
+
+/** one play of a limited listening prompt: the link, and where the count stands now */
+export const AudioPlaySchema = Type.Object({
+  url: Type.String(),
+  expiresAt: DateTime,
+  playsUsed: Type.Integer(),
+  maxPlays: Type.Integer(),
+});
+export type AudioPlayDto = Static<typeof AudioPlaySchema>;
 
 export const StartAttemptResponseSchema = Type.Object({
   attemptId: Id,

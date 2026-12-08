@@ -159,6 +159,13 @@ Who can hear one: the learner, the instructors and assistants of the offering, a
 handed out is audited (`recording.fetch`) and lives 2 minutes. A bucket with object versioning keeps old versions for its own retention
 window: set a lifecycle rule that deletes noncurrent versions, or an erased recording survives there.
 
+**A copy on the learner's own device** (step 15 E). Until the server has a take, the exam page keeps it in that browser (IndexedDB `lms-takes`),
+with the learner's user id, so that a reload does not lose it. It is deleted: when the server has it or refuses it for good; when the attempt is
+handed in or closed; at sign-out and on any 401 (which is also what happens after an account or college erasure, whose sessions are revoked);
+when another person opens an exam in that browser; and after the exam's close plus two minutes, the next time the application starts there. A
+browser that is never opened again keeps it: nothing can run there. The speaking question tells the learner this. **COUNSEL:** include this
+device copy in the privacy notice.
+
 ## Bulk question imports
 
 Question files hold course material, not learner data. The uploaded file is deleted as soon as it has been checked (at the latest by the purge). An import nobody confirms is cancelled after 7 days; the staged rows go 7 days after an

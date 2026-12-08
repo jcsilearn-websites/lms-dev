@@ -131,6 +131,13 @@ export function buildParts(
   } else if (input.type === 'listening') {
     if (!input.audio) bad('audio', 'a listening question needs its audio');
     else presentation.audio = { fileId: input.audio.fileId };
+    if (input.maxPlays !== undefined) presentation.maxPlays = input.maxPlays;
+    const transcript = input.transcript?.trim();
+    if (input.showTranscript && !transcript) bad('transcript', 'write the transcript to show');
+    if (transcript) {
+      if (input.showTranscript) presentation.transcript = transcript;
+      else answerKey.transcript = transcript;
+    }
     const items = input.items ?? [];
     if (items.length < 1) bad('items', 'ask at least one thing about the audio');
     const key: NonNullable<AnswerKey['items']> = {};
@@ -208,6 +215,9 @@ export function partsDto(type: string, p: Presentation, k: AnswerKey): Partial<Q
   if (type === 'listening')
     return {
       ...(p.audio ? { audio: p.audio } : {}),
+      ...(p.maxPlays !== undefined ? { maxPlays: p.maxPlays } : {}),
+      transcript: p.transcript ?? k.transcript ?? '',
+      showTranscript: p.transcript !== undefined,
       items: (p.items ?? []).map((item) => {
         const correct = new Set(k.items?.[item.id]?.correct ?? []);
         return {

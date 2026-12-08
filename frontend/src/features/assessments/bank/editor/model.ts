@@ -13,6 +13,8 @@ export const AUDIO_MAX_MINUTES = 15;
 export const AUDIO_EXTENSIONS = ['mp3', 'wav', 'ogg', 'oga', 'm4a', 'mp4', 'webm', 'weba'];
 export const SPEAKING_SECONDS = { min: 5, max: 600 };
 export const MAX_PARTS = 20;
+export const MAX_AUDIO_PLAYS = 10;
+export const MAX_TRANSCRIPT_CHARS = 5000;
 export const MAX_ACCEPTED = 30;
 export const MAX_OPTIONS = 10;
 
@@ -77,6 +79,10 @@ export interface Form {
   ignoreCase: boolean;
   collapseSpace: boolean;
   audio: { fileId: string; name: string } | null;
+  /** '' = no limit */
+  maxPlays: string;
+  transcript: string;
+  showTranscript: boolean;
   items: ItemRow[];
   rubricId: string;
   maxSeconds: string;
@@ -117,6 +123,9 @@ export const blankForm = (type: QuestionKind = 'single_choice'): Form => ({
   ignoreCase: true,
   collapseSpace: true,
   audio: null,
+  maxPlays: '',
+  transcript: '',
+  showTranscript: false,
   items: [newItem()],
   rubricId: '',
   maxSeconds: '120',
@@ -172,6 +181,9 @@ export function fromQuestion(q: QuestionDto): Form {
     ignoreCase: q.ignoreCase ?? true,
     collapseSpace: q.collapseSpace ?? true,
     audio: q.audio ? { fileId: q.audio.fileId, name: '' } : null,
+    maxPlays: q.maxPlays ? String(q.maxPlays) : '',
+    transcript: q.transcript ?? '',
+    showTranscript: q.showTranscript ?? false,
     items:
       q.items?.map((i) => ({
         k: rowKey(),
@@ -281,6 +293,9 @@ export function toInput(f: Form): QuestionInput {
       return {
         ...base,
         ...(f.audio ? { audio: { fileId: f.audio.fileId } } : {}),
+        ...(f.maxPlays ? { maxPlays: Number(f.maxPlays) } : {}),
+        ...(f.transcript.trim() ? { transcript: f.transcript.trim() } : {}),
+        showTranscript: f.showTranscript,
         items: f.items.map((i) => ({
           ...kept(i.id),
           kind: i.kind,
@@ -371,6 +386,10 @@ export function problemsOf(f: Form): string[] {
       break;
     case 'listening':
       if (!f.audio) out.push('Add the audio the learner listens to.');
+      if (f.maxPlays && !(Number(f.maxPlays) >= 1 && Number(f.maxPlays) <= MAX_AUDIO_PLAYS))
+        out.push(`The number of plays is 1 to ${MAX_AUDIO_PLAYS}, or empty for no limit.`);
+      if (f.showTranscript && !f.transcript.trim())
+        out.push('Write the transcript the learner can open, or untick showing it.');
       f.items.forEach((item, i) => {
         const where = `Part ${i + 1}`;
         if (!item.prompt.trim()) out.push(`${where}: write what is asked.`);
@@ -458,6 +477,8 @@ export function toPreview(
       return {
         ...base,
         ...(f.audio ? { audio: { fileId: f.audio.fileId } } : {}),
+        ...(Number(f.maxPlays) ? { maxPlays: Number(f.maxPlays) } : {}),
+        ...(f.showTranscript && f.transcript.trim() ? { transcript: f.transcript.trim() } : {}),
         items: f.items.map((i) => ({
           id: withId(i.id, i.k),
           kind: i.kind,

@@ -237,3 +237,20 @@ built, staging and production skipped, nothing deployed. CI of the stage's secon
 - Tests: `certificates-admin.test.tsx`, a restore case in `training.certificates.test.ts`, revoke and re-issue in the demo walk.
 - Verification: backend 2,951 + 102 serial, frontend 514, E2E 110, demo walk 18, lint, typecheck, bundle budgets, secrets scan,
   `docs:permissions --check`; the worker-off test 40 times in a row. Migration 0097 is not applied to the dev database.
+- CI run 48149340460: all jobs green.
+
+## E4: recording safety
+
+- Handing in waits (up to two minutes) while a recording is on its way and never submits over one that did not arrive; the leave-page warning is
+  shown only while an upload is running.
+- An unsent recording is kept in the browser (IndexedDB) and sent again after a reload; deleted on save, hand-in, close, sign-out, 401, a different
+  user and expiry. Documented in `docs/data-retention.md`; the learner is told on the question.
+- Listening prompts: optional play limit (counted by the server) and a transcript the learner may open. Migration 0098; one new route
+  `POST /offerings/:id/attempts/:attemptId/questions/:position/plays` (2 round trips, default limit tier).
+- E2E spec 24 on Chromium, Firefox and WebKit. Locally Chromium and Firefox record (WebM / Opus); WebKit on Windows has no `MediaRecorder`.
+- Decisions: "Keep working" and "Hand in without it" are offered; at time-up the answers go in at once and the page stays for the upload; a
+  transcript that is not shown to learners is stored with the answer key.
+- Honest limits: a learner with browser tools can save a limited audio during a permitted play; a play whose response is lost is still counted;
+  a browser never opened again keeps its copy.
+- Verification: backend 2,957 + 102 serial, frontend 529, E2E 116, demo walk 18, lint, typecheck, bundle budgets (login 119.9 KB), secrets scan,
+  `docs:permissions --check`. Migration 0098 is not applied to the dev database.

@@ -10,7 +10,9 @@ import {
   doc,
   type Form,
   fromQuestion,
+  MAX_AUDIO_PLAYS,
   MAX_PARTS,
+  MAX_TRANSCRIPT_CHARS,
   problemsOf,
   type QuestionKind,
   SPEAKING_SECONDS,
@@ -106,6 +108,25 @@ describe('the question editor', () => {
     expect(toInput(filled('speaking')).maxSeconds).toBe(120);
   });
 
+  it('sends a play limit and a transcript, and previews the transcript only when learners may open it', () => {
+    const f = { ...filled('listening'), maxPlays: '2', transcript: ' Gate twelve ' };
+    expect(toInput(f)).toMatchObject({
+      maxPlays: 2,
+      transcript: 'Gate twelve',
+      showTranscript: false,
+    });
+    expect(toPreview(f, undefined)).toMatchObject({ maxPlays: 2 });
+    expect(JSON.stringify(toPreview(f, undefined))).not.toContain('Gate twelve');
+    expect(toPreview({ ...f, showTranscript: true }, undefined).transcript).toBe('Gate twelve');
+    expect(toInput(filled('listening'))).not.toHaveProperty('maxPlays');
+    expect(problemsOf({ ...f, maxPlays: '99' })).toEqual([
+      'The number of plays is 1 to 10, or empty for no limit.',
+    ]);
+    expect(problemsOf({ ...filled('listening'), showTranscript: true })).toEqual([
+      'Write the transcript the learner can open, or untick showing it.',
+    ]);
+  });
+
   it('keeps the ids of the parts through an edit', () => {
     const stored = {
       type: 'matching',
@@ -164,5 +185,7 @@ describe('the question editor', () => {
     expect(contract).toContain(`MAX_PARTS = ${MAX_PARTS};`);
     expect(contract).toContain(`MIN_SPEAKING_SECONDS = ${SPEAKING_SECONDS.min};`);
     expect(contract).toContain(`MAX_SPEAKING_SECONDS = ${SPEAKING_SECONDS.max};`);
+    expect(contract).toContain(`MAX_AUDIO_PLAYS = ${MAX_AUDIO_PLAYS};`);
+    expect(contract).toContain(`MAX_TRANSCRIPT_CHARS = ${MAX_TRANSCRIPT_CHARS};`);
   });
 });

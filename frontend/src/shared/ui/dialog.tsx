@@ -10,6 +10,7 @@ export function Dialog({
   title,
   children,
   wide = false,
+  blocking = false,
 }: {
   open: boolean;
   onClose: () => void;
@@ -17,6 +18,8 @@ export function Dialog({
   children: ReactNode;
   /** for a long form with several fields in a row */
   wide?: boolean;
+  /** Escape and the backdrop do not close it: only what is inside it does */
+  blocking?: boolean;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   // one id per dialog: the step-up dialog opens over another one
@@ -33,9 +36,16 @@ export function Dialog({
     <dialog
       ref={ref}
       aria-labelledby={titleId}
-      onClose={onClose}
+      onCancel={(e) => {
+        if (blocking) e.preventDefault();
+      }}
+      onClose={() => {
+        // a browser may close a dialog on a second Escape whatever the page says: a blocking one comes straight back
+        if (blocking && open) ref.current?.showModal();
+        else onClose();
+      }}
       onClick={(e) => {
-        if (e.target === ref.current) onClose(); // click on the backdrop
+        if (e.target === ref.current && !blocking) onClose(); // click on the backdrop
       }}
       className={`m-auto ${wide ? 'w-[min(46rem,calc(100vw-1rem))]' : 'w-[min(32rem,calc(100vw-2rem))]'} rounded-xl border border-t-4 border-border border-t-primary bg-surface p-0 text-foreground shadow-pop`}
     >

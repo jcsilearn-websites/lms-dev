@@ -3,10 +3,12 @@ import { describeError } from '../../../../shared/api/errors';
 import { ownOriginOnly } from '../../../../shared/api/uploadTarget';
 import { beginRecording, confirmRecording } from '../../assessments.api';
 import type { UploadType } from './recorder';
+import { type TakeStore, takeStore } from './takeStore';
 
 // The uploads of spoken answers. They live OUTSIDE the screens: moving to another question, handing in or reaching the result page
 // does not stop one. Each take has one request key, so every retry names the same recording on the server; a newer take of the
-// same question replaces the older one here. Kept in memory only: a reload during an upload loses the take (the page warns).
+// same question replaces the older one here. Until the server has it, a copy is kept in this browser (takeStore.ts), so that a
+// reload of the exam sends it again under the same key.
 
 export type UploadState =
   | { phase: 'uploading'; progress: number }
@@ -31,7 +33,15 @@ export interface Entry {
 type Begin = typeof beginRecording;
 type Target = NonNullable<Awaited<ReturnType<Begin>>['upload']>;
 
+/** Whose attempt it is, and until when a recording of it can count. Without it nothing is kept on the device. */
+export interface Owner {
+  userId: string;
+  expiresAt: number;
+}
+
 export interface UploadDeps {
+  takes: TakeStore;
+  now: () => number;
   begin: Begin;
   confirm: typeof confirmRecording;
   put: (target: Target, blob: Blob, onProgress: (fraction: number) => void) => Promise<void>;
@@ -80,6 +90,7 @@ function putWithProgress(target: Target, blob: Blob, onProgress: (fraction: numb
 
 export function createRecordingUploads(deps: UploadDeps) {
   const entries = new Map<string, Entry>();
+  const owners = new Map<string, Owner>();
   const listeners = new Set<() => void>();
   const id = (attemptId: string, position: number) => `${attemptId}:${position}`;
   let version = 0;
@@ -112,15 +123,18 @@ export function createRecordingUploads(deps: UploadDeps) {
             set(entry, { phase: 'uploading', progress });
           });
         const done = await deps.confirm(take.offeringId, take.attemptId, begun.recordingId);
-        set(entry, {
+        const current = set(entry, {
           phase: 'saved',
           recordingId: done.recordingId,
           seconds: done.durationSeconds,
         });
+        if (current) void deps.takes.remove(take.attemptId, take.position);
         return;
       } catch (err) {
         if (!passing(err) || attempt >= UPLOAD_ATTEMPTS) {
-          set(entry, { phase: 'failed', message: explain(err), canRetry: passing(err) });
+          const canRetry = passing(err);
+          const current = set(entry, { phase: 'failed', message: explain(err), canRetry });
+          if (current && !canRetry) void deps.takes.remove(take.attemptId, take.position);
           return;
         }
         if (!set(entry, { phase: 'waiting', attempt })) return;
@@ -130,15 +144,32 @@ export function createRecordingUploads(deps: UploadDeps) {
     }
   }
 
+  function send(take: Take, requestKey: string) {
+    const entry: Entry = { take, requestKey, state: { phase: 'uploading', progress: 0 } };
+    entries.set(id(take.attemptId, take.position), entry);
+    void run(entry);
+  }
+
   const store = {
     start(take: Take) {
-      const entry: Entry = {
-        take,
-        requestKey: deps.newKey(),
-        state: { phase: 'uploading', progress: 0 },
-      };
-      entries.set(id(take.attemptId, take.position), entry);
-      void run(entry);
+      const requestKey = deps.newKey();
+      const owner = owners.get(take.attemptId);
+      if (owner) void deps.takes.save({ ...take, ...owner, requestKey });
+      send(take, requestKey);
+    },
+    /** The exam page is open: remember whose it is, and send what this browser still holds from before a reload. */
+    async restore(attemptId: string, owner: Owner) {
+      owners.set(attemptId, owner);
+      for (const kept of await deps.takes.restore(owner.userId, attemptId, deps.now())) {
+        if (entries.has(id(attemptId, kept.position))) continue;
+        const { offeringId, position, blob, contentType, requestKey } = kept;
+        send({ offeringId, attemptId, position, blob, contentType }, requestKey);
+      }
+    },
+    /** Handed in or closed: nothing of this attempt stays on the device (an upload that is running goes on). */
+    forget(attemptId: string) {
+      owners.delete(attemptId);
+      return deps.takes.removeAttempt(attemptId);
     },
     /** The same take, the same request key. */
     retry(attemptId: string, position: number) {
@@ -160,7 +191,13 @@ export function createRecordingUploads(deps: UploadDeps) {
         .forAttempt(attemptId)
         .filter((e) => e.state.phase !== 'saved')
         .map((e) => e.take.position),
-    busy: () => [...entries.values()].some((e) => e.state.phase !== 'saved'),
+    /** An upload is on its way right now (or about to be tried again). */
+    running: (attemptId?: string) =>
+      [...entries.values()].some(
+        (e) =>
+          (attemptId === undefined || e.take.attemptId === attemptId) &&
+          (e.state.phase === 'uploading' || e.state.phase === 'waiting'),
+      ),
     subscribe(f: () => void) {
       listeners.add(f);
       return () => {
@@ -181,11 +218,13 @@ export const recordingUploads = createRecordingUploads({
   sleep: (ms) => new Promise((r) => setTimeout(r, ms)),
   random: Math.random,
   newKey: () => crypto.randomUUID(),
+  takes: takeStore,
+  now: () => Date.now(),
 });
 
 if (typeof window !== 'undefined') {
   window.addEventListener('online', () => recordingUploads.retryAll());
   window.addEventListener('beforeunload', (e) => {
-    if (recordingUploads.busy()) e.preventDefault();
+    if (recordingUploads.running()) e.preventDefault();
   });
 }

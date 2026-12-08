@@ -85,6 +85,7 @@ const BODIES: Record<string, unknown> = {
   'POST /offerings/:id/attempts/:attemptId/recordings/:recordingId/confirm': {},
   'PUT /offerings/:id/attempts/:attemptId/answers': { answers: [] },
   'POST /offerings/:id/attempts/:attemptId/submit': {},
+  'POST /offerings/:id/attempts/:attemptId/questions/:position/plays': {},
   'PUT /offerings/:id/attempts/:attemptId/questions/:position/grade': { score: 0 },
   'PUT /offerings/:id/attempts/:attemptId/feedback': { feedback: null },
   'POST /offerings/:id/items/:itemId/assessment/regrade': {

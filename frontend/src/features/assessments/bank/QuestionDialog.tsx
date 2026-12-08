@@ -21,6 +21,8 @@ import {
   type Form,
   fromQuestion,
   isChoice,
+  MAX_AUDIO_PLAYS,
+  MAX_TRANSCRIPT_CHARS,
   problemsOf,
   type QuestionKind,
   SPEAKING_SECONDS,
@@ -332,6 +334,32 @@ export function QuestionDialog({
                 onLocal={setLocalAudio}
                 onBusy={setAudioBusy}
               />
+              <Field
+                label="How often a learner may play it (optional)"
+                inputMode="numeric"
+                hint={`1 to ${MAX_AUDIO_PLAYS}; leave empty for no limit. The server counts the plays, but a learner who knows the browser's tools can still save the audio while it plays.`}
+                value={f.maxPlays}
+                onChange={(e) => set('maxPlays', e.target.value.replace(/\D/g, ''))}
+              />
+              <label className="block space-y-1 text-sm font-medium">
+                Transcript (optional)
+                <textarea
+                  rows={3}
+                  maxLength={MAX_TRANSCRIPT_CHARS}
+                  value={f.transcript}
+                  onChange={(e) => set('transcript', e.target.value)}
+                  className="block w-full rounded-md border border-input bg-surface p-2 text-base sm:text-sm"
+                />
+              </label>
+              <label className="flex min-h-11 items-center gap-2 text-sm sm:min-h-9">
+                <input
+                  type="checkbox"
+                  className="size-5"
+                  checked={f.showTranscript}
+                  onChange={(e) => set('showTranscript', e.target.checked)}
+                />
+                Let learners open the transcript while they answer
+              </label>
               <ListeningItemsEditor form={f} set={set} />
             </>
           )}

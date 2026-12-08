@@ -34,6 +34,8 @@ import {
   InvalidSettingsError,
   InvalidSlotsError,
   NoAttemptsLeftError,
+  NoLimitedPromptError,
+  NoPlaysLeftError,
   PoolTooSmallError,
   RegradeOptionsChangedError,
   RegradeVersionError,
@@ -404,7 +406,35 @@ export function createAssessmentsService(deps: {
       };
     },
 
-    /** The row of an image shown in THIS learner's attempt, as a signed download. */
+    /** One play of a limited listening prompt of the learner's own open attempt (2 round trips). */
+    async playAudio(ctx: RequestContext, offeringId: string, attemptId: string, position: number) {
+      const tenantId = tenantOf(ctx);
+      const r = await db.withoutTenant((conn) =>
+        repo.playAudio(conn, {
+          tenantId,
+          userId: ctx.userId,
+          offeringId,
+          attemptId,
+          position,
+          grace: config.graceSeconds,
+        }),
+      );
+      if (r.result === 'not_found') return missing(ctx, offeringId);
+      if (r.result === 'no_prompt') throw new NoLimitedPromptError();
+      if (r.result === 'limit') throw new NoPlaysLeftError(Number(r.maxPlays));
+      learnerVerdict(r.result);
+      const target = await filesService.downloadTarget(
+        r as unknown as { storage_key: string; original_name: string; content_type: string },
+      );
+      return {
+        url: target.url,
+        expiresAt: target.expiresAt,
+        playsUsed: Number(r.playsUsed),
+        maxPlays: Number(r.maxPlays),
+      };
+    },
+
+    /** The row of a file shown in THIS learner's attempt, as a signed download. */
     async attemptImage(ctx: RequestContext, offeringId: string, attemptId: string, fileId: string) {
       const tenantId = tenantOf(ctx);
       const file = await db.withTenant(tenantId, (tx) =>

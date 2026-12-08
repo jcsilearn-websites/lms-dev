@@ -25,14 +25,33 @@ minutes of the close for an upload that had begun before it. College networks dr
   not arrived; then a button. Everything that gave up is tried again when the browser reports it is online. Other refusals are not retried and say
   why; "the exam closed" says the recording will not be marked.
 - **The link to a stored recording is asked for only on a button press**, because every one is audited. Signed addresses are never logged.
-- **Not persisted.** A take that has not reached the server is held in memory only.
+- **A copy stays on the device until the server has the take** (`takeStore.ts`, IndexedDB database `lms-takes`, one entry per attempt and question,
+  under the signed-in learner's id, bytes as an `ArrayBuffer`). Opening the exam page again sends it under the same request key. It is deleted when
+  it is saved or refused for good, at hand-in or close, at sign-out or a 401, when somebody else opens an exam in that browser, and after the close
+  plus two minutes (swept at start-up). Retention: `docs/data-retention.md`.
+- **Handing in waits** while a take has not arrived, for up to two minutes, with "Your recording is still uploading, please stay on this page". If
+  it does not arrive, nothing is handed in until the learner chooses ("Try again", "Hand in without it", "Keep working"). When the time itself runs
+  out the answers are handed in at once and the page stays until the upload ends, because the server still counts it.
+- **The leave-page warning appears only while an upload is running.** A take that gave up is kept on the device, so leaving does not lose it.
+
+## Listening prompts: replay limit and transcript
+
+Both are settings of the question version (`maxPlays` 1 to 10, `transcript`, `showTranscript`). The count lives on the attempt's question row and
+only `lms.attempt_audio_play` raises it, with the limit as a condition of the UPDATE, so two requests cannot share the last play. The ordinary file
+link is refused for a limited prompt while an attempt of that learner that limits it is open. A hidden transcript is not sent while the learner
+answers; it is part of the answer key.
+
+**What the limit is not:** it counts requests for the audio. During a permitted play the browser holds the file and a short-lived address, so
+someone who knows the browser's tools can save it and hear it again. A play whose response is lost on the way is still counted. Leaving the
+question while it plays uses up the play.
 
 ## Consequences
 
-- A reload or a closed tab during an upload loses the take. The browser's leave-page warning is shown while one is pending. Keeping the bytes
-  (IndexedDB) would survive a reload at the price of a learner's voice left on a shared lab computer.
-- Handing in does not wait for uploads; the confirmation dialog names the question still uploading and the result page says how each ended.
-- Only Chromium has recorded in a real browser (with a fake microphone) in our tests. MP4 / AAC and Ogg are covered by the server parser's own
-  tests, not by a real Safari or Firefox: **try both on real devices before a speaking exam is set for marks.**
-- A replay limit and a transcript for listening prompts are not built: a question has no field for either, and a limit kept in the browser would
-  not be a limit.
+- A learner's voice can sit in the browser of a shared computer until one of the deletions above runs. A browser that is closed and never opened
+  again keeps it: nothing can run there.
+- A session that expires in the middle of an exam answers 401, which deletes the kept take like a sign-out.
+- A reload after the exam has closed does not resume an upload.
+- Recording is tested in Chromium and Firefox with their fake microphones (both produce WebM / Opus, accepted by the server). **WebKit's test build
+  on Windows has no `MediaRecorder`**: there the page says it cannot record, and only the listening limit and the deletion at sign-out run. CI runs
+  the Linux build; what it can do is printed in its log. No real Safari has been tried: its fragmented MP4 is covered by a server test with a file
+  made by ffmpeg. **Try a real iPhone and Mac before a speaking exam is set for marks.**

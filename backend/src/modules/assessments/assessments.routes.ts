@@ -83,6 +83,11 @@ export function createAssessmentsRoutes(deps: {
       { config: mine, schema: s.resultRouteSchema },
       c.result,
     );
+    app.post(
+      '/offerings/:id/attempts/:attemptId/questions/:position/plays',
+      { config: take, schema: s.audioPlayRouteSchema },
+      c.playAudio,
+    );
     app.get(
       '/offerings/:id/attempts/:attemptId/files/:fileId',
       { config: take, schema: s.attemptImageRouteSchema },

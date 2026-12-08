@@ -221,8 +221,9 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Install ffmpeg (pinned, checksum verified; development and CI only, never in a production image)
         run: bash .github/scripts/install-ffmpeg.sh
-      - name: Install Chromium for Playwright
-        run: pnpm --filter @lms/frontend exec playwright install --with-deps chromium
+      # Firefox and WebKit run the recording spec only (frontend/playwright.config.ts)
+      - name: Install the browsers for Playwright
+        run: pnpm --filter @lms/frontend exec playwright install --with-deps chromium firefox webkit
       - run: pnpm e2e
       # The client demo (docs/demo-walkthrough.md): seeds the demo college, then every demo role signs in and loads its screens
       - name: Demo college, every role in the browser

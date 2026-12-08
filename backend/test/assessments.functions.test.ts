@@ -54,6 +54,7 @@ afterAll(async () => {
 
 const LEARNER_FUNCTIONS = [
   'assessment_start',
+  'attempt_audio_play',
   'attempt_read',
   'attempt_save',
   'attempt_submit',

@@ -19,6 +19,9 @@ export interface Presentation {
   blanks?: { id: string; label: string }[];
   items?: { id: string; kind: 'choice' | 'blank' | 'text'; prompt: Doc; options?: Part[] }[];
   audio?: { fileId: string };
+  /** listening: plays allowed per attempt (absent = no limit) and the transcript, ONLY when the learner may see it */
+  maxPlays?: number;
+  transcript?: string;
   /** writing / speaking with a rubric: what the learner is judged on */
   criteria?: {
     id: string;
@@ -42,6 +45,8 @@ export type AnswerKey = {
   items?: Record<string, { correct?: string[]; accepted?: string[] }>;
   ignoreCase?: boolean;
   collapseSpace?: boolean;
+  /** listening: a transcript the learner is NOT shown while answering */
+  transcript?: string;
   rubric?: { rubricId: string; versionId: string; criteria: NonNullable<Presentation['criteria']> };
 };
 

@@ -315,6 +315,148 @@ describe('listening', () => {
   });
 });
 
+describe('a limited listening prompt and its transcript (step 15 E)', () => {
+  let item: Json;
+  let audioId: string;
+  let limited: Json;
+
+  const plays = (who: number, attemptId: string, position: number) =>
+    e.learners[who]!.client.post(
+      `/offerings/${e.offeringId}/attempts/${attemptId}/questions/${position}/plays`,
+    );
+  const file = (who: number, attemptId: string) =>
+    e.learners[who]!.client.get(
+      `/offerings/${e.offeringId}/attempts/${attemptId}/files/${audioId}`,
+    );
+  const listening = (over: Json): Json => ({
+    type: 'listening',
+    stem: doc('Gate'),
+    audio: { fileId: audioId },
+    items: [{ kind: 'text', prompt: doc('Gate number'), accepted: ['12'] }],
+    ...over,
+  });
+
+  beforeAll(async () => {
+    audioId = (await courseFile('gate.wav', wav(2))).id;
+    limited = await addQuestion(
+      e.instructor.client,
+      e.courseId,
+      listening({ maxPlays: 2, transcript: 'Go to gate twelve', showTranscript: false }),
+    );
+    item = await addAssessment(e, {
+      title: 'Limited',
+      settings: { attemptsAllowed: 3 },
+      slots: [fixed(limited.id, 1)],
+    });
+  });
+
+  it('keeps the settings, and shows them to whoever edits the question', async () => {
+    const read = ok(
+      await e.instructor.client.get(`/courses/${e.courseId}/questions/${limited.id}`),
+    );
+    expect(read).toMatchObject({
+      maxPlays: 2,
+      transcript: 'Go to gate twelve',
+      showTranscript: false,
+    });
+    const bad = await e.instructor.client.post(
+      `/courses/${e.courseId}/questions`,
+      listening({ showTranscript: true, transcript: '   ' }),
+    );
+    expect(bad.statusCode).toBe(400);
+    expect(
+      (
+        await e.instructor.client.post(
+          `/courses/${e.courseId}/questions`,
+          listening({ maxPlays: 0 }),
+        )
+      ).statusCode,
+    ).toBe(400);
+  });
+
+  it('counts every play in the database and refuses the one past the limit', async () => {
+    const l = e.learners[0]!;
+    const { attemptId } = await startAttempt(e, l, item.id);
+    const paper = await readAttempt(e, l, attemptId);
+    expect(paper.questions[0]).toMatchObject({ maxPlays: 2, playsUsed: 0 });
+    // a hidden transcript is not sent
+    expect(JSON.stringify(paper)).not.toContain('gate twelve');
+    // the ordinary file link would be a way round the count
+    expect((await file(0, attemptId)).statusCode).toBe(404);
+
+    t.statements.reset();
+    const first = ok(await plays(0, attemptId, 1));
+    await t.app.modules.background.drain();
+    expect(t.statements.statements.length).toBeLessThanOrEqual(2);
+    expect(first).toMatchObject({ playsUsed: 1, maxPlays: 2 });
+    expect(first.url).toContain('/storage/');
+    expect((await readAttempt(e, l, attemptId)).questions[0].playsUsed).toBe(1);
+    ok(await plays(0, attemptId, 1));
+    expect(errorCode(await plays(0, attemptId, 1))).toBe('no_plays_left');
+    expect((await readAttempt(e, l, attemptId)).questions[0].playsUsed).toBe(2);
+
+    // somebody else's attempt does not exist
+    expect((await plays(1, attemptId, 1)).statusCode).toBe(404);
+
+    // after the hand-in nothing is counted and the file is part of the review
+    ok(await submit(e, l, attemptId));
+    expect(errorCode(await plays(0, attemptId, 1))).toBe('assessment_closed');
+    ok(await file(0, attemptId));
+
+    // ... but not while the next attempt of the same paper is open, through the old attempt either
+    const second = await startAttempt(e, l, item.id);
+    expect((await file(0, attemptId)).statusCode).toBe(404);
+    expect((await file(0, second.attemptId)).statusCode).toBe(404);
+    expect((await readAttempt(e, l, second.attemptId)).questions[0].playsUsed).toBe(0);
+  });
+
+  it('gives the last play to ONE of two requests made at once', async () => {
+    const l = e.learners[1]!;
+    const { attemptId } = await startAttempt(e, l, item.id);
+    ok(await plays(1, attemptId, 1));
+    const holder = await owner.connect();
+    try {
+      await holder.query('BEGIN');
+      await holder.query(
+        'SELECT 1 FROM lms.attempt_questions WHERE attempt_id = $1 AND position = 1 FOR UPDATE',
+        [attemptId],
+      );
+      const both = [plays(1, attemptId, 1), plays(1, attemptId, 1)];
+      const started = both.map((x) => x.then((r) => r));
+      await expect
+        .poll(async () => {
+          const r = await owner.query(
+            `SELECT count(*)::int AS n FROM pg_stat_activity
+              WHERE datname = current_database() AND wait_event_type = 'Lock' AND query LIKE '%attempt_audio_play%'`,
+          );
+          return r.rows[0].n;
+        })
+        .toBe(2);
+      await holder.query('COMMIT');
+      const codes = (await Promise.all(started)).map((r) => r.statusCode).sort();
+      expect(codes).toEqual([200, 409]);
+    } finally {
+      holder.release();
+    }
+  });
+
+  it('sends a transcript the learner may open, and has nothing to count without a limit', async () => {
+    const open = await addQuestion(e.instructor.client, e.courseId, {
+      ...listening({ transcript: 'Platform nine', showTranscript: true }),
+      stem: doc('Platform'),
+    });
+    const other = await addAssessment(e, { title: 'Open', slots: [fixed(open.id, 1)] });
+    const l = e.learners[2]!;
+    const { attemptId } = await startAttempt(e, l, other.id);
+    const sent = (await readAttempt(e, l, attemptId)).questions[0];
+    expect(sent.transcript).toBe('Platform nine');
+    expect(sent.maxPlays).toBeUndefined();
+    expect(sent.playsUsed).toBeUndefined();
+    expect(errorCode(await plays(2, attemptId, 1))).toBe('audio_prompt_not_found');
+    ok(await file(2, attemptId));
+  });
+});
+
 describe('writing against a rubric', () => {
   let item: Json;
   let question: Json;

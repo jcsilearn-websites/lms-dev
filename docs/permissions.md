@@ -281,6 +281,7 @@ Every route declares exactly one of `config.permission`, `config.authenticated` 
 | GET | `/api/offerings/:id/attempts/:attemptId/files/:fileId` | `submission.create` in the offering |
 | GET | `/api/offerings/:id/attempts/:attemptId/grading` | `submission.grade` in the offering |
 | PUT | `/api/offerings/:id/attempts/:attemptId/questions/:position/grade` | `submission.grade` in the offering |
+| POST | `/api/offerings/:id/attempts/:attemptId/questions/:position/plays` | `submission.create` in the offering |
 | POST | `/api/offerings/:id/attempts/:attemptId/recordings` | `submission.create` in the offering |
 | POST | `/api/offerings/:id/attempts/:attemptId/recordings/:recordingId/confirm` | `submission.create` in the offering |
 | GET | `/api/offerings/:id/attempts/:attemptId/result` | `grade.view_own` in the offering |

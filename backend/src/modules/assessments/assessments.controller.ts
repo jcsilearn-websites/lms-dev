@@ -112,6 +112,17 @@ export function createAssessmentsController(deps: { assessmentsService: Assessme
       as<never>(
         await svc.result(contextFrom(request), request.params.id, request.params.attemptId),
       ),
+    playAudio: async (
+      request: FastifyRequest<{ Params: Static<typeof AttemptQuestionParamsSchema> }>,
+    ) =>
+      as<never>(
+        await svc.playAudio(
+          contextFrom(request),
+          request.params.id,
+          request.params.attemptId,
+          request.params.position,
+        ),
+      ),
     attemptImage: async (
       request: FastifyRequest<{ Params: Static<typeof AttemptFileParamsSchema> }>,
     ) => {

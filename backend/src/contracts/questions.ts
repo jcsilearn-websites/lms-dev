@@ -67,6 +67,9 @@ export const QuestionImageSchema = Type.Object({
 export const MAX_PARTS = 20;
 export const MIN_SPEAKING_SECONDS = 5;
 export const MAX_SPEAKING_SECONDS = 600;
+/** listening: the most plays a limited prompt can allow, and the longest transcript */
+export const MAX_AUDIO_PLAYS = 10;
+export const MAX_TRANSCRIPT_CHARS = 5000;
 /** ids are drawn by the server; send one back only to keep that part through an edit */
 const PartId = Type.Optional(Type.String({ minLength: 4, maxLength: 24, pattern: '^[a-z0-9]+$' }));
 const Accepted = Type.Array(Type.String({ minLength: 1, maxLength: 200 }), {
@@ -140,6 +143,11 @@ export const QuestionInputSchema = Type.Object({
   collapseSpace: Type.Optional(Type.Boolean()),
   /** listening: the audio prompt (an uploaded audio file of the course) and what is asked about it */
   audio: Type.Optional(Type.Object({ fileId: Id })),
+  /** listening: how often a learner may play the prompt in one attempt; absent = no limit */
+  maxPlays: Type.Optional(Type.Integer({ minimum: 1, maximum: MAX_AUDIO_PLAYS })),
+  /** listening: the words of the prompt, and whether the learner may open them while answering */
+  transcript: Type.Optional(Type.String({ maxLength: MAX_TRANSCRIPT_CHARS })),
+  showTranscript: Type.Optional(Type.Boolean()),
   items: Type.Optional(Type.Array(ListeningItemInputSchema, { maxItems: MAX_PARTS })),
   /** writing (required) and speaking (optional): the course rubric the answer is judged by */
   rubricId: Type.Optional(Id),
@@ -211,6 +219,9 @@ export const QuestionSchema = Type.Object({
   ignoreCase: Type.Optional(Type.Boolean()),
   collapseSpace: Type.Optional(Type.Boolean()),
   audio: Type.Optional(Type.Object({ fileId: Id })),
+  maxPlays: Type.Optional(Type.Integer()),
+  transcript: Type.Optional(Type.String()),
+  showTranscript: Type.Optional(Type.Boolean()),
   items: Type.Optional(
     Type.Array(
       Type.Object({

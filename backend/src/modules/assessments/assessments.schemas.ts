@@ -14,6 +14,7 @@ import {
   AttemptParamsSchema,
   AttemptQuestionParamsSchema,
   AttemptSchema,
+  AudioPlaySchema,
   COMMON_ERRORS,
   DownloadTargetSchema,
   FeedbackRequestSchema,
@@ -131,9 +132,15 @@ export const resultRouteSchema = {
   params: AttemptParamsSchema,
   response: { 200: ResultSchema, ...COMMON_ERRORS },
 };
+export const audioPlayRouteSchema = {
+  tags,
+  summary: 'One play of a limited listening prompt: counts it and returns the link',
+  params: AttemptQuestionParamsSchema,
+  response: { 200: AudioPlaySchema, ...COMMON_ERRORS },
+};
 export const attemptImageRouteSchema = {
   tags,
-  summary: 'A signed download URL for an image shown in the learner own attempt',
+  summary: 'A signed download URL for a file shown in the learner own attempt',
   params: AttemptFileParamsSchema,
   response: { 200: DownloadTargetSchema, ...COMMON_ERRORS },
 };

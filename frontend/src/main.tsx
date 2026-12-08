@@ -48,3 +48,11 @@ createRoot(root).render(
 
 // after the first render, in idle time once the page has loaded (never on the path of the first paint)
 scheduleServiceWorker();
+
+// a recording kept for a reload is deleted once it can no longer count, even if its exam page is never opened again
+if (hostKind === 'tenant')
+  window.setTimeout(() => {
+    void import('./features/assessments/exam/types/takeStore')
+      .then((m) => m.takeStore.sweep(Date.now()))
+      .catch(() => {});
+  }, 10_000);

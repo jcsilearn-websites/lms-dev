@@ -175,6 +175,10 @@ function Listening({ question: q, answer, onChange, offeringId, attemptId, previ
           attemptId={attemptId}
           fileId={q.audio.fileId}
           url={preview?.audioUrl}
+          position={q.position}
+          maxPlays={q.maxPlays}
+          playsUsed={q.playsUsed}
+          transcript={q.transcript}
         />
       )}
       <ol className="space-y-4">

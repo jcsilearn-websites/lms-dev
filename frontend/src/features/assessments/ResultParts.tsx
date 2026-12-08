@@ -71,7 +71,12 @@ export function ResultParts({
       {q.type === 'listening' && (
         <>
           {q.audio && (
-            <AudioPrompt offeringId={offeringId} attemptId={attemptId} fileId={q.audio.fileId} />
+            <AudioPrompt
+              offeringId={offeringId}
+              attemptId={attemptId}
+              fileId={q.audio.fileId}
+              transcript={q.transcript}
+            />
           )}
           <ol className="space-y-2">
             {(q.items ?? []).map((item) => {

@@ -305,6 +305,7 @@ POST /api/notifications/unsubscribe  ->  default + strict 120 per 60s per addres
 POST /api/notifications/unsubscribe/one-click  ->  default + strict 1200 per 60s per address
 POST /api/offerings  ->  default
 POST /api/offerings/:id/archive  ->  default
+POST /api/offerings/:id/attempts/:attemptId/questions/:position/plays  ->  default
 POST /api/offerings/:id/attempts/:attemptId/recordings  ->  custom 20 per 1 minute
 POST /api/offerings/:id/attempts/:attemptId/recordings/:recordingId/confirm  ->  custom 30 per 1 minute
 POST /api/offerings/:id/attempts/:attemptId/submit  ->  default

@@ -5,6 +5,7 @@ import type {
   AssessmentMe,
   AssessmentSettings,
   AttemptDto,
+  AudioPlayDto,
   DownloadTargetDto,
   FileDto,
   QuestionDto,
@@ -235,6 +236,12 @@ export const submitAttempt = (offeringId: string, attemptId: string, retry?: Bus
     `/offerings/${offeringId}/attempts/${attemptId}/submit`,
     { method: 'POST', body: {}, ...(retry ? { retryBusy: retry } : {}) },
   );
+/** One play of a limited listening prompt: counted by the server, which answers with the link. */
+export const playPrompt = (offeringId: string, attemptId: string, position: number) =>
+  api<AudioPlayDto>(`/offerings/${offeringId}/attempts/${attemptId}/questions/${position}/plays`, {
+    method: 'POST',
+    body: {},
+  });
 /** A spoken answer: ask where to put it, put it there, confirm. The request key makes every step safe to repeat. */
 export const beginRecording = (
   offeringId: string,

@@ -420,7 +420,28 @@ export function createAssessmentsRepository() {
       return Number(res.rows[0]?.n ?? 0);
     },
 
-    /** An image of a question shown in THIS learner's own attempt (the only way a learner can download one). */
+    async playAudio(
+      conn: Executor,
+      p: {
+        tenantId: string;
+        userId: string;
+        offeringId: string;
+        attemptId: string;
+        position: number;
+        grace: number;
+      },
+    ): Promise<Row> {
+      const res =
+        await conn.execute(sql`SELECT lms.attempt_audio_play(${p.tenantId}::uuid, ${p.userId}::uuid,
+        ${p.offeringId}::uuid, ${p.attemptId}::uuid, ${p.position}::integer, ${p.grace}::integer) AS r`);
+      return res.rows[0]?.r as Row;
+    },
+
+    /**
+     * A file of a question shown in THIS learner's own attempt (the only way a learner can download one). The prompt of a
+     * LIMITED listening question is refused while an attempt of theirs that limits it is open: it is played through
+     * `playAudio`, which counts. (A file that the open paper also uses without a limit stays reachable.)
+     */
     async attemptFile(
       tx: Executor,
       p: {
@@ -443,6 +464,14 @@ export function createAssessmentsRepository() {
             JOIN lms.files f ON f.tenant_id = qf.tenant_id AND f.id = qf.file_id AND f.status = 'ready'
            WHERE a.tenant_id = ${p.tenantId}::uuid AND a.id = ${p.attemptId}::uuid AND a.offering_id = ${p.offeringId}::uuid
              AND tm.user_id = ${p.userId}::uuid AND tm.status = 'active'
+             AND NOT EXISTS (
+               SELECT 1
+                 FROM lms.attempts o
+                 JOIN lms.attempt_questions oq ON oq.tenant_id = o.tenant_id AND oq.attempt_id = o.id
+                 JOIN lms.question_versions ov ON ov.tenant_id = oq.tenant_id AND ov.id = oq.question_version_id
+                WHERE o.tenant_id = a.tenant_id AND o.participant_id = a.participant_id AND o.status = 'in_progress'
+                  AND ov.presentation -> 'audio' ->> 'fileId' = ${p.fileId}::text
+               HAVING bool_and(ov.presentation ->> 'maxPlays' IS NOT NULL))
            LIMIT 1) x`);
       return (res.rows[0]?.file as Row | undefined) ?? null;
     },

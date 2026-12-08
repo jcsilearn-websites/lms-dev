@@ -51,6 +51,21 @@ export class PoolTooSmallError extends ConflictError {
   }
 }
 
+export class NoPlaysLeftError extends ConflictError {
+  constructor(max: number) {
+    super(
+      'no_plays_left',
+      `This audio can be played ${max} ${max === 1 ? 'time' : 'times'}, and all of them are used`,
+    );
+  }
+}
+
+export class NoLimitedPromptError extends NotFoundError {
+  constructor() {
+    super('audio_prompt_not_found', 'This question has no audio prompt with a limit');
+  }
+}
+
 export class AttemptInProgressError extends ConflictError {
   constructor() {
     super('attempt_in_progress', 'Submit the attempt to see its result');

@@ -268,6 +268,8 @@ const ROWS: Row[] = [
   offeringScoped('POST', `/offerings/${U}/attempts/${U}/submit`, 404),
   offeringScoped('GET', `/offerings/${U}/attempts/${U}/result`, 404),
   offeringScoped('GET', `/offerings/${U}/attempts/${U}/files/${U}`, 404),
+  // the position is a number: a made-up id fails validation for every caller (the real route is probed in offering-scope)
+  offeringScoped('POST', `/offerings/${U}/attempts/${U}/questions/${U}/plays`, 400),
   offeringScoped('POST', `/offerings/${U}/attempts/${U}/recordings`, 404, {
     position: 1,
     requestKey: U,
