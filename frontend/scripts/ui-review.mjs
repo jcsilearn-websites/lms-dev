@@ -7,6 +7,7 @@
 //   UI_SCREENS=<regex>                            only the screenshots whose name (role--screen) matches
 //   E2E_SKIP_BUILD=1                              reuse dist/
 // <before|after> may be a sub-folder, e.g. palette/before.
+//   UI_ONLY=irc node scripts/ui-review.mjs irc    the training screens at 1280, 768 and 360 px
 
 import { createHmac } from 'node:crypto';
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -56,6 +57,12 @@ function totp(secret, ahead = 1) {
   const offset = mac[19] & 15;
   return String((mac.readUInt32BE(offset) & 0x7fffffff) % 1_000_000).padStart(6, '0');
 }
+
+const IRC_VARIANTS = [
+  VARIANTS[0],
+  { id: '768-light', viewport: { width: 768, height: 1024 }, scheme: 'light' },
+  VARIANTS[2],
+];
 
 const overflows = [];
 const failures = [];
@@ -246,8 +253,8 @@ await withStack(
       return { ctx, page, state: await ctx.storageState() };
     }
 
-    async function everyVariant(role, base, state, screens, extra) {
-      for (const variant of VARIANTS) {
+    async function everyVariant(role, base, state, screens, extra, variants = VARIANTS) {
+      for (const variant of variants) {
         console.log(`> ${role} ${variant.id}`);
         const ctx = await context(variant, state);
         const page = await ctx.newPage();
@@ -514,6 +521,85 @@ await withStack(
           await first.close().catch(() => {});
         }
       }
+    }
+
+    // ------------------------------------------------------------------------------ the training screens (IRC)
+    if (wants('irc')) {
+      const shots = (state, role, screens) =>
+        everyVariant(role, origin, state, screens, undefined, IRC_VARIANTS);
+
+      const learner = await session(origin, mail('ananya.krishnan'), demo.password);
+      const mine = await linksOn(learner.page, `${origin}/learn`);
+      const certs = await linksOn(learner.page, `${origin}/learn/certificates`);
+      const { outline } = await courseScreens(learner.page, 'Data Structures');
+      const practice = find(outline, /Practice: communication/, /items/);
+      let take;
+      try {
+        await learner.page.goto(`${origin}${practice}`);
+        await learner.page.getByRole('button', { name: /^(Start|Start another attempt)$/ }).click();
+        const confirm = learner.page
+          .locator('dialog[open]')
+          .getByRole('button', { name: /start/i });
+        if (await confirm.count()) await confirm.first().click();
+        await learner.page.waitForURL(/\/take$/, { timeout: 15_000 });
+        take = new URL(learner.page.url()).pathname;
+      } catch (err) {
+        failures.push(`practice quiz: ${err.message.split('\n')[0]}`);
+      }
+      await learner.ctx.close();
+      const question = (n) => (p) =>
+        p
+          .getByRole('navigation', { name: 'Questions' })
+          .getByRole('button', { name: new RegExp(`^Question ${n},`) })
+          .click();
+      await shots(learner.state, 'irc-learner', [
+        ['programs', '/learn'],
+        ['program', find(mine, /./, /^\/learn\/programs\//)],
+        ['achievements', '/learn/achievements'],
+        ['leaderboards', '/learn/leaderboards'],
+        ['certificates', '/learn/certificates'],
+        ['certificate-check', find(certs, /./, /^\/verify\//)],
+        ['certificate-not-found', '/verify/AAAAAAAAAAAAAAAAA'],
+        ...['matching', 'ordering', 'fill-in', 'listening', 'writing', 'speaking'].map(
+          (kind, i) => [`exam-${kind}`, take, question(i + 1)],
+        ),
+      ]);
+
+      const trainer = await session(origin, mail('arjun.nair'), demo.password);
+      const queue = await linksOn(trainer.page, `${origin}/trainer`);
+      const course = await courseScreens(trainer.page, 'Data Structures');
+      const build = await linksOn(trainer.page, `${origin}${course.course}/build`);
+      const bank = find(build, /Question bank/);
+      await trainer.ctx.close();
+      await shots(trainer.state, 'irc-trainer', [
+        ['grading-queue', '/trainer'],
+        ['attempt', find(queue, /./, /^\/trainer\/attempts\//)],
+        ['batch-analytics', '/trainer/batches'],
+        ['question-import', bank && `/trainer/import/${bank.split('/')[2]}`],
+        ['unlock-rules', find(build, /Unlock rules/)],
+      ]);
+
+      const admin = await session(origin, demo.adminEmail, demo.password, demo.adminTotpSecret);
+      const programs = await linksOn(admin.page, `${origin}/training`);
+      const program = find(programs, /Industry readiness/, /^\/training\/programs\//);
+      const detail = await linksOn(admin.page, `${origin}${program}`);
+      await admin.ctx.close();
+      await shots(admin.state, 'irc-admin', [
+        ['programs', '/training'],
+        ['program', program],
+        ['batch', find(detail, /IRC batch A/, /^\/training\/batches\//)],
+        ['skills', '/training/skills'],
+        ['rewards', '/training/rewards'],
+        ['certificates', '/training/certificates'],
+        [
+          'analytics',
+          '/training/analytics',
+          (p) => p.getByLabel('Program').selectOption({ label: 'Industry readiness certificate' }),
+        ],
+        ['spoken-answers', '/training/audio'],
+        // the second class is the one with the demo's rule
+        ['unlock-rules', detail.filter((l) => /Unlock rules/.test(l.text))[1]?.href],
+      ]);
     }
 
     // ------------------------------------------------------------------------------ platform admin

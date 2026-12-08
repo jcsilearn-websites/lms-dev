@@ -144,3 +144,15 @@ theme) it sits on a small white rounded plate (`.logo-plate` in `index.css`). Ne
 Fixed in the palette pass: the screens say "course" or "class" where they said "offering" (the usage export's column
 headings, the "download my data" CSV column, the API's OpenAPI summaries and the permission descriptions still use the
 internal word), and the exam says "offline" as soon as the browser reports it, not only after a save fails.
+
+## Training and certification screens (`irc/`)
+
+Every screen added for the training program, at 1280, 768 and 360 px, light theme (dark is covered by the accessibility checks of the browser
+tests). Files: `irc-<learner|trainer|admin>--<screen>--<width>-light.jpg`. Take them again with `UI_ONLY=irc node scripts/ui-review.mjs irc`
+in `frontend/`. At the last run no page scrolled sideways and every screen was captured (`irc/capture-report.txt`).
+
+| Who     | Screens                                                                                                                                                                    |
+| ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| learner | programs, program, achievements, leaderboards, certificates, certificate-check, certificate-not-found, exam-matching / ordering / fill-in / listening / writing / speaking |
+| trainer | grading-queue, attempt, batch-analytics, question-import, unlock-rules                                                                                                     |
+| admin   | programs, program, batch, skills, rewards, certificates, analytics, spoken-answers, unlock-rules                                                                           |

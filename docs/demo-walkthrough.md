@@ -174,6 +174,28 @@ password alone. Sensitive actions ask again." Avoid: showing the secret or a rec
 
 Close (30 s): "That is one course, end to end. Which of these matters most for your first semester?"
 
+## B2. Training and certification (optional, 10 more minutes)
+
+For a college interested in an employability or industry-readiness program. Same three windows and logins:
+
+| Role              | Address (`@demo-nilgiri.example`) | What they have in the demo                                                      |
+| ----------------- | --------------------------------- | ------------------------------------------------------------------------------- |
+| Administrator (A) | `principal`                       | Program "Industry readiness certificate", two batches, skills, XP rules, badges |
+| Trainer (B)       | `arjun.nair`                      | Trains IRC batch A; answers of the practice quiz waiting for a mark             |
+| Assistant         | `karthik.iyer`                    | Data Structures (no training screens of their own in the script)                |
+| Learner (C)       | `ananya.krishnan`                 | In the program: XP, a streak with one forgiven day, badges, one certificate     |
+
+| Window and click                                                                                  | Say                                                                                             | Avoid                                                               |
+| ------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| C: **My programs** → the program: progress, a locked item, the suggestion cards                   | "A locked item says what opens it. Every suggestion says why."                                  | "AI recommendations": they are plain rules over the learner's marks |
+| C: **Achievements**, then **Leaderboards**                                                        | "XP comes from work done, once each. Nobody's name shows on a board unless they choose it."     |                                                                     |
+| C: **My certificates** → open the check link in a private window                                  | "Anyone with the number can check it, without signing in."                                      | Reading the number aloud as a real credential                       |
+| C: Data Structures → **Practice: communication skills** → **Start**: matching, ordering, speaking | "Written and spoken answers wait for a person; until then the result says pending, never zero." | Recording on a real phone or Safari you have not tried              |
+| B: **Grading queue** → batch A → open an attempt, play the recording, score by rubric, save       | "Who marked it and when is kept. Every time a recording is played it is logged."                |                                                                     |
+| B: **Batch analytics**                                                                            | "Under five learners we show only the count, so nobody can be singled out."                     |                                                                     |
+| A: **Training programs** → the program → batch A                                                  | "Removing someone from a batch takes them out only of the classes the batch put them in."       | Removing the demo learner                                           |
+| A: **Skills**, **XP and badges**, **Certificates**, **Program analytics** → **Export (CSV)**      | "The college sets its own skills and rewards. Numbers say when they were computed."             | Promising a certificate design of their own: the layout is fixed    |
+
 ## C. Pre-demo checklist
 
 ### The day before
@@ -222,4 +244,6 @@ Close (30 s): "That is one course, end to end. Which of these matters most for y
   other undecided points. Retention choices are ours and await counsel. Do not say "DPDP compliant".
 - **E-mail delivery** with the college's own address: needs a provider, DNS records and a test.
 - Not built at all: logos, SMS / WhatsApp / push, proctoring, plagiarism checks, group assignments, GPA or transcripts across courses,
-  a mobile app, certificates, fee payment, importing from another LMS.
+  a mobile app, fee payment, importing from another LMS.
+- Training, specifically: no certificate design editor, no speech recognition (spoken answers are marked by a person), no replay limit or
+  transcript for listening questions, and recording has been tried in Chromium only, not on a real Safari or Firefox.

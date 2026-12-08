@@ -34,8 +34,8 @@ decisions made for the owner; not verified; final commit and CI state; every Lig
 | 2     | done                  | d50ed6f | run 47928062062 green |
 | 3     | done                  | bd0cc4c | run 47940500406 green |
 | 4     | done                  | 376a3b9 | run 47950863471 green |
-| 5     | built, being verified |         |                       |
-| 6     | not started           |         |                       |
+| 5     | done                  | 7a9d727 | run 47978246870 green |
+| 6     | built, being verified |         |                       |
 
 Noticed, not caused by this work: the "Deploy" workflow run 47900009265 (commit dfa394a) ended in `startup_failure`.
 
@@ -153,3 +153,17 @@ Local verification: backend 2,947 + 102 serial tests, frontend 501, E2E 107, dem
 Two browser runs failed first because Windows ran out of virtual memory (Resource-Exhaustion events at the minutes the API and the test runner
 died; the PDF viewer spec was only the first one running); the third run passed unchanged. Lighthouse on the laptop under the same memory
 pressure missed four pages (Class progress 87, Exam result 86, Program 89, Training program 89): CI is the check.
+
+CI Lighthouse of 7a9d727: Training programs 95, Training program 92; Course (learner) 91 on that run (95 the run before; blocking time was
+about three times higher on every page of this run).
+
+## Stage 6: polish and proof
+
+- Screenshots of every new screen at 1280 / 768 / 360 px in `docs/ui-review/irc/` (no sideways scrolling, none missing);
+  `UI_ONLY=irc node scripts/ui-review.mjs irc`.
+- `docs/irc-frontend.md`, `docs/adr/0031-audio-recorder-and-upload.md`, demo walkthrough section B2 (and "certificates" removed from its
+  "not built" list), `docs/irc-backend.md`, CLAUDE.md.
+- No application code changed in this stage.
+
+Local verification: backend 2,947 + 102 serial tests, frontend 501, E2E 107, demo E2E 18, lint, typecheck, build, `bundle:check`,
+`docs:permissions --check`, secrets scan. Local Lighthouse: Class progress 89, every other page 90 or more (CI is the check).

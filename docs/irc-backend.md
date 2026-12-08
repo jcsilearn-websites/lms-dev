@@ -1,6 +1,6 @@
 # Industry Readiness Certification: the backend in one page
 
-Step 15, parts A, B and C (backend only). Reasoning: [adr/0028-programs-skills-certificates.md](adr/0028-programs-skills-certificates.md). Numbers: [benchmarks.md](benchmarks.md) ("Step 15").
+Step 15, parts A, B and C. The screens: [irc-frontend.md](irc-frontend.md). Reasoning: [adr/0028-programs-skills-certificates.md](adr/0028-programs-skills-certificates.md). Numbers: [benchmarks.md](benchmarks.md) ("Step 15").
 Privacy: [data-retention.md](data-retention.md), [legal-questions.md](legal-questions.md) question 11. Permissions and every route: [permissions.md](permissions.md).
 
 ## What exists
@@ -23,11 +23,11 @@ Privacy: [data-retention.md](data-retention.md), [legal-questions.md](legal-ques
 - **Bulk import** (`/courses/:courseId/question-bulk-imports`): templates (CSV, XLSX), upload with a `requestKey`, check in the background with a per-row error report, confirm, all rows or none. 5,000 rows, 5 MB, 500 characters a cell. The same
   rows are never created twice in a course. Skill tags (`key:weight;key`) need a person who may manage skills and teaches the course.
 - **Measured**: [benchmarks.md](benchmarks.md) ("Step 15 B"): 5,000 rows checked in 0.7 s and created in 0.65 s.
-- **No screens yet** for any of Part B.
+- Screens: [irc-frontend.md](irc-frontend.md).
 
 ## Part C: XP, leaderboards, placement, recommendations, program numbers
 
-Reasoning and rules: [adr/0030-xp-ledger.md](adr/0030-xp-ledger.md). Numbers: [benchmarks.md](benchmarks.md) ("Step 15 C"). **No screens yet.**
+Reasoning and rules: [adr/0030-xp-ledger.md](adr/0030-xp-ledger.md). Numbers: [benchmarks.md](benchmarks.md) ("Step 15 C"). Screens: [irc-frontend.md](irc-frontend.md).
 
 - **XP, streaks, badges** (`/me/rewards`, `/me/rewards/ledger`, `/badges`, `/rewards/settings`): an append-only ledger, one award per thing, daily cap, college-local days, badges as data. `pnpm rewards:rebuild`.
 - **Leaderboards** (`/me/leaderboards`, `/leaderboards/:kind/:boardId`, `/me/leaderboard-preference`): one batch or program of one college, weekly and all-time, names only by choice.
@@ -51,7 +51,7 @@ pnpm program:install ... --allow-production --confirm-production <college slug> 
 - **Idempotent per college, code and version**: the same version again changes nothing and says so; another version of an installed code is refused (an upgrade is not built); a program with the same code that was
   not installed from a definition is refused. One transaction, an advisory lock per college and code, one audit row (`program.package_installed`, source `owner-cli`).
 - **Isolation**: every statement names the tenant; `test/program-install.test.ts` snapshots every tenant table of a second college before and after and requires them identical, and checks that a failure leaves nothing behind.
-- After installing: review the draft program in the admin screens, add the questions to the assessments, publish the offerings, activate the program.
+- After installing: review the draft program under Training programs, add the questions to the assessments, publish the offerings, activate the program.
 
 ### The definition (`formatVersion: 1`, validated by `src/program-package/definition.ts`, every problem reported at once)
 
@@ -81,4 +81,4 @@ percentage in the key skills, the final assessment passed, and three levels.
 
 ## Not built
 
-Package install from the product, upgrades, scheduled batch re-evaluation, certificate PDF font embedding: [post-launch.md](post-launch.md) section 5. Screens for Parts B and C; speech recognition (by design); malware scanning of audio; XP backfill of past completions and clawback after a regrade.
+Package install from the product, upgrades, scheduled batch re-evaluation, certificate PDF font embedding: [post-launch.md](post-launch.md) section 5. Speech recognition (by design); malware scanning of audio; XP backfill of past completions and clawback after a regrade.

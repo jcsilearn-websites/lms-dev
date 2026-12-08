@@ -966,7 +966,7 @@ Modules `programs` (programs, stages, batches, learners / trainers, evaluator, m
 
 ## New question types, spoken answers and bulk import (step 15, part B: backend only; built)
 
-Audio: `docs/adr/0029-audio-answers.md`. Privacy: `docs/data-retention.md`. Numbers: `docs/benchmarks.md` ("Step 15 B"). Migrations 0085-0088. No frontend.
+Audio: `docs/adr/0029-audio-answers.md`. Privacy: `docs/data-retention.md`. Numbers: `docs/benchmarks.md` ("Step 15 B"). Migrations 0085-0088. Screens: "IRC frontend".
 - **Types** (0085): `matching`, `ordering`, `fill_blank` (case and whitespace rules per question), `listening` (audio prompt + items, scored per item), `writing` (needs a rubric), `speaking`. Parts are counted exactly and
   rounded ONCE per question. A manual answer leaves the attempt `submitted` (pending review): every reader of scores takes `graded` attempts only, and `program_evaluate` answers "awaiting review", never zero.
   Rubric grading is checked and summed in SQL; every manual grade writes an `assessment.answer_graded` audit row in the same statement.
@@ -1018,9 +1018,9 @@ migrations 0091-0095 (**the next migration is 0096**; not applied to the dev dat
 - `test/resilience.rollups.test.ts` kills real worker processes mid-job; `test/rewards.observability.test.ts` and `test/rewards.account-erasure.test.ts` cover spans / counters and account erasure.
 - A migration reports what it cleaned with `RAISE WARNING` (the runner prints it).
 
-## IRC frontend (in progress)
+## IRC frontend (built)
 
-Stages, status and decisions: **`docs/irc-frontend-progress.md`** (read it first when resuming).
+The screens in one page: **`docs/irc-frontend.md`**; stages and decisions: `docs/irc-frontend-progress.md`; the recorder: `docs/adr/0031-audio-recorder-and-upload.md`.
 - A new area of screens is ONE lazy section route (`/x`, `/x/$`) with a lazy chunk per page and a `preload(queryClient, pathname)` called by the route loader
   (`features/learning/LearningSection.tsx`): the router must not grow with each page. A controlled checkbox saved by a mutation keeps the choice in local state.
 - Exam inputs of the newer types: `features/assessments/exam/types/` (lazy, fetched when the paper opens). An upload of a recording lives in `recordingUploads.ts`, never in a screen.

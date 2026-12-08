@@ -1,0 +1,43 @@
+# Industry Readiness Certification: the screens in one page
+
+The backend is [irc-backend.md](irc-backend.md); the audio recorder is [adr/0031-audio-recorder-and-upload.md](adr/0031-audio-recorder-and-upload.md);
+screenshots are in [ui-review/irc/](ui-review/README.md); the demo script is [demo-walkthrough.md](demo-walkthrough.md) (B2).
+
+## Screens
+
+| Who               | Address                                         | What is there                                                                                      |
+| ----------------- | ----------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| Learner           | `/learn`, `/learn/programs/:id`                 | Programs, progress, locked items with the rule in words, placement test, suggestions, skill scores |
+| Learner           | `/learn/achievements`                           | XP, streak (college days, forgiven days), badges                                                   |
+| Learner           | `/learn/leaderboards`                           | Batch and program boards, week and all time, own rank, opt-in to show one's name                   |
+| Learner           | `/learn/certificates`                           | Certificates, PDF, link to the public check                                                        |
+| Anyone            | `/verify/:code`                                 | Public certificate check                                                                           |
+| Learner           | the exam page                                   | Matching, ordering, fill-in, listening, writing, speaking; "Pending review"                        |
+| Trainer           | `/trainer`, `/trainer/attempts/...`             | Marking queue across courses, rubric marking, recordings                                           |
+| Trainer           | `/trainer/batches`                              | Numbers of own batches                                                                             |
+| Trainer           | `/trainer/import/:courseId`                     | Bulk question import with a per-row report                                                         |
+| Administrator     | `/training`, `/training/programs/:id`           | Programs, stages and classes, completion rules, skills with targets, batches                       |
+| Administrator     | `/training/batches/:id`                         | Trainers and learners                                                                              |
+| Administrator     | `/training/skills`, `/training/rewards`         | Skills and question tags; XP rules and badges                                                      |
+| Administrator     | `/training/certificates`, `/training/analytics` | Signing state of certificates; program numbers with a CSV export                                   |
+| Administrator     | `/training/audio`                               | How many recordings are held (read only)                                                           |
+| Instructor, admin | `/training/unlock/:offeringId`                  | Unlock rules of a class (the class's instructor writes, an administrator reads)                    |
+
+## How it is built
+
+- Three lazy sections (`features/learning`, `features/trainer`, `features/training`), each one route pair in the router and a chunk per page, with a
+  `preload` started by the route loader so code and first data arrive together.
+- The newer exam inputs are chunks fetched when the paper opens. No new runtime dependency.
+- What a page shows follows the permissions of `/auth/me`; the API checks every request.
+- Backend changes made for the screens are listed stage by stage in [irc-frontend-progress.md](irc-frontend-progress.md).
+
+## Not built
+
+A certificate design editor; screens to issue or revoke a certificate; unlock overrides for one learner; editing skill or program level
+thresholds, stage order, stage deletion, the milestone item or the practical items; writing the six newer question types in the question editor
+(they come from the bulk import or the API); a replay limit or transcript for listening questions; keeping an unsent recording across a reload.
+
+## Not verified
+
+Recording in a real Safari or Firefox; any of these screens on a real phone (they are checked at 360 px in Chromium); screen-reader use by a
+person (automated checks only); Cloud Storage uploads of recordings against a real bucket.
