@@ -803,7 +803,7 @@ as `/sw.js`, no hash in its name), `frontend/sw/sw-retire.js`, page side in `fro
   (module `ops`): public, a NORMAL CSRF route (the exemption list stays at three), closed shape, 4 KB, strict limit 30 / minute / address, NO database access of its own, one log line, `lms_client_errors_total{kind}`.
   Scrubbing is ONE function, `backend/src/contracts/scrub.ts` (SPA import `@lms/backend/scrub`, a subpath export), applied by the browser before sending and by the API before logging.
 - **E2E `19-service-worker.spec.ts`** runs a real Chromium: part 2 swaps a second `serve.mjs` (`--dist <dir>`, port 4180, `E2E_API_PORT`) between two copies of the build = a deploy. Never `page.route` for worker traffic
-  (it does not see it: use `context.on('request')` and `request.serviceWorker()`), never assert on `window` after a reload without a marker. Unit tests: `test/service-worker.test.ts` (runs the shipped text against the fake scope
+  (it does not see it: use `context.on('request')` and `request.serviceWorker()`), never assert on `window` after a reload without a marker, **never message the OLD worker while waiting for an update to apply** (a worker with an event in progress is not replaced: wait for the page's own reload, `reloadsItself`). Unit tests: `test/service-worker.test.ts` (runs the shipped text against the fake scope
   of `test/sw-env.ts`), `sw-register.test.ts`, `client-errors.test.tsx`; backend `scrub.unit.test.ts`, `client-errors.test.ts`.
 
 ## Deadline fairness under load (step 10b)

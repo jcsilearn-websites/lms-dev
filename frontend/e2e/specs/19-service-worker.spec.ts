@@ -78,6 +78,14 @@ const marker = (page: Page) =>
     () => document.querySelector('meta[name=x-build]')?.getAttribute('content') ?? null,
   );
 
+/**
+ * Arm BEFORE the update can be applied, await after: the page reloads itself once the new worker has taken over. NOTHING may be sent to the old worker
+ * meanwhile (so no `workerBuild` polling here): a browser activates the waiting worker only when the active one has no event in progress, and every
+ * message is an event. A poll once a second made the takeover miss its 40 s now and then; messages every few milliseconds block it almost every time.
+ * The app itself sends the old worker nothing on a timer.
+ */
+const reloadsItself = (page: Page) => page.waitForEvent('load', { timeout: 60_000 });
+
 async function waitForWorker(page: Page, build?: string) {
   const poll = expect.poll(() => workerBuild(page), {
     timeout: 40_000,
@@ -448,6 +456,7 @@ test.describe('deploys, updates and the kill switch', () => {
     server = await serve(dirB);
     api.length = 0;
     await page.reload();
+    const takenOver = reloadsItself(page);
     // no stale shell: the page that loaded is release B although the worker and its cached shell are release A
     expect(await marker(page)).toBe('B');
     // no API mismatch: a call made by this page is answered by the server, never by the worker, and the server's answer is the current one
@@ -457,7 +466,8 @@ test.describe('deploys, updates and the kill switch', () => {
     expect(api.filter((a) => a.fromServiceWorker)).toEqual([]);
 
     // ---- the update: nothing is running, so the new worker takes over and the page reloads itself once
-    await expect.poll(() => workerBuild(page), { timeout: 40_000 }).toBe('b2');
+    await takenOver;
+    await waitForWorker(page, 'b2');
     await expect
       .poll(() => cacheNames(page), { timeout: 20_000 })
       .toEqual(['lms-assets-b2', 'lms-shell-b2']); // release A's caches are gone
@@ -522,16 +532,13 @@ test.describe('deploys, updates and the kill switch', () => {
       .click();
     await page.getByRole('radio').first().check();
     await page.getByRole('button', { name: 'Submit' }).first().click();
+    const takenOver = reloadsItself(page);
     await page
       .getByRole('dialog', { name: 'Submit your answers?' })
       .getByRole('button', { name: 'Submit now' })
       .click();
-    await expect
-      .poll(() => workerBuild(page, 'active'), {
-        timeout: 40_000,
-        message: 'the update was not applied after the exam',
-      })
-      .toBe('b2');
+    await takenOver; // the update was applied after the exam
+    await waitForWorker(page, 'b2');
     expect(await marker(page)).toBe('B');
     await page.context().close();
   });

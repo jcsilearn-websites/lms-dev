@@ -174,3 +174,12 @@ scored 91 (94 and 95 before; blocking time 233 ms against 86 to 118: a slower ru
 above budget" rule was missed once.
 
 All stages are finished. Open for the owner: `docs/irc-frontend.md` "Not built" and "Not verified"; `pnpm db:migrate` on the dev database.
+
+## After stage 6: the service-worker spec that failed once
+
+CI run 47991331551 (b4815f5, a docs-only commit) failed in `e2e`: spec 19 "VERSION SKEW" still saw the old worker after 40 s. Its trace shows
+the new worker installed and never activated. Cause: the spec asked the OLD worker for its version about once a second while it was being
+replaced, and a browser does not replace a worker that has an event in progress. Reproduced with a harness: messages every 5 ms to the old
+worker left 7 of 8 pages in exactly that state; about 130 runs without that traffic never did (at one a second it is rare: it did not recur in the
+harness). The spec (and the same wait in the exam-update test) now waits for the page's own reload and only then asks the new worker.
+No application code changed: the app sends the old worker nothing on a timer.
