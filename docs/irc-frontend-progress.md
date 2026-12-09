@@ -282,3 +282,6 @@ built, staging and production skipped, nothing deployed. CI of the stage's secon
   on all of them (fixed: options without text had an empty label).
 - Screenshots at 360, 768 and 1280 px of the question editor (both examples), unlock overrides and the re-taken program page: `docs/ui-review/irc/`.
 - `docs/demo-walkthrough.md` B2 has the new rows (program editing, overrides, question editor, certificates).
+- CI runs 48247740905 (push 844858f; the `verify` job was re-run once after an apt timeout installing LibreOffice, no test involved) and 48252677046 (the one flakiness
+  dispatch): all jobs green. Lighthouse medians of 3, both runs: Class progress 95, Video item 95, Training program 94, Program 95, Question editor 99-100,
+  Certificates 95, Unlock overrides 100; every page 94 or more, accessibility 100 on every page. No page is under the 2-point margin (lowest: Training program, 94).
