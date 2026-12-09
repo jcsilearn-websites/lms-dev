@@ -1151,3 +1151,15 @@ Same benchmark (`bench:rewards`, 5,000 learners, 500,000 ledger rows), fresh / a
 | Program numbers: read (5,000)       | 8.5 / 6.3 ms              | 15 / 14 ms               |
 
 The board header probes the 101 rows of the head; the program read probes every counted member once. Rebuild times are unchanged.
+
+## Step 16 part 1: AI Skills Lab (2026-12-09)
+
+`pnpm --filter @lms/backend run bench:ailab`: evaluate on a maximal collection (100 documents x 50,000 characters, 50 test questions), pure code path, dev laptop:
+
+| chunk / overlap / top-k | chunks | chunking | index  | 50 questions |
+| ----------------------- | ------ | -------- | ------ | ------------ |
+| 200 / 0 / 1             | 30,573 | 75 ms    | 194 ms | 675 ms       |
+| 800 / 50 / 3            | 6,800  | 54 ms    | 151 ms | 289 ms       |
+| 1500 / 300 / 10         | 4,100  | 56 ms    | 189 ms | 217 ms       |
+
+The index is cached per corpus version, so a repeat with the same parameters pays only the search. Round trips: `test/query-budget.ailab.test.ts`.

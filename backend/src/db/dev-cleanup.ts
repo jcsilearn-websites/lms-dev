@@ -28,6 +28,17 @@ export async function deleteTenantCascade(client: pg.Client, tenantId: string): 
       // training programs (step 15): evaluations and certificates are append-only; the skill marks are written again by the
       // triggers of the tables deleted before them, so the marks are deleted last
       // XP, boards, placement profiles and program numbers (step 15 C)
+      // AI Skills Lab (step 16): children first
+      'ailab_rag_runs',
+      'ailab_gold_questions',
+      'ailab_documents',
+      'ailab_corpora',
+      'ailab_interactions',
+      'ailab_llm_calls',
+      'ailab_llm_cache',
+      'ailab_budget_days',
+      'ailab_budget_tenant_days',
+      'ailab_usage_months',
       'leaderboard_rows',
       'leaderboard_state',
       'leaderboard_prefs',

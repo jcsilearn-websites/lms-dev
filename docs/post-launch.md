@@ -83,3 +83,11 @@ Per [system-design-review.md](system-design-review.md) and `CLAUDE.md` "TODO / k
 | **Malware scanning of recorded audio.** Not built. The server checks that the bytes are audio of the declared type, size and length, and the files are only played; nothing scans them (part of section 1's scanning) | 0.5 to 1 day on top of section 1 |
 | **Google Cloud Storage driver with recordings and bulk-import files on a real bucket** (signed upload of audio, ranged read, deletion by the sweeper). Verified only against the local driver and the fake            | 0.5 day, needs a project         |
 | **An XLSX saved by Microsoft Excel** (shared strings, styles, empty rows) through the bulk import. The reader is tested with files written by this product and hand-built XML only                                    | 0.5 day, needs Excel             |
+
+## 7. AI Skills Lab, part 1 (step 16): open
+
+- Add the lab's monthly calls and tokens to `usage_snapshots` and the platform usage page (today only `ailab_usage_months`; needs a revision of `usage_compute` / `usage_close_due`).
+- Fuse the lab's gate statement into each read (5 -> 4 round trips) and the ask's three transactions into two.
+- Run `pnpm ailab:llm:smoke` against a real Gemini key and model; nothing has been verified against the real API (fake only).
+- A shared (database) burst limiter for the per-member limit; today it is per instance.
+- Evaluate of a maximal collection runs on the event loop (0.2-0.7 s); move to a worker thread if colleges fill collections to the limit.

@@ -20,8 +20,9 @@ describe('worker lifecycle', () => {
   it('boots, connects to the database and shuts down gracefully (idempotent stop)', async () => {
     const worker = await startWorker(env(), silent);
     // the purges are scheduled: a system job per time slot on the queue
-    expect(worker.scheduled).toBe(28);
+    expect(worker.scheduled).toBe(29);
     expect(Object.keys(worker.handlers).sort()).toEqual([
+      'ailab.purge', // AI Skills Lab: cache, call log and kept questions: scheduled
       'analytics.rollup', // the dashboard rollups: scheduled
       'assessments.sweep', // auto-submit: scheduled every few seconds
       'auth.purge_tokens',

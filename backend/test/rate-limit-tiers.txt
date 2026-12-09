@@ -1,4 +1,6 @@
 DELETE /api/academic-years/:id  ->  default
+DELETE /api/ailab/manage/documents/:documentId  ->  default
+DELETE /api/ailab/manage/gold/:goldId  ->  default
 DELETE /api/auth/sessions/:id  ->  default
 DELETE /api/batches/:id  ->  default
 DELETE /api/departments/:id  ->  default
@@ -27,6 +29,13 @@ DELETE /api/training-programs/:programId  ->  default
 DELETE /api/training-programs/:programId/stages/:stageId  ->  default
 GET /api/academic-years  ->  default
 GET /api/academic-years/:id  ->  default
+GET /api/ailab/manage/corpora  ->  default
+GET /api/ailab/manage/corpora/:corpusId  ->  default
+GET /api/ailab/rag/corpora  ->  default
+GET /api/ailab/rag/corpora/:corpusId  ->  default
+GET /api/ailab/rag/corpora/:corpusId/leaderboard  ->  default
+GET /api/ailab/settings  ->  default
+GET /api/ailab/status  ->  default
 GET /api/analytics/settings  ->  default
 GET /api/audit  ->  default
 GET /api/auth/common/colleges  ->  default + sign-in per address (attempts)
@@ -211,6 +220,10 @@ GET /health/live  ->  none
 GET /health/ready  ->  none
 GET /metrics  ->  default + strict 60 per 60s per address
 PATCH /api/academic-years/:id  ->  default
+PATCH /api/ailab/manage/corpora/:corpusId  ->  default
+PATCH /api/ailab/manage/documents/:documentId  ->  default
+PATCH /api/ailab/manage/gold/:goldId  ->  default
+PATCH /api/ailab/settings  ->  default
 PATCH /api/analytics/settings  ->  default
 PATCH /api/badges/:badgeId  ->  default
 PATCH /api/batches/:id  ->  default
@@ -243,6 +256,13 @@ POST /api/academic-years  ->  default
 POST /api/academic-years/:id/archive  ->  default
 POST /api/academic-years/:id/set-current  ->  default
 POST /api/academic-years/:id/unarchive  ->  default
+POST /api/ailab/llm/sample  ->  default + strict 600 per 60s per address
+POST /api/ailab/manage/corpora  ->  default
+POST /api/ailab/manage/corpora/:corpusId/documents  ->  default
+POST /api/ailab/manage/corpora/:corpusId/documents/upload  ->  default
+POST /api/ailab/manage/corpora/:corpusId/gold  ->  default
+POST /api/ailab/rag/corpora/:corpusId/ask  ->  default + strict 600 per 60s per address
+POST /api/ailab/rag/corpora/:corpusId/evaluate  ->  default
 POST /api/auth/common/choose  ->  default + sign-in per address (attempts)
 POST /api/auth/common/login  ->  default + sign-in per address (attempts and failures) and e-mail
 POST /api/auth/common/mfa/verify  ->  default + auth per address

@@ -17,6 +17,7 @@ export const PERMISSION_GROUPS = {
   notification: ['notification.settings.manage', 'email.suppression.manage'],
   privacy: ['privacy.erasure.approve'],
   recording: ['recording.review'],
+  ailab: ['ailab.use', 'ailab.manage'],
   training: ['training.read', 'training.manage', 'skill.manage', 'reward.manage'],
   certificate: ['certificate.read', 'certificate.approve', 'certificate.revoke'],
   course: [
@@ -166,6 +167,10 @@ export const PERMISSION_DESCRIPTIONS: Readonly<Record<Permission, string>> = {
     'Create skills, copy the platform default skills, tag questions, assessments and rubric criteria with skills',
   'privacy.erasure.approve':
     "Approve, reject or cancel a member's request to be erased from the college (never your own)",
+  'ailab.use':
+    'Use the AI Skills Lab (document-question experiments, sampling lab) while the college has switched it on; every AI call counts against a daily budget',
+  'ailab.manage':
+    'Switch the AI Skills Lab on for the college and set its daily call caps; create and edit its document collections, documents and test questions',
   'recording.review':
     "Hear any learner's recorded answer in the college (each time is audited); the staff of an offering hear theirs by participation",
 };

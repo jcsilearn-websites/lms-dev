@@ -38,6 +38,9 @@ Account roles are `platform_admin` (admin host only), `institution_admin` and `m
 | `privacy.erasure.approve` |  | yes |  |  |  |  | Approve, reject or cancel a member's request to be erased from the college (never your own) |
 | **recording** | | | | | | | |
 | `recording.review` |  | yes |  |  |  |  | Hear any learner's recorded answer in the college (each time is audited); the staff of an offering hear theirs by participation |
+| **ailab** | | | | | | | |
+| `ailab.use` |  | yes | yes |  |  |  | Use the AI Skills Lab (document-question experiments, sampling lab) while the college has switched it on; every AI call counts against a daily budget |
+| `ailab.manage` |  | yes |  |  |  |  | Switch the AI Skills Lab on for the college and set its daily call caps; create and edit its document collections, documents and test questions |
 | **training** | | | | | | | |
 | `training.read` |  | yes |  |  |  |  | See training programs, stages, batches and their learners |
 | `training.manage` |  | yes |  |  |  |  | Create and change training programs (stages, completion rules, levels) and batches; enrol learners and trainers in a batch |
@@ -90,7 +93,7 @@ Account roles are `platform_admin` (admin host only), `institution_admin` and `m
 | `platform.mfa_reset.manage` | yes |  |  |  |  |  | Reset the second factor of a person who lost it: file, approve (a third person), reject or cancel (admin host) |
 | `platform.certificate.approve` | yes |  |  |  |  |  | Give the second approval of a certificate of a program that asks for one: list the waiting certificates and approve (admin host, step-up) |
 
-65 permissions. Notes:
+67 permissions. Notes:
 
 - An institution admin has read-only `content.view` on every course of the college but edits, publishes, creates assessments and grades only as a participant of that course.
 - "in the offering": the permission comes from the caller's participation in that offering (instructor, assistant or learner), or, for read access, from an account-level permission. The route only requires a session; the service answers 404 to a member who does not participate (offerings cannot be enumerated) and 403 to a participant without the permission.
@@ -110,6 +113,26 @@ Every route declares exactly one of `config.permission`, `config.authenticated` 
 | POST | `/api/academic-years/:id/archive` | `academic.manage` |
 | POST | `/api/academic-years/:id/set-current` | `academic.manage` |
 | POST | `/api/academic-years/:id/unarchive` | `academic.manage` |
+| POST | `/api/ailab/llm/sample` | `ailab.use` |
+| GET | `/api/ailab/manage/corpora` | `ailab.manage` |
+| POST | `/api/ailab/manage/corpora` | `ailab.manage` |
+| GET | `/api/ailab/manage/corpora/:corpusId` | `ailab.manage` |
+| PATCH | `/api/ailab/manage/corpora/:corpusId` | `ailab.manage` |
+| POST | `/api/ailab/manage/corpora/:corpusId/documents` | `ailab.manage` |
+| POST | `/api/ailab/manage/corpora/:corpusId/documents/upload` | `ailab.manage` |
+| POST | `/api/ailab/manage/corpora/:corpusId/gold` | `ailab.manage` |
+| DELETE | `/api/ailab/manage/documents/:documentId` | `ailab.manage` |
+| PATCH | `/api/ailab/manage/documents/:documentId` | `ailab.manage` |
+| DELETE | `/api/ailab/manage/gold/:goldId` | `ailab.manage` |
+| PATCH | `/api/ailab/manage/gold/:goldId` | `ailab.manage` |
+| GET | `/api/ailab/rag/corpora` | `ailab.use` |
+| GET | `/api/ailab/rag/corpora/:corpusId` | `ailab.use` |
+| POST | `/api/ailab/rag/corpora/:corpusId/ask` | `ailab.use` |
+| POST | `/api/ailab/rag/corpora/:corpusId/evaluate` | `ailab.use` |
+| GET | `/api/ailab/rag/corpora/:corpusId/leaderboard` | `ailab.use` |
+| GET | `/api/ailab/settings` | `ailab.manage` |
+| PATCH | `/api/ailab/settings` | `ailab.manage` |
+| GET | `/api/ailab/status` | `ailab.use` |
 | GET | `/api/analytics/settings` | `report.view` |
 | PATCH | `/api/analytics/settings` | `tenant.manage` |
 | GET | `/api/audit` | `audit.read` |

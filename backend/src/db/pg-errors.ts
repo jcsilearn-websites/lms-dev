@@ -13,6 +13,7 @@ export function pgErrorCode(err: unknown): string | undefined {
 }
 
 export const isUniqueViolation = (err: unknown): boolean => pgErrorCode(err) === '23505';
+export const isCheckViolation = (err: unknown): boolean => pgErrorCode(err) === '23514';
 export const isForeignKeyViolation = (err: unknown): boolean => pgErrorCode(err) === '23503';
 
 /** True for the check_violation raised by the last-admin trigger (migration 0008). */

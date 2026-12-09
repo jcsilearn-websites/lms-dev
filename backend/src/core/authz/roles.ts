@@ -53,6 +53,8 @@ export const ACCOUNT_ROLE_PERMISSIONS: Readonly<Record<AccountRole, ReadonlySet<
     'email.suppression.manage',
     'privacy.erasure.approve',
     'recording.review',
+    'ailab.use',
+    'ailab.manage',
     'training.read',
     'training.manage',
     'skill.manage',
@@ -63,7 +65,7 @@ export const ACCOUNT_ROLE_PERMISSIONS: Readonly<Record<AccountRole, ReadonlySet<
   ]),
   // every active member reads the academic structure and their own profile; `profile_type`
   // (student / faculty / staff) is only a LABEL and grants nothing
-  member: new Set<Permission>(['academic.read', 'profile.read_own']),
+  member: new Set<Permission>(['academic.read', 'profile.read_own', 'ailab.use']),
 };
 
 /** Offering-scoped permissions, granted by the caller's participation in THAT offering. */

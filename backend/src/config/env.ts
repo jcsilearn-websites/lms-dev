@@ -333,8 +333,38 @@ const mfaFields = {
   }),
 };
 
+/**
+ * AI Skills Lab (step 16, docs/ailab.md). API only. AILAB_LLM_PROVIDER: `mock` (deterministic, tests and CI; the default) or `gemini`
+ * (needs GEMINI_API_KEY and GEMINI_MODEL: no model id is guessed). A college can switch the lab on only when the provider is not `mock`
+ * in production. The key lives in Secret Manager on Cloud Run and is never logged.
+ */
+const ailabFields = {
+  AILAB_LLM_PROVIDER: Type.Union([Type.Literal('gemini'), Type.Literal('mock')], {
+    default: 'mock',
+  }),
+  GEMINI_API_KEY: Type.Optional(Type.String({ minLength: 8 })),
+  GEMINI_MODEL: Type.Optional(Type.String({ pattern: '^[A-Za-z0-9._-]{3,100}$' })),
+  AILAB_LLM_TIMEOUT_MS: Type.Integer({ minimum: 500, maximum: 120_000, default: 15_000 }),
+  AILAB_LLM_MAX_INFLIGHT: Type.Integer({ minimum: 1, maximum: 100, default: 8 }),
+  // how long an identical question is answered from the cache
+  AILAB_CACHE_TTL_HOURS: Type.Integer({ minimum: 1, maximum: 168, default: 24 }),
+};
+
+export function assertAilabPolicy(env: {
+  AILAB_LLM_PROVIDER: string;
+  GEMINI_API_KEY?: string | undefined;
+  GEMINI_MODEL?: string | undefined;
+}): void {
+  if (env.AILAB_LLM_PROVIDER !== 'gemini') return;
+  const issues: string[] = [];
+  if (!env.GEMINI_API_KEY) issues.push('GEMINI_API_KEY: required when AILAB_LLM_PROVIDER=gemini');
+  if (!env.GEMINI_MODEL) issues.push('GEMINI_MODEL: required when AILAB_LLM_PROVIDER=gemini');
+  if (issues.length > 0) throw new EnvError(issues);
+}
+
 export const apiEnvSchema = Type.Object({
   ...mfaFields,
+  ...ailabFields,
   // shared rate limiting (step 14a, docs/adr/0022): `memory` = per instance (development, tests), `postgres` = counters shared by
   // every API instance (the production default). RATE_LIMIT_SYNC_MS: how often an instance folds its local hits into the shared store.
   RATE_LIMIT_STORE: Type.Optional(Type.Union([Type.Literal('memory'), Type.Literal('postgres')])),
@@ -545,6 +575,7 @@ export function parseApiEnv(source: Record<string, string | undefined> = process
   assertPrivacyPolicy(env);
   assertMfaPolicy(env);
   assertProxyPolicy(env);
+  assertAilabPolicy(env);
   return env;
 }
 

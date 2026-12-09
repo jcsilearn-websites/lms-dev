@@ -10,6 +10,12 @@ import type { HandlerMap } from './core/handlers';
 import { createAddressHasher, parseHashKeys } from './core/keyed-hash';
 import { createKeyRing, type SigningKeyEntry } from './core/keyring';
 import {
+  createGeminiProvider,
+  createLlmGuard,
+  createMockProvider,
+  type LlmProvider,
+} from './core/llm';
+import {
   type BounceWebhookAdapter,
   createCapturingProvider,
   createConsoleProvider,
@@ -26,6 +32,7 @@ import {
 } from './core/mail';
 import { createMfaCrypto, parseMfaKeys } from './core/mfa-crypto';
 import { createPasswordHasher, type PasswordHasher } from './core/password';
+import { createStrictLimiter, type StrictLimiter } from './core/rate-limit';
 import {
   createGcsStorage,
   createLocalStorage,
@@ -53,6 +60,16 @@ import {
   createAcademicsRepository,
   createAcademicsService,
 } from './modules/academics';
+import {
+  createAilabController,
+  createAilabGateway,
+  createAilabHandlers,
+  createAilabRepository,
+  createAilabService,
+  createRagRepository,
+  createRagService,
+  createSampleService,
+} from './modules/ailab';
 import {
   createAnalyticsController,
   createAnalyticsHandlers,
@@ -335,6 +352,21 @@ export interface ModulesConfig {
   onBackgroundError: (err: unknown) => void;
   /** where operations write their start / finish / fail lines (core/oplog.ts) */
   log: Logging;
+  /** AI Skills Lab (step 16) */
+  ailab: AilabModuleConfig;
+}
+
+export interface AilabModuleConfig {
+  provider: 'gemini' | 'mock';
+  geminiApiKey: string | undefined;
+  geminiModel: string | undefined;
+  timeoutMs: number;
+  maxInflight: number;
+  cacheTtlMs: number;
+  /** false = a college cannot switch the lab on (the mock provider in production) */
+  providerReady: boolean;
+  /** tests: a provider that replaces the configured one */
+  providerOverride?: LlmProvider;
 }
 
 /** Email delivery and notifications (step 13). */
@@ -541,7 +573,15 @@ export function modulesConfigFromEnv(
     | 'VIDEO_GCS_BUCKET'
     | 'VIDEO_CDN_KEY_NAME'
     | 'VIDEO_CDN_KEY'
-  > & { READY_TIMEOUT_MS?: number },
+  > & {
+    READY_TIMEOUT_MS?: number;
+    AILAB_LLM_PROVIDER?: 'gemini' | 'mock';
+    GEMINI_API_KEY?: string | undefined;
+    GEMINI_MODEL?: string | undefined;
+    AILAB_LLM_TIMEOUT_MS?: number;
+    AILAB_LLM_MAX_INFLIGHT?: number;
+    AILAB_CACHE_TTL_HOURS?: number;
+  },
   logger: Logging,
   emailProvider?: EmailProvider,
 ): ModulesConfig {
@@ -561,6 +601,16 @@ export function modulesConfigFromEnv(
             hkdfSync('sha256', env.STORAGE_SIGNING_SECRET, '', 'lms.certificate.signing', 32),
           ).toString('hex')
         : '',
+    },
+    ailab: {
+      provider: env.AILAB_LLM_PROVIDER ?? 'mock',
+      geminiApiKey: env.GEMINI_API_KEY,
+      geminiModel: env.GEMINI_MODEL,
+      timeoutMs: env.AILAB_LLM_TIMEOUT_MS ?? 15_000,
+      maxInflight: env.AILAB_LLM_MAX_INFLIGHT ?? 8,
+      cacheTtlMs: (env.AILAB_CACHE_TTL_HOURS ?? 24) * 3_600_000,
+      providerReady:
+        (env.AILAB_LLM_PROVIDER ?? 'mock') === 'gemini' || env.NODE_ENV !== 'production',
     },
     metricsToken: env.METRICS_TOKEN,
     resilience: {
@@ -1224,6 +1274,52 @@ export function createModules(db: Database, config: ModulesConfig) {
       log: config.log,
     }),
   );
+  // AI Skills Lab (step 16, ADR 0032): ONE gateway for every call of the model, the LLM Lab on top of it
+  const llmProvider: LlmProvider =
+    config.ailab.providerOverride ??
+    (config.ailab.provider === 'gemini' && config.ailab.geminiApiKey && config.ailab.geminiModel
+      ? createGeminiProvider({ apiKey: config.ailab.geminiApiKey, model: config.ailab.geminiModel })
+      : createMockProvider());
+  const llmGuard = createLlmGuard({
+    provider: llmProvider,
+    timeoutMs: config.ailab.timeoutMs,
+    maxInflight: config.ailab.maxInflight,
+  });
+  // the per-member burst limit uses the app's strict limiter (shared store); app.ts hands it over once it exists
+  const ailabLimiter: { strict: StrictLimiter } = { strict: createStrictLimiter({ shared: null }) };
+  const ailabRepo = createAilabRepository();
+  const ailabGateway = createAilabGateway({
+    db,
+    repo: ailabRepo,
+    guard: llmGuard,
+    limiter: { hit: (key, windowMs) => ailabLimiter.strict.hit(key, windowMs) },
+    config: { cacheTtlMs: config.ailab.cacheTtlMs },
+    log: config.log,
+  });
+  const ailabService = traced(
+    'ailab',
+    createAilabService({
+      db,
+      ailabRepo,
+      auditService,
+      providerReady: config.ailab.providerReady,
+    }),
+  );
+  const ragService = traced(
+    'ailab.rag',
+    createRagService({
+      db,
+      ailabRepo,
+      ragRepo: createRagRepository(),
+      gateway: ailabGateway,
+      auditService,
+      log: config.log,
+    }),
+  );
+  const sampleService = traced(
+    'ailab.sample',
+    createSampleService({ gateway: ailabGateway, log: config.log }),
+  );
   const recommendationsService = traced(
     'recommendations',
     createRecommendationsService({
@@ -1305,6 +1401,7 @@ export function createModules(db: Database, config: ModulesConfig) {
       refresh: { everyMs: config.analytics.rewardsEveryMs },
     }),
     ...createRecommendationsHandlers(),
+    ...createAilabHandlers({ ailabService, purge: { everyMs: config.purge.everyMs } }),
     ...createCohortsHandlers({
       cohortsService,
       refresh: { everyMs: config.analytics.rollupEveryMs },
@@ -1409,6 +1506,15 @@ export function createModules(db: Database, config: ModulesConfig) {
     unlock: {
       service: unlockService,
       controller: createUnlockController({ unlockService }),
+    },
+    ailab: {
+      service: ailabService,
+      ragService,
+      sampleService,
+      gateway: ailabGateway,
+      guard: llmGuard,
+      limiter: ailabLimiter,
+      controller: createAilabController({ ailabService, ragService, sampleService }),
     },
     rewards: {
       service: rewardsService,

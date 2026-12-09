@@ -1,0 +1,42 @@
+import { parseArgs } from 'node:util';
+import { AilabSeedError, runAilabSeed } from '../ailab-seed/install';
+import { InstallGuardError } from '../program-package/guard';
+
+// pnpm ailab:seed --slug <college> [--dry-run] [--allow-production --confirm-production <college slug>]
+// Switches the AI Skills Lab on for one college and installs the sample College Handbook. Refuses production and a database host that is
+// not this machine (or PROGRAM_INSTALL_ALLOWED_HOSTS) unless BOTH --allow-production and --confirm-production <the slug> are given.
+
+async function main(): Promise<void> {
+  const { values } = parseArgs({
+    args: process.argv.slice(2).filter((a) => a !== '--'),
+    options: {
+      slug: { type: 'string' },
+      'dry-run': { type: 'boolean', default: false },
+      'allow-production': { type: 'boolean', default: false },
+      'confirm-production': { type: 'string' },
+    },
+    strict: true,
+  });
+  if (!values.slug)
+    throw new AilabSeedError(
+      'usage: pnpm ailab:seed --slug <college> [--dry-run] [--allow-production --confirm-production <slug>]',
+    );
+  const r = await runAilabSeed({
+    slug: values.slug,
+    dryRun: values['dry-run'],
+    allowProduction: values['allow-production'],
+    confirmProduction: values['confirm-production'],
+    log: (m) => console.log(m),
+  });
+  console.log(
+    r.result === 'already_installed'
+      ? 'AI Skills Lab is on; the sample College Handbook was already there (nothing else changed)'
+      : `${r.result === 'dry_run' ? 'would install' : 'installed'}: AI Skills Lab switched on, ${r.corpora} collection, ${r.documents} documents, ${r.gold} test questions`,
+  );
+}
+
+main().catch((e) => {
+  const known = e instanceof AilabSeedError || e instanceof InstallGuardError;
+  console.error(known ? (e as Error).message : e);
+  process.exit(1);
+});

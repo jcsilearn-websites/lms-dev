@@ -23,6 +23,7 @@ import { createBadSessionLimiter, registerSecurity } from './core/security';
 import { registerUploads } from './core/uploads';
 import type { Database } from './db/client';
 import { createAcademicsRoutes } from './modules/academics';
+import { createAilabRoutes } from './modules/ailab';
 import { createAnalyticsRoutes } from './modules/analytics';
 import { createAssessmentsRoutes } from './modules/assessments';
 import { createAssignmentsRoutes } from './modules/assignments';
@@ -127,6 +128,7 @@ export function buildApp({ env, db, logger, emailProvider, now, passwordHasher }
     onError: (err) => logger.warn({ err }, 'shared rate-limit store failed; counting locally'),
   });
   registerSecurity(app, env, modules.config.cookie.name, { limiter, strict });
+  modules.ailab.limiter.strict = strict;
   registerCsrf(app);
   registerUploads(app, { maxBytes: env.IMPORT_MAX_BYTES });
   registerAuthContext(app, {
@@ -231,6 +233,7 @@ export function buildApp({ env, db, logger, emailProvider, now, passwordHasher }
         createCertificatesRoutes({ certificatesController: modules.certificates.controller }),
       );
       void api.register(createSkillsRoutes({ skillsController: modules.skills.controller }));
+      void api.register(createAilabRoutes({ ailabController: modules.ailab.controller }));
       void api.register(createRewardsRoutes({ rewardsController: modules.rewards.controller }));
       void api.register(
         createRecommendationsRoutes({

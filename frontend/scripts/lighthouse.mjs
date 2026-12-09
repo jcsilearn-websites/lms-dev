@@ -31,6 +31,42 @@ const assertBudgets = process.argv.includes('--assert');
 const median = (xs) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)];
 
 /** Signs in through the web server (the Host header names the college) and returns the session cookie. */
+// one JSON call of a signed-in person to the API (the AI Skills Lab data for the pages below)
+function callApi(webPort, cookie, method, path, payload) {
+  const host = `e2e-one.localhost:${webPort}`;
+  const body = JSON.stringify(payload ?? {});
+  return new Promise((resolve, reject) => {
+    const req = httpRequest(
+      {
+        host: '127.0.0.1',
+        port: webPort,
+        path: `/api${path}`,
+        method,
+        headers: {
+          host,
+          origin: `http://${host}`,
+          'x-requested-with': 'lms',
+          'content-type': 'application/json',
+          'content-length': Buffer.byteLength(body),
+          cookie,
+        },
+      },
+      (res) => {
+        const chunks = [];
+        res.on('data', (c) => chunks.push(c));
+        res.on('end', () => {
+          const text = Buffer.concat(chunks).toString('utf8');
+          if (res.statusCode >= 300)
+            reject(new Error(`${method} ${path} failed (${res.statusCode})`));
+          else resolve(text ? JSON.parse(text) : null);
+        });
+      },
+    );
+    req.on('error', reject);
+    req.end(body);
+  });
+}
+
 function signIn(webPort, password, email = 'admin@e2e-one.test') {
   const host = `e2e-one.localhost:${webPort}`;
   const body = JSON.stringify({ email, password });
@@ -159,6 +195,20 @@ const rows = await withStack(
       ruleItemId: demo.assignmentItemId,
       finalItemId: demo.quizItemId,
     });
+    // AI Skills Lab: switched on, with one collection (the learner pages need something to show)
+    await callApi(webPort, cookie, 'PATCH', '/ailab/settings', { enabled: true });
+    const lab = await callApi(webPort, cookie, 'POST', '/ailab/manage/corpora', {
+      title: 'Handbook',
+    });
+    await callApi(webPort, cookie, 'POST', `/ailab/manage/corpora/${lab.id}/documents`, {
+      title: 'Library hours',
+      body: 'The library is open from 8:30 until 8:00 on weekdays. On Saturdays it closes at 1:00 in the afternoon.',
+    });
+    await callApi(webPort, cookie, 'POST', `/ailab/manage/corpora/${lab.id}/gold`, {
+      question: 'When does the library shut on Saturday?',
+      expectedSnippet: 'closes at 1:00 in the afternoon',
+      visible: true,
+    });
     const learnerCookie = await signIn(webPort, password, demo.learnerEmail);
     const teacherCookie = await signIn(webPort, password, demo.instructorEmail);
     if (process.env.LH_NO_ASSIGNMENT === '1') {
@@ -281,6 +331,16 @@ const rows = await withStack(
         // a training program: progress, suggestions, skill bars and every item with its lock
         name: 'Program',
         url: `http://e2e-one.localhost:${webPort}/learn/programs/${training.programId}`,
+        cookie: learnerCookie,
+      },
+      {
+        name: 'AI Skills Lab',
+        url: `http://e2e-one.localhost:${webPort}/ailab`,
+        cookie: learnerCookie,
+      },
+      {
+        name: 'LLM Lab',
+        url: `http://e2e-one.localhost:${webPort}/ailab/llm`,
         cookie: learnerCookie,
       },
       {

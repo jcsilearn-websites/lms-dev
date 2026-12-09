@@ -189,3 +189,18 @@ All of it is personal data. None of it is part of the academic record, so erasur
 - A board never shows a name unless its owner chose that, to staff either.
 - Program numbers are withheld below 5 learners.
 - **COUNSEL:** whether ranking learners, even anonymously and with opt-in names, needs to be said in the privacy notice, and what applies to learners under 18.
+
+## AI Skills Lab (step 16, part 1)
+
+What a learner types into the lab (a question to the document assistant, a sampling prompt) is personal data: it can contain anything. It also goes to a third-party model provider when `AILAB_LLM_PROVIDER=gemini`; the college must say so in its privacy notice.
+
+| Table                               | What it holds                                                        | How long                     | In the data export                             | On erasure                                     |
+| ----------------------------------- | -------------------------------------------------------------------- | ---------------------------- | ---------------------------------------------- | ---------------------------------------------- |
+| `ailab_interactions`                | the question or prompt and the answer shown                          | 30 days (`ailab.purge`)      | `ai-lab-questions.csv` (first 5,000)           | deleted                                        |
+| `ailab_llm_cache`                   | the answer text, keyed by a hash; `created_by` = who first asked     | `AILAB_CACHE_TTL_HOURS` (24) | no (a copy of an answer, not the person's own) | entries the person created are deleted         |
+| `ailab_llm_calls`                   | feature, status, token counts, latency. **No text.**                 | 30 days                      | `ai-lab-calls.csv`                             | deleted                                        |
+| `ailab_rag_runs`                    | the three settings and the score; details only for visible questions | while the membership exists  | `ai-lab-retrieval-runs.csv`                    | deleted                                        |
+| `ailab_budget_days`, `_tenant_days` | counts of calls per day                                              | 35 days                      | no                                             | the member's rows deleted; college counts stay |
+| `ailab_usage_months`                | calls and tokens per college and month                               | kept (a college aggregate)   | no                                             | stays (no person in it)                        |
+- Documents and test questions are the college's content, not personal data of a learner.
+- The sampling lab and the assistant send the learner's text to the provider as given. The provider's own retention is the provider's: **COUNSEL / owner:** choose a plan that does not train on prompts and record it here.

@@ -192,6 +192,40 @@ const SECTIONS: readonly Section[] = [
     ],
   },
   {
+    file: 'ai-lab-questions.csv',
+    key: 'aiLabQuestions',
+    columns: [
+      ['Where', 'kind'],
+      ['What you wrote', 'prompt'],
+      ['The answer', 'answer'],
+      ['When', 'at'],
+    ],
+  },
+  {
+    file: 'ai-lab-retrieval-runs.csv',
+    key: 'aiLabRagRuns',
+    columns: [
+      ['Collection', 'corpus'],
+      ['Chunk size', 'chunkSize'],
+      ['Overlap', 'overlap'],
+      ['Top k', 'topK'],
+      ['Questions found', 'hits'],
+      ['Out of', 'of'],
+      ['When', 'at'],
+    ],
+  },
+  {
+    file: 'ai-lab-calls.csv',
+    key: 'aiLabCalls',
+    columns: [
+      ['Feature', 'feature'],
+      ['Status', 'status'],
+      ['Input tokens', 'inputTokens'],
+      ['Output tokens', 'outputTokens'],
+      ['When', 'at'],
+    ],
+  },
+  {
     file: 'recordings.csv',
     key: 'recordings',
     columns: [

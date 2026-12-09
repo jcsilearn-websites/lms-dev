@@ -25,6 +25,7 @@ export { default as RankingFillIcon } from '@phosphor-icons/core/assets/fill/ran
 export { default as SealCheckFillIcon } from '@phosphor-icons/core/assets/fill/seal-check-fill.svg?raw';
 export { default as ShieldCheckFillIcon } from '@phosphor-icons/core/assets/fill/shield-check-fill.svg?raw';
 export { default as SlidersFillIcon } from '@phosphor-icons/core/assets/fill/sliders-fill.svg?raw';
+export { default as SparkleFillIcon } from '@phosphor-icons/core/assets/fill/sparkle-fill.svg?raw';
 export { default as TargetFillIcon } from '@phosphor-icons/core/assets/fill/target-fill.svg?raw';
 export { default as TreeStructureFillIcon } from '@phosphor-icons/core/assets/fill/tree-structure-fill.svg?raw';
 export { default as TrophyFillIcon } from '@phosphor-icons/core/assets/fill/trophy-fill.svg?raw';
@@ -86,6 +87,7 @@ export { default as ShieldCheckIcon } from '@phosphor-icons/core/assets/regular/
 export { default as SidebarSimpleIcon } from '@phosphor-icons/core/assets/regular/sidebar-simple.svg?raw';
 export { default as SignOutIcon } from '@phosphor-icons/core/assets/regular/sign-out.svg?raw';
 export { default as SlidersIcon } from '@phosphor-icons/core/assets/regular/sliders.svg?raw';
+export { default as SparkleIcon } from '@phosphor-icons/core/assets/regular/sparkle.svg?raw';
 export { default as SunIcon } from '@phosphor-icons/core/assets/regular/sun.svg?raw';
 export { default as TargetIcon } from '@phosphor-icons/core/assets/regular/target.svg?raw';
 export { default as TrayIcon } from '@phosphor-icons/core/assets/regular/tray.svg?raw';

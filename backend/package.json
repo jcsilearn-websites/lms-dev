@@ -25,6 +25,7 @@
     "db:seed": "tsx src/db/seed.ts",
     "bench": "cross-env UV_THREADPOOL_SIZE=8 tsx bench/bench.ts",
     "bench:search": "tsx bench/search-explain.ts",
+    "bench:ailab": "tsx bench/ailab-bench.ts",
     "bench:members": "tsx bench/members-bench.ts",
     "bench:courses": "tsx bench/courses-bench.ts",
     "bench:video": "tsx bench/video-bench.ts",
@@ -48,6 +49,8 @@
     "demo:reset": "cross-env UV_THREADPOOL_SIZE=8 tsx src/cli/demo.ts reset",
     "demo:video": "cross-env UV_THREADPOOL_SIZE=8 tsx src/cli/demo.ts video",
     "program:install": "tsx src/cli/program-install.ts",
+    "ailab:seed": "tsx src/cli/ailab-seed.ts",
+    "ailab:llm:smoke": "tsx src/cli/ailab-llm-smoke.ts",
     "rewards:rebuild": "tsx src/cli/rewards-rebuild.ts"
   },
   "dependencies": {

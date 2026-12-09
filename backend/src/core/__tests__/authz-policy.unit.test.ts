@@ -34,9 +34,11 @@ const platform: AuthzSubject = {
 };
 
 describe('can(): account level', () => {
-  it('denies everything by default: a plain member only reads the academic structure and their own profile', () => {
+  it('denies everything by default: a plain member only reads the academic structure, their own profile and uses the AI Skills Lab', () => {
     for (const p of ALL_PERMISSIONS) {
-      expect(can(member, p), p).toBe(p === 'academic.read' || p === 'profile.read_own');
+      expect(can(member, p), p).toBe(
+        p === 'academic.read' || p === 'profile.read_own' || p === 'ailab.use',
+      );
     }
   });
 

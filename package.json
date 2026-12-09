@@ -24,6 +24,8 @@
     "demo:reset": "pnpm --filter @lms/backend run demo:reset",
     "demo:video": "pnpm --filter @lms/backend run demo:video",
     "program:install": "pnpm --filter @lms/backend run program:install",
+    "ailab:seed": "pnpm --filter @lms/backend run ailab:seed",
+    "ailab:llm:smoke": "pnpm --filter @lms/backend run ailab:llm:smoke",
     "bench": "pnpm --filter @lms/backend run bench",
     "docs:permissions": "pnpm --filter @lms/backend run docs:permissions",
     "admin:create": "pnpm --filter @lms/backend run admin:create --",

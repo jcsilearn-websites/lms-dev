@@ -497,6 +497,10 @@ const [trainer, trainerStart] = section(
 );
 const trainerRoute = child('/trainer', trainer, undefined, trainerStart);
 const trainerPagesRoute = child('/trainer/$', trainer, undefined, trainerStart);
+// AI Skills Lab
+const [ailab, ailabStart] = section(() => import('../features/ailab/AilabSection'), 'AilabSection');
+const ailabRoute = child('/ailab', ailab, undefined, ailabStart);
+const ailabPagesRoute = child('/ailab/$', ailab, undefined, ailabStart);
 // the administrator's training screens
 const [training, trainingStart] = section(
   () => import('../features/training/TrainingSection'),
@@ -549,6 +553,8 @@ function buildRouteTree() {
           learnPagesRoute,
           trainerRoute,
           trainerPagesRoute,
+          ailabRoute,
+          ailabPagesRoute,
           trainingRoute,
           trainingPagesRoute,
           meRoute,

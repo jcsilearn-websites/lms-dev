@@ -41,6 +41,10 @@ export const TENANT_NAV: NavGroup[] = [
     ],
   },
   {
+    heading: 'AI Skills Lab',
+    items: [item('/ailab', 'AI Skills Lab', i.SparkleIcon, i.SparkleFillIcon, 'ailab.use')],
+  },
+  {
     heading: 'Teaching and courses',
     items: [
       {
