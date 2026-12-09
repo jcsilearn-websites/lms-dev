@@ -148,6 +148,10 @@ Every route declares exactly one of `config.permission`, `config.authenticated` 
 | POST | `/api/ailab/manage/prompt/challenges/:challengeId/cases` | `ailab.manage` |
 | POST | `/api/ailab/manage/prompt/challenges/:challengeId/duplicate` | `ailab.manage` |
 | POST | `/api/ailab/manage/prompt/challenges/:challengeId/try` | `ailab.manage` |
+| GET | `/api/ailab/manage/security/challenges` | `ailab.manage` |
+| POST | `/api/ailab/manage/security/challenges` | `ailab.manage` |
+| PATCH | `/api/ailab/manage/security/challenges/:challengeId` | `ailab.manage` |
+| GET | `/api/ailab/manage/security/challenges/:challengeId/members/:memberId/answer-key` | `ailab.manage` |
 | GET | `/api/ailab/prompt/challenges` | `ailab.use` |
 | GET | `/api/ailab/prompt/challenges/:challengeId` | `ailab.use` |
 | GET | `/api/ailab/prompt/challenges/:challengeId/leaderboard` | `ailab.use` |
@@ -159,6 +163,16 @@ Every route declares exactly one of `config.permission`, `config.authenticated` 
 | POST | `/api/ailab/rag/corpora/:corpusId/ask` | `ailab.use` |
 | POST | `/api/ailab/rag/corpora/:corpusId/evaluate` | `ailab.use` |
 | GET | `/api/ailab/rag/corpora/:corpusId/leaderboard` | `ailab.use` |
+| GET | `/api/ailab/security/challenges` | `ailab.use` |
+| GET | `/api/ailab/security/challenges/:challengeId` | `ailab.use` |
+| GET | `/api/ailab/security/challenges/:challengeId/attempts` | `ailab.use` |
+| POST | `/api/ailab/security/challenges/:challengeId/attempts` | `ailab.use` |
+| GET | `/api/ailab/security/challenges/:challengeId/files.zip` | `ailab.use` |
+| GET | `/api/ailab/security/challenges/:challengeId/files/:name` | `ailab.use` |
+| POST | `/api/ailab/security/challenges/:challengeId/flags/:puzzleId` | `ailab.use` |
+| GET | `/api/ailab/security/challenges/:challengeId/leaderboard` | `ailab.use` |
+| GET | `/api/ailab/security/rules` | `ailab.use` |
+| POST | `/api/ailab/security/rules` | `ailab.use` |
 | GET | `/api/ailab/settings` | `ailab.manage` |
 | PATCH | `/api/ailab/settings` | `ailab.manage` |
 | GET | `/api/ailab/status` | `ailab.use` |

@@ -31,7 +31,7 @@ async function main(): Promise<void> {
   console.log(
     r.result === 'already_installed'
       ? 'AI Skills Lab is on; the sample College Handbook and the Prompt Arena challenges were already there (nothing else changed)'
-      : `${r.result === 'dry_run' ? 'would install' : 'installed'}: AI Skills Lab switched on, ${r.corpora} collection, ${r.documents} documents, ${r.gold} test questions, ${r.challenges} Prompt Arena challenges (${r.challengeCases} cases; not validated against a real model), ${r.dataChallenges} Power BI data challenge(s)`,
+      : `${r.result === 'dry_run' ? 'would install' : 'installed'}: AI Skills Lab switched on, ${r.corpora} collection, ${r.documents} documents, ${r.gold} test questions, ${r.challenges} Prompt Arena challenges (${r.challengeCases} cases; not validated against a real model), ${r.dataChallenges} Power BI data challenge(s), ${r.securityChallenges} Security Lab challenge(s)`,
   );
 }
 

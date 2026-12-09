@@ -44,7 +44,18 @@ export {
   type PromptService,
 } from './prompt/prompt.service';
 export { estimateTokens, promptScore } from './prompt/score';
+export { CODE_REVIEW_KEY, CODE_REVIEW_VERSION } from './security/code-review';
+export { FLAGS_KEY, FLAGS_VERSION } from './security/flags';
+export {
+  createSecurityController,
+  type SecurityController,
+} from './security/security.controller';
+export { SECURITY_DEFINITIONS, securityDefinitionOf } from './security/security.registry';
+export { createSecurityRepository, type SecurityRepository } from './security/security.repository';
+export { createAilabSecurityRoutes } from './security/security.routes';
+export { createSecurityService, type SecurityService } from './security/security.service';
 export { createSeededEngine, type SeededEngine } from './seeded/engine';
 export { definitionOf, definitions } from './seeded/registry';
 export { RETAIL_KEY, RETAIL_VERSION } from './seeded/retail-sales';
+export { SOC_KEY, SOC_VERSION } from './seeded/soc-logs';
 export type { ChallengeDefinition, GeneratedFile } from './seeded/types';

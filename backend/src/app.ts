@@ -23,7 +23,12 @@ import { createBadSessionLimiter, registerSecurity } from './core/security';
 import { registerUploads } from './core/uploads';
 import type { Database } from './db/client';
 import { createAcademicsRoutes } from './modules/academics';
-import { createAilabDataRoutes, createAilabPromptRoutes, createAilabRoutes } from './modules/ailab';
+import {
+  createAilabDataRoutes,
+  createAilabPromptRoutes,
+  createAilabRoutes,
+  createAilabSecurityRoutes,
+} from './modules/ailab';
 import { createAnalyticsRoutes } from './modules/analytics';
 import { createAssessmentsRoutes } from './modules/assessments';
 import { createAssignmentsRoutes } from './modules/assignments';
@@ -238,6 +243,9 @@ export function buildApp({ env, db, logger, emailProvider, now, passwordHasher }
         createAilabPromptRoutes({ promptController: modules.ailab.promptController }),
       );
       void api.register(createAilabDataRoutes({ dataController: modules.ailab.dataController }));
+      void api.register(
+        createAilabSecurityRoutes({ securityController: modules.ailab.securityController }),
+      );
       void api.register(createRewardsRoutes({ rewardsController: modules.rewards.controller }));
       void api.register(
         createRecommendationsRoutes({

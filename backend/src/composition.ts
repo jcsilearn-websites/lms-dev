@@ -79,6 +79,9 @@ import {
   createRagRepository,
   createRagService,
   createSampleService,
+  createSecurityController,
+  createSecurityRepository,
+  createSecurityService,
   createSeededEngine,
 } from './modules/ailab';
 import {
@@ -1376,6 +1379,17 @@ export function createModules(db: Database, config: ModulesConfig) {
     'ailab.data',
     createDataService({ db, dataRepo: createDataRepository(), engine: seededEngine, auditService }),
   );
+  const securityService = traced(
+    'ailab.security',
+    createSecurityService({
+      db,
+      secRepo: createSecurityRepository(),
+      engine: seededEngine,
+      secret: config.ailab.seedSecret,
+      seedVersion: config.ailab.seedVersion,
+      auditService,
+    }),
+  );
   const projectService = traced(
     'ailab.project',
     createProjectService({
@@ -1590,6 +1604,8 @@ export function createModules(db: Database, config: ModulesConfig) {
       projectService,
       seededEngine,
       dataController: createDataController({ dataService, projectService }),
+      securityService,
+      securityController: createSecurityController({ securityService }),
     },
     rewards: {
       service: rewardsService,

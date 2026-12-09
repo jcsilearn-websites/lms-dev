@@ -4,6 +4,7 @@ export * from './academics';
 export * from './ailab';
 export * from './ailab-data';
 export * from './ailab-prompt';
+export * from './ailab-security';
 export * from './analytics';
 export * from './assessments';
 export * from './assignments';

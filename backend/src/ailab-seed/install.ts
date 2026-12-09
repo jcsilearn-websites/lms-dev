@@ -3,7 +3,7 @@ import pg from 'pg';
 import { loadDotEnv, parseOwnerEnv } from '../config/env';
 import { newId } from '../core/uuid';
 import { connectionConfig } from '../db/connection';
-import { definitions } from '../modules/ailab';
+import { definitions, SECURITY_DEFINITIONS } from '../modules/ailab';
 import { createAuditRecorder, createAuditRepository } from '../modules/audit';
 import { assertInstallTarget, type InstallTarget } from '../program-package/guard';
 import { HANDBOOK_DESCRIPTION, HANDBOOK_DOCUMENTS, HANDBOOK_GOLD, HANDBOOK_TITLE } from './content';
@@ -25,6 +25,8 @@ export interface AilabSeedSummary {
   challengeCases: number;
   /** Power BI & Data Analytics challenges of the registry (step 16 part 3), published */
   dataChallenges: number;
+  /** Security Lab challenges of the registry (step 16 part 4), published */
+  securityChallenges: number;
 }
 
 const recordAudit = createAuditRecorder(createAuditRepository());
@@ -59,6 +61,7 @@ export async function installAilabSample(
       challenges: 0,
       challengeCases: 0,
       dataChallenges: 0,
+      securityChallenges: 0,
     };
     const have = await client.query(
       'SELECT 1 FROM lms.ailab_corpora WHERE tenant_id = $1 AND title = $2',
@@ -172,9 +175,31 @@ export async function installAilabSample(
         metadata: { source: 'owner-cli', key: d.key },
       });
     }
+    // the Security Lab challenges of the code registry (part 4): found again by key, published
+    for (const d of SECURITY_DEFINITIONS) {
+      const exists = await client.query(
+        'SELECT 1 FROM lms.ailab_security_challenges WHERE tenant_id = $1 AND key = $2',
+        [t, d.key],
+      );
+      if (exists.rows.length > 0) continue;
+      const id = newId();
+      await client.query(
+        `INSERT INTO lms.ailab_security_challenges (tenant_id, id, key, kind, title, brief, status, attempts_cap, created_by, created_at, updated_at)
+         VALUES ($1, $2, $3, $4, $5, $6, 'published', 5, $7, now(), now())`,
+        [t, id, d.key, d.kind, d.title, d.brief, authorId],
+      );
+      summary.securityChallenges++;
+      await recordAudit(drizzle({ client: client as pg.Client }), t, {
+        actorUserId: null,
+        action: 'ailab.security_sample_installed',
+        targetType: 'ailab_security_challenge',
+        targetId: id,
+        metadata: { source: 'owner-cli', key: d.key },
+      });
+    }
     if (
       summary.result === 'already_installed' &&
-      (summary.challenges > 0 || summary.dataChallenges > 0)
+      (summary.challenges > 0 || summary.dataChallenges > 0 || summary.securityChallenges > 0)
     )
       summary.result = 'installed';
     if (opts.dryRun) {

@@ -180,3 +180,36 @@ export class UploadTooLargeError extends AppError {
     super(413, 'file_too_large', message);
   }
 }
+
+// step 16 part 4: the Security Lab
+export class SecurityRulesRequiredError extends ForbiddenError {
+  constructor() {
+    super(
+      'security_rules_required',
+      'Read and accept the rules of engagement before you use the Security Lab',
+    );
+  }
+}
+export class SecurityRulesVersionError extends BadRequestError {
+  constructor() {
+    super(
+      'rules_version_stale',
+      'The rules of engagement changed. Reload the page and read them again.',
+    );
+  }
+}
+export class SecurityChallengeNotFoundError extends NotFoundError {
+  constructor() {
+    super('security_challenge_not_found', 'This challenge does not exist');
+  }
+}
+export class SecurityChallengeExistsError extends ConflictError {
+  constructor() {
+    super('security_challenge_exists', 'This college already has this challenge');
+  }
+}
+export class PuzzleNotFoundError extends NotFoundError {
+  constructor() {
+    super('puzzle_not_found', 'This puzzle does not exist');
+  }
+}

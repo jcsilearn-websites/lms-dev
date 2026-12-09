@@ -242,6 +242,37 @@ const SECTIONS: readonly Section[] = [
     ],
   },
   {
+    file: 'ai-lab-security-attempts.csv',
+    key: 'aiLabSecurityAttempts',
+    columns: [
+      ['Challenge', 'challenge'],
+      ['The answers you gave', 'answers'],
+      ['Correct', 'correct'],
+      ['Out of', 'of'],
+      ['Score', 'score'],
+      ['When', 'at'],
+    ],
+  },
+  {
+    file: 'ai-lab-flag-guesses.csv',
+    key: 'aiLabFlagGuesses',
+    columns: [
+      ['Challenge', 'challenge'],
+      ['Puzzle', 'puzzle'],
+      ['Wrong guesses since the last lock', 'wrongGuesses'],
+      ['Locked until', 'lockedUntil'],
+      ['Solved at', 'solvedAt'],
+    ],
+  },
+  {
+    file: 'ai-lab-security-rules.csv',
+    key: 'aiLabSecurityRules',
+    columns: [
+      ['Version of the rules of engagement', 'version'],
+      ['Accepted at', 'at'],
+    ],
+  },
+  {
     file: 'ai-lab-project-checks.csv',
     key: 'aiLabProjectChecks',
     columns: [

@@ -202,3 +202,55 @@ export const ailabProjectChecks = lms.table('ailab_project_checks', {
   score: integer('score'),
   createdAt: at('created_at').notNull(),
 });
+
+// Migration 0103 (step 16 part 4, ADR 0035): the Security Lab.
+export const ailabSecurityAcks = lms.table('ailab_security_acks', {
+  tenantId: uuid('tenant_id').notNull(),
+  membershipId: uuid('membership_id').notNull(),
+  rulesVersion: integer('rules_version').notNull(),
+  acceptedAt: at('accepted_at').notNull(),
+});
+export const ailabSecurityChallenges = lms.table('ailab_security_challenges', {
+  tenantId: uuid('tenant_id').notNull(),
+  id: uuid('id').notNull(),
+  key: text('key').notNull(),
+  kind: text('kind').notNull(),
+  title: text('title').notNull(),
+  brief: text('brief').notNull().default(''),
+  status: text('status').notNull().default('draft'),
+  attemptsCap: integer('attempts_cap').notNull().default(5),
+  createdBy: uuid('created_by').notNull(),
+  createdAt: at('created_at').notNull(),
+  updatedAt: at('updated_at').notNull(),
+});
+export const ailabSecurityAttempts = lms.table('ailab_security_attempts', {
+  tenantId: uuid('tenant_id').notNull(),
+  id: uuid('id').notNull(),
+  challengeId: uuid('challenge_id').notNull(),
+  membershipId: uuid('membership_id').notNull(),
+  requestKey: text('request_key').notNull(),
+  answers: jsonb('answers').notNull(),
+  results: jsonb('results').notNull(),
+  correct: integer('correct').notNull(),
+  total: integer('total').notNull(),
+  score: integer('score').notNull(),
+  definitionVersion: integer('definition_version').notNull(),
+  seedVersion: integer('seed_version').notNull(),
+  createdAt: at('created_at').notNull(),
+});
+export const ailabSecurityAttemptCounters = lms.table('ailab_security_attempt_counters', {
+  tenantId: uuid('tenant_id').notNull(),
+  challengeId: uuid('challenge_id').notNull(),
+  membershipId: uuid('membership_id').notNull(),
+  used: integer('used').notNull(),
+});
+export const ailabFlagGuesses = lms.table('ailab_flag_guesses', {
+  tenantId: uuid('tenant_id').notNull(),
+  challengeId: uuid('challenge_id').notNull(),
+  membershipId: uuid('membership_id').notNull(),
+  puzzleId: text('puzzle_id').notNull(),
+  wrongCount: integer('wrong_count').notNull().default(0),
+  lockedUntil: at('locked_until'),
+  solvedAt: at('solved_at'),
+  updatedAt: at('updated_at').notNull(),
+});

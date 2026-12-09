@@ -44,6 +44,8 @@ GET /api/ailab/manage/data/challenges  ->  default
 GET /api/ailab/manage/data/challenges/:challengeId/members/:memberId/answer-key  ->  default
 GET /api/ailab/manage/prompt/challenges  ->  default
 GET /api/ailab/manage/prompt/challenges/:challengeId  ->  default
+GET /api/ailab/manage/security/challenges  ->  default
+GET /api/ailab/manage/security/challenges/:challengeId/members/:memberId/answer-key  ->  default
 GET /api/ailab/prompt/challenges  ->  default
 GET /api/ailab/prompt/challenges/:challengeId  ->  default
 GET /api/ailab/prompt/challenges/:challengeId/leaderboard  ->  default
@@ -52,6 +54,13 @@ GET /api/ailab/prompt/runs/:runId  ->  default
 GET /api/ailab/rag/corpora  ->  default
 GET /api/ailab/rag/corpora/:corpusId  ->  default
 GET /api/ailab/rag/corpora/:corpusId/leaderboard  ->  default
+GET /api/ailab/security/challenges  ->  default
+GET /api/ailab/security/challenges/:challengeId  ->  default
+GET /api/ailab/security/challenges/:challengeId/attempts  ->  default
+GET /api/ailab/security/challenges/:challengeId/files.zip  ->  default
+GET /api/ailab/security/challenges/:challengeId/files/:name  ->  default
+GET /api/ailab/security/challenges/:challengeId/leaderboard  ->  default
+GET /api/ailab/security/rules  ->  default
 GET /api/ailab/settings  ->  default
 GET /api/ailab/status  ->  default
 GET /api/analytics/settings  ->  default
@@ -244,6 +253,7 @@ PATCH /api/ailab/manage/documents/:documentId  ->  default
 PATCH /api/ailab/manage/gold/:goldId  ->  default
 PATCH /api/ailab/manage/prompt/cases/:caseId  ->  default
 PATCH /api/ailab/manage/prompt/challenges/:challengeId  ->  default
+PATCH /api/ailab/manage/security/challenges/:challengeId  ->  default
 PATCH /api/ailab/settings  ->  default
 PATCH /api/analytics/settings  ->  default
 PATCH /api/badges/:badgeId  ->  default
@@ -289,9 +299,13 @@ POST /api/ailab/manage/prompt/challenges  ->  default
 POST /api/ailab/manage/prompt/challenges/:challengeId/cases  ->  default
 POST /api/ailab/manage/prompt/challenges/:challengeId/duplicate  ->  default
 POST /api/ailab/manage/prompt/challenges/:challengeId/try  ->  default + strict 600 per 60s per address
+POST /api/ailab/manage/security/challenges  ->  default
 POST /api/ailab/prompt/challenges/:challengeId/runs  ->  default + strict 600 per 60s per address
 POST /api/ailab/rag/corpora/:corpusId/ask  ->  default + strict 600 per 60s per address
 POST /api/ailab/rag/corpora/:corpusId/evaluate  ->  default
+POST /api/ailab/security/challenges/:challengeId/attempts  ->  default + strict 600 per 60s per address
+POST /api/ailab/security/challenges/:challengeId/flags/:puzzleId  ->  default + strict 600 per 60s per address
+POST /api/ailab/security/rules  ->  default
 POST /api/auth/common/choose  ->  default + sign-in per address (attempts)
 POST /api/auth/common/login  ->  default + sign-in per address (attempts and failures) and e-mail
 POST /api/auth/common/mfa/verify  ->  default + auth per address
