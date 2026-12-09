@@ -29,6 +29,10 @@ export async function deleteTenantCascade(client: pg.Client, tenantId: string): 
       // triggers of the tables deleted before them, so the marks are deleted last
       // XP, boards, placement profiles and program numbers (step 15 C)
       // AI Skills Lab (step 16): children first
+      'ailab_prompt_run_cases',
+      'ailab_prompt_runs',
+      'ailab_prompt_cases',
+      'ailab_prompt_challenges',
       'ailab_rag_runs',
       'ailab_gold_questions',
       'ailab_documents',

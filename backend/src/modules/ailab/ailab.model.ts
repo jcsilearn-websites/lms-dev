@@ -98,3 +98,61 @@ export const ailabRagRuns = lms.table('ailab_rag_runs', {
   details: jsonb('details').notNull().default([]),
   createdAt: at('created_at').notNull(),
 });
+
+// Migration 0101 (step 16 part 2, ADR 0033): the Prompt Arena.
+export const ailabPromptChallenges = lms.table('ailab_prompt_challenges', {
+  tenantId: uuid('tenant_id').notNull(),
+  id: uuid('id').notNull(),
+  kind: text('kind').notNull(),
+  title: text('title').notNull(),
+  brief: text('brief').notNull().default(''),
+  taskSpec: text('task_spec').notNull(),
+  hiddenContext: text('hidden_context'),
+  targetTokens: integer('target_tokens').notNull(),
+  maxPromptChars: integer('max_prompt_chars').notNull().default(2000),
+  checker: jsonb('checker').notNull(),
+  status: text('status').notNull().default('draft'),
+  createdBy: uuid('created_by').notNull(),
+  createdAt: at('created_at').notNull(),
+  updatedAt: at('updated_at').notNull(),
+});
+export const ailabPromptCases = lms.table('ailab_prompt_cases', {
+  tenantId: uuid('tenant_id').notNull(),
+  id: uuid('id').notNull(),
+  challengeId: uuid('challenge_id').notNull(),
+  inputText: text('input_text').notNull(),
+  expected: jsonb('expected').notNull(),
+  visible: boolean('visible').notNull().default(false),
+  sortOrder: integer('sort_order').notNull().default(0),
+});
+export const ailabPromptRuns = lms.table('ailab_prompt_runs', {
+  tenantId: uuid('tenant_id').notNull(),
+  id: uuid('id').notNull(),
+  challengeId: uuid('challenge_id').notNull(),
+  membershipId: uuid('membership_id').notNull(),
+  requestKey: text('request_key').notNull(),
+  promptText: text('prompt_text').notNull(),
+  reference: boolean('reference').notNull().default(false),
+  status: text('status').notNull().default('queued'),
+  passed: integer('passed').notNull().default(0),
+  total: integer('total').notNull(),
+  promptTokensEstimate: integer('prompt_tokens_estimate').notNull(),
+  score: integer('score'),
+  errorCode: text('error_code'),
+  budgetDay: date('budget_day').notNull(),
+  createdAt: at('created_at').notNull(),
+  startedAt: at('started_at'),
+  finishedAt: at('finished_at'),
+  touchedAt: at('touched_at').notNull(),
+});
+export const ailabPromptRunCases = lms.table('ailab_prompt_run_cases', {
+  tenantId: uuid('tenant_id').notNull(),
+  runId: uuid('run_id').notNull(),
+  caseId: uuid('case_id').notNull(),
+  position: integer('position').notNull(),
+  status: text('status').notNull().default('queued'),
+  passed: boolean('passed'),
+  outputExcerpt: text('output_excerpt'),
+  errorCode: text('error_code'),
+  finishedAt: at('finished_at'),
+});

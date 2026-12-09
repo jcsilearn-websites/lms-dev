@@ -6,6 +6,7 @@ import { connectionConfig } from '../db/connection';
 import { createAuditRecorder, createAuditRepository } from '../modules/audit';
 import { assertInstallTarget, type InstallTarget } from '../program-package/guard';
 import { HANDBOOK_DESCRIPTION, HANDBOOK_DOCUMENTS, HANDBOOK_GOLD, HANDBOOK_TITLE } from './content';
+import { PROMPT_CHALLENGES } from './prompt-content';
 
 // `pnpm ailab:seed --slug <college> [--dry-run]`: switches the AI Skills Lab on for ONE college and installs the sample College Handbook.
 // Owner connection, one transaction, idempotent (the corpus is found by its title), the same target guard as demo:seed and
@@ -19,6 +20,8 @@ export interface AilabSeedSummary {
   corpora: number;
   documents: number;
   gold: number;
+  challenges: number;
+  challengeCases: number;
 }
 
 const recordAudit = createAuditRecorder(createAuditRepository());
@@ -39,8 +42,9 @@ export async function installAilabSample(
     // switch the lab on, keeping the college's own caps
     await client.query(
       `INSERT INTO lms.tenant_settings (id, tenant_id, key, value)
-       VALUES (lms.uuid_v7(), $1, 'ailab', '{"enabled":true}'::jsonb)
-       ON CONFLICT (tenant_id, key) DO UPDATE SET value = lms.tenant_settings.value || '{"enabled":true}'::jsonb, updated_at = now()`,
+       VALUES (lms.uuid_v7(), $1, 'ailab', '{"enabled":true,"dailyCallsPerMember":300}'::jsonb)
+       ON CONFLICT (tenant_id, key) DO UPDATE SET
+         value = '{"dailyCallsPerMember":300}'::jsonb || lms.tenant_settings.value || '{"enabled":true}'::jsonb, updated_at = now()`,
       [t],
     );
     const summary: AilabSeedSummary = {
@@ -49,6 +53,8 @@ export async function installAilabSample(
       corpora: 0,
       documents: 0,
       gold: 0,
+      challenges: 0,
+      challengeCases: 0,
     };
     const have = await client.query(
       'SELECT 1 FROM lms.ailab_corpora WHERE tenant_id = $1 AND title = $2',
@@ -89,6 +95,59 @@ export async function installAilabSample(
         metadata: { source: 'owner-cli', documents: summary.documents, gold: summary.gold },
       });
     }
+    // the Prompt Arena (part 2): created by the college's first administrator (else its first active member); found again by title
+    const author = await client.query<{ id: string }>(
+      `SELECT id FROM lms.tenant_memberships WHERE tenant_id = $1 AND status = 'active'
+        ORDER BY (role = 'institution_admin') DESC, created_at, id LIMIT 1`,
+      [t],
+    );
+    const authorId = author.rows[0]?.id;
+    if (!authorId)
+      throw new AilabSeedError('the college has no active member to author the challenges');
+    for (const c of PROMPT_CHALLENGES) {
+      const exists = await client.query(
+        'SELECT 1 FROM lms.ailab_prompt_challenges WHERE tenant_id = $1 AND title = $2',
+        [t, c.title],
+      );
+      if (exists.rows.length > 0) continue;
+      const id = newId();
+      await client.query(
+        `INSERT INTO lms.ailab_prompt_challenges (tenant_id, id, kind, title, brief, task_spec, hidden_context, target_tokens, max_prompt_chars,
+                                                  checker, status, created_by, created_at, updated_at)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 2000, jsonb_build_object('mode', $9::text), 'published', $10, now(), now())`,
+        [
+          t,
+          id,
+          c.kind,
+          c.title,
+          c.brief,
+          c.taskSpec,
+          c.hiddenContext ?? null,
+          c.targetTokens,
+          c.mode,
+          authorId,
+        ],
+      );
+      let order = 0;
+      for (const k of c.cases) {
+        await client.query(
+          `INSERT INTO lms.ailab_prompt_cases (tenant_id, id, challenge_id, input_text, expected, visible, sort_order)
+           VALUES ($1, $2, $3, $4, $5::jsonb, $6, $7)`,
+          [t, newId(), id, k.input, JSON.stringify(k.expected), k.visible, ++order],
+        );
+        summary.challengeCases++;
+      }
+      summary.challenges++;
+      await recordAudit(drizzle({ client: client as pg.Client }), t, {
+        actorUserId: null,
+        action: 'ailab.prompt_sample_installed',
+        targetType: 'ailab_prompt_challenge',
+        targetId: id,
+        metadata: { source: 'owner-cli', kind: c.kind, title: c.title, cases: c.cases.length },
+      });
+    }
+    if (summary.result === 'already_installed' && summary.challenges > 0)
+      summary.result = 'installed';
     if (opts.dryRun) {
       await client.query('ROLLBACK');
       log('dry run: nothing was written');

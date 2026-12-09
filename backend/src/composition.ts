@@ -66,6 +66,9 @@ import {
   createAilabHandlers,
   createAilabRepository,
   createAilabService,
+  createPromptController,
+  createPromptRepository,
+  createPromptService,
   createRagRepository,
   createRagService,
   createSampleService,
@@ -1320,6 +1323,18 @@ export function createModules(db: Database, config: ModulesConfig) {
     'ailab.sample',
     createSampleService({ gateway: ailabGateway, log: config.log }),
   );
+  const promptService = traced(
+    'ailab.prompt',
+    createPromptService({
+      db,
+      promptRepo: createPromptRepository(),
+      gateway: ailabGateway,
+      jobs: jobsService,
+      auditService,
+      limiter: { hit: (key, windowMs) => ailabLimiter.strict.hit(key, windowMs) },
+      log: config.log,
+    }),
+  );
   const recommendationsService = traced(
     'recommendations',
     createRecommendationsService({
@@ -1401,7 +1416,11 @@ export function createModules(db: Database, config: ModulesConfig) {
       refresh: { everyMs: config.analytics.rewardsEveryMs },
     }),
     ...createRecommendationsHandlers(),
-    ...createAilabHandlers({ ailabService, purge: { everyMs: config.purge.everyMs } }),
+    ...createAilabHandlers({
+      ailabService,
+      promptService,
+      purge: { everyMs: config.purge.everyMs },
+    }),
     ...createCohortsHandlers({
       cohortsService,
       refresh: { everyMs: config.analytics.rollupEveryMs },
@@ -1515,6 +1534,8 @@ export function createModules(db: Database, config: ModulesConfig) {
       guard: llmGuard,
       limiter: ailabLimiter,
       controller: createAilabController({ ailabService, ragService, sampleService }),
+      promptService,
+      promptController: createPromptController({ promptService }),
     },
     rewards: {
       service: rewardsService,

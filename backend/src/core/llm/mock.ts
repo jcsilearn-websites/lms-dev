@@ -17,6 +17,14 @@ export interface MockProvider extends LlmProvider {
 }
 
 export function mockAnswer(req: LlmRequest, nth = 0): LlmResult {
+  // the Prompt Arena's browser tests need a model that does what a prompt says: a system text containing this marker makes the mock
+  // answer with the user text unchanged (a mock is never used in production: the policy refuses it there)
+  if (req.system.includes('[mock:echo]'))
+    return {
+      text: req.user,
+      inputTokens: Math.ceil((req.system.length + req.user.length) / 4),
+      outputTokens: Math.ceil(req.user.length / 4),
+    };
   const h = createHash('sha256')
     .update(`${req.system}\n${req.user}\n${req.temperature}\n${req.temperature > 0 ? nth : 0}`)
     .digest('hex');

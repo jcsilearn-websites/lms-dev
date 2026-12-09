@@ -72,6 +72,25 @@ export function createAilabRepository() {
       return row;
     },
 
+    /** like gate(), for a caller that holds a membership id (the worker of a Prompt Arena run) */
+    async gateByMember(
+      tx: Executor,
+      t: string,
+      membershipId: string,
+      keyHash: string | null,
+      now: Date,
+    ): Promise<{ active: boolean; settings: Row; cached: CacheEntry | null }> {
+      const r = await tx.execute(sql`
+        SELECT EXISTS (SELECT 1 FROM lms.tenant_memberships tm
+                        WHERE tm.tenant_id = ${U(t)} AND tm.id = ${U(membershipId)} AND tm.status = 'active') AS active,
+               lms.ailab_settings(${U(t)}) AS settings,
+               (SELECT json_build_object('response', c.response, 'inputTokens', c.input_tokens, 'outputTokens', c.output_tokens)
+                  FROM lms.ailab_llm_cache c
+                 WHERE ${keyHash}::text IS NOT NULL AND c.tenant_id = ${U(t)} AND c.key_hash = ${keyHash}::text
+                   AND c.expires_at > ${ts(now)}) AS cached`);
+      return r.rows[0] as { active: boolean; settings: Row; cached: CacheEntry | null };
+    },
+
     /**
      * ONE statement reserves a call: the member's counter of the college-local day only moves while below its cap
      * (INSERT .. ON CONFLICT DO UPDATE .. WHERE calls < cap RETURNING), then the college's. A cache hit never gets here.

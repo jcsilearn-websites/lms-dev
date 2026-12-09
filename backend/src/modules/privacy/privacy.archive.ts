@@ -215,6 +215,21 @@ const SECTIONS: readonly Section[] = [
     ],
   },
   {
+    file: 'ai-lab-prompt-runs.csv',
+    key: 'aiLabPromptRuns',
+    columns: [
+      ['Challenge', 'challenge'],
+      ['The prompt you wrote', 'prompt'],
+      ['Status', 'status'],
+      ['Cases passed', 'passed'],
+      ['Out of', 'of'],
+      ['Score', 'score'],
+      ['Estimated tokens', 'estimatedTokens'],
+      ['A staff try', 'staffTry'],
+      ['When', 'at'],
+    ],
+  },
+  {
     file: 'ai-lab-calls.csv',
     key: 'aiLabCalls',
     columns: [

@@ -201,6 +201,109 @@ export function createAilabGateway(deps: {
         cached: false,
       };
     },
+
+    /**
+     * For a caller that has ALREADY reserved the call (the Prompt Arena reserves a whole run's calls in one statement when the run starts and
+     * calls the model from the worker, ADR 0033). Same guard, cache, log and privacy rules as run(), but: no burst limit (the run route has its
+     * own), no reservation, and NO refund here: the caller refunds in the same statement that records the case (a cache hit comes back with
+     * cached = true, a failure is thrown), so that the state of the case and its refund can never disagree.
+     */
+    async runReserved(
+      ctx: { tenantId: string; membershipId: string },
+      req: GatewayRequest,
+    ): Promise<GatewayResult> {
+      const t = ctx.tenantId;
+      const now = clock();
+      const key = req.useCache ? keyOf(t, req) : null;
+      const cached = await db.withTenant(t, async (tx) => {
+        const g = await repo.gateByMember(tx, t, ctx.membershipId, key, now);
+        if (!g.active) throw new NotAMemberError();
+        if (g.settings.enabled !== true) throw new AilabDisabledError();
+        if (g.cached) {
+          counter('lms_ailab_cache_hits_total', 'AI answers served from the cache').add(1, {
+            feature: req.feature,
+          });
+          await repo.recordCall(tx, t, {
+            id: newId(),
+            membershipId: ctx.membershipId,
+            feature: req.feature,
+            status: 'cache_hit',
+            inputTokens: 0,
+            outputTokens: 0,
+            latencyMs: 0,
+            now,
+          });
+        }
+        return g.cached;
+      });
+      if (cached) {
+        return {
+          text: cached.response,
+          inputTokens: cached.inputTokens,
+          outputTokens: cached.outputTokens,
+          cached: true,
+        };
+      }
+      let result: Awaited<ReturnType<LlmGuard['call']>>;
+      try {
+        result = await guard.call(req);
+      } catch (err) {
+        try {
+          await db.withTenant(t, (tx) =>
+            repo.recordCall(tx, t, {
+              id: newId(),
+              membershipId: ctx.membershipId,
+              feature: req.feature,
+              status: 'error',
+              inputTokens: 0,
+              outputTokens: 0,
+              latencyMs: 0,
+              now: clock(),
+            }),
+          );
+        } catch (bookkeeping) {
+          log.error(
+            {
+              op: 'ailab.call_log',
+              tenantId: t,
+              errorClass: (bookkeeping as Error).constructor.name,
+            },
+            'ailab call log failed',
+          );
+        }
+        throw err;
+      }
+      const done = clock();
+      await db.withTenant(t, async (tx) => {
+        if (key)
+          await repo.cachePut(tx, t, {
+            keyHash: key,
+            model: guard.provider.model,
+            response: result.text,
+            inputTokens: result.inputTokens,
+            outputTokens: result.outputTokens,
+            createdBy: ctx.membershipId,
+            now: done,
+            expiresAt: new Date(done.getTime() + ttl),
+          });
+        await repo.recordCall(tx, t, {
+          id: newId(),
+          membershipId: ctx.membershipId,
+          feature: req.feature,
+          status: 'ok',
+          inputTokens: result.inputTokens,
+          outputTokens: result.outputTokens,
+          latencyMs: result.latencyMs,
+          now: done,
+        });
+      });
+      return {
+        text: result.text,
+        inputTokens: result.inputTokens,
+        outputTokens: result.outputTokens,
+        cached: false,
+      };
+    },
   };
 }
 export type AilabGateway = ReturnType<typeof createAilabGateway>;

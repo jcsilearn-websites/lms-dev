@@ -1,4 +1,10 @@
-import { BadRequestError, ConflictError, ForbiddenError, NotFoundError } from '../../core/errors';
+import {
+  BadRequestError,
+  ConflictError,
+  ForbiddenError,
+  NotFoundError,
+  TooManyRequestsError,
+} from '../../core/errors';
 
 export class AilabDisabledError extends ForbiddenError {
   constructor() {
@@ -61,5 +67,73 @@ export class UploadFileError extends BadRequestError {
 export class GoldFullError extends ConflictError {
   constructor() {
     super('gold_full', 'A collection holds at most 100 test questions');
+  }
+}
+
+// ---------------------------------------------------------------- Prompt Arena (part 2)
+export class PromptChallengeNotFoundError extends NotFoundError {
+  constructor() {
+    super('prompt_challenge_not_found', 'This challenge does not exist');
+  }
+}
+export class PromptRunNotFoundError extends NotFoundError {
+  constructor() {
+    super('prompt_run_not_found', 'This run does not exist');
+  }
+}
+export class PromptCaseNotFoundError extends NotFoundError {
+  constructor() {
+    super('prompt_case_not_found', 'This test case does not exist');
+  }
+}
+export class PromptTooLongError extends BadRequestError {
+  constructor(max: number) {
+    super('prompt_too_long', `Your prompt can have at most ${max} characters for this challenge`);
+  }
+}
+export class PromptEmptyError extends BadRequestError {
+  constructor() {
+    super('prompt_empty', 'Write a prompt first');
+  }
+}
+export class RunActiveError extends ConflictError {
+  constructor() {
+    super('run_active', 'One of your runs is still being checked. Wait for it to finish.');
+  }
+}
+export class RunCooldownError extends TooManyRequestsError {
+  constructor(readonly seconds: number) {
+    super(
+      'run_cooldown',
+      `Wait ${seconds} more second${seconds === 1 ? '' : 's'} before running this challenge again`,
+    );
+  }
+}
+export class RequestKeyReusedError extends ConflictError {
+  constructor() {
+    super('request_key_reused', 'This request key was already used for a different prompt');
+  }
+}
+export class ChallengeNotReadyError extends ConflictError {
+  constructor(why: string) {
+    super('challenge_not_ready', why);
+  }
+}
+export class ChallengeLockedError extends ConflictError {
+  constructor() {
+    super(
+      'challenge_has_runs',
+      'Learners have already run this challenge, so its cases and grading rules cannot change. Archive it and make a new one.',
+    );
+  }
+}
+export class CasesFullError extends ConflictError {
+  constructor() {
+    super('cases_full', 'A challenge holds at most 12 test cases');
+  }
+}
+export class InvalidPromptSpecError extends BadRequestError {
+  constructor(code: string, message: string) {
+    super(code, message);
   }
 }

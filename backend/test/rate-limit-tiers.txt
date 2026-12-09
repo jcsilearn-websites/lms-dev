@@ -1,6 +1,8 @@
 DELETE /api/academic-years/:id  ->  default
 DELETE /api/ailab/manage/documents/:documentId  ->  default
 DELETE /api/ailab/manage/gold/:goldId  ->  default
+DELETE /api/ailab/manage/prompt/cases/:caseId  ->  default
+DELETE /api/ailab/manage/prompt/challenges/:challengeId  ->  default
 DELETE /api/auth/sessions/:id  ->  default
 DELETE /api/batches/:id  ->  default
 DELETE /api/departments/:id  ->  default
@@ -31,6 +33,13 @@ GET /api/academic-years  ->  default
 GET /api/academic-years/:id  ->  default
 GET /api/ailab/manage/corpora  ->  default
 GET /api/ailab/manage/corpora/:corpusId  ->  default
+GET /api/ailab/manage/prompt/challenges  ->  default
+GET /api/ailab/manage/prompt/challenges/:challengeId  ->  default
+GET /api/ailab/prompt/challenges  ->  default
+GET /api/ailab/prompt/challenges/:challengeId  ->  default
+GET /api/ailab/prompt/challenges/:challengeId/leaderboard  ->  default
+GET /api/ailab/prompt/challenges/:challengeId/runs  ->  default
+GET /api/ailab/prompt/runs/:runId  ->  default
 GET /api/ailab/rag/corpora  ->  default
 GET /api/ailab/rag/corpora/:corpusId  ->  default
 GET /api/ailab/rag/corpora/:corpusId/leaderboard  ->  default
@@ -223,6 +232,8 @@ PATCH /api/academic-years/:id  ->  default
 PATCH /api/ailab/manage/corpora/:corpusId  ->  default
 PATCH /api/ailab/manage/documents/:documentId  ->  default
 PATCH /api/ailab/manage/gold/:goldId  ->  default
+PATCH /api/ailab/manage/prompt/cases/:caseId  ->  default
+PATCH /api/ailab/manage/prompt/challenges/:challengeId  ->  default
 PATCH /api/ailab/settings  ->  default
 PATCH /api/analytics/settings  ->  default
 PATCH /api/badges/:badgeId  ->  default
@@ -261,6 +272,10 @@ POST /api/ailab/manage/corpora  ->  default
 POST /api/ailab/manage/corpora/:corpusId/documents  ->  default
 POST /api/ailab/manage/corpora/:corpusId/documents/upload  ->  default
 POST /api/ailab/manage/corpora/:corpusId/gold  ->  default
+POST /api/ailab/manage/prompt/challenges  ->  default
+POST /api/ailab/manage/prompt/challenges/:challengeId/cases  ->  default
+POST /api/ailab/manage/prompt/challenges/:challengeId/try  ->  default + strict 600 per 60s per address
+POST /api/ailab/prompt/challenges/:challengeId/runs  ->  default + strict 600 per 60s per address
 POST /api/ailab/rag/corpora/:corpusId/ask  ->  default + strict 600 per 60s per address
 POST /api/ailab/rag/corpora/:corpusId/evaluate  ->  default
 POST /api/auth/common/choose  ->  default + sign-in per address (attempts)

@@ -2,6 +2,7 @@
 // (package.json "exports": "./contracts"). Keep this folder free of Node/server dependencies.
 export * from './academics';
 export * from './ailab';
+export * from './ailab-prompt';
 export * from './analytics';
 export * from './assessments';
 export * from './assignments';

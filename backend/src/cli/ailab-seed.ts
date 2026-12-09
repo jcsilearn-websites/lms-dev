@@ -30,8 +30,8 @@ async function main(): Promise<void> {
   });
   console.log(
     r.result === 'already_installed'
-      ? 'AI Skills Lab is on; the sample College Handbook was already there (nothing else changed)'
-      : `${r.result === 'dry_run' ? 'would install' : 'installed'}: AI Skills Lab switched on, ${r.corpora} collection, ${r.documents} documents, ${r.gold} test questions`,
+      ? 'AI Skills Lab is on; the sample College Handbook and the Prompt Arena challenges were already there (nothing else changed)'
+      : `${r.result === 'dry_run' ? 'would install' : 'installed'}: AI Skills Lab switched on, ${r.corpora} collection, ${r.documents} documents, ${r.gold} test questions, ${r.challenges} Prompt Arena challenges (${r.challengeCases} cases; not validated against a real model)`,
   );
 }
 

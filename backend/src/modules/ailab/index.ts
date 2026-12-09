@@ -22,3 +22,18 @@ export {
   type RagService,
 } from './llm/rag.service';
 export { createSampleService, type SampleService } from './llm/sample.service';
+export {
+  check as checkPromptReply,
+  describeExpected,
+  redactSecrets,
+} from './prompt/checkers';
+export { createPromptController, type PromptController } from './prompt/prompt.controller';
+export { createPromptRepository, type PromptRepository } from './prompt/prompt.repository';
+export { createAilabPromptRoutes } from './prompt/prompt.routes';
+export {
+  buildDefendSystem,
+  createPromptService,
+  PROMPT_RUN_QUEUE,
+  type PromptService,
+} from './prompt/prompt.service';
+export { estimateTokens, promptScore } from './prompt/score';
