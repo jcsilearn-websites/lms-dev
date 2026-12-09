@@ -138,3 +138,15 @@ Round trips (measured, `test/query-budget.ailab.data.test.ts`): learner reads, f
 - Where the documentation was silent the parser assumes Power BI's behaviour: an omitted relationship `isActive` means active, the default cardinality is many-to-one, and an omitted cross-filter direction is a single direction.
 - The Retail Sales questions and the DAX hints were checked against an independent reference parser of the CSV text, not by building the report in Power BI.
 - The inspector reads structure only: it does not check that measures are correct, that the model loads, or that the report is good design.
+
+## Security Lab (part 4; `modules/ailab/security/`, ADR 0035)
+
+Cyber Security & Ethical Hacking, offline and with **no code execution**. Migration 0103.
+- **Rules of engagement**: `GET/POST /ailab/security/rules`; every other route answers 403 `security_rules_required` until the current version is accepted.
+- **SOC Log Analysis** (`soc-log-analysis`): per-member SSH and web logs (reserved documentation addresses only), 8 questions, a ZIP and single files, answers compared by code.
+- **Secure Code Review** (`secure-code-review`): 5 of 8 text snippets per member; lines, class of flaw and fix are scored separately; the explanation of a snippet is revealed only when all three parts were right or the attempts are used up.
+- **Offline CTF** (`offline-ctf`): four puzzles (shift, base64 + hex layers, one-byte XOR, MD5 with a 200-word list); flag `JCS{16 hex}` per member; 10 wrong guesses lock a puzzle for 15 minutes; the guess text is never stored.
+- **Routes** (all `ailab.use` unless noted): `/ailab/security/challenges`, `/:id`, `/:id/files.zip`, `/:id/files/:name`, `/:id/attempts` (GET list, POST), `/:id/flags/:puzzleId` (POST, strict rate tier), `/:id/leaderboard`; staff (`ailab.manage`): `/ailab/manage/security/challenges` (GET, POST), `/:id` (PATCH), `/:id/members/:memberId/answer-key` (audited).
+- **Frontend**: `/ailab/security` (rules gate, home), `/ailab/security/<id>` (work, attempts, leaderboard), `/ailab/manage/security`; lazy chunks, E2E spec 29.
+- **Seed**: `pnpm ailab:seed --slug <college>` also sets up the three security challenges as drafts.
+- **Not verified**: the flag puzzles were solved by learner-style solvers in the tests, not by a person; the snippets were written by hand, not reviewed by a security professional.
