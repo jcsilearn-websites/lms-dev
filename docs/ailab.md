@@ -93,3 +93,48 @@ The learner's prompt is untrusted text and is used only as the system text of a 
 ## Tests (part 2)
 
 `test/ailab.prompt.test.ts` (API + worker with the mock: idempotency, one active run, cooldown, the reserve race, refunds, a killed worker retried, the sweeper, redaction in every response, tenant isolation, privacy export and erasure), `src/modules/ailab/__tests__/prompt.checkers.unit.test.ts`, `test/query-budget.ailab.prompt.test.ts`, frontend `test/prompt.test.tsx`, E2E `27-prompt-arena.spec.ts`. The tenant fuzz and the authorization matrix cover the new routes.
+
+# Part 3: Power BI & Data Analytics (seeded data challenges and the project inspector)
+
+Reasoning: `docs/adr/0034-seeded-challenges-and-project-inspector.md`. Student guide: `docs/ailab-powerbi-student-guide.md`. Migration 0102. Screens: `/ailab/data` (the challenges and the Project check tab), `/ailab/data/<id>`, `/ailab/manage/data`.
+
+## Seeded challenges (`modules/ailab/seeded/`, generic: Part 4 reuses it)
+
+A `ChallengeDefinition` (code registry: key, version, domain, brief, `generate(rng)`, six questions, `answerKey(files, params)`, DAX hints) plus the engine. **Nothing about a learner's data is stored**: the seed is `HMAC-SHA256(AILAB_SEED_SECRET, tenantId | memberId | challengeKey | seedVersion)` feeding sfc32 (`Math.random` is never used), so the same member always gets the same bytes (and a deterministic ETag) and another member, or another college, gets different ones. The expected values are computed from the generated CSV TEXT (the key re-parses the files like a learner's Power BI would) and kept in a small in-process LRU only. A generator change must bump the definition version: the golden digest test says so.
+
+- `AILAB_SEED_SECRET` (>= 32 characters, required in production, a fake default for dev and tests) and `AILAB_SEED_VERSION` (default 1). **Rotating the secret changes every learner's data**: do it only between courses; a rotation is a new seed version in practice (attempts record `definition_version` and `seed_version`).
+- **Retail Sales Analysis** (`retail-sales`, v1): `orders.csv` (about 3,000 rows over 24 months), `customers.csv` (1,200), `products.csv` (5 categories x 8). Money is integer minor units (a 1/10,000 rupee "pip" in the key, BigInt, never a float). Deliberate quality issues: blank regions, 25 exact duplicate order rows, region casing and stray spaces. Six questions: net revenue after removing duplicate order ids, top region (trimmed, case-folded, blanks excluded), revenue in a named month, average order value of a named category, customers with more than two orders, month-on-month growth % of a named month (2 decimals). The named month and category come from the member's seed.
+- **Grading** is plain code: decimals are compared exactly after removing commas, currency signs, spaces and `%` (tolerance 0.5 % relative or 0.01 absolute, counts and the region exact); text is trimmed and case-folded. A learner gets correct / not correct per question and a score (100 x correct / total), never a value; the reference DAX appears only after a perfect attempt.
+- **The cap is atomic**: ONE statement (`INSERT ... ON CONFLICT DO UPDATE ... WHERE used < cap RETURNING`) bumps the counter and inserts the attempt; the same `requestKey` is ONE attempt (a repeat answers `replayed: true` and costs nothing); 20 concurrent attempts record exactly the cap (tested).
+- **Staff** (`ailab.manage`): install a definition as a draft, publish / unpublish / archive, edit title, brief and cap (lowering the cap never deletes attempts). The answer-key lookup of one member writes an `ailab.answer_key_viewed` audit row (ids only, no answer).
+
+## The project inspector (`modules/ailab/data/project/`)
+
+A learner zips a whole Power BI Project folder (`.pbip`) and uploads it. **The file is never stored**: the SHA-256 and a report (counts, measure names and DAX, the rubric) are. Reading is safe by construction: at most 5 MB, 2,000 entries and 20 MB uncompressed (the directory's declared sizes are checked before any inflate, and each entry is inflated with a hard output limit equal to its declared size, so a lying directory stops early), no nested archives (`.zip`, `.pbix`, ...), unsafe names refused (`..`, absolute, `\`, drive letters, control characters), CRC checked, nothing is written to disk (names are only matched), the event loop is yielded between entries, and the upload checks `stream.truncated`. The reader is `zip-reader.ts` (about 125 lines).
+
+Formats read: semantic model as **TMDL** (`definition/` folder) or **TMSL** (`model.bim`, including a `createOrReplace` wrapper); report as **PBIR** (`definition/pages/*/visuals/*/visual.json`) or the legacy `report.json`. A layout that cannot be read answers "We could not read this project" with a reason and **no score**; a `.pbix` is recognised and explained. Auto date tables (`LocalDateTable_*`, `DateTableTemplate_*`) and decorations (text boxes, shapes, images, buttons) are not counted.
+
+Rubric (100 points, deterministic): **model 40** (a fact table and at least 2 dimension tables 15, at least 2 active relationships 15, no many-to-many and no both-direction 10); **measures 35** (at least 3 explicit measures 10, CALCULATE 8, DIVIDE 8, a time-intelligence function 9: DAX comments and string literals are stripped first); **report 25** (at least 2 pages, 5 visuals, 3 visual types, 1 slicer, 1 card or KPI, 5 each). Each failed line carries a plain "how to fix".
+
+## Routes added
+
+| Route                                                                                                                                                                                                                             | Permission              | Limit                                                                  |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------- | ---------------------------------------------------------------------- |
+| `GET /ailab/data/challenges`, `GET .../:challengeId`, `GET .../:challengeId/attempts`, `GET .../:challengeId/leaderboard`, `GET .../:challengeId/files/:name`, `GET .../:challengeId/files.zip`, `GET /ailab/data/project-checks` | `ailab.use` + switch    | default (downloads are private, `no-store`, with an ETag)              |
+| `POST /ailab/data/challenges/:challengeId/attempts`                                                                                                                                                                               | `ailab.use` + switch    | strict 600 / min per address, idempotent by `requestKey`, the cap      |
+| `POST /ailab/data/project-check` (multipart field `file`)                                                                                                                                                                         | `ailab.use` + switch    | strict 600 / min per address + 5 / min per member (429 `rate_limited`) |
+| `GET, POST /ailab/manage/data/challenges`, `PATCH .../:challengeId`, `GET .../:challengeId/members/:memberId/answer-key`                                                                                                          | `ailab.manage` + switch | default (POST install: strict 600 / min)                               |
+
+Round trips (measured, `test/query-budget.ailab.data.test.ts`): learner reads, file and ZIP downloads and the project check 4; an attempt 5; staff list 5, PATCH 8, the audited answer-key lookup 6.
+
+## Part 3 carry-overs (Step 0)
+
+- **Fail closed**: `mockIsBlocked` (mock provider with `NODE_ENV=production` or on Cloud Run, including a missing `AILAB_LLM_PROVIDER`) substitutes an "unavailable" provider: the lab answers 503 `ailab_llm_unavailable` in plain words, `GET /ailab/status` says `aiAvailable: false`, the screens say so, one startup warning is logged and the `[mock:echo]` marker is inert. The seeded challenges do not need the model and keep working.
+- **Duplicate** (`POST /ailab/manage/prompt/challenges/:id/duplicate`): copies a challenge and its cases into a new DRAFT titled "... (v2)" (no runs), audited with ids and counts. The staff page has "Make a copy to edit".
+
+## What is NOT verified (read before a real college uses it)
+
+- **No file saved by Power BI Desktop was available.** The inspector is built and tested on HAND-WRITTEN fixtures written from Microsoft's documentation of the Power BI Project format (TMDL overview, PBIR, TMSL). A real `.pbip` from Desktop may differ in details (property spellings, defaults, extra files, a different `visualType` path). Save one project from the Desktop version your learners use and run it through "Project check" before relying on the scores; an unrecognised layout is reported as unreadable, never scored wrongly low on purpose.
+- Where the documentation was silent the parser assumes Power BI's behaviour: an omitted relationship `isActive` means active, the default cardinality is many-to-one, and an omitted cross-filter direction is a single direction.
+- The Retail Sales questions and the DAX hints were checked against an independent reference parser of the CSV text, not by building the report in Power BI.
+- The inspector reads structure only: it does not check that measures are correct, that the model loads, or that the report is good design.

@@ -113,6 +113,15 @@ Every route declares exactly one of `config.permission`, `config.authenticated` 
 | POST | `/api/academic-years/:id/archive` | `academic.manage` |
 | POST | `/api/academic-years/:id/set-current` | `academic.manage` |
 | POST | `/api/academic-years/:id/unarchive` | `academic.manage` |
+| GET | `/api/ailab/data/challenges` | `ailab.use` |
+| GET | `/api/ailab/data/challenges/:challengeId` | `ailab.use` |
+| GET | `/api/ailab/data/challenges/:challengeId/attempts` | `ailab.use` |
+| POST | `/api/ailab/data/challenges/:challengeId/attempts` | `ailab.use` |
+| GET | `/api/ailab/data/challenges/:challengeId/files.zip` | `ailab.use` |
+| GET | `/api/ailab/data/challenges/:challengeId/files/:name` | `ailab.use` |
+| GET | `/api/ailab/data/challenges/:challengeId/leaderboard` | `ailab.use` |
+| POST | `/api/ailab/data/project-check` | `ailab.use` |
+| GET | `/api/ailab/data/project-checks` | `ailab.use` |
 | POST | `/api/ailab/llm/sample` | `ailab.use` |
 | GET | `/api/ailab/manage/corpora` | `ailab.manage` |
 | POST | `/api/ailab/manage/corpora` | `ailab.manage` |
@@ -121,6 +130,10 @@ Every route declares exactly one of `config.permission`, `config.authenticated` 
 | POST | `/api/ailab/manage/corpora/:corpusId/documents` | `ailab.manage` |
 | POST | `/api/ailab/manage/corpora/:corpusId/documents/upload` | `ailab.manage` |
 | POST | `/api/ailab/manage/corpora/:corpusId/gold` | `ailab.manage` |
+| GET | `/api/ailab/manage/data/challenges` | `ailab.manage` |
+| POST | `/api/ailab/manage/data/challenges` | `ailab.manage` |
+| PATCH | `/api/ailab/manage/data/challenges/:challengeId` | `ailab.manage` |
+| GET | `/api/ailab/manage/data/challenges/:challengeId/members/:memberId/answer-key` | `ailab.manage` |
 | DELETE | `/api/ailab/manage/documents/:documentId` | `ailab.manage` |
 | PATCH | `/api/ailab/manage/documents/:documentId` | `ailab.manage` |
 | DELETE | `/api/ailab/manage/gold/:goldId` | `ailab.manage` |
@@ -133,6 +146,7 @@ Every route declares exactly one of `config.permission`, `config.authenticated` 
 | GET | `/api/ailab/manage/prompt/challenges/:challengeId` | `ailab.manage` |
 | PATCH | `/api/ailab/manage/prompt/challenges/:challengeId` | `ailab.manage` |
 | POST | `/api/ailab/manage/prompt/challenges/:challengeId/cases` | `ailab.manage` |
+| POST | `/api/ailab/manage/prompt/challenges/:challengeId/duplicate` | `ailab.manage` |
 | POST | `/api/ailab/manage/prompt/challenges/:challengeId/try` | `ailab.manage` |
 | GET | `/api/ailab/prompt/challenges` | `ailab.use` |
 | GET | `/api/ailab/prompt/challenges/:challengeId` | `ailab.use` |
