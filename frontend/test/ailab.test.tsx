@@ -88,12 +88,15 @@ describe('plain-words messages', () => {
 });
 
 describe('AI Skills Lab home', () => {
-  it('shows four domains, the LLM Lab, the Prompt Arena and Power BI are open', async () => {
+  it('shows four domains, the LLM Lab, the Prompt Arena, Power BI and the Security Lab are open', async () => {
     mockLab();
     renderApp('/ailab');
     expect(await screen.findByRole('heading', { name: 'AI Skills Lab' })).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'LLM Lab' })).toBeTruthy();
-    expect(screen.getAllByText('Coming soon')).toHaveLength(1);
+    expect(screen.queryAllByText('Coming soon')).toHaveLength(0);
+    expect(
+      screen.getByRole('link', { name: /Open Cyber Security & Ethical Hacking/ }),
+    ).toBeTruthy();
     expect(screen.getByRole('link', { name: /Open Power BI & Data Analytics/ })).toBeTruthy();
     expect(screen.getByRole('link', { name: /Open Prompt Arena/ })).toBeTruthy();
     expect(screen.getByRole('link', { name: /Open LLM Lab/ })).toBeTruthy();
