@@ -256,6 +256,7 @@ describe('video provider policy', () => {
     DB_SSL_CA: '/certs/ca.crt',
     // production needs the key of the keyed hash of a suppressed address (step 14b)
     SUPPRESSION_HASH_KEYS: `k1:${'p'.repeat(40)}`,
+    AILAB_SEED_SECRET: 's'.repeat(32),
     MFA_ENCRYPTION_KEYS: `k1:${'m'.repeat(40)}`,
   };
   it('two-step sign-in is enforced by default, and production refuses to switch it off', () => {
@@ -358,6 +359,7 @@ describe('DB_SSL policy', () => {
       DB_SSL: 'verify-full',
       DB_SSL_CA: '/certs/prod-ca.crt',
       SUPPRESSION_HASH_KEYS: `k1:${'p'.repeat(40)}`,
+      AILAB_SEED_SECRET: 's'.repeat(32),
       MFA_ENCRYPTION_KEYS: `k1:${'m'.repeat(40)}`,
     });
     expect(env.DB_SSL_CA).toBe('/certs/prod-ca.crt');

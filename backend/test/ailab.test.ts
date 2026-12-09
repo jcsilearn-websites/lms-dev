@@ -97,6 +97,7 @@ describe('the college switch and the settings', () => {
       enabled: false,
       canManage: false,
       callsUsedToday: 0,
+      aiAvailable: true,
     });
     const refused = await member.get('/ailab/rag/corpora');
     expect(refused.statusCode).toBe(403);

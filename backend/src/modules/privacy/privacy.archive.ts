@@ -230,6 +230,29 @@ const SECTIONS: readonly Section[] = [
     ],
   },
   {
+    file: 'ai-lab-data-attempts.csv',
+    key: 'aiLabDataAttempts',
+    columns: [
+      ['Challenge', 'challenge'],
+      ['The answers you gave', 'answers'],
+      ['Correct', 'correct'],
+      ['Out of', 'of'],
+      ['Score', 'score'],
+      ['When', 'at'],
+    ],
+  },
+  {
+    file: 'ai-lab-project-checks.csv',
+    key: 'aiLabProjectChecks',
+    columns: [
+      ['Project format', 'format'],
+      ['Score', 'score'],
+      ['File fingerprint (SHA-256)', 'fileSha256'],
+      ['The report (measure names and DAX included)', 'report'],
+      ['When', 'at'],
+    ],
+  },
+  {
     file: 'ai-lab-calls.csv',
     key: 'aiLabCalls',
     columns: [

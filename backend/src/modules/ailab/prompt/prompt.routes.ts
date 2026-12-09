@@ -58,6 +58,11 @@ export function createAilabPromptRoutes(deps: {
       { config: manage, schema: s.managedDetailSchema },
       c.managedDetail,
     );
+    app.post(
+      '/ailab/manage/prompt/challenges/:challengeId/duplicate',
+      { config: manage, schema: s.duplicateChallengeSchema },
+      c.duplicateChallenge,
+    );
     app.patch(
       '/ailab/manage/prompt/challenges/:challengeId',
       { config: manage, schema: s.patchChallengeSchema },

@@ -31,6 +31,7 @@ export function createAilabService(deps: {
           canManage: can(ctx, 'ailab.manage'),
           dailyCallsPerMember: Number(g.settings.dailyCallsPerMember),
           callsUsedToday: await repo.callsUsedToday(tx, t, g.membershipId, clock()),
+          aiAvailable: deps.providerReady,
         };
       });
     },

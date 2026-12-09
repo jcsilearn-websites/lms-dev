@@ -13,7 +13,9 @@ import {
   createGeminiProvider,
   createLlmGuard,
   createMockProvider,
+  createUnavailableProvider,
   type LlmProvider,
+  mockIsBlocked,
 } from './core/llm';
 import {
   type BounceWebhookAdapter,
@@ -66,12 +68,18 @@ import {
   createAilabHandlers,
   createAilabRepository,
   createAilabService,
+  createDataController,
+  createDataRepository,
+  createDataService,
+  createProjectRepository,
+  createProjectService,
   createPromptController,
   createPromptRepository,
   createPromptService,
   createRagRepository,
   createRagService,
   createSampleService,
+  createSeededEngine,
 } from './modules/ailab';
 import {
   createAnalyticsController,
@@ -366,6 +374,9 @@ export interface AilabModuleConfig {
   timeoutMs: number;
   maxInflight: number;
   cacheTtlMs: number;
+  /** seeded challenges: the secret every member's dataset derives from, and the version stored with every attempt (docs/ailab.md) */
+  seedSecret: string;
+  seedVersion: number;
   /** false = a college cannot switch the lab on (the mock provider in production) */
   providerReady: boolean;
   /** tests: a provider that replaces the configured one */
@@ -430,6 +441,7 @@ export interface VideoModuleConfig extends VideoConfig {
 
 type Logging = {
   info: (obj: object, msg: string) => void;
+  warn?: (obj: object, msg: string) => void;
   error: (obj: object, msg: string) => void;
 };
 
@@ -584,6 +596,8 @@ export function modulesConfigFromEnv(
     AILAB_LLM_TIMEOUT_MS?: number;
     AILAB_LLM_MAX_INFLIGHT?: number;
     AILAB_CACHE_TTL_HOURS?: number;
+    AILAB_SEED_SECRET?: string | undefined;
+    AILAB_SEED_VERSION?: number;
   },
   logger: Logging,
   emailProvider?: EmailProvider,
@@ -612,8 +626,15 @@ export function modulesConfigFromEnv(
       timeoutMs: env.AILAB_LLM_TIMEOUT_MS ?? 15_000,
       maxInflight: env.AILAB_LLM_MAX_INFLIGHT ?? 8,
       cacheTtlMs: (env.AILAB_CACHE_TTL_HOURS ?? 24) * 3_600_000,
-      providerReady:
-        (env.AILAB_LLM_PROVIDER ?? 'mock') === 'gemini' || env.NODE_ENV !== 'production',
+      // development and tests only: a fixed value that is fake on its face (production refuses a missing secret, assertAilabPolicy)
+      seedSecret: env.AILAB_SEED_SECRET ?? 'DEV-ONLY-FAKE-AILAB-SEED-SECRET-NOT-FOR-PRODUCTION-00',
+      seedVersion: env.AILAB_SEED_VERSION ?? 1,
+      // fail closed (step 16 part 3): the mock is never a provider of production or of Cloud Run, also when the variable is missing
+      providerReady: !mockIsBlocked({
+        provider: env.AILAB_LLM_PROVIDER,
+        nodeEnv: env.NODE_ENV,
+        cloudRunService: process.env.K_SERVICE,
+      }),
     },
     metricsToken: env.METRICS_TOKEN,
     resilience: {
@@ -1278,11 +1299,23 @@ export function createModules(db: Database, config: ModulesConfig) {
     }),
   );
   // AI Skills Lab (step 16, ADR 0032): ONE gateway for every call of the model, the LLM Lab on top of it
+  if (!config.ailab.providerReady && !config.ailab.providerOverride) {
+    (config.log.warn ?? config.log.info).call(
+      config.log,
+      { op: 'ailab.provider', provider: config.ailab.provider },
+      'AI Skills Lab: the model provider is the mock one and this process is production: the lab reports the AI as unavailable (set AILAB_LLM_PROVIDER=gemini)',
+    );
+  }
   const llmProvider: LlmProvider =
     config.ailab.providerOverride ??
-    (config.ailab.provider === 'gemini' && config.ailab.geminiApiKey && config.ailab.geminiModel
-      ? createGeminiProvider({ apiKey: config.ailab.geminiApiKey, model: config.ailab.geminiModel })
-      : createMockProvider());
+    (!config.ailab.providerReady
+      ? createUnavailableProvider()
+      : config.ailab.provider === 'gemini' && config.ailab.geminiApiKey && config.ailab.geminiModel
+        ? createGeminiProvider({
+            apiKey: config.ailab.geminiApiKey,
+            model: config.ailab.geminiModel,
+          })
+        : createMockProvider());
   const llmGuard = createLlmGuard({
     provider: llmProvider,
     timeoutMs: config.ailab.timeoutMs,
@@ -1331,6 +1364,23 @@ export function createModules(db: Database, config: ModulesConfig) {
       gateway: ailabGateway,
       jobs: jobsService,
       auditService,
+      limiter: { hit: (key, windowMs) => ailabLimiter.strict.hit(key, windowMs) },
+      log: config.log,
+    }),
+  );
+  const seededEngine = createSeededEngine({
+    secret: config.ailab.seedSecret,
+    seedVersion: config.ailab.seedVersion,
+  });
+  const dataService = traced(
+    'ailab.data',
+    createDataService({ db, dataRepo: createDataRepository(), engine: seededEngine, auditService }),
+  );
+  const projectService = traced(
+    'ailab.project',
+    createProjectService({
+      db,
+      projectRepo: createProjectRepository(),
       limiter: { hit: (key, windowMs) => ailabLimiter.strict.hit(key, windowMs) },
       log: config.log,
     }),
@@ -1536,6 +1586,10 @@ export function createModules(db: Database, config: ModulesConfig) {
       controller: createAilabController({ ailabService, ragService, sampleService }),
       promptService,
       promptController: createPromptController({ promptService }),
+      dataService,
+      projectService,
+      seededEngine,
+      dataController: createDataController({ dataService, projectService }),
     },
     rewards: {
       service: rewardsService,

@@ -12,6 +12,8 @@ const SENSITIVE_KEYS = [
   'api_key',
   'apiKey',
   'GEMINI_API_KEY',
+  'AILAB_SEED_SECRET',
+  'seedSecret',
   'x-goog-api-key',
   'DATABASE_URL',
   'DATABASE_APP_URL',

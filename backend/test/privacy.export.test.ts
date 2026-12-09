@@ -392,6 +392,8 @@ describe('the archive (sentinel test over the unzipped bytes)', () => {
         'account.json',
         'activity-days.csv',
         'ai-lab-calls.csv',
+        'ai-lab-data-attempts.csv',
+        'ai-lab-project-checks.csv',
         'ai-lab-prompt-runs.csv',
         'ai-lab-questions.csv',
         'ai-lab-retrieval-runs.csv',

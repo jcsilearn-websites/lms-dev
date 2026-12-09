@@ -83,6 +83,13 @@ export const createChallengeSchema = {
   body: PromptChallengeInputSchema,
   response: { 201: PromptManagedDetailSchema, ...COMMON_ERRORS },
 };
+export const duplicateChallengeSchema = {
+  tags,
+  summary:
+    'Copy a challenge and its cases into a new draft titled "(v2)" (no runs are copied): the way to fix a locked challenge',
+  params: PromptChallengeParamsSchema,
+  response: { 201: PromptManagedDetailSchema, ...COMMON_ERRORS },
+};
 export const patchChallengeSchema = {
   tags,
   summary:

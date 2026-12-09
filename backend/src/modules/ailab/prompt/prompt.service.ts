@@ -573,6 +573,63 @@ export function createPromptService(deps: {
       });
     },
 
+    /**
+     * The escape hatch of a locked challenge (cases and rules lock once a real run exists): a copy of the challenge and its cases as a new
+     * DRAFT, titled "<title> (v2)". No run is copied. Staff fix the broken case in the copy, publish it and archive the old one.
+     */
+    async duplicateChallenge(ctx: RequestContext, id: string): Promise<PromptManagedDetail> {
+      const t = manager(ctx);
+      const newChallengeId = newId();
+      const now = clock();
+      try {
+        return await db.withTenant(t, async (tx) => {
+          const me = await staff(tx, t, ctx);
+          const d = await lockedChallenge(tx, t, id);
+          const suffix = ' (v2)';
+          const title = `${(d.title as string).trim().slice(0, 200 - suffix.length)}${suffix}`;
+          await repo.insertChallenge(tx, t, {
+            id: newChallengeId,
+            kind: d.kind as string,
+            title,
+            brief: d.brief as string,
+            taskSpec: d.taskSpec as string,
+            hiddenContext: (d.hiddenContext as string | null) ?? null,
+            targetTokens: Number(d.targetTokens),
+            maxPromptChars: Number(d.maxPromptChars),
+            mode: d.mode as string,
+            createdBy: me,
+            now,
+          });
+          for (const k of d.cases as {
+            inputText: string;
+            expected: unknown;
+            visible: boolean;
+            sortOrder: number;
+          }[]) {
+            await repo.insertCase(tx, t, {
+              id: newId(),
+              challengeId: newChallengeId,
+              inputText: k.inputText,
+              expected: k.expected,
+              visible: k.visible,
+              sortOrder: k.sortOrder,
+            });
+          }
+          await audit.recordIn(tx, t, {
+            actorUserId: ctx.userId,
+            action: 'ailab.prompt_challenge_duplicated',
+            targetType: 'ailab_prompt_challenge',
+            targetId: newChallengeId,
+            // ids and counts only: never a case or the confidential text
+            metadata: { sourceChallengeId: id, cases: (d.cases as unknown[]).length },
+          });
+          return managedView((await repo.managedDetail(tx, t, newChallengeId)) as Row);
+        });
+      } catch (err) {
+        return mapCaseError(err);
+      }
+    },
+
     async patchChallenge(
       ctx: RequestContext,
       id: string,

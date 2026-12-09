@@ -156,3 +156,49 @@ export const ailabPromptRunCases = lms.table('ailab_prompt_run_cases', {
   errorCode: text('error_code'),
   finishedAt: at('finished_at'),
 });
+
+// Migration 0102 (step 16 part 3, ADR 0034): seeded data challenges and the Power BI project inspector.
+export const ailabDataChallenges = lms.table('ailab_data_challenges', {
+  tenantId: uuid('tenant_id').notNull(),
+  id: uuid('id').notNull(),
+  key: text('key').notNull(),
+  title: text('title').notNull(),
+  brief: text('brief').notNull().default(''),
+  status: text('status').notNull().default('draft'),
+  attemptsCap: integer('attempts_cap').notNull().default(5),
+  createdBy: uuid('created_by').notNull(),
+  createdAt: at('created_at').notNull(),
+  updatedAt: at('updated_at').notNull(),
+});
+export const ailabDataAttempts = lms.table('ailab_data_attempts', {
+  tenantId: uuid('tenant_id').notNull(),
+  id: uuid('id').notNull(),
+  challengeId: uuid('challenge_id').notNull(),
+  membershipId: uuid('membership_id').notNull(),
+  requestKey: text('request_key').notNull(),
+  answers: jsonb('answers').notNull(),
+  results: jsonb('results').notNull(),
+  correct: integer('correct').notNull(),
+  total: integer('total').notNull(),
+  score: integer('score').notNull(),
+  definitionVersion: integer('definition_version').notNull(),
+  seedVersion: integer('seed_version').notNull(),
+  createdAt: at('created_at').notNull(),
+});
+export const ailabDataAttemptCounters = lms.table('ailab_data_attempt_counters', {
+  tenantId: uuid('tenant_id').notNull(),
+  challengeId: uuid('challenge_id').notNull(),
+  membershipId: uuid('membership_id').notNull(),
+  used: integer('used').notNull(),
+});
+export const ailabProjectChecks = lms.table('ailab_project_checks', {
+  tenantId: uuid('tenant_id').notNull(),
+  id: uuid('id').notNull(),
+  membershipId: uuid('membership_id').notNull(),
+  fileSha256: text('file_sha256').notNull(),
+  parserVersion: integer('parser_version').notNull(),
+  formatDetected: text('format_detected').notNull(),
+  report: jsonb('report').notNull(),
+  score: integer('score'),
+  createdAt: at('created_at').notNull(),
+});

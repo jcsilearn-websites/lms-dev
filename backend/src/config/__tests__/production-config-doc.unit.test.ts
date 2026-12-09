@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
   apiEnvSchema,
+  assertAilabPolicy,
   assertAuthPolicy,
   assertMfaPolicy,
   assertPrivacyPolicy,
@@ -127,6 +128,22 @@ describe('the refusals the page promises are real', () => {
     ).toThrow(/DB_SSL/);
     expect(() => assertSslPolicy({ ...production, DB_SSL: 'no-verify' })).toThrow(/DB_SSL/);
     expect(() => assertSslPolicy({ ...production, DB_SSL: 'verify-full' })).not.toThrow();
+  });
+
+  it('AILAB_SEED_SECRET is required in production (and 32+ characters), the mock provider never serves there', () => {
+    says('AILAB_SEED_SECRET', /refuses to start/);
+    says('AILAB_LLM_PROVIDER', /fail closed/);
+    expect(() => assertAilabPolicy({ ...production, AILAB_LLM_PROVIDER: 'mock' })).toThrow(
+      /AILAB_SEED_SECRET: required/,
+    );
+    expect(() =>
+      assertAilabPolicy({
+        ...production,
+        AILAB_LLM_PROVIDER: 'mock',
+        AILAB_SEED_SECRET: 's'.repeat(32),
+      }),
+    ).not.toThrow();
+    expect(() => assertAilabPolicy({ NODE_ENV: 'test', AILAB_LLM_PROVIDER: 'mock' })).not.toThrow();
   });
 
   it('SUPPRESSION_HASH_KEYS is required in production, not elsewhere when STORAGE_SIGNING_SECRET exists', () => {

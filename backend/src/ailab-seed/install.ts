@@ -3,6 +3,7 @@ import pg from 'pg';
 import { loadDotEnv, parseOwnerEnv } from '../config/env';
 import { newId } from '../core/uuid';
 import { connectionConfig } from '../db/connection';
+import { definitions } from '../modules/ailab';
 import { createAuditRecorder, createAuditRepository } from '../modules/audit';
 import { assertInstallTarget, type InstallTarget } from '../program-package/guard';
 import { HANDBOOK_DESCRIPTION, HANDBOOK_DOCUMENTS, HANDBOOK_GOLD, HANDBOOK_TITLE } from './content';
@@ -22,6 +23,8 @@ export interface AilabSeedSummary {
   gold: number;
   challenges: number;
   challengeCases: number;
+  /** Power BI & Data Analytics challenges of the registry (step 16 part 3), published */
+  dataChallenges: number;
 }
 
 const recordAudit = createAuditRecorder(createAuditRepository());
@@ -55,6 +58,7 @@ export async function installAilabSample(
       gold: 0,
       challenges: 0,
       challengeCases: 0,
+      dataChallenges: 0,
     };
     const have = await client.query(
       'SELECT 1 FROM lms.ailab_corpora WHERE tenant_id = $1 AND title = $2',
@@ -146,7 +150,32 @@ export async function installAilabSample(
         metadata: { source: 'owner-cli', kind: c.kind, title: c.title, cases: c.cases.length },
       });
     }
-    if (summary.result === 'already_installed' && summary.challenges > 0)
+    // the data challenges of the code registry (part 3): found again by key, published (the question logic lives in code)
+    for (const d of definitions('data')) {
+      const exists = await client.query(
+        'SELECT 1 FROM lms.ailab_data_challenges WHERE tenant_id = $1 AND key = $2',
+        [t, d.key],
+      );
+      if (exists.rows.length > 0) continue;
+      const id = newId();
+      await client.query(
+        `INSERT INTO lms.ailab_data_challenges (tenant_id, id, key, title, brief, status, attempts_cap, created_by, created_at, updated_at)
+         VALUES ($1, $2, $3, $4, $5, 'published', 5, $6, now(), now())`,
+        [t, id, d.key, d.title, d.brief, authorId],
+      );
+      summary.dataChallenges++;
+      await recordAudit(drizzle({ client: client as pg.Client }), t, {
+        actorUserId: null,
+        action: 'ailab.data_sample_installed',
+        targetType: 'ailab_data_challenge',
+        targetId: id,
+        metadata: { source: 'owner-cli', key: d.key },
+      });
+    }
+    if (
+      summary.result === 'already_installed' &&
+      (summary.challenges > 0 || summary.dataChallenges > 0)
+    )
       summary.result = 'installed';
     if (opts.dryRun) {
       await client.query('ROLLBACK');

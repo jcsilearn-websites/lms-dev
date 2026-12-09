@@ -1341,3 +1341,70 @@ describe('a small bench of the whole pipeline (mock provider)', () => {
     expect(p95).toBeLessThan(3000);
   }, 120_000);
 });
+
+// Step 16 part 3, step 0c: the escape hatch of a locked challenge
+describe('duplicating a challenge (the escape hatch of a locked one)', () => {
+  const dup = (c: TestClient, id: string) =>
+    c.post(`/ailab/manage/prompt/challenges/${id}/duplicate`, {});
+
+  it('copies the challenge and its cases into a new draft "(v2)" and copies no run, also when the original is locked', async () => {
+    await runDone(memberA, A, invoice(), GOOD);
+    // locked: the cases cannot be changed any more
+    const locked = await adminA.delete(
+      `/ailab/manage/prompt/cases/${(await owner.query('SELECT id FROM lms.ailab_prompt_cases WHERE challenge_id = $1 LIMIT 1', [invoice()])).rows[0].id}`,
+    );
+    expect(locked.statusCode).toBe(409);
+
+    const r = await dup(adminA, invoice());
+    expect(r.statusCode, r.body).toBe(201);
+    const copy = body(r);
+    expect(copy.title).toBe('Invoice to JSON (v2)');
+    expect(copy.status).toBe('draft');
+    expect(copy.hasRuns).toBe(false);
+    expect(copy.id).not.toBe(invoice());
+    const original = body(await adminA.get(`/ailab/manage/prompt/challenges/${invoice()}`));
+    expect(copy.cases).toHaveLength(original.cases.length);
+    expect(copy.cases.map((k: Json) => k.inputText)).toEqual(
+      original.cases.map((k: Json) => k.inputText),
+    );
+    expect(
+      copy.cases
+        .map((k: Json) => k.id)
+        .some((id: string) => original.cases.some((o: Json) => o.id === id)),
+    ).toBe(false);
+    const runs = await owner.query(
+      'SELECT count(*)::int AS n FROM lms.ailab_prompt_runs WHERE challenge_id = $1',
+      [copy.id],
+    );
+    expect(runs.rows[0].n).toBe(0);
+    // the copy can be edited and published, the original stays as it was
+    expect(
+      (await adminA.patch(`/ailab/manage/prompt/challenges/${copy.id}`, { status: 'published' }))
+        .statusCode,
+    ).toBe(200);
+    expect((await adminA.delete(`/ailab/manage/prompt/cases/${copy.cases[0].id}`)).statusCode).toBe(
+      204,
+    );
+    expect(
+      body(await adminA.get(`/ailab/manage/prompt/challenges/${invoice()}`)).cases,
+    ).toHaveLength(original.cases.length);
+    const audit = await owner.query(
+      "SELECT metadata FROM lms.audit_log WHERE action = 'ailab.prompt_challenge_duplicated' AND tenant_id = $1",
+      [A.tenantId],
+    );
+    expect(audit.rows).toHaveLength(1);
+    expect(JSON.stringify(audit.rows[0].metadata)).not.toContain('Invoice');
+  });
+
+  it('is for staff only, 404 for another college, 404 for an unknown id', async () => {
+    expect((await dup(memberA, invoice())).statusCode).toBe(403);
+    const cross = await dup(adminB, invoice());
+    expect(cross.statusCode).toBe(404);
+    const before = await owner.query(
+      'SELECT count(*)::int AS n FROM lms.ailab_prompt_challenges WHERE tenant_id = $1',
+      [B.tenantId],
+    );
+    expect(before.rows[0].n).toBe(Object.keys(byB).length);
+    expect((await dup(adminA, newId())).statusCode).toBe(404);
+  });
+});

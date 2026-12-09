@@ -55,6 +55,10 @@ export function createPromptController(deps: { promptService: PromptService }) {
       request: FastifyRequest<{ Body: Static<typeof PromptChallengeInputSchema> }>,
       reply: FastifyReply,
     ) => reply.code(201).send(await svc.createChallenge(contextFrom(request), request.body)),
+    duplicateChallenge: async (request: FastifyRequest<Challenge>, reply: FastifyReply) =>
+      reply
+        .code(201)
+        .send(await svc.duplicateChallenge(contextFrom(request), request.params.challengeId)),
     patchChallenge: async (
       request: FastifyRequest<Challenge & { Body: Static<typeof PromptChallengePatchSchema> }>,
     ) => svc.patchChallenge(contextFrom(request), request.params.challengeId, request.body),

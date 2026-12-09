@@ -12,6 +12,13 @@ export { createAilabHandlers } from './ailab.handlers';
 export { type AilabRepository, createAilabRepository } from './ailab.repository';
 export { createAilabRoutes } from './ailab.routes';
 export { type AilabService, createAilabService } from './ailab.service';
+export { createDataController, type DataController } from './data/data.controller';
+export { createDataRepository, type DataRepository } from './data/data.repository';
+export { createAilabDataRoutes } from './data/data.routes';
+export { createDataService, type DataService } from './data/data.service';
+export { inspectProject, PARSER_VERSION } from './data/project/inspect';
+export { createProjectRepository } from './data/project/project.repository';
+export { createProjectService, type ProjectService } from './data/project/project.service';
 export { createRagRepository, type RagRepository } from './llm/rag.repository';
 export {
   buildRagPrompt,
@@ -37,3 +44,7 @@ export {
   type PromptService,
 } from './prompt/prompt.service';
 export { estimateTokens, promptScore } from './prompt/score';
+export { createSeededEngine, type SeededEngine } from './seeded/engine';
+export { definitionOf, definitions } from './seeded/registry';
+export { RETAIL_KEY, RETAIL_VERSION } from './seeded/retail-sales';
+export type { ChallengeDefinition, GeneratedFile } from './seeded/types';

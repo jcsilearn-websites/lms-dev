@@ -9,7 +9,7 @@ describe('the archive builder (pure)', () => {
     const names = files.map((f) => f.name);
     expect(names).toContain('README.txt');
     expect(names).toContain('account.json');
-    expect(names.filter((n) => n.endsWith('.csv'))).toHaveLength(21);
+    expect(names.filter((n) => n.endsWith('.csv'))).toHaveLength(23);
     expect(new Set(names).size).toBe(names.length);
     for (const n of names) expect(n).toMatch(/^[A-Za-z0-9._-]+$/);
     // an empty section is a CSV with its header only

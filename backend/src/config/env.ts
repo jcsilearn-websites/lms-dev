@@ -348,15 +348,28 @@ const ailabFields = {
   AILAB_LLM_MAX_INFLIGHT: Type.Integer({ minimum: 1, maximum: 100, default: 8 }),
   // how long an identical question is answered from the cache
   AILAB_CACHE_TTL_HOURS: Type.Integer({ minimum: 1, maximum: 168, default: 24 }),
+  // seeded challenges (step 16 part 3): every member's dataset is a function of this secret. Required in production; development and tests
+  // fall back to a fixed, obviously fake value in the code. ROTATING IT CHANGES EVERY DATASET: bump AILAB_SEED_VERSION on purpose.
+  AILAB_SEED_SECRET: Type.Optional(Type.String({ minLength: 32 })),
+  AILAB_SEED_VERSION: Type.Integer({ minimum: 1, maximum: 1_000_000, default: 1 }),
 };
 
 export function assertAilabPolicy(env: {
+  NODE_ENV?: string | undefined;
+  AILAB_SEED_SECRET?: string | undefined;
   AILAB_LLM_PROVIDER: string;
   GEMINI_API_KEY?: string | undefined;
   GEMINI_MODEL?: string | undefined;
 }): void {
-  if (env.AILAB_LLM_PROVIDER !== 'gemini') return;
   const issues: string[] = [];
+  if (env.NODE_ENV === 'production' && !env.AILAB_SEED_SECRET)
+    issues.push(
+      'AILAB_SEED_SECRET: required (32+ characters, from Secret Manager) when NODE_ENV=production',
+    );
+  if (env.AILAB_LLM_PROVIDER !== 'gemini') {
+    if (issues.length > 0) throw new EnvError(issues);
+    return;
+  }
   if (!env.GEMINI_API_KEY) issues.push('GEMINI_API_KEY: required when AILAB_LLM_PROVIDER=gemini');
   if (!env.GEMINI_MODEL) issues.push('GEMINI_MODEL: required when AILAB_LLM_PROVIDER=gemini');
   if (issues.length > 0) throw new EnvError(issues);

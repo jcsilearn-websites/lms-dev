@@ -25,6 +25,8 @@ export const AilabStatusSchema = Type.Object(
     canManage: Type.Boolean(),
     dailyCallsPerMember: Type.Integer(),
     callsUsedToday: Type.Integer(),
+    /** false when this deployment has no real model provider (the mock one in production): the pages say so in plain words */
+    aiAvailable: Type.Boolean(),
   },
   closed,
 );

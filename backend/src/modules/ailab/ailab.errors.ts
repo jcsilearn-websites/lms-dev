@@ -1,4 +1,5 @@
 import {
+  AppError,
   BadRequestError,
   ConflictError,
   ForbiddenError,
@@ -135,5 +136,47 @@ export class CasesFullError extends ConflictError {
 export class InvalidPromptSpecError extends BadRequestError {
   constructor(code: string, message: string) {
     super(code, message);
+  }
+}
+
+// step 16 part 3: data challenges and the project inspector
+export class DataChallengeNotFoundError extends NotFoundError {
+  constructor() {
+    super('data_challenge_not_found', 'This challenge does not exist');
+  }
+}
+export class DataChallengeExistsError extends ConflictError {
+  constructor() {
+    super('data_challenge_exists', 'This college already has this challenge');
+  }
+}
+export class DefinitionNotFoundError extends NotFoundError {
+  constructor() {
+    super('definition_not_found', 'There is no such challenge to install');
+  }
+}
+export class AttemptsExhaustedError extends ConflictError {
+  constructor() {
+    super('attempts_exhausted', 'You have used all your attempts for this challenge');
+  }
+}
+export class DataAnswersInvalidError extends BadRequestError {
+  constructor(why: string) {
+    super('answers_invalid', why);
+  }
+}
+export class DataFileNotFoundError extends NotFoundError {
+  constructor() {
+    super('data_file_not_found', 'This file does not exist');
+  }
+}
+export class MemberNotFoundError extends NotFoundError {
+  constructor() {
+    super('member_not_found', 'This member does not exist in your college');
+  }
+}
+export class UploadTooLargeError extends AppError {
+  constructor(message = 'The file is too large') {
+    super(413, 'file_too_large', message);
   }
 }
