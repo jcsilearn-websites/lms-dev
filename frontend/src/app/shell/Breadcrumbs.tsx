@@ -41,6 +41,8 @@ const FIXED: Record<string, string> = {
   '/ailab/manage/prompt': 'Prompt Arena challenges',
   '/ailab/data': 'Power BI & Data Analytics',
   '/ailab/manage/data': 'Data challenges',
+  '/ailab/security': 'Cyber Security & Ethical Hacking',
+  '/ailab/manage/security': 'Security challenges',
   '/trainer': 'Grading queue',
   '/trainer/batches': 'Batch analytics',
   '/learn': 'My programs',
@@ -87,6 +89,11 @@ export function crumbsFor(pathname: string, canBrowse: boolean): Crumb[] {
     return [{ label: 'Prompt Arena', to: '/ailab/prompt' }, { label: 'Challenge' }];
   if (first === 'ailab' && id === 'data' && third)
     return [{ label: 'Power BI & Data Analytics', to: '/ailab/data' }, { label: 'Challenge' }];
+  if (first === 'ailab' && id === 'security' && third)
+    return [
+      { label: 'Cyber Security & Ethical Hacking', to: '/ailab/security' },
+      { label: 'Challenge' },
+    ];
   if (first === 'trainer' && id === 'attempts')
     return [{ label: 'Grading queue', to: '/trainer' }, { label: 'Attempt' }];
   if (first === 'trainer' && id === 'import' && third)

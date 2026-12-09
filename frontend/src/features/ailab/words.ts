@@ -59,3 +59,21 @@ export function dataMessage(err: unknown): string {
   }
   return ailabMessage(err);
 }
+
+/** The Security Lab's refusals in plain words. */
+export function securityMessage(err: unknown): string {
+  if (err instanceof ApiError) {
+    if (err.code === 'security_rules_required')
+      return 'Read and accept the rules of engagement first. Reload this page to see them.';
+    if (err.code === 'rules_version_stale')
+      return 'The rules of engagement changed. Reload the page and read them again.';
+    if (err.code === 'attempts_exhausted')
+      return 'You have used all your attempts for this challenge. Ask your instructor if you need more.';
+    if (err.code === 'answers_invalid') return err.message;
+    if (err.code === 'security_challenge_exists')
+      return 'This challenge is already set up for your college.';
+    if (err.code === 'rate_limited' || err.status === 429)
+      return 'You are sending answers quickly. Wait a moment and try again.';
+  }
+  return ailabMessage(err);
+}

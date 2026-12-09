@@ -21,10 +21,14 @@ const DOMAINS = [
     text: 'Analyse data made just for you, answer business questions, and get your Power BI project checked.',
     to: '/ailab/data',
   },
-  { name: 'Security Lab', text: 'Practise spotting and fixing security mistakes.', to: null },
+  {
+    name: 'Cyber Security & Ethical Hacking',
+    text: 'Read logs like a SOC analyst, review code for flaws and solve offline puzzles. Nothing is ever run.',
+    to: '/ailab/security',
+  },
 ] as const;
 
-/** The four domains. The LLM Lab, the Prompt Arena and Power BI & Data Analytics exist so far. */
+/** The four domains. All four exist. */
 export function AilabHomePage() {
   const q = useQuery({ queryKey: ailabKeys.status, queryFn: ({ signal }) => getStatus(signal) });
   if (q.isPending) return <ListSkeleton rows={4} label="Loading AI Skills Lab" />;

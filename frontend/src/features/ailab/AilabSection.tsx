@@ -9,6 +9,7 @@ import {
   listChallenges as listDataChallenges,
 } from './data.api';
 import { getChallenge, getHistory, promptKeys } from './prompt.api';
+import { getChallenge as getSecurityChallenge, securityKeys } from './security.api';
 
 // AI Skills Lab behind ONE route of the entry chunk: every page is a chunk of its own.
 
@@ -23,6 +24,11 @@ const chunks = {
   dataChallenge: () =>
     import('./DataChallengePage').then((m) => ({ default: m.DataChallengePage })),
   dataManage: () => import('./DataManagePage').then((m) => ({ default: m.DataManagePage })),
+  security: () => import('./SecurityHomePage').then((m) => ({ default: m.SecurityHomePage })),
+  securityChallenge: () =>
+    import('./SecurityChallengePage').then((m) => ({ default: m.SecurityChallengePage })),
+  securityManage: () =>
+    import('./SecurityManagePage').then((m) => ({ default: m.SecurityManagePage })),
   promptManage: () => import('./PromptManagePage').then((m) => ({ default: m.PromptManagePage })),
 };
 type Name = keyof typeof chunks;
@@ -37,10 +43,12 @@ function pageFor(path: string): Name | null {
   if (second === 'manage') {
     if (third === 'prompt') return 'promptManage';
     if (third === 'data') return 'dataManage';
+    if (third === 'security') return 'securityManage';
     return third ? null : second;
   }
   if (second === 'prompt') return !third ? 'prompt' : fourth ? null : 'challenge';
   if (second === 'data') return !third ? 'data' : fourth ? null : 'dataChallenge';
+  if (second === 'security') return !third ? 'security' : fourth ? null : 'securityChallenge';
   return null;
 }
 
@@ -55,7 +63,9 @@ export function preload(qc: QueryClient, path: string): void {
     name === 'prompt' ||
     name === 'challenge' ||
     name === 'data' ||
-    name === 'dataChallenge'
+    name === 'dataChallenge' ||
+    name === 'security' ||
+    name === 'securityChallenge'
   )
     void qc.prefetchQuery({
       queryKey: ailabKeys.status,
@@ -80,6 +90,12 @@ export function preload(qc: QueryClient, path: string): void {
     void qc.prefetchQuery({
       queryKey: dataKeys.challenge(id),
       queryFn: ({ signal }) => getDataChallenge(id, signal),
+      staleTime: 10_000,
+    });
+  if (name === 'securityChallenge')
+    void qc.prefetchQuery({
+      queryKey: securityKeys.challenge(id),
+      queryFn: ({ signal }) => getSecurityChallenge(id, signal),
       staleTime: 10_000,
     });
   if (name === 'data')

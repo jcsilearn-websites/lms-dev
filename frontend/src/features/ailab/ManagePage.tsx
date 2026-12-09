@@ -387,6 +387,12 @@ export function ManagePage() {
             >
               Data challenges
             </Link>
+            <Link
+              to={'/ailab/manage/security' as '/'}
+              className="inline-flex min-h-11 items-center font-semibold text-primary underline"
+            >
+              Security challenges
+            </Link>
           </>
         }
       />

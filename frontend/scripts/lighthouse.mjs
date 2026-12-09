@@ -237,7 +237,24 @@ const rows = await withStack(
     await callApi(webPort, cookie, 'PATCH', `/ailab/manage/data/challenges/${dataChallenge.id}`, {
       status: 'published',
     });
+    // Cyber Security & Ethical Hacking: the log-analysis challenge, published
+    const securityChallenge = await callApi(
+      webPort,
+      cookie,
+      'POST',
+      '/ailab/manage/security/challenges',
+      { key: 'soc-log-analysis' },
+    );
+    await callApi(
+      webPort,
+      cookie,
+      'PATCH',
+      `/ailab/manage/security/challenges/${securityChallenge.id}`,
+      { status: 'published' },
+    );
     const learnerCookie = await signIn(webPort, password, demo.learnerEmail);
+    // the learner has read the rules (the pages are measured with the work area, not the rules screen)
+    await callApi(webPort, learnerCookie, 'POST', '/ailab/security/rules', { version: 1 });
     const teacherCookie = await signIn(webPort, password, demo.instructorEmail);
     if (process.env.LH_NO_ASSIGNMENT === '1') {
       // a comparison with the data of the step before assignments (see the README of the comparison in docs/benchmarks.md):
@@ -389,6 +406,16 @@ const rows = await withStack(
       {
         name: 'Data challenge',
         url: `http://e2e-one.localhost:${webPort}/ailab/data/${dataChallenge.id}`,
+        cookie: learnerCookie,
+      },
+      {
+        name: 'Security Lab',
+        url: `http://e2e-one.localhost:${webPort}/ailab/security`,
+        cookie: learnerCookie,
+      },
+      {
+        name: 'Security challenge',
+        url: `http://e2e-one.localhost:${webPort}/ailab/security/${securityChallenge.id}`,
         cookie: learnerCookie,
       },
       {
