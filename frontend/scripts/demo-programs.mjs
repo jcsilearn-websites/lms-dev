@@ -10,6 +10,8 @@ export async function seedProgramDemo({
   offeringId,
   learnerEmail,
   instructorEmail,
+  ruleItemId,
+  finalItemId,
 }) {
   const host = `e2e-one.localhost:${webPort}`;
   const ctx = await request.newContext({
@@ -60,6 +62,29 @@ export async function seedProgramDemo({
     await call('post', `training-batches/${batch.id}/trainers`, {
       membershipId: teacher.id,
       participation: 'instructor',
+    });
+    // the certificates page: one issued certificate (the learner's marked quiz is the final assessment)
+    await call('patch', base, { finalItemId, completionRules: { minLearningPercent: 0 } });
+    await call('post', `${base}/learners/${members.items[0].id}/evaluate`, {});
+    await call('post', `${base}/learners/${members.items[0].id}/certificate`, {
+      requestKey: randomUUID(),
+    });
+    // the overrides page: a rule that is already satisfied (a date in the past, so nothing is locked) and one override of it
+    await call('post', 'auth/login', { email: instructorEmail, password });
+    await call('post', `offerings/${offeringId}/unlock-rules`, {
+      targetKind: 'item',
+      targetId: ruleItemId,
+      ruleKind: 'date',
+      unlockAt: '2020-01-01T00:00:00.000Z',
+    });
+    const learners = (
+      await call('get', `offerings/${offeringId}/participants?participation=learner&limit=50`)
+    ).items;
+    await call('post', `offerings/${offeringId}/unlock-overrides`, {
+      participantId: learners[0].id,
+      targetKind: 'item',
+      targetId: ruleItemId,
+      reason: 'Joined the class late',
     });
     return { programId: program.id };
   } finally {

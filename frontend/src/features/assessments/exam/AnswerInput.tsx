@@ -50,7 +50,7 @@ export function AnswerInput(props: {
         <legend className="mb-1 text-sm font-medium">
           {multi ? 'Choose all that apply' : 'Choose one'}
         </legend>
-        {q.options.map((o) => (
+        {q.options.map((o, n) => (
           <label
             key={o.id}
             className="flex min-h-11 cursor-pointer items-start gap-3 rounded-md border border-input p-3 has-[:checked]:border-primary has-[:checked]:bg-muted"
@@ -65,6 +65,12 @@ export function AnswerInput(props: {
                 else next.delete(o.id);
                 onChange(next.size === 0 ? null : { o: [...next] });
               }}
+              // an option with no text yet (the editor's preview of a new question) still needs a name
+              aria-label={
+                /"text":"[^"]/.test(JSON.stringify(o.text))
+                  ? undefined
+                  : `Option ${n + 1}, no text yet`
+              }
               className="mt-1 size-5"
             />
             <span className="min-w-0">

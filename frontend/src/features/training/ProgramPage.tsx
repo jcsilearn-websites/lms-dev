@@ -1,7 +1,7 @@
 import type { ProgramDetail } from '@lms/backend/contracts';
 import { useInfiniteQuery, useQueries, useQuery } from '@tanstack/react-query';
 import { Link, useNavigate, useRouterState } from '@tanstack/react-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { describeError } from '../../shared/api/errors';
 import { Button } from '../../shared/ui/button';
 import { ConfirmDialog } from '../../shared/ui/dialog';
@@ -141,7 +141,7 @@ function Stages({ p, manage }: { p: ProgramDetail; manage: boolean }) {
     if (moved) order.mutate(ids.toSpliced(to, 0, moved));
   };
   return (
-    <Card title="Stages and their courses">
+    <Card title="Stages and their courses" className="offscreen-lazy">
       <ol className="space-y-4">
         {p.stages.map((s, n) => (
           <li key={`${s.id}-${s.title}-${s.offerings.length}-${s.milestoneItemId ?? ''}`}>
@@ -223,7 +223,7 @@ function Stage({
     [keys.program(programId), keys.programs],
     () => setRemoving(false),
   );
-  const items = useItems(stage.offerings.map((o) => o.offeringId));
+  const { items, loading: itemsLoading } = useItems(stage.offerings.map((o) => o.offeringId));
   const milestone = useWrite(
     (itemId: string) => setStageMilestone(programId, stage.id, itemId || null),
     'Milestone saved.',
@@ -281,10 +281,12 @@ function Stage({
           label={`Milestone assessment of ${stage.title}`}
           className="mt-2"
           value={stage.milestoneItemId ?? ''}
-          disabled={!manage || milestone.isPending}
+          disabled={!manage || milestone.isPending || itemsLoading}
           onChange={(e) => milestone.mutate(e.target.value)}
         >
-          <option value="">None</option>
+          <option value={itemsLoading ? (stage.milestoneItemId ?? '') : ''}>
+            {itemsLoading ? 'Loading…' : 'None'}
+          </option>
           {items
             .filter((i) => i.kind === 'assessment')
             .map((i) => (
@@ -351,15 +353,35 @@ function Stage({
   );
 }
 
-/** Every item of the classes given, from their outlines. */
+/** True a moment after the page first painted (the data below the first screen is asked for after it, not in front of it). */
+const AFTER_FIRST_PAINT_MS = 1000;
+function useAfterFirstPaint(): boolean {
+  const [late, setLate] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setLate(true), AFTER_FIRST_PAINT_MS);
+    return () => clearTimeout(t);
+  }, []);
+  return late;
+}
+
+/**
+ * Every item of the classes given, from their outlines. The outlines are only needed by the pickers below the first screen, so
+ * they are fetched after the first paint (they sat in front of it and cost the page its Lighthouse margin); `loading` is true
+ * until they are here, and the pickers say so instead of showing an empty list.
+ */
 function useItems(offeringIds: string[]) {
+  const late = useAfterFirstPaint();
   const outlines = useQueries({
     queries: offeringIds.map((id) => ({
       queryKey: courseKeys.outline(id),
       queryFn: ({ signal }: { signal: AbortSignal }) => getOutline(id, signal),
+      enabled: late,
     })),
   });
-  return outlines.flatMap((o) => o.data?.modules.flatMap((m) => m.items) ?? []);
+  return {
+    items: outlines.flatMap((o) => o.data?.modules.flatMap((m) => m.items) ?? []),
+    loading: outlines.some((o) => o.isPending),
+  };
 }
 
 function ItemChoice({
@@ -395,7 +417,7 @@ function ItemChoice({
 
 function Rules({ p, manage }: { p: ProgramDetail; manage: boolean }) {
   const offeringIds = [...new Set(p.stages.flatMap((s) => s.offerings.map((o) => o.offeringId)))];
-  const items = useItems(offeringIds);
+  const { items, loading: itemsLoading } = useItems(offeringIds);
   const rules = p.completionRules;
   const [final, setFinal] = useState(p.finalItemId ?? '');
   const [mandatory, setMandatory] = useState<string[]>(rules.mandatoryItemIds ?? []);
@@ -406,7 +428,7 @@ function Rules({ p, manage }: { p: ProgramDetail; manage: boolean }) {
     [keys.program(p.id)],
   );
   return (
-    <Card title="Completion rules">
+    <Card title="Completion rules" className="offscreen-lazy">
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -449,8 +471,13 @@ function Rules({ p, manage }: { p: ProgramDetail; manage: boolean }) {
               hint="Empty: no rule"
             />
           </div>
-          <Select label="Final assessment" value={final} onChange={(e) => setFinal(e.target.value)}>
-            <option value="">None</option>
+          <Select
+            label="Final assessment"
+            value={final}
+            disabled={itemsLoading}
+            onChange={(e) => setFinal(e.target.value)}
+          >
+            <option value="">{itemsLoading ? 'Loading…' : 'None'}</option>
             {items
               .filter((i) => i.kind === 'assessment')
               .map((i) => (
@@ -497,7 +524,7 @@ function Levels({ p, manage }: { p: ProgramDetail; manage: boolean }) {
   const set = (key: number, change: { name?: string; min?: string }) =>
     setRows((all) => all.map((r) => (r.key === key ? { ...r, ...change } : r)));
   return (
-    <Card title="Levels">
+    <Card title="Levels" className="offscreen-lazy">
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -577,7 +604,7 @@ function DeleteProgram({ p }: { p: ProgramDetail }) {
     () => void navigate({ to: '/training' as '/' }),
   );
   return (
-    <Card title="Delete this program">
+    <Card title="Delete this program" className="offscreen-lazy">
       <p className="mb-3 text-sm text-muted-foreground">
         The program and its batches disappear from the lists. Certificates already issued stay
         valid, and the program code stays taken. It is refused while learners are enrolled.
@@ -628,7 +655,7 @@ function ProgramSkills({ p, manage }: { p: ProgramDetail; manage: boolean }) {
     [keys.program(p.id)],
   );
   return (
-    <Card title="Skills measured">
+    <Card title="Skills measured" className="offscreen-lazy">
       {all.isPending ? (
         <ListSkeleton rows={3} label="Loading skills" />
       ) : all.isError ? (
@@ -702,7 +729,7 @@ function Batches({ programId, manage }: { programId: string; manage: boolean }) 
     [keys.batches(programId), keys.programs],
   );
   return (
-    <Card title="Batches">
+    <Card title="Batches" className="offscreen-lazy">
       {list.isPending ? (
         <ListSkeleton rows={2} label="Loading batches" />
       ) : list.isError ? (

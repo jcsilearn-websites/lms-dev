@@ -269,3 +269,16 @@ built, staging and production skipped, nothing deployed. CI of the stage's secon
   with nothing after it.
 - Tests: `training.programs.test.ts` (deletion, a held-lock race), `training.unlock.test.ts` (trainers, expiry, other college), `program-editing.test.tsx`, E2E spec 25.
   The one old assertion that an instructor gets 403 for an override was changed: the rule changed.
+- Stage 5 verification: backend 2,965 + 102 serial, frontend 533, E2E 118, demo walk 18, lint, typecheck, bundle budgets (login 120 KB),
+  secrets scan, `docs:permissions --check`. Migration 0099 is not applied to the dev database. CI run 48175204645 (commit 73cdd57): all jobs green.
+
+## E6: Lighthouse margin and proof
+
+- Trace first (`LH_RUNS`, `LH_ONLY`, `LH_SAVE_DIR`). Training program scored 71 locally: the cause was long tasks from drawing six cards and one outline request per
+  course issued before first paint. Fixes: `offscreen-lazy` on the below-the-fold cards, the outline requests (only for the two item pickers) start 1 s after first paint with a
+  "Loading..." option meanwhile. Locally 92, level with a sibling list page measured in the same session. No budget was changed.
+- Class progress and Video item had medians of 93-95 in the last three CI runs (3+ points); not changed.
+- New pages in `frontend/scripts/lighthouse.mjs`: question editor (reserved editor height, `offscreen-lazy` on bank rows), certificates admin, unlock overrides. Accessibility 100
+  on all of them (fixed: options without text had an empty label).
+- Screenshots at 360, 768 and 1280 px of the question editor (both examples), unlock overrides and the re-taken program page: `docs/ui-review/irc/`.
+- `docs/demo-walkthrough.md` B2 has the new rows (program editing, overrides, question editor, certificates).

@@ -576,6 +576,8 @@ await withStack(
         ['attempt', find(queue, /./, /^\/trainer\/attempts\//)],
         ['batch-analytics', '/trainer/batches'],
         ['question-import', bank && `/trainer/import/${bank.split('/')[2]}`],
+        ['question-editor', bank && `${bank}?new=single_choice`],
+        ['question-editor-listening', bank && `${bank}?new=listening`],
         ['unlock-rules', find(build, /Unlock rules/)],
       ]);
 
@@ -586,7 +588,8 @@ await withStack(
       await admin.ctx.close();
       await shots(admin.state, 'irc-admin', [
         ['programs', '/training'],
-        ['program', program],
+        // the pickers fill in a moment after the first paint
+        ['program', program, (p) => p.waitForTimeout(2500)],
         ['batch', find(detail, /IRC batch A/, /^\/training\/batches\//)],
         ['skills', '/training/skills'],
         ['rewards', '/training/rewards'],
@@ -599,6 +602,13 @@ await withStack(
         ['spoken-answers', '/training/audio'],
         // the second class is the one with the demo's rule
         ['unlock-rules', detail.filter((l) => /Unlock rules/.test(l.text))[1]?.href],
+        [
+          'unlock-overrides',
+          (() => {
+            const rules = detail.filter((l) => /Unlock rules/.test(l.text))[1]?.href;
+            return rules && `/offerings/${rules.split('/').pop()}/overrides`;
+          })(),
+        ],
       ]);
     }
 

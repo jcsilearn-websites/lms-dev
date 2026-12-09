@@ -156,6 +156,8 @@ const rows = await withStack(
       offeringId: demo.offeringId,
       learnerEmail: demo.learnerEmail,
       instructorEmail: demo.instructorEmail,
+      ruleItemId: demo.assignmentItemId,
+      finalItemId: demo.quizItemId,
     });
     const learnerCookie = await signIn(webPort, password, demo.learnerEmail);
     const teacherCookie = await signIn(webPort, password, demo.instructorEmail);
@@ -312,6 +314,22 @@ const rows = await withStack(
         name: 'Training program',
         url: `http://e2e-one.localhost:${webPort}/training/programs/${training.programId}`,
         cookie,
+      },
+      {
+        // the question bank with the editor open on a new question: the form, the rich-text editor and the learner's preview
+        name: 'Question editor',
+        url: `http://e2e-one.localhost:${webPort}/courses/${demo.courseId}/questions?new=single_choice`,
+        cookie: teacherCookie,
+      },
+      {
+        name: 'Certificates',
+        url: `http://e2e-one.localhost:${webPort}/training/certificates`,
+        cookie,
+      },
+      {
+        name: 'Unlock overrides',
+        url: `http://e2e-one.localhost:${webPort}/offerings/${demo.offeringId}/overrides`,
+        cookie: teacherCookie,
       },
       {
         // public, no session

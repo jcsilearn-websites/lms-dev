@@ -123,7 +123,7 @@ describe('editing a program', () => {
     expect(screen.getByRole('button', { name: 'Move up: stage Foundation' })).toBeDisabled();
 
     const milestone = await screen.findByLabelText('Milestone assessment of Foundation');
-    await within(milestone).findByRole('option', { name: 'Milestone quiz' });
+    await within(milestone).findByRole('option', { name: 'Milestone quiz' }, { timeout: 4000 });
     expect(within(milestone).queryByRole('option', { name: 'Reading' })).toBeNull();
     await user.selectOptions(milestone, id(41));
     await waitFor(() => expect(sent.at(-1)).toEqual({ milestoneItemId: id(41) }));

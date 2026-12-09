@@ -77,7 +77,7 @@ export default function RichTextEditor({ value, onChange, label }: RichTextEdito
     shouldRerenderOnTransaction: false,
   });
   if (!editor)
-    return <div className="min-h-40 rounded-md border border-input" aria-hidden="true" />;
+    return <div className="min-h-[13.5rem] rounded-md border border-input" aria-hidden="true" />;
 
   return (
     <div className="rich-editor">
