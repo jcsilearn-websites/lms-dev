@@ -230,6 +230,13 @@ const rows = await withStack(
     await callApi(webPort, cookie, 'PATCH', `/ailab/manage/prompt/challenges/${arena.id}`, {
       status: 'published',
     });
+    // Power BI & Data Analytics: the retail challenge, published (the learner pages need something to show)
+    const dataChallenge = await callApi(webPort, cookie, 'POST', '/ailab/manage/data/challenges', {
+      key: 'retail-sales',
+    });
+    await callApi(webPort, cookie, 'PATCH', `/ailab/manage/data/challenges/${dataChallenge.id}`, {
+      status: 'published',
+    });
     const learnerCookie = await signIn(webPort, password, demo.learnerEmail);
     const teacherCookie = await signIn(webPort, password, demo.instructorEmail);
     if (process.env.LH_NO_ASSIGNMENT === '1') {
@@ -372,6 +379,16 @@ const rows = await withStack(
       {
         name: 'Prompt Arena challenge',
         url: `http://e2e-one.localhost:${webPort}/ailab/prompt/${arena.id}`,
+        cookie: learnerCookie,
+      },
+      {
+        name: 'Power BI & Data Analytics',
+        url: `http://e2e-one.localhost:${webPort}/ailab/data`,
+        cookie: learnerCookie,
+      },
+      {
+        name: 'Data challenge',
+        url: `http://e2e-one.localhost:${webPort}/ailab/data/${dataChallenge.id}`,
         cookie: learnerCookie,
       },
       {

@@ -16,16 +16,20 @@ const DOMAINS = [
     text: 'Write prompts for set tasks, see them scored on test cases, and learn to defend a model against prompt injection.',
     to: '/ailab/prompt',
   },
-  { name: 'Data Challenges', text: 'Answer business questions with Power BI.', to: null },
+  {
+    name: 'Power BI & Data Analytics',
+    text: 'Analyse data made just for you, answer business questions, and get your Power BI project checked.',
+    to: '/ailab/data',
+  },
   { name: 'Security Lab', text: 'Practise spotting and fixing security mistakes.', to: null },
 ] as const;
 
-/** The four domains. The LLM Lab and the Prompt Arena exist so far. */
+/** The four domains. The LLM Lab, the Prompt Arena and Power BI & Data Analytics exist so far. */
 export function AilabHomePage() {
   const q = useQuery({ queryKey: ailabKeys.status, queryFn: ({ signal }) => getStatus(signal) });
   if (q.isPending) return <ListSkeleton rows={4} label="Loading AI Skills Lab" />;
   if (q.isError) return <ErrorState error={q.error} onRetry={() => void q.refetch()} />;
-  const { enabled, canManage } = q.data;
+  const { enabled, canManage, aiAvailable } = q.data;
   return (
     <div className="space-y-6">
       <PageHeader
@@ -46,6 +50,12 @@ export function AilabHomePage() {
         <Alert tone="info">
           AI Skills Lab is not switched on for your college yet.
           {canManage ? ' Switch it on under "Manage the lab".' : ' Ask an administrator.'}
+        </Alert>
+      )}
+      {enabled && !aiAvailable && (
+        <Alert tone="info">
+          The AI helper is not available at the moment, so the LLM Lab and the Prompt Arena cannot
+          run. Power BI & Data Analytics does not need it and works as usual.
         </Alert>
       )}
       <ul className="grid gap-4 sm:grid-cols-2">

@@ -77,3 +77,5 @@ export const deleteCase = (caseId: string) =>
   api<void>(`/ailab/manage/prompt/cases/${caseId}`, { method: 'DELETE' });
 export const tryReference = (id: string, body: { promptText: string; requestKey: string }) =>
   api<{ run: PromptRun }>(`/ailab/manage/prompt/challenges/${id}/try`, { method: 'POST', body });
+export const duplicateChallenge = (id: string) =>
+  api<PromptManagedDetail>(`/ailab/manage/prompt/challenges/${id}/duplicate`, { method: 'POST' });

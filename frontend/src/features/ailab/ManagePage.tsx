@@ -374,12 +374,20 @@ export function ManagePage() {
         title="Manage the lab"
         description="Switch the lab on, set limits, and prepare document collections for the RAG Lab."
         actions={
-          <Link
-            to={'/ailab/manage/prompt' as '/'}
-            className="inline-flex min-h-11 items-center font-semibold text-primary underline"
-          >
-            Prompt Arena challenges
-          </Link>
+          <>
+            <Link
+              to={'/ailab/manage/prompt' as '/'}
+              className="inline-flex min-h-11 items-center font-semibold text-primary underline"
+            >
+              Prompt Arena challenges
+            </Link>
+            <Link
+              to={'/ailab/manage/data' as '/'}
+              className="inline-flex min-h-11 items-center font-semibold text-primary underline"
+            >
+              Data challenges
+            </Link>
+          </>
         }
       />
       <Settings />

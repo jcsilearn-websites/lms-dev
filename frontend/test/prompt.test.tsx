@@ -28,6 +28,7 @@ const status = (over: Partial<AilabStatus> = {}): AilabStatus => ({
   canManage: false,
   dailyCallsPerMember: 60,
   callsUsedToday: 0,
+  aiAvailable: true,
   ...over,
 });
 const summary = (over: Partial<PromptChallengeSummary> = {}): PromptChallengeSummary => ({

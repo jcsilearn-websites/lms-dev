@@ -15,6 +15,7 @@ import {
   createChallenge,
   deleteCase,
   deleteChallenge,
+  duplicateChallenge,
   getRun,
   managedGet,
   managedList,
@@ -292,7 +293,15 @@ function Reference({ challenge }: { challenge: PromptManagedDetail }) {
   );
 }
 
-function Detail({ id, onGone }: { id: string; onGone: () => void }) {
+function Detail({
+  id,
+  onGone,
+  onCopied,
+}: {
+  id: string;
+  onGone: () => void;
+  onCopied: (id: string) => void;
+}) {
   const qc = useQueryClient();
   const q = useQuery({
     queryKey: promptKeys.manage(id),
@@ -326,6 +335,16 @@ function Detail({ id, onGone }: { id: string; onGone: () => void }) {
       setConfirm(null);
       toast.error(promptMessage(e));
     },
+  });
+  const copy = useMutation({
+    mutationFn: () => duplicateChallenge(id),
+    onSuccess: (d) => {
+      qc.setQueryData(promptKeys.manage(d.id), d);
+      void qc.invalidateQueries({ queryKey: promptKeys.manageList });
+      toast.success(`Copied as "${d.title}", a draft. People's runs are not copied.`);
+      onCopied(d.id);
+    },
+    onError: (e) => toast.error(promptMessage(e)),
   });
   const removeChallenge = useMutation({
     mutationFn: () => deleteChallenge(id),
@@ -363,8 +382,8 @@ function Detail({ id, onGone }: { id: string; onGone: () => void }) {
         )}
         {c.hasRuns && (
           <Alert tone="info" className="mt-3">
-            People have run this challenge, so its test cases are locked. Archive it and make a new
-            one to change them.
+            People have run this challenge, so its test cases are locked. Use "Make a copy to edit"
+            to change them in a new draft.
           </Alert>
         )}
         <div className="mt-4 flex flex-wrap gap-2">
@@ -391,6 +410,9 @@ function Detail({ id, onGone }: { id: string; onGone: () => void }) {
               Archive
             </Button>
           )}
+          <Button variant="secondary" loading={copy.isPending} onClick={() => copy.mutate()}>
+            Make a copy to edit
+          </Button>
           <Button variant="danger-quiet" onClick={() => setConfirm('challenge')}>
             Delete challenge
           </Button>
@@ -509,7 +531,12 @@ export function PromptManagePage() {
       )}
       {picked === 'new' && <NewChallenge onDone={(id) => setPicked(id)} />}
       {picked && picked !== 'new' && (
-        <Detail key={picked} id={picked} onGone={() => setPicked(null)} />
+        <Detail
+          key={picked}
+          id={picked}
+          onGone={() => setPicked(null)}
+          onCopied={(nid) => setPicked(nid)}
+        />
       )}
     </div>
   );

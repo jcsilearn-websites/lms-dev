@@ -26,6 +26,7 @@ const status = (over: Partial<AilabStatus> = {}): AilabStatus => ({
   canManage: false,
   dailyCallsPerMember: 60,
   callsUsedToday: 3,
+  aiAvailable: true,
   ...over,
 });
 const corpus: Corpus = {
@@ -87,12 +88,13 @@ describe('plain-words messages', () => {
 });
 
 describe('AI Skills Lab home', () => {
-  it('shows four domains, the LLM Lab and the Prompt Arena are open', async () => {
+  it('shows four domains, the LLM Lab, the Prompt Arena and Power BI are open', async () => {
     mockLab();
     renderApp('/ailab');
     expect(await screen.findByRole('heading', { name: 'AI Skills Lab' })).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'LLM Lab' })).toBeTruthy();
-    expect(screen.getAllByText('Coming soon')).toHaveLength(2);
+    expect(screen.getAllByText('Coming soon')).toHaveLength(1);
+    expect(screen.getByRole('link', { name: /Open Power BI & Data Analytics/ })).toBeTruthy();
     expect(screen.getByRole('link', { name: /Open Prompt Arena/ })).toBeTruthy();
     expect(screen.getByRole('link', { name: /Open LLM Lab/ })).toBeTruthy();
   });

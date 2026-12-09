@@ -3,6 +3,12 @@ import { useRouterState } from '@tanstack/react-router';
 import { type ComponentType, lazy, Suspense } from 'react';
 import { EmptyState, ListSkeleton } from '../../shared/ui/states';
 import { ailabKeys, getStatus } from './ailab.api';
+import {
+  dataKeys,
+  getChallenge as getDataChallenge,
+  listChallenges as listDataChallenges,
+} from './data.api';
+import { getChallenge, getHistory, promptKeys } from './prompt.api';
 
 // AI Skills Lab behind ONE route of the entry chunk: every page is a chunk of its own.
 
@@ -13,6 +19,10 @@ const chunks = {
   prompt: () => import('./PromptArenaPage').then((m) => ({ default: m.PromptArenaPage })),
   challenge: () =>
     import('./PromptChallengePage').then((m) => ({ default: m.PromptChallengePage })),
+  data: () => import('./DataHomePage').then((m) => ({ default: m.DataHomePage })),
+  dataChallenge: () =>
+    import('./DataChallengePage').then((m) => ({ default: m.DataChallengePage })),
+  dataManage: () => import('./DataManagePage').then((m) => ({ default: m.DataManagePage })),
   promptManage: () => import('./PromptManagePage').then((m) => ({ default: m.PromptManagePage })),
 };
 type Name = keyof typeof chunks;
@@ -24,8 +34,13 @@ function pageFor(path: string): Name | null {
   const [, second, third, fourth] = path.split('/').filter(Boolean);
   if (!second) return 'home';
   if (second === 'llm') return second;
-  if (second === 'manage') return third === 'prompt' ? 'promptManage' : third ? null : second;
+  if (second === 'manage') {
+    if (third === 'prompt') return 'promptManage';
+    if (third === 'data') return 'dataManage';
+    return third ? null : second;
+  }
   if (second === 'prompt') return !third ? 'prompt' : fourth ? null : 'challenge';
+  if (second === 'data') return !third ? 'data' : fourth ? null : 'dataChallenge';
   return null;
 }
 
@@ -34,10 +49,43 @@ export function preload(qc: QueryClient, path: string): void {
   const name = pageFor(path);
   if (!name) return;
   chunks[name]().catch(() => {});
-  if (name === 'home' || name === 'llm' || name === 'prompt' || name === 'challenge')
+  if (
+    name === 'home' ||
+    name === 'llm' ||
+    name === 'prompt' ||
+    name === 'challenge' ||
+    name === 'data' ||
+    name === 'dataChallenge'
+  )
     void qc.prefetchQuery({
       queryKey: ailabKeys.status,
       queryFn: ({ signal }) => getStatus(signal),
+      staleTime: 10_000,
+    });
+  // the challenge pages' own data is asked for with the status, not after it (a request chain of three cost mobile Lighthouse points)
+  const id = path.split('/').filter(Boolean)[2] ?? '';
+  if (name === 'challenge') {
+    void qc.prefetchQuery({
+      queryKey: promptKeys.challenge(id),
+      queryFn: ({ signal }) => getChallenge(id, signal),
+      staleTime: 10_000,
+    });
+    void qc.prefetchQuery({
+      queryKey: promptKeys.history(id),
+      queryFn: ({ signal }) => getHistory(id, signal),
+      staleTime: 10_000,
+    });
+  }
+  if (name === 'dataChallenge')
+    void qc.prefetchQuery({
+      queryKey: dataKeys.challenge(id),
+      queryFn: ({ signal }) => getDataChallenge(id, signal),
+      staleTime: 10_000,
+    });
+  if (name === 'data')
+    void qc.prefetchQuery({
+      queryKey: dataKeys.list,
+      queryFn: ({ signal }) => listDataChallenges(signal),
       staleTime: 10_000,
     });
 }

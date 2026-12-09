@@ -173,6 +173,12 @@ export function PromptChallengePage() {
         </p>
       </Card>
 
+      {!status.data.aiAvailable && (
+        <Alert tone="info">
+          The AI helper is not available at the moment, so runs cannot be checked right now. Nothing
+          is used from your daily calls. Try again later.
+        </Alert>
+      )}
       <div role="tablist" aria-label="Challenge" className="tabs">
         {TABS.map((t, n) => (
           <button

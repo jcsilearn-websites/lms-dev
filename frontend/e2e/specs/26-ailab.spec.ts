@@ -64,7 +64,7 @@ test('a learner evaluates, asks, runs out of AI calls; staff pages stay closed t
   await expect(page.getByRole('heading', { name: /^Welcome/ })).toBeVisible();
   await page.goto(`${originOf(COLLEGE)}/ailab`);
   await expect(page.getByRole('heading', { name: 'AI Skills Lab', level: 1 })).toBeVisible();
-  await expect(page.getByText('Coming soon')).toHaveCount(2);
+  await expect(page.getByText('Coming soon')).toHaveCount(1);
   await expectAccessible(page, 'AI Skills Lab home (light)');
 
   await page.getByRole('link', { name: /Open LLM Lab/ }).click();

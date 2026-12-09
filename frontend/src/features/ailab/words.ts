@@ -41,3 +41,21 @@ export function runFailedMessage(code: string | null): string {
     return 'The AI helper was not available for part of this run, so no score was given. The AI calls it used were given back. Run it again in a minute.';
   return 'This run could not be finished, so no score was given. The AI calls it used were given back. Run it again.';
 }
+
+/** The data challenges' and the project check's refusals in plain words. */
+export function dataMessage(err: unknown): string {
+  if (err instanceof ApiError) {
+    if (err.code === 'attempts_exhausted')
+      return 'You have used all your attempts for this challenge. Ask your instructor if you need more.';
+    if (err.code === 'answers_invalid') return err.message;
+    if (err.code === 'file_too_large')
+      return 'That file is larger than 5 MB. Zip only the project folder, without exported data or images.';
+    if (err.code === 'rate_limited' || err.status === 429)
+      return 'You can check 5 projects a minute. Wait a moment and try again.';
+    if (err.code === 'ailab_disabled')
+      return 'AI Skills Lab is not switched on for your college yet. Ask an administrator.';
+    if (err.code === 'challenge_exists')
+      return 'This challenge is already set up for your college.';
+  }
+  return ailabMessage(err);
+}
