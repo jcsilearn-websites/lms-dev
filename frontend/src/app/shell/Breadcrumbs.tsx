@@ -37,6 +37,8 @@ const FIXED: Record<string, string> = {
   '/ailab': 'AI Skills Lab',
   '/ailab/llm': 'LLM Lab',
   '/ailab/manage': 'Manage the lab',
+  '/ailab/prompt': 'Prompt Arena',
+  '/ailab/manage/prompt': 'Prompt Arena challenges',
   '/trainer': 'Grading queue',
   '/trainer/batches': 'Batch analytics',
   '/learn': 'My programs',
@@ -79,6 +81,8 @@ export function crumbsFor(pathname: string, canBrowse: boolean): Crumb[] {
     // instructors reach the rules from their class and may not open the program list
     return [...home, { label: 'Course', to: `/offerings/${third}` }, { label: 'Unlock rules' }];
   }
+  if (first === 'ailab' && id === 'prompt' && third)
+    return [{ label: 'Prompt Arena', to: '/ailab/prompt' }, { label: 'Challenge' }];
   if (first === 'trainer' && id === 'attempts')
     return [{ label: 'Grading queue', to: '/trainer' }, { label: 'Attempt' }];
   if (first === 'trainer' && id === 'import' && third)

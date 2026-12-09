@@ -11,12 +11,16 @@ const DOMAINS = [
     text: 'Tune a document assistant and see how settings change what it finds. Explore how a model answers the same prompt differently.',
     to: '/ailab/llm',
   },
-  { name: 'Prompt Arena', text: 'Write prompts and compete on the same tasks.', to: null },
+  {
+    name: 'Prompt Arena',
+    text: 'Write prompts for set tasks, see them scored on test cases, and learn to defend a model against prompt injection.',
+    to: '/ailab/prompt',
+  },
   { name: 'Data Challenges', text: 'Answer business questions with Power BI.', to: null },
   { name: 'Security Lab', text: 'Practise spotting and fixing security mistakes.', to: null },
 ] as const;
 
-/** The four domains. Only the LLM Lab exists yet. */
+/** The four domains. The LLM Lab and the Prompt Arena exist so far. */
 export function AilabHomePage() {
   const q = useQuery({ queryKey: ailabKeys.status, queryFn: ({ signal }) => getStatus(signal) });
   if (q.isPending) return <ListSkeleton rows={4} label="Loading AI Skills Lab" />;

@@ -87,12 +87,13 @@ describe('plain-words messages', () => {
 });
 
 describe('AI Skills Lab home', () => {
-  it('shows four domains, only the LLM Lab is open', async () => {
+  it('shows four domains, the LLM Lab and the Prompt Arena are open', async () => {
     mockLab();
     renderApp('/ailab');
     expect(await screen.findByRole('heading', { name: 'AI Skills Lab' })).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'LLM Lab' })).toBeTruthy();
-    expect(screen.getAllByText('Coming soon')).toHaveLength(3);
+    expect(screen.getAllByText('Coming soon')).toHaveLength(2);
+    expect(screen.getByRole('link', { name: /Open Prompt Arena/ })).toBeTruthy();
     expect(screen.getByRole('link', { name: /Open LLM Lab/ })).toBeTruthy();
   });
 

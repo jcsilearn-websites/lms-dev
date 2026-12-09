@@ -1,5 +1,6 @@
 import type { CorpusDetail } from '@lms/backend/contracts';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Link } from '@tanstack/react-router';
 import { useId, useState } from 'react';
 import { Alert } from '../../shared/ui/alert';
 import { Button } from '../../shared/ui/button';
@@ -372,6 +373,14 @@ export function ManagePage() {
       <PageHeader
         title="Manage the lab"
         description="Switch the lab on, set limits, and prepare document collections for the RAG Lab."
+        actions={
+          <Link
+            to={'/ailab/manage/prompt' as '/'}
+            className="inline-flex min-h-11 items-center font-semibold text-primary underline"
+          >
+            Prompt Arena challenges
+          </Link>
+        }
       />
       <Settings />
       <Card title="Document collections">

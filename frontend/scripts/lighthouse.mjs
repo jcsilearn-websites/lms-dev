@@ -209,6 +209,27 @@ const rows = await withStack(
       expectedSnippet: 'closes at 1:00 in the afternoon',
       visible: true,
     });
+    // the Prompt Arena: one published challenge with two cases (the learner pages need something to show)
+    const arena = await callApi(webPort, cookie, 'POST', '/ailab/manage/prompt/challenges', {
+      kind: 'transform',
+      title: 'Echo the word',
+      taskSpec: 'Answer with the input word only.',
+      targetTokens: 40,
+      mode: 'exact',
+    });
+    for (const [input, visible] of [
+      ['alpha', true],
+      ['beta', false],
+    ]) {
+      await callApi(webPort, cookie, 'POST', `/ailab/manage/prompt/challenges/${arena.id}/cases`, {
+        inputText: input,
+        expected: { mode: 'exact', value: input },
+        visible,
+      });
+    }
+    await callApi(webPort, cookie, 'PATCH', `/ailab/manage/prompt/challenges/${arena.id}`, {
+      status: 'published',
+    });
     const learnerCookie = await signIn(webPort, password, demo.learnerEmail);
     const teacherCookie = await signIn(webPort, password, demo.instructorEmail);
     if (process.env.LH_NO_ASSIGNMENT === '1') {
@@ -341,6 +362,16 @@ const rows = await withStack(
       {
         name: 'LLM Lab',
         url: `http://e2e-one.localhost:${webPort}/ailab/llm`,
+        cookie: learnerCookie,
+      },
+      {
+        name: 'Prompt Arena',
+        url: `http://e2e-one.localhost:${webPort}/ailab/prompt`,
+        cookie: learnerCookie,
+      },
+      {
+        name: 'Prompt Arena challenge',
+        url: `http://e2e-one.localhost:${webPort}/ailab/prompt/${arena.id}`,
         cookie: learnerCookie,
       },
       {
