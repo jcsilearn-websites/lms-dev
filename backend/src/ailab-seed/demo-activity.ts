@@ -53,8 +53,8 @@ export async function seedDemoActivity(
       await client.query<{ id: string }>(
         `SELECT tm.id FROM lms.tenant_memberships tm
           WHERE tm.tenant_id = $1 AND tm.status = 'active' AND tm.role = 'member'
-          ORDER BY tm.id LIMIT ${DEMO_LEARNERS}`,
-        [t],
+          ORDER BY tm.id LIMIT $2`,
+        [t, DEMO_LEARNERS],
       )
     ).rows.map((r) => r.id);
     if (members.length === 0)
@@ -105,7 +105,7 @@ export async function seedDemoActivity(
     for (const [i, m] of members.entries()) {
       // not everyone does everything: a member joins a domain with a fixed chance, so the summary shows Aware / Practitioner / Proven and not-started
       const joins = (label: string, p: number) => unit(m, `join:${label}`) < p;
-      const day = (n: number) => `now() - interval '${1 + ((i * 7 + n) % 20)} days'`;
+      const day = (n: number): Date => new Date(Date.now() - (1 + ((i * 7 + n) % 20)) * 86_400_000);
 
       if (corpus && gold > 0 && joins('llm', 0.8)) {
         for (const attempt of [0, 1, 2]) {
@@ -116,9 +116,9 @@ export async function seedDemoActivity(
           const marker = JSON.stringify([{ demo: true, attempt }]);
           const r = await client.query(
             `INSERT INTO lms.ailab_rag_runs (tenant_id, id, corpus_id, corpus_version, membership_id, chunk_size, overlap, top_k, hits, total, details, created_at)
-             SELECT $1, lms.uuid_v7(), $2, $3, $4, 600, 50, 3, $5, $6, $7::jsonb, ${day(attempt)}
+             SELECT $1, lms.uuid_v7(), $2, $3, $4, 600, 50, 3, $5, $6, $7::jsonb, $8
               WHERE NOT EXISTS (SELECT 1 FROM lms.ailab_rag_runs x WHERE x.tenant_id = $1 AND x.membership_id = $4 AND x.details = $7::jsonb)`,
-            [t, corpus.id, corpus.version, m, hits, gold, marker],
+            [t, corpus.id, corpus.version, m, hits, gold, marker, day(attempt)],
           );
           out.ragRuns += r.rowCount ?? 0;
         }
@@ -137,9 +137,9 @@ export async function seedDemoActivity(
             `INSERT INTO lms.ailab_prompt_runs (tenant_id, id, challenge_id, membership_id, request_key, prompt_text, reference, status, passed, total,
                 prompt_tokens_estimate, score, budget_day, created_at, started_at, finished_at, touched_at)
              SELECT $1, lms.uuid_v7(), $2, $3, $4, 'Demo data: a synthetic prompt, no model was called.', false, 'done', $5, $6, 40, $7,
-                    current_date, ${day(1)}, ${day(1)}, ${day(1)}, ${day(1)}
+                    $9::date, $8, $8, $8, $8
               WHERE NOT EXISTS (SELECT 1 FROM lms.ailab_prompt_runs x WHERE x.tenant_id = $1 AND x.membership_id = $3 AND x.request_key = $4)`,
-            [t, c.id, m, key, passed, c.total, score],
+            [t, c.id, m, key, passed, c.total, score, day(1), day(1)],
           );
           out.promptRuns += r.rowCount ?? 0;
         }
@@ -154,9 +154,9 @@ export async function seedDemoActivity(
           const r = await client.query(
             `INSERT INTO lms.ailab_data_attempts (tenant_id, id, challenge_id, membership_id, request_key, answers, results, correct, total, score,
                 definition_version, seed_version, created_at)
-             SELECT $1, lms.uuid_v7(), $2, $3, $7, '{}'::jsonb, '[]'::jsonb, $4, $5, $6, 1, 1, ${day(2)}
+             SELECT $1, lms.uuid_v7(), $2, $3, $7, '{}'::jsonb, '[]'::jsonb, $4, $5, $6, 1, 1, $8
               WHERE NOT EXISTS (SELECT 1 FROM lms.ailab_data_attempts x WHERE x.tenant_id = $1 AND x.membership_id = $3 AND x.request_key = $7)`,
-            [t, c.id, m, correct, total, score, demoKey(c.id)],
+            [t, c.id, m, correct, total, score, demoKey(c.id), day(2)],
           );
           out.dataAttempts += r.rowCount ?? 0;
           if (r.rowCount) {
@@ -171,9 +171,9 @@ export async function seedDemoActivity(
 
       if (security.length > 0 && joins('security', 0.6)) {
         await client.query(
-          `INSERT INTO lms.ailab_security_acks (tenant_id, membership_id, rules_version, accepted_at) VALUES ($1, $2, $3, ${day(3)})
+          `INSERT INTO lms.ailab_security_acks (tenant_id, membership_id, rules_version, accepted_at) VALUES ($1, $2, $3, $4)
            ON CONFLICT DO NOTHING`,
-          [t, m, SECURITY_RULES_VERSION],
+          [t, m, SECURITY_RULES_VERSION, day(3)],
         );
         for (const c of security) {
           if (!joins(`sec:${c.id}`, 0.85)) continue;
@@ -183,8 +183,8 @@ export async function seedDemoActivity(
               if (k >= solved) break;
               const r = await client.query(
                 `INSERT INTO lms.ailab_flag_guesses (tenant_id, challenge_id, membership_id, puzzle_id, wrong_count, solved_at, updated_at)
-                 VALUES ($1, $2, $3, $4, 0, ${day(4)}, now()) ON CONFLICT DO NOTHING`,
-                [t, c.id, m, puzzle],
+                 VALUES ($1, $2, $3, $4, 0, $5, now()) ON CONFLICT DO NOTHING`,
+                [t, c.id, m, puzzle, day(4)],
               );
               out.flagSolves += r.rowCount ?? 0;
             }
@@ -195,9 +195,9 @@ export async function seedDemoActivity(
           const r = await client.query(
             `INSERT INTO lms.ailab_security_attempts (tenant_id, id, challenge_id, membership_id, request_key, answers, results, correct, total, score,
                 definition_version, seed_version, created_at)
-             SELECT $1, lms.uuid_v7(), $2, $3, $7, '{}'::jsonb, '[]'::jsonb, $4, $5, $6, 1, 1, ${day(4)}
+             SELECT $1, lms.uuid_v7(), $2, $3, $7, '{}'::jsonb, '[]'::jsonb, $4, $5, $6, 1, 1, $8
               WHERE NOT EXISTS (SELECT 1 FROM lms.ailab_security_attempts x WHERE x.tenant_id = $1 AND x.membership_id = $3 AND x.request_key = $7)`,
-            [t, c.id, m, score / 10, total, score, demoKey(c.id)],
+            [t, c.id, m, score / 10, total, score, demoKey(c.id), day(4)],
           );
           out.securityAttempts += r.rowCount ?? 0;
           if (r.rowCount) {

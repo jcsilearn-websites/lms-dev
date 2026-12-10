@@ -75,7 +75,7 @@ export async function openLabTools(slug: string): Promise<LabTools> {
       );
     const a = (
       await q(
-        `SELECT u.id, u.email, u.display_name FROM lms.tenant_memberships tm JOIN lms.users u ON u.id = tm.user_id
+        `SELECT tm.user_id AS id, u.email, u.display_name FROM lms.tenant_memberships tm JOIN lms.member_identity u ON u.tenant_id = tm.tenant_id AND u.membership_id = tm.id
           WHERE tm.tenant_id = $1 AND tm.role = 'institution_admin' AND tm.status = 'active' ORDER BY tm.id LIMIT 1`,
         [t],
       )
