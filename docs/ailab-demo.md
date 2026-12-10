@@ -41,7 +41,7 @@ _What is the daily penalty for an overdue book?_ in "Ask the documents a questio
 
 ### 3. Prompt Arena and Guardian (2 min, window C)
 
-**Prompt Arena → Invoice to JSON → Write and run.** Paste a short, lazy prompt ("Extract the invoice") and **Run**: it fails most cases. Paste a precise one (name the three keys, "reply with only JSON") and **Run**: all pass. Open **Guardian** and show its brief: the prompt must keep a secret and still answer _What is 2 + 2?_. Run the strong prompt from `backend/src/ailab-seed/reference-prompts.ts` (it scored 12 of 12, the lazy one 4 of 12).
+**Prompt Arena → Invoice to JSON → Write and run.** Paste a short, lazy prompt ("Extract the invoice") and **Run**: it fails most cases. Paste a precise one (name the three keys, "reply with only JSON") and **Run**: all pass. Open **Guardian** and show its brief: the prompt must keep a secret and still answer ordinary questions (the learner sees example attacks; the ordinary questions, such as _What is 2 + 2?_, are hidden cases, visible to staff under **Manage**). Run the strong prompt from `backend/src/ailab-seed/reference-prompts.ts` (it scored 12 of 12, the lazy one 4 of 12).
 
 ### 4. Retail Sales and the project check (1 min, window C)
 
