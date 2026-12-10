@@ -510,11 +510,11 @@ export const retailSales: ChallengeDefinition = {
     },
     {
       questionId: 'top_region',
-      text: 'Transform > Format > Trim and Capitalize Each Word on region, filter out blanks, then rank: Top Region = CALCULATE(SELECTEDVALUE(Orders[region]), TOPN(1, VALUES(Orders[region]), [Net Revenue]))',
+      text: 'Transform > Format > Trim and Capitalize Each Word on region (keep the rows with a blank region: they count in other questions), then rank without the blank: Top Region = CALCULATE(SELECTEDVALUE(Orders[region]), TOPN(1, FILTER(VALUES(Orders[region]), Orders[region] <> ""), [Net Revenue]))',
     },
     {
       questionId: 'month_revenue',
-      text: 'Month Revenue = CALCULATE([Net Revenue], FILTER(ALL(Calendar), Calendar[Year] = <year> && Calendar[MonthNumber] = <month>))',
+      text: "Month Revenue = CALCULATE([Net Revenue], FILTER(ALL('Calendar'), 'Calendar'[Year] = <year> && 'Calendar'[MonthNumber] = <month>))",
     },
     {
       questionId: 'category_aov',
@@ -526,7 +526,7 @@ export const retailSales: ChallengeDefinition = {
     },
     {
       questionId: 'mom_growth',
-      text: 'MoM Growth % = VAR prev = CALCULATE([Net Revenue], DATEADD(Calendar[Date], -1, MONTH)) RETURN DIVIDE([Net Revenue] - prev, prev) * 100',
+      text: "MoM Growth % = VAR prev = CALCULATE([Net Revenue], DATEADD('Calendar'[Date], -1, MONTH)) RETURN DIVIDE([Net Revenue] - prev, prev) * 100",
     },
   ],
 };

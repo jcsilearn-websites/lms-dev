@@ -6,7 +6,7 @@ import type { Rng } from '../seeded/prng';
 // the fix options are shuffled, both from the seed. ANY change here must raise CODE_REVIEW_VERSION (the golden-hash test says so).
 
 export const CODE_REVIEW_KEY = 'secure-code-review';
-export const CODE_REVIEW_VERSION = 1;
+export const CODE_REVIEW_VERSION = 2;
 export const SNIPPETS_PER_PAPER = 5;
 
 export const VULN_CLASSES = [
@@ -73,7 +73,7 @@ const SNIPPETS: readonly Snippet[] = [
     cls: 'sqli',
     fixes: [
       'Keep the statement constant and pass the value as a parameter with sp_executesql (or simply write SELECT ... WHERE customer = @customer)',
-      'Wrap the concatenated text in QUOTENAME and keep EXEC',
+      'Remove semicolons from @customer before concatenating it, and keep EXEC',
       'Declare @customer with a shorter length',
       'Run the procedure under a user with fewer rights and change nothing else',
     ],

@@ -101,13 +101,13 @@ Add a proper date table that covers every date in your data, and mark it as a da
 
 DAX (Data Analysis Expressions) is the formula language of Power BI. A measure is a formula that is calculated when a visual needs it, for whatever is filtered at that moment: one number in a card, another in each row of a table. A calculated column is computed row by row when data is refreshed and stored. Use measures for totals and ratios.
 
-Start with simple measures and build on them: Revenue = SUMX(Orders, Orders[Quantity] * Orders[UnitPrice]). SUM adds one column; SUMX evaluates an expression for each row and adds the results. DISTINCTCOUNT counts different values, for example the number of orders when each order has several lines.
+Start with simple measures and build on them: Gross Revenue = SUMX(Orders, Orders[quantity] * Orders[unit_price]). SUM adds one column; SUMX evaluates an expression for each row and adds the results. DISTINCTCOUNT counts different values, for example the number of orders when each order has several lines.
 
-The most important function is CALCULATE, which evaluates an expression with changed filters: South Revenue = CALCULATE([Revenue], Customers[Region] = "South").
+The most important function is CALCULATE, which evaluates an expression with changed filters: South Revenue = CALCULATE([Gross Revenue], Orders[region] = "South").
 
 Use DIVIDE for ratios. It returns blank, or a value you choose, when the denominator is zero.
 
-With a date table you can compare periods, for example CALCULATE([Revenue], SAMEPERIODLASTYEAR('Date'[Date])), or use TOTALYTD for a running total of the year.
+With a date table you can compare periods, for example CALCULATE([Gross Revenue], SAMEPERIODLASTYEAR('Date'[Date])), or use TOTALYTD for a running total of the year.
 
 Check every new measure against a small slice that you can add up by hand.
 
@@ -161,7 +161,7 @@ Practise in Secure Code Review (AI Skills Lab, Cyber Security & Ethical Hacking)
 
 A log is a record of what a system did: who connected, from where, to what, and with what result. Reading logs is how most incidents are noticed and understood.
 
-For each line ask four questions: when, who, what, and did it succeed? Then look for patterns. Many failed logins from one address suggest password guessing; failures against many accounts with the same few passwords suggest password spraying; a success after many failures deserves attention. In web logs, look for many requests for pages that do not exist, odd characters in parameters, and unusually large responses.
+For each line ask four questions: when, who, what, and did it succeed? Then look for patterns. Many failed logins from one address suggest password guessing; a few failures each against many accounts suggest password spraying (one or two common passwords tried everywhere); a success after many failures deserves attention. In web logs, look for many requests for pages that do not exist, odd characters in parameters, and unusually large responses.
 
 Be careful with conclusions. An address can be shared or forged, and an unusual event may be legitimate. Note times with their time zone, and separate what the log shows from what you guess.
 

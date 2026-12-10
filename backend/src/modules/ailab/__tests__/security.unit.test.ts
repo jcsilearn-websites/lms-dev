@@ -319,7 +319,7 @@ describe('Secure Code Review bank', () => {
 
   it('golden hash of the bank for a fixed seed: a change MUST bump CODE_REVIEW_VERSION', () => {
     const p = paperFor(rng('member-1', 'secure-code-review'));
-    expect(CODE_REVIEW_VERSION).toBe(1);
+    expect(CODE_REVIEW_VERSION).toBe(2);
     expect(sha(JSON.stringify(p))).toBe(
       '108154d2e887262ee5ee30958f6b63c66e18bf30629ac6f08e8a57a2e98e7ff0',
     );
