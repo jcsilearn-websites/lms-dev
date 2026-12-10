@@ -1,4 +1,4 @@
-import { BadRequestError } from '../../core/errors';
+import { BadRequestError } from './errors';
 
 // Text the database cannot hold: a NUL character (PostgreSQL refuses it in text and jsonb) and a lone UTF-16 surrogate (not valid UTF-8).
 // What a person sends with one is refused (400); what a model or an uploaded project file holds is cleaned.

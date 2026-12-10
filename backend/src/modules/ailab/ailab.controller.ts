@@ -17,9 +17,9 @@ import type {
 } from '../../contracts';
 import { AILAB_LIMITS } from '../../contracts';
 import { contextFrom } from '../../core/context';
+import { hasUnstorableText } from '../../core/unstorable-text';
 import { UploadFileError } from './ailab.errors';
 import type { AilabService } from './ailab.service';
-import { hasUnstorableText } from './ailab.text';
 import type { RagService } from './llm/rag.service';
 import type { SampleService } from './llm/sample.service';
 

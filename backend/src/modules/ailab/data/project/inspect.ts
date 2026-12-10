@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { DATA_LIMITS, type ProjectFormat, type ProjectReport } from '../../../../contracts';
-import { cleanText } from '../../ailab.text';
+import { cleanText } from '../../../../core/unstorable-text';
 import { ModelReadError, parseTmdl, parseTmsl, type SemanticModel } from './model';
 import { decodeText, parseLegacy, parsePbir, type ReportModel, ReportReadError } from './report';
 import { scoreProject } from './rubric';

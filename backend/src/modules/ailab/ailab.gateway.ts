@@ -4,11 +4,11 @@ import { AilabBudgetExceededError, type LlmGuard, type LlmRequest } from '../../
 import { type OpLog, silentLog } from '../../core/oplog';
 import type { StrictLimiter } from '../../core/rate-limit/strict';
 import { counter } from '../../core/telemetry';
+import { cleanText } from '../../core/unstorable-text';
 import { newId } from '../../core/uuid';
 import type { Database } from '../../db/client';
 import { AilabDisabledError, NotAMemberError } from './ailab.errors';
 import type { AilabRepository } from './ailab.repository';
-import { cleanText } from './ailab.text';
 
 // THE ONE WAY a domain of the lab calls the model (ADR 0032; parts 2-4 reuse it). Order, and what each step costs in round trips:
 //   1. a per-member burst limit (the strict tier, shared store);

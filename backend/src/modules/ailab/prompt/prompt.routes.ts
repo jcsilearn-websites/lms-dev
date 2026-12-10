@@ -1,5 +1,5 @@
 import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox';
-import { rejectUnstorableText } from '../ailab.text';
+import { rejectUnstorableText } from '../../../core/unstorable-text';
 import type { PromptController } from './prompt.controller';
 import * as s from './prompt.schemas';
 
