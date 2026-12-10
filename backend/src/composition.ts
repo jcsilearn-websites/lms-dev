@@ -66,6 +66,9 @@ import {
   createAilabController,
   createAilabGateway,
   createAilabHandlers,
+  createAilabProgressController,
+  createAilabProgressRepository,
+  createAilabProgressService,
   createAilabRepository,
   createAilabService,
   createDataController,
@@ -1390,6 +1393,10 @@ export function createModules(db: Database, config: ModulesConfig) {
       auditService,
     }),
   );
+  const ailabProgressService = traced(
+    'ailab.progress',
+    createAilabProgressService({ db, ailabProgressRepo: createAilabProgressRepository() }),
+  );
   const projectService = traced(
     'ailab.project',
     createProjectService({
@@ -1606,6 +1613,8 @@ export function createModules(db: Database, config: ModulesConfig) {
       dataController: createDataController({ dataService, projectService }),
       securityService,
       securityController: createSecurityController({ securityService }),
+      ailabProgressService,
+      ailabProgressController: createAilabProgressController({ ailabProgressService }),
     },
     rewards: {
       service: rewardsService,

@@ -3,6 +3,7 @@
 export * from './academics';
 export * from './ailab';
 export * from './ailab-data';
+export * from './ailab-progress';
 export * from './ailab-prompt';
 export * from './ailab-security';
 export * from './analytics';

@@ -46,6 +46,8 @@ GET /api/ailab/manage/prompt/challenges  ->  default
 GET /api/ailab/manage/prompt/challenges/:challengeId  ->  default
 GET /api/ailab/manage/security/challenges  ->  default
 GET /api/ailab/manage/security/challenges/:challengeId/members/:memberId/answer-key  ->  default
+GET /api/ailab/manage/summary  ->  default
+GET /api/ailab/progress  ->  default
 GET /api/ailab/prompt/challenges  ->  default
 GET /api/ailab/prompt/challenges/:challengeId  ->  default
 GET /api/ailab/prompt/challenges/:challengeId/leaderboard  ->  default

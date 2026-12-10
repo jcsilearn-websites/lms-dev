@@ -29,6 +29,20 @@ export {
   type RagService,
 } from './llm/rag.service';
 export { createSampleService, type SampleService } from './llm/sample.service';
+export { bucketOf, levelOf, meanScore, nextStepOf, percentOf } from './progress/levels';
+export {
+  type AilabProgressController,
+  createAilabProgressController,
+} from './progress/progress.controller';
+export {
+  type AilabProgressRepository,
+  createAilabProgressRepository,
+} from './progress/progress.repository';
+export { createAilabProgressRoutes } from './progress/progress.routes';
+export {
+  type AilabProgressService,
+  createAilabProgressService,
+} from './progress/progress.service';
 export {
   check as checkPromptReply,
   describeExpected,

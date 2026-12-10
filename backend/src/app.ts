@@ -25,6 +25,7 @@ import type { Database } from './db/client';
 import { createAcademicsRoutes } from './modules/academics';
 import {
   createAilabDataRoutes,
+  createAilabProgressRoutes,
   createAilabPromptRoutes,
   createAilabRoutes,
   createAilabSecurityRoutes,
@@ -245,6 +246,11 @@ export function buildApp({ env, db, logger, emailProvider, now, passwordHasher }
       void api.register(createAilabDataRoutes({ dataController: modules.ailab.dataController }));
       void api.register(
         createAilabSecurityRoutes({ securityController: modules.ailab.securityController }),
+      );
+      void api.register(
+        createAilabProgressRoutes({
+          ailabProgressController: modules.ailab.ailabProgressController,
+        }),
       );
       void api.register(createRewardsRoutes({ rewardsController: modules.rewards.controller }));
       void api.register(

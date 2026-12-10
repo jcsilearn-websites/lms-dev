@@ -152,6 +152,8 @@ Every route declares exactly one of `config.permission`, `config.authenticated` 
 | POST | `/api/ailab/manage/security/challenges` | `ailab.manage` |
 | PATCH | `/api/ailab/manage/security/challenges/:challengeId` | `ailab.manage` |
 | GET | `/api/ailab/manage/security/challenges/:challengeId/members/:memberId/answer-key` | `ailab.manage` |
+| GET | `/api/ailab/manage/summary` | `ailab.manage` |
+| GET | `/api/ailab/progress` | `ailab.use` |
 | GET | `/api/ailab/prompt/challenges` | `ailab.use` |
 | GET | `/api/ailab/prompt/challenges/:challengeId` | `ailab.use` |
 | GET | `/api/ailab/prompt/challenges/:challengeId/leaderboard` | `ailab.use` |
