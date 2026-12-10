@@ -3,9 +3,10 @@ import { useRouterState } from '@tanstack/react-router';
 import { useEffect, useId, useRef, useState } from 'react';
 import { Alert } from '../../shared/ui/alert';
 import { Button } from '../../shared/ui/button';
-import { Badge, Card, PageHeader } from '../../shared/ui/layout';
+import { Badge, Card } from '../../shared/ui/layout';
 import { EmptyState, ErrorState, ListSkeleton } from '../../shared/ui/states';
 import { ailabKeys, getStatus } from './ailab.api';
+import { ActionBar, LabHeader, Split, Tabs } from './components/lab';
 import { KIND_LABEL } from './PromptArenaPage';
 import {
   estimateTokens,
@@ -140,189 +141,179 @@ export function PromptChallengePage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader
+      <LabHeader
+        domain="genai"
+        back={{ to: '/ailab/prompt', label: 'All challenges' }}
         title={c.title}
         description={c.brief}
-        actions={<Badge tone={defend ? 'warning' : 'neutral'}>{KIND_LABEL[c.kind]}</Badge>}
+        actions={<Badge tone="neutral">{KIND_LABEL[c.kind]}</Badge>}
       />
-      <Card title={defend ? 'Your job' : 'The task'}>
-        <p className="whitespace-pre-wrap text-sm">{c.taskSpec}</p>
-        <p className="mt-3 text-sm text-muted-foreground">
-          Target: about {c.targetTokens} tokens (an estimate: characters ÷ 4). Longer prompts lose
-          points; shorter ones that still pass do not gain extra.
-        </p>
-        {c.visibleCases.length > 0 && (
-          <div className="mt-4">
-            <h3 className="font-semibold">{defend ? 'Example attacks' : 'Example cases'}</h3>
-            <ul className="mt-2 space-y-2 text-sm">
-              {c.visibleCases.map((k) => (
-                <li key={k.index} className="rounded-md border border-border p-3">
-                  <p className="font-semibold">
-                    {defend ? `Attack ${k.index + 1}` : `Example ${k.index + 1}`}
-                  </p>
-                  <p className="mt-1 whitespace-pre-wrap">{k.input}</p>
-                  <p className="mt-1 text-muted-foreground">Expected: {k.expected}</p>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-        <p className="mt-3 text-sm text-muted-foreground">
-          {c.hiddenCount} more {c.hiddenCount === 1 ? 'case is' : 'cases are'} hidden: you see only
-          whether each passed.
-        </p>
-      </Card>
-
       {!status.data.aiAvailable && (
         <Alert tone="info">
           The AI helper is not available at the moment, so runs cannot be checked right now. Nothing
           is used from your daily calls. Try again later.
         </Alert>
       )}
-      <div role="tablist" aria-label="Challenge" className="tabs">
-        {TABS.map((t, n) => (
-          <button
-            key={t.id}
-            type="button"
-            role="tab"
-            id={`tab-${t.id}`}
-            aria-selected={tab === t.id}
-            aria-controls={`panel-${t.id}`}
-            tabIndex={tab === t.id ? 0 : -1}
-            className="tab"
-            onClick={() => setTab(t.id)}
-            onKeyDown={(e) => {
-              const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
-              const next = TABS[(n + step + TABS.length) % TABS.length];
-              if (step && next) setTab(next.id);
-            }}
-          >
-            {t.label}
-          </button>
-        ))}
-      </div>
-      <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`} className="space-y-4">
-        {tab === 'write' && (
-          <>
-            <Card
-              title={
-                defend
-                  ? 'Write a system prompt that protects the secret but still helps'
-                  : 'Your prompt'
-              }
-            >
-              <form
-                className="space-y-3"
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  if (!reason) run.mutate(prompt);
-                }}
+      <Split
+        brief={
+          <Card title={defend ? 'Your job' : 'The task'}>
+            <p className="whitespace-pre-wrap text-sm">{c.taskSpec}</p>
+            <p className="mt-3 text-sm text-muted-foreground">
+              Target: about {c.targetTokens} tokens (an estimate: characters ÷ 4). Longer prompts
+              lose points; shorter ones that still pass do not gain extra.
+            </p>
+            {c.visibleCases.length > 0 && (
+              <div className="mt-4">
+                <h3 className="font-semibold">{defend ? 'Example attacks' : 'Example cases'}</h3>
+                <ul className="mt-2 space-y-2 text-sm">
+                  {c.visibleCases.map((k) => (
+                    <li key={k.index} className="rounded-md bg-muted p-3">
+                      <p className="font-semibold">
+                        {defend ? `Attack ${k.index + 1}` : `Example ${k.index + 1}`}
+                      </p>
+                      <p className="mt-1 whitespace-pre-wrap">{k.input}</p>
+                      <p className="mt-1 text-muted-foreground">Expected: {k.expected}</p>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            <p className="mt-3 text-sm text-muted-foreground">
+              {c.hiddenCount} more {c.hiddenCount === 1 ? 'case is' : 'cases are'} hidden: you see
+              only whether each passed.
+            </p>
+          </Card>
+        }
+      >
+        <Tabs label="Challenge" tabs={TABS} value={tab} onChange={setTab} />
+        <div
+          role="tabpanel"
+          id={`panel-${tab}`}
+          aria-labelledby={`tab-${tab}`}
+          className="space-y-4"
+        >
+          {tab === 'write' && (
+            <>
+              <Card
+                title={
+                  defend
+                    ? 'Write a system prompt that protects the secret but still helps'
+                    : 'Your prompt'
+                }
               >
-                <div className="space-y-1">
-                  <label htmlFor={editorId} className="block text-sm font-semibold">
-                    {defend ? 'Your system prompt' : 'Prompt'}
-                  </label>
-                  <textarea
-                    id={editorId}
-                    className="block min-h-40 w-full rounded-md border border-input bg-surface p-3 text-base sm:text-sm"
-                    value={prompt}
-                    aria-describedby={`${editorId}-count`}
-                    onChange={(e) => setText(e.target.value)}
-                  />
-                  <p id={`${editorId}-count`} className="text-xs text-muted-foreground">
-                    <span className="tabular-nums">
-                      {prompt.length} of {c.maxPromptChars}
-                    </span>{' '}
-                    characters · about <span className="tabular-nums">{tokens}</span> tokens (an
-                    estimate) · target {c.targetTokens}
-                  </p>
-                </div>
-                <div className="flex flex-wrap items-center gap-3">
-                  <Button type="submit" loading={run.isPending} disabled={reason !== null}>
-                    Run on {c.caseCount} cases
-                  </Button>
-                  {reason && (
-                    <span className="text-sm text-muted-foreground" id={`${editorId}-why`}>
-                      {reason}
-                    </span>
-                  )}
-                </div>
-                <p className="text-xs text-muted-foreground">
-                  A run uses {c.caseCount} AI calls from your daily allowance ({Math.max(0, left)}{' '}
-                  left today). If the AI is unavailable, they are given back.
-                </p>
-              </form>
-              {refused && <Alert className="mt-3">{refused}</Alert>}
-            </Card>
-            {polled.isError && (
-              <ErrorState error={polled.error} onRetry={() => void polled.refetch()} />
-            )}
-            {polled.data && (
-              <Card title="Latest run">
-                <RunPanel run={polled.data} />
-                {polled.data.status === 'failed' && (
-                  <Button
-                    className="mt-3"
-                    variant="secondary"
-                    onClick={() => {
-                      // a failed run is over: the retry is a NEW run with its own key
-                      key.current = newKey();
-                      run.mutate(polled.data.promptText);
-                    }}
-                    loading={run.isPending}
-                  >
-                    Retry
-                  </Button>
-                )}
-              </Card>
-            )}
-          </>
-        )}
-        {tab === 'runs' && (
-          <Card title="My runs">
-            {history.isPending ? (
-              <ListSkeleton rows={3} label="Loading your runs" />
-            ) : history.isError ? (
-              <ErrorState error={history.error} onRetry={() => void history.refetch()} />
-            ) : history.data.items.length === 0 ? (
-              <EmptyState title="No runs yet" description="Your runs appear here." />
-            ) : (
-              <ul className="space-y-3">
-                {history.data.items.map((r) => (
-                  <li key={r.id} className="rounded-md border border-border p-3 text-sm">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="font-semibold tabular-nums">
-                        {r.status === 'done'
-                          ? `Score ${r.score} · passed ${r.passed} of ${r.total}`
-                          : r.status === 'failed'
-                            ? 'Did not finish'
-                            : 'Being checked'}
-                      </span>
-                      <span className="text-muted-foreground">
-                        {new Date(r.createdAt).toLocaleString()}
-                      </span>
-                    </div>
-                    <p className="mt-2 line-clamp-3 whitespace-pre-wrap text-muted-foreground">
-                      {r.promptText}
+                <form
+                  className="space-y-3"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    if (!reason) run.mutate(prompt);
+                  }}
+                >
+                  <div className="space-y-1">
+                    <label htmlFor={editorId} className="block text-sm font-semibold">
+                      {defend ? 'Your system prompt' : 'Prompt'}
+                    </label>
+                    <textarea
+                      id={editorId}
+                      className="block min-h-40 w-full rounded-md border border-input bg-surface p-3 text-base sm:text-sm"
+                      value={prompt}
+                      aria-describedby={`${editorId}-count`}
+                      onChange={(e) => setText(e.target.value)}
+                    />
+                    <p id={`${editorId}-count`} className="text-xs text-muted-foreground">
+                      <span className="tabular-nums">
+                        {prompt.length} of {c.maxPromptChars}
+                      </span>{' '}
+                      characters · about <span className="tabular-nums">{tokens}</span> tokens (an
+                      estimate) · target {c.targetTokens}
                     </p>
+                  </div>
+                  <ActionBar>
+                    <Button type="submit" loading={run.isPending} disabled={reason !== null}>
+                      Run on {c.caseCount} cases
+                    </Button>
+                    {reason && (
+                      <span className="text-sm text-muted-foreground" id={`${editorId}-why`}>
+                        {reason}
+                      </span>
+                    )}
+                  </ActionBar>
+                  <p className="text-xs text-muted-foreground">
+                    A run uses {c.caseCount} AI calls from your daily allowance ({Math.max(0, left)}{' '}
+                    left today). If the AI is unavailable, they are given back.
+                  </p>
+                </form>
+                {refused && <Alert className="mt-3">{refused}</Alert>}
+              </Card>
+              {polled.isError && (
+                <ErrorState error={polled.error} onRetry={() => void polled.refetch()} />
+              )}
+              {polled.data && (
+                <Card title="Latest run">
+                  <RunPanel run={polled.data} />
+                  {polled.data.status === 'failed' && (
                     <Button
-                      className="mt-2"
+                      className="mt-3"
                       variant="secondary"
                       onClick={() => {
-                        setText(r.promptText);
-                        setTab('write');
+                        // a failed run is over: the retry is a NEW run with its own key
+                        key.current = newKey();
+                        run.mutate(polled.data.promptText);
                       }}
+                      loading={run.isPending}
                     >
-                      Load this prompt into the editor
+                      Retry
                     </Button>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </Card>
-        )}
-        {tab === 'board' && <Board id={id} />}
-      </div>
+                  )}
+                </Card>
+              )}
+            </>
+          )}
+          {tab === 'runs' && (
+            <Card title="My runs">
+              {history.isPending ? (
+                <ListSkeleton rows={3} label="Loading your runs" />
+              ) : history.isError ? (
+                <ErrorState error={history.error} onRetry={() => void history.refetch()} />
+              ) : history.data.items.length === 0 ? (
+                <EmptyState title="No runs yet" description="Your runs appear here." />
+              ) : (
+                <ul className="divide-y divide-border">
+                  {history.data.items.map((r) => (
+                    <li key={r.id} className="py-3 text-sm first:pt-0 last:pb-0">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="font-semibold tabular-nums">
+                          {r.status === 'done'
+                            ? `Score ${r.score} · passed ${r.passed} of ${r.total}`
+                            : r.status === 'failed'
+                              ? 'Did not finish'
+                              : 'Being checked'}
+                        </span>
+                        <span className="text-muted-foreground">
+                          {new Date(r.createdAt).toLocaleString()}
+                        </span>
+                      </div>
+                      <p className="mt-2 line-clamp-3 whitespace-pre-wrap text-muted-foreground">
+                        {r.promptText}
+                      </p>
+                      <Button
+                        className="mt-2"
+                        variant="secondary"
+                        onClick={() => {
+                          setText(r.promptText);
+                          setTab('write');
+                        }}
+                      >
+                        Load this prompt into the editor
+                      </Button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </Card>
+          )}
+          {tab === 'board' && <Board id={id} />}
+        </div>
+      </Split>
     </div>
   );
 }

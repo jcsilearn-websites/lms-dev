@@ -1,12 +1,12 @@
 import type { ProjectCheck } from '@lms/backend/contracts';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Link } from '@tanstack/react-router';
 import { useId, useRef, useState } from 'react';
 import { Alert } from '../../shared/ui/alert';
 import { Button } from '../../shared/ui/button';
-import { Badge, Card, PageHeader } from '../../shared/ui/layout';
+import { Card } from '../../shared/ui/layout';
 import { EmptyState, ErrorState, ListSkeleton } from '../../shared/ui/states';
 import { ailabKeys, getStatus } from './ailab.api';
+import { ItemList, ItemRow, LabHeader, Tabs, Verdict } from './components/lab';
 import { checkProject, dataKeys, getChecks, listChallenges, PROJECT_MAX_BYTES } from './data.api';
 import { dataMessage } from './words';
 
@@ -42,16 +42,16 @@ function Report({ check }: { check: ProjectCheck }) {
       {(Object.keys(GROUPS) as (keyof typeof GROUPS)[]).map((g) => (
         <section key={g} aria-label={GROUPS[g]}>
           <h3 className="font-semibold">{GROUPS[g]}</h3>
-          <ul className="mt-2 space-y-2">
+          <ul className="mt-2 divide-y divide-border rounded-md border border-border">
             {r.criteria
               .filter((c) => c.group === g)
               .map((c) => (
-                <li key={c.id} className="rounded-md border border-border p-3 text-sm">
+                <li key={c.id} className="p-3 text-sm">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="font-semibold">{c.label}</span>
-                    <Badge tone={c.passed ? 'success' : 'danger'}>
+                    <Verdict ok={c.passed}>
                       {c.passed ? `Passed: ${c.points} points` : `Not yet: 0 of ${c.points} points`}
-                    </Badge>
+                    </Verdict>
                   </div>
                   <p className="mt-1 text-muted-foreground">{c.found}</p>
                   {!c.passed && <p className="mt-1">How to fix: {c.fix}</p>}
@@ -214,25 +214,19 @@ function Challenges() {
       />
     );
   return (
-    <ul className="grid gap-4 sm:grid-cols-2">
+    <ItemList>
       {q.data.items.map((c) => (
-        <li key={c.id}>
-          <Card className="h-full">
-            <h2 className="text-lg font-semibold">{c.title}</h2>
-            <p className="mt-2 text-sm text-muted-foreground">
-              {c.bestScore === null ? 'Not tried yet' : `Best score ${c.bestScore} out of 100`} ·{' '}
-              {c.attemptsLeft} of {c.attemptsCap} attempts left
-            </p>
-            <Link
-              to={`/ailab/data/${c.id}` as '/'}
-              className="mt-4 inline-flex min-h-11 items-center font-semibold text-primary underline"
-            >
-              Open {c.title}
-            </Link>
-          </Card>
-        </li>
+        <ItemRow
+          key={c.id}
+          title={c.title}
+          meta={[
+            ['Best score', c.bestScore === null ? 'Not tried yet' : `${c.bestScore} of 100`],
+            ['Attempts left', `${c.attemptsLeft} of ${c.attemptsCap}`],
+          ]}
+          action={{ to: `/ailab/data/${c.id}`, label: 'Open', name: `Open ${c.title}` }}
+        />
       ))}
-    </ul>
+    </ItemList>
   );
 }
 
@@ -248,7 +242,9 @@ export function DataHomePage() {
     return <ErrorState error={status.error} onRetry={() => void status.refetch()} />;
   return (
     <div className="space-y-4">
-      <PageHeader
+      <LabHeader
+        domain="data"
+        back={{ to: '/ailab', label: 'AI Skills Lab' }}
         title="Power BI & Data Analytics"
         description="Practise on data made just for you, then have your Power BI project checked."
       />
@@ -258,28 +254,7 @@ export function DataHomePage() {
         </Alert>
       ) : (
         <>
-          <div role="tablist" aria-label="Power BI and data analytics" className="tabs">
-            {TABS.map((t, n) => (
-              <button
-                key={t.id}
-                type="button"
-                role="tab"
-                id={`tab-${t.id}`}
-                aria-selected={tab === t.id}
-                aria-controls={`panel-${t.id}`}
-                tabIndex={tab === t.id ? 0 : -1}
-                className="tab"
-                onClick={() => setTab(t.id)}
-                onKeyDown={(e) => {
-                  const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
-                  const next = TABS[(n + step + TABS.length) % TABS.length];
-                  if (step && next) setTab(next.id);
-                }}
-              >
-                {t.label}
-              </button>
-            ))}
-          </div>
+          <Tabs label="Power BI and data analytics" tabs={TABS} value={tab} onChange={setTab} />
           <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`}>
             {tab === 'challenges' ? <Challenges /> : <ProjectCheckPanel />}
           </div>

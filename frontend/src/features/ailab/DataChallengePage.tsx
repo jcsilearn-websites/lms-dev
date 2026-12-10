@@ -1,13 +1,14 @@
 import type { DataAttempt, DataChallengeDetail, DataHint } from '@lms/backend/contracts';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Link, useRouterState } from '@tanstack/react-router';
+import { useRouterState } from '@tanstack/react-router';
 import { useId, useRef, useState } from 'react';
 import { Alert } from '../../shared/ui/alert';
 import { Button } from '../../shared/ui/button';
-import { Badge, Card, PageHeader } from '../../shared/ui/layout';
+import { Card } from '../../shared/ui/layout';
 import { EmptyState, ErrorState, ListSkeleton } from '../../shared/ui/states';
 import { toast } from '../../shared/ui/toast';
 import { ailabKeys, getStatus } from './ailab.api';
+import { ActionBar, LabHeader, Meta, ResultList, Split, Tabs } from './components/lab';
 import {
   dataKeys,
   downloadDataFile,
@@ -94,18 +95,17 @@ function Hints({ hints }: { hints: DataHint[] }) {
   );
 }
 
-function Chips({ attempt, c }: { attempt: DataAttempt; c: DataChallengeDetail }) {
+function Results({ attempt, c }: { attempt: DataAttempt; c: DataChallengeDetail }) {
   const text = new Map(c.questions.map((q, n) => [q.id, `Question ${n + 1}`]));
   return (
-    <ul className="flex flex-wrap gap-2" aria-label="Result of each question">
-      {attempt.results.map((r) => (
-        <li key={r.id}>
-          <Badge tone={r.correct ? 'success' : 'danger'}>
-            {text.get(r.id) ?? r.id}: {r.correct ? 'correct' : 'not correct'}
-          </Badge>
-        </li>
-      ))}
-    </ul>
+    <ResultList
+      label="Result of each question"
+      rows={attempt.results.map((r) => ({
+        id: r.id,
+        name: text.get(r.id) ?? r.id,
+        ok: r.correct,
+      }))}
+    />
   );
 }
 
@@ -154,7 +154,6 @@ function Work({ c }: { c: DataChallengeDetail }) {
   });
   return (
     <div className="space-y-4">
-      <Downloads c={c} />
       <Card title="Your answers">
         <form
           className="space-y-4"
@@ -185,21 +184,21 @@ function Work({ c }: { c: DataChallengeDetail }) {
             questions.
           </p>
           {problem && <Alert tone="danger">{problem}</Alert>}
-          <div className="flex flex-wrap items-center gap-3">
+          <ActionBar>
             <Button type="submit" loading={send.isPending} disabled={!filled || left < 1}>
               Submit answers
             </Button>
             <span className="text-sm" aria-live="polite">
               {left < 1 ? 'No attempts left' : `${left} of ${c.attemptsCap} attempts left`}
             </span>
-          </div>
+          </ActionBar>
         </form>
         {last && (
           <div className="mt-4 space-y-2" aria-live="polite">
             <p className="font-semibold">
               Score {last.score} out of 100: {last.correct} of {last.total} correct
             </p>
-            <Chips attempt={last} c={c} />
+            <Results attempt={last} c={c} />
           </div>
         )}
       </Card>
@@ -234,7 +233,7 @@ function Attempts({ c }: { c: DataChallengeDetail }) {
               </span>
             </p>
             <div className="mt-2">
-              <Chips attempt={a} c={c} />
+              <Results attempt={a} c={c} />
             </div>
           </Card>
         </li>
@@ -329,51 +328,29 @@ export function DataChallengePage() {
   if (!c) return null;
   return (
     <div className="space-y-4">
-      <PageHeader
+      <LabHeader
+        domain="data"
+        back={{ to: '/ailab/data', label: 'All data challenges' }}
         title={c.title}
-        description="Power BI & Data Analytics"
-        actions={
-          <Link
-            to={'/ailab/data' as '/'}
-            className="inline-flex min-h-11 items-center font-semibold text-primary underline"
-          >
-            All data challenges
-          </Link>
-        }
+        actions={<Meta items={[['Best score', c.bestScore ?? 'none yet']]} />}
       />
-      <Card>
-        <p className="whitespace-pre-line text-sm">{c.brief}</p>
-        <p className="mt-3 text-sm text-muted-foreground">
-          Best score: {c.bestScore ?? 'none yet'}
-        </p>
-      </Card>
-      <div role="tablist" aria-label="Challenge" className="tabs">
-        {TABS.map((t, n) => (
-          <button
-            key={t.id}
-            type="button"
-            role="tab"
-            id={`tab-${t.id}`}
-            aria-selected={tab === t.id}
-            aria-controls={`panel-${t.id}`}
-            tabIndex={tab === t.id ? 0 : -1}
-            className="tab"
-            onClick={() => setTab(t.id)}
-            onKeyDown={(e) => {
-              const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
-              const next = TABS[(n + step + TABS.length) % TABS.length];
-              if (step && next) setTab(next.id);
-            }}
-          >
-            {t.label}
-          </button>
-        ))}
-      </div>
-      <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`}>
-        {tab === 'work' && <Work c={c} />}
-        {tab === 'attempts' && <Attempts c={c} />}
-        {tab === 'board' && <Board id={c.id} />}
-      </div>
+      <Split
+        brief={
+          <>
+            <Card title="The task">
+              <p className="whitespace-pre-line text-sm">{c.brief}</p>
+            </Card>
+            <Downloads c={c} />
+          </>
+        }
+      >
+        <Tabs label="Challenge" tabs={TABS} value={tab} onChange={setTab} />
+        <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`}>
+          {tab === 'work' && <Work c={c} />}
+          {tab === 'attempts' && <Attempts c={c} />}
+          {tab === 'board' && <Board id={c.id} />}
+        </div>
+      </Split>
     </div>
   );
 }

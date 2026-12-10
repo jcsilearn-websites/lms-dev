@@ -36,7 +36,21 @@ function totp(secret: string): string {
 async function shot(page: Page, name: string) {
   mkdirSync(OUT, { recursive: true });
   await page.waitForLoadState('networkidle');
+  // a window as tall as the page: a sticky bar or sidebar is then where a reader would see it, not across the middle of the picture
+  const size = page.viewportSize() ?? { width: 1280, height: 800 };
+  const height = await page.evaluate(() => document.documentElement.scrollHeight);
+  await page.setViewportSize({ width: size.width, height: Math.max(size.height, height) });
   await page.screenshot({ path: join(OUT, `${name}.png`), fullPage: true });
+  // the page itself never scrolls sideways on a phone or a tablet (a wide table scrolls inside its own region)
+  for (const width of [360, 768]) {
+    await page.setViewportSize({ width, height: 800 });
+    await expect
+      .poll(() => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), {
+        message: `${name} scrolls sideways at ${width} px`,
+      })
+      .toBeLessThanOrEqual(0);
+  }
+  await page.setViewportSize(size);
 }
 
 /** hrefs of the challenge links of a list page, in order */
@@ -75,6 +89,17 @@ test('learner: every lab page', async ({ page }) => {
   ] as const) {
     await page.goto(`${ORIGIN}${path}`);
     await expect(page.locator('main h1').first()).toBeVisible();
+    // the Security Lab asks for its rules of engagement first (once per member)
+    if (path === '/ailab/security') {
+      const rules = page.getByLabel(/I have read these rules/);
+      const first = page.getByRole('link', { name: /^Open / }).first();
+      await expect(rules.or(first)).toBeVisible();
+      if (await rules.isVisible()) {
+        await rules.check();
+        await page.getByRole('button', { name: 'Accept and continue' }).click();
+        await expect(first).toBeVisible();
+      }
+    }
     await shot(page, `learner-${label}`);
     const links = await challengeLinks(page, path);
     let n = 0;

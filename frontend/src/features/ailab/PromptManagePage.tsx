@@ -5,11 +5,13 @@ import { Alert } from '../../shared/ui/alert';
 import { Button } from '../../shared/ui/button';
 import { ConfirmDialog } from '../../shared/ui/dialog';
 import { Field } from '../../shared/ui/field';
-import { Badge, Card, PageHeader } from '../../shared/ui/layout';
+import { Badge, Card } from '../../shared/ui/layout';
 import { Select } from '../../shared/ui/select';
 import { EmptyState, ErrorState, ListSkeleton } from '../../shared/ui/states';
 import { toast } from '../../shared/ui/toast';
 import { usePermissions } from '../auth/useMe';
+import { LabHeader } from './components/lab';
+import { ManageNav } from './components/ManageNav';
 import {
   addCase,
   createChallenge,
@@ -368,7 +370,9 @@ function Detail({
       <Card title={c.title}>
         <div className="flex flex-wrap items-center gap-2">
           <Badge>{c.kind === 'defend' ? 'Defend' : 'Transform'}</Badge>
-          <Badge tone={c.status === 'published' ? 'success' : 'neutral'}>{c.status}</Badge>
+          <Badge tone={c.status === 'published' ? 'success' : 'neutral'}>
+            <span className="capitalize">{c.status}</span>
+          </Badge>
           <span className="text-sm text-muted-foreground">
             {c.caseCount} of 12 cases · target {c.targetTokens} tokens
           </span>
@@ -500,29 +504,32 @@ export function PromptManagePage() {
     return <EmptyState title="Not available" description="Only administrators manage the lab." />;
   return (
     <div className="space-y-6">
-      <PageHeader
+      <LabHeader
         title="Prompt Arena challenges"
         description="Write challenges, add test cases, and try a reference prompt before you publish."
         actions={<Button onClick={() => setPicked('new')}>New challenge</Button>}
       />
+      <ManageNav />
       {list.isPending ? (
         <ListSkeleton rows={3} label="Loading the challenges" />
       ) : list.isError ? (
         <ErrorState error={list.error} onRetry={() => void list.refetch()} />
       ) : (
-        <ul className="grid gap-2 sm:grid-cols-2">
+        <ul className="card divide-y divide-border overflow-hidden">
           {list.data.items.map((c) => (
             <li key={c.id}>
               <button
                 type="button"
-                className="card flex min-h-11 w-full items-center justify-between gap-2 p-3 text-left"
+                className="flex min-h-11 w-full flex-wrap items-center justify-between gap-2 px-4 py-3 text-left hover:bg-muted aria-pressed:bg-primary-soft"
                 aria-pressed={picked === c.id}
                 onClick={() => setPicked(c.id)}
               >
                 <span className="font-semibold">{c.title}</span>
                 <span className="flex gap-2">
                   <Badge>{c.kind === 'defend' ? 'Defend' : 'Transform'}</Badge>
-                  <Badge tone={c.status === 'published' ? 'success' : 'neutral'}>{c.status}</Badge>
+                  <Badge tone={c.status === 'published' ? 'success' : 'neutral'}>
+                    <span className="capitalize">{c.status}</span>
+                  </Badge>
                 </span>
               </button>
             </li>

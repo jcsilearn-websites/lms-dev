@@ -1,6 +1,5 @@
 import type { CorpusDetail } from '@lms/backend/contracts';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Link } from '@tanstack/react-router';
 import { useId, useState } from 'react';
 import { Alert } from '../../shared/ui/alert';
 import { Button } from '../../shared/ui/button';
@@ -25,6 +24,8 @@ import {
   updateSettings,
   uploadDocument,
 } from './ailab.api';
+import { LabHeader } from './components/lab';
+import { ManageNav } from './components/ManageNav';
 import { ailabMessage } from './words';
 
 function Settings() {
@@ -370,38 +371,12 @@ export function ManagePage() {
     );
   return (
     <div className="space-y-6">
-      <PageHeader
+      <LabHeader
         title="Manage the lab"
         description="Switch the lab on, set limits, and prepare document collections for the RAG Lab."
-        actions={
-          <>
-            <Link
-              to={'/ailab/manage/summary' as '/'}
-              className="inline-flex min-h-11 items-center font-semibold text-primary underline"
-            >
-              Lab summary
-            </Link>
-            <Link
-              to={'/ailab/manage/prompt' as '/'}
-              className="inline-flex min-h-11 items-center font-semibold text-primary underline"
-            >
-              Prompt Arena challenges
-            </Link>
-            <Link
-              to={'/ailab/manage/data' as '/'}
-              className="inline-flex min-h-11 items-center font-semibold text-primary underline"
-            >
-              Data challenges
-            </Link>
-            <Link
-              to={'/ailab/manage/security' as '/'}
-              className="inline-flex min-h-11 items-center font-semibold text-primary underline"
-            >
-              Security challenges
-            </Link>
-          </>
-        }
+        back={{ to: '/ailab', label: 'AI Skills Lab' }}
       />
+      <ManageNav />
       <Settings />
       <Card title="Document collections">
         {q.isPending && <ListSkeleton rows={3} label="Loading the collections" />}

@@ -4,10 +4,12 @@ import { useId, useState } from 'react';
 import { Alert } from '../../shared/ui/alert';
 import { Button } from '../../shared/ui/button';
 import { Field } from '../../shared/ui/field';
-import { Badge, Card } from '../../shared/ui/layout';
+import { Card } from '../../shared/ui/layout';
 import { Select } from '../../shared/ui/select';
 import { EmptyState, ErrorState, ListSkeleton } from '../../shared/ui/states';
+import { ScrollRegion } from '../analytics/ScrollRegion';
 import { ailabKeys, askCorpus, evaluateCorpus, getLeaderboard, listCorpora } from './ailab.api';
+import { Split, Verdict } from './components/lab';
 import { ailabMessage } from './words';
 
 const LIMITS = {
@@ -43,7 +45,7 @@ function Slider({
       <input
         id={id}
         type="range"
-        className="h-11 w-full"
+        className="h-11 w-full accent-primary"
         min={min}
         max={max}
         step={step}
@@ -104,11 +106,11 @@ function Results({ result }: { result: EvaluateResult }) {
         {result.chunkCount} chunks. Questions marked hidden count in your score, but their wording
         and answers stay private.
       </p>
-      <ol className="space-y-2">
+      <ol className="divide-y divide-border rounded-md border border-border">
         {result.questions.map((q) => (
-          <li key={q.index} className="rounded-md border border-border p-3">
+          <li key={q.index} className="p-3">
             <div className="flex flex-wrap items-center gap-2">
-              <Badge tone={q.hit ? 'success' : 'danger'}>{q.hit ? 'Found' : 'Missed'}</Badge>
+              <Verdict ok={q.hit}>{q.hit ? 'Found' : 'Missed'}</Verdict>
               <span className="text-sm font-medium">
                 {q.visible ? q.question : `Hidden question ${q.index + 1}`}
               </span>
@@ -218,57 +220,59 @@ export function RagLab() {
   const overlapTooBig = params.overlap >= params.chunkSize;
 
   return (
-    <div className="space-y-6">
-      <Card title="1. Choose your settings">
-        <div className="space-y-4">
-          <Select
-            label="Document collection"
-            value={corpusId}
-            onChange={(e) => {
-              setChosen(e.target.value);
-              evaluate.reset();
-              ask.reset();
-            }}
-          >
-            {corpora.data.items.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.title}
-              </option>
-            ))}
-          </Select>
-          <Slider
-            label="Chunk size (characters)"
-            {...LIMITS.chunkSize}
-            value={params.chunkSize}
-            onChange={(chunkSize) => setParams({ ...params, chunkSize })}
-            hint="Documents are cut into pieces of about this size. Too small loses context; too big hides the answer among other text."
-          />
-          <Slider
-            label="Overlap (characters)"
-            {...LIMITS.overlap}
-            value={params.overlap}
-            onChange={(overlap) => setParams({ ...params, overlap })}
-            hint="How much of the end of one piece is repeated at the start of the next. It must stay below the chunk size."
-          />
-          <Slider
-            label="Top-k (pieces retrieved)"
-            {...LIMITS.topK}
-            value={params.topK}
-            onChange={(topK) => setParams({ ...params, topK })}
-            hint="How many pieces are handed to the assistant."
-          />
-          {overlapTooBig && <Alert>Overlap must be smaller than the chunk size.</Alert>}
-          <Button
-            loading={evaluate.isPending}
-            disabled={overlapTooBig || corpusId === ''}
-            onClick={() => evaluate.mutate()}
-          >
-            Evaluate
-          </Button>
-          {evaluate.isError && <Alert>{ailabMessage(evaluate.error)}</Alert>}
-        </div>
-      </Card>
-
+    <Split
+      brief={
+        <Card title="1. Choose your settings">
+          <div className="space-y-4">
+            <Select
+              label="Document collection"
+              value={corpusId}
+              onChange={(e) => {
+                setChosen(e.target.value);
+                evaluate.reset();
+                ask.reset();
+              }}
+            >
+              {corpora.data.items.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.title}
+                </option>
+              ))}
+            </Select>
+            <Slider
+              label="Chunk size (characters)"
+              {...LIMITS.chunkSize}
+              value={params.chunkSize}
+              onChange={(chunkSize) => setParams({ ...params, chunkSize })}
+              hint="Documents are cut into pieces of about this size. Too small loses context; too big hides the answer among other text."
+            />
+            <Slider
+              label="Overlap (characters)"
+              {...LIMITS.overlap}
+              value={params.overlap}
+              onChange={(overlap) => setParams({ ...params, overlap })}
+              hint="How much of the end of one piece is repeated at the start of the next. It must stay below the chunk size."
+            />
+            <Slider
+              label="Top-k (pieces retrieved)"
+              {...LIMITS.topK}
+              value={params.topK}
+              onChange={(topK) => setParams({ ...params, topK })}
+              hint="How many pieces are handed to the assistant."
+            />
+            {overlapTooBig && <Alert>Overlap must be smaller than the chunk size.</Alert>}
+            <Button
+              loading={evaluate.isPending}
+              disabled={overlapTooBig || corpusId === ''}
+              onClick={() => evaluate.mutate()}
+            >
+              Evaluate
+            </Button>
+            {evaluate.isError && <Alert>{ailabMessage(evaluate.error)}</Alert>}
+          </div>
+        </Card>
+      }
+    >
       {evaluate.data && (
         <Card title="Your result">
           <Results result={evaluate.data} />
@@ -313,43 +317,45 @@ export function RagLab() {
           <EmptyState title="No scores yet" description="Evaluate to put your best score here." />
         )}
         {board.data && board.data.items.length > 0 && (
-          <table className="w-full text-sm">
-            <caption className="sr-only">Best score of each learner for this collection</caption>
-            <thead>
-              <tr className="border-b border-border text-left">
-                <th scope="col" className="px-3 py-2">
-                  Rank
-                </th>
-                <th scope="col" className="px-3 py-2">
-                  Learner
-                </th>
-                <th scope="col" className="px-3 py-2 text-right">
-                  Found
-                </th>
-                <th scope="col" className="px-3 py-2 text-right">
-                  Top-k
-                </th>
-                <th scope="col" className="px-3 py-2 text-right">
-                  Chunk size
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border">
-              {board.data.items.map((r) => (
-                <tr key={r.rank} className={r.me ? 'bg-primary-soft font-semibold' : undefined}>
-                  <td className="px-3 py-2 tabular-nums">{r.rank}</td>
-                  <td className="px-3 py-2">{r.me ? `${r.name} (you)` : r.name}</td>
-                  <td className="px-3 py-2 text-right tabular-nums">
-                    {r.hits}/{r.of}
-                  </td>
-                  <td className="px-3 py-2 text-right tabular-nums">{r.topK}</td>
-                  <td className="px-3 py-2 text-right tabular-nums">{r.chunkSize}</td>
+          <ScrollRegion label="Leaderboard">
+            <table className="w-full text-sm">
+              <caption className="sr-only">Best score of each learner for this collection</caption>
+              <thead>
+                <tr className="border-b border-border text-left">
+                  <th scope="col" className="px-3 py-2">
+                    Rank
+                  </th>
+                  <th scope="col" className="px-3 py-2">
+                    Learner
+                  </th>
+                  <th scope="col" className="px-3 py-2 text-right">
+                    Found
+                  </th>
+                  <th scope="col" className="px-3 py-2 text-right">
+                    Top-k
+                  </th>
+                  <th scope="col" className="px-3 py-2 text-right">
+                    Chunk size
+                  </th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {board.data.items.map((r) => (
+                  <tr key={r.rank} className={r.me ? 'bg-primary-soft font-semibold' : undefined}>
+                    <td className="px-3 py-2 tabular-nums">{r.rank}</td>
+                    <td className="px-3 py-2">{r.me ? `${r.name} (you)` : r.name}</td>
+                    <td className="px-3 py-2 text-right tabular-nums">
+                      {r.hits}/{r.of}
+                    </td>
+                    <td className="px-3 py-2 text-right tabular-nums">{r.topK}</td>
+                    <td className="px-3 py-2 text-right tabular-nums">{r.chunkSize}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </ScrollRegion>
         )}
       </Card>
-    </div>
+    </Split>
   );
 }

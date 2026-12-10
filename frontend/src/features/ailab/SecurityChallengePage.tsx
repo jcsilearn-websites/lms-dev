@@ -5,14 +5,15 @@ import type {
   SecuritySnippet,
 } from '@lms/backend/contracts';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Link, useRouterState } from '@tanstack/react-router';
+import { useRouterState } from '@tanstack/react-router';
 import { useId, useRef, useState } from 'react';
 import { Alert } from '../../shared/ui/alert';
 import { Button } from '../../shared/ui/button';
-import { Badge, Card, PageHeader } from '../../shared/ui/layout';
+import { Card } from '../../shared/ui/layout';
 import { EmptyState, ErrorState, ListSkeleton } from '../../shared/ui/states';
 import { toast } from '../../shared/ui/toast';
 import { ailabKeys, getStatus } from './ailab.api';
+import { ActionBar, LabHeader, Meta, ResultList, Split, Tabs, Verdict } from './components/lab';
 import { RulesGate } from './SecurityRules';
 import {
   downloadSecurityFile,
@@ -75,7 +76,7 @@ function Downloads({ c, intro }: { c: SecurityChallengeDetail; intro: string }) 
   );
 }
 
-/** the readable name of one result chip */
+/** the readable name of one result row */
 function resultLabel(c: SecurityChallengeDetail, id: string, n: number): string {
   if (c.kind !== 'code_review') return `Question ${n + 1}`;
   const [snippet, part] = id.split('.');
@@ -84,17 +85,16 @@ function resultLabel(c: SecurityChallengeDetail, id: string, n: number): string 
   return `${s?.title ?? 'Snippet'}: ${what}`;
 }
 
-function Chips({ attempt, c }: { attempt: SecurityAttempt; c: SecurityChallengeDetail }) {
+function Results({ attempt, c }: { attempt: SecurityAttempt; c: SecurityChallengeDetail }) {
   return (
-    <ul className="flex flex-wrap gap-2" aria-label="Result of each part">
-      {attempt.results.map((r, n) => (
-        <li key={r.id}>
-          <Badge tone={r.correct ? 'success' : 'danger'}>
-            {resultLabel(c, r.id, n)}: {r.correct ? 'correct' : 'not correct'}
-          </Badge>
-        </li>
-      ))}
-    </ul>
+    <ResultList
+      label="Result of each part"
+      rows={attempt.results.map((r, n) => ({
+        id: r.id,
+        name: resultLabel(c, r.id, n),
+        ok: r.correct,
+      }))}
+    />
   );
 }
 
@@ -142,23 +142,28 @@ function SubmitRow({
   cap,
   filled,
   pending,
+  framed,
 }: {
+  framed?: boolean;
   left: number;
   cap: number;
   filled: boolean;
   pending: boolean;
 }) {
   return (
-    <div className="flex flex-wrap items-center gap-3">
+    <ActionBar {...(framed ? { framed } : {})}>
       <Button type="submit" loading={pending} disabled={!filled || left < 1}>
         Submit answers
       </Button>
       <span className="text-sm" aria-live="polite">
         {left < 1 ? 'No attempts left' : `${left} of ${cap} attempts left`}
       </span>
-    </div>
+    </ActionBar>
   );
 }
+
+const LOGS_INTRO =
+  'These two log files were made for you from a simulated server: another learner has different logs. Read them with any tool you like (a text editor, search, a spreadsheet, a script). Every address in them is a reserved documentation address that belongs to nobody.';
 
 function LogsWork({ c }: { c: SecurityChallengeDetail }) {
   const base = useId();
@@ -168,10 +173,6 @@ function LogsWork({ c }: { c: SecurityChallengeDetail }) {
   const filled = Object.values(answers).some((v) => v.trim() !== '');
   return (
     <div className="space-y-4">
-      <Downloads
-        c={c}
-        intro="These two log files were made for you from a simulated server: another learner has different logs. Read them with any tool you like (a text editor, search, a spreadsheet, a script). Every address in them is a reserved documentation address that belongs to nobody."
-      />
       <Card title="Your answers">
         <form
           className="space-y-4"
@@ -220,7 +221,7 @@ function LogsWork({ c }: { c: SecurityChallengeDetail }) {
             <p className="font-semibold">
               Score {last.score} out of 100: {last.correct} of {last.total} correct
             </p>
-            <Chips attempt={last} c={c} />
+            <Results attempt={last} c={c} />
           </div>
         )}
       </Card>
@@ -246,7 +247,7 @@ function Snippet({
   const id = useId();
   return (
     <Card title={`${s.title} (${s.language})`}>
-      <fieldset className="space-y-2">
+      <fieldset className="min-w-0 space-y-2">
         <legend className="text-sm font-semibold">
           Tick the line or lines that hold the flaw itself
         </legend>
@@ -299,7 +300,7 @@ function Snippet({
           ))}
         </select>
       </div>
-      <fieldset className="mt-3 space-y-1">
+      <fieldset className="mt-3 min-w-0 space-y-1">
         <legend className="text-sm font-semibold">Which fix is best?</legend>
         {s.options.map((o) => (
           <label key={o.id} className="flex min-h-11 items-start gap-2 py-1 text-sm sm:min-h-0">
@@ -363,6 +364,7 @@ function CodeReviewWork({ c }: { c: SecurityChallengeDetail }) {
       ))}
       {problem && <Alert tone="danger">{problem}</Alert>}
       <SubmitRow
+        framed
         left={c.attemptsLeft}
         cap={c.attemptsCap}
         filled={filled}
@@ -373,7 +375,7 @@ function CodeReviewWork({ c }: { c: SecurityChallengeDetail }) {
           <p className="font-semibold">
             Score {last.score} out of 100: {last.correct} of {last.total} parts correct
           </p>
-          <Chips attempt={last} c={c} />
+          <Results attempt={last} c={c} />
         </div>
       )}
     </form>
@@ -438,7 +440,7 @@ function Puzzle({ c, p }: { c: SecurityChallengeDetail; p: SecurityPuzzle }) {
   return (
     <Card title={p.title}>
       <p className="text-sm">
-        {p.solved && <Badge tone="success">Solved</Badge>} {p.description}
+        {p.solved && <Verdict ok>Solved</Verdict>} {p.description}
       </p>
       <div className="mt-3 flex flex-wrap gap-2">
         {p.files.map((f) => (
@@ -535,7 +537,7 @@ function Attempts({ c }: { c: SecurityChallengeDetail }) {
               </span>
             </p>
             <div className="mt-2">
-              <Chips attempt={a} c={c} />
+              <Results attempt={a} c={c} />
             </div>
           </Card>
         </li>
@@ -622,36 +624,15 @@ function Challenge({ id }: { id: string }) {
     ...(c.kind === 'flags' ? [] : [{ id: 'attempts' as const, label: 'My attempts' }]),
     { id: 'board', label: 'Leaderboard' },
   ];
-  return (
-    <div className="space-y-4">
-      <Card>
-        <p className="whitespace-pre-line text-sm">{c.brief}</p>
-        <p className="mt-3 text-sm text-muted-foreground">
-          Best score: {c.bestScore ?? 'none yet'}
-        </p>
-      </Card>
-      <div role="tablist" aria-label="Challenge" className="tabs">
-        {tabs.map((t, n) => (
-          <button
-            key={t.id}
-            type="button"
-            role="tab"
-            id={`tab-${t.id}`}
-            aria-selected={tab === t.id}
-            aria-controls={`panel-${t.id}`}
-            tabIndex={tab === t.id ? 0 : -1}
-            className="tab"
-            onClick={() => setTab(t.id)}
-            onKeyDown={(e) => {
-              const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
-              const next = tabs[(n + step + tabs.length) % tabs.length];
-              if (step && next) setTab(next.id);
-            }}
-          >
-            {t.label}
-          </button>
-        ))}
-      </div>
+  const task = (
+    <Card title="The task">
+      <p className="whitespace-pre-line text-sm">{c.brief}</p>
+      <Meta className="mt-3" items={[['Best score', c.bestScore ?? 'none yet']]} />
+    </Card>
+  );
+  const work = (
+    <>
+      <Tabs label="Challenge" tabs={tabs} value={tab} onChange={setTab} />
       <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`}>
         {tab === 'work' && c.kind === 'logs' && <LogsWork c={c} />}
         {tab === 'work' && c.kind === 'code_review' && <CodeReviewWork c={c} />}
@@ -659,6 +640,26 @@ function Challenge({ id }: { id: string }) {
         {tab === 'attempts' && <Attempts c={c} />}
         {tab === 'board' && <Board c={c} />}
       </div>
+    </>
+  );
+  // code and puzzles need the full width; the log questions sit beside their brief and files
+  if (c.kind === 'logs')
+    return (
+      <Split
+        brief={
+          <>
+            {task}
+            <Downloads c={c} intro={LOGS_INTRO} />
+          </>
+        }
+      >
+        {work}
+      </Split>
+    );
+  return (
+    <div className="space-y-4">
+      {task}
+      {work}
     </div>
   );
 }
@@ -680,17 +681,10 @@ export function SecurityChallengePage() {
     return <ErrorState error={status.error} onRetry={() => void status.refetch()} />;
   return (
     <div className="space-y-4">
-      <PageHeader
+      <LabHeader
+        domain="security"
+        back={{ to: '/ailab/security', label: 'All security challenges' }}
         title={title.data?.title ?? 'Security Lab challenge'}
-        description="Cyber Security & Ethical Hacking"
-        actions={
-          <Link
-            to={'/ailab/security' as '/'}
-            className="inline-flex min-h-11 items-center font-semibold text-primary underline"
-          >
-            All security challenges
-          </Link>
-        }
       />
       {!status.data.enabled ? (
         <Alert tone="info">

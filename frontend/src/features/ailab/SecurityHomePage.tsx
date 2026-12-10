@@ -1,9 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
-import { Link } from '@tanstack/react-router';
 import { Alert } from '../../shared/ui/alert';
-import { Badge, Card, PageHeader } from '../../shared/ui/layout';
 import { EmptyState, ErrorState, ListSkeleton } from '../../shared/ui/states';
 import { ailabKeys, getStatus } from './ailab.api';
+import { ItemList, ItemRow, LabHeader } from './components/lab';
 import { RulesGate } from './SecurityRules';
 import { listChallenges, securityKeys } from './security.api';
 
@@ -29,29 +28,22 @@ function Challenges() {
       />
     );
   return (
-    <ul className="grid gap-4 sm:grid-cols-2">
+    <ItemList>
       {q.data.items.map((c) => (
-        <li key={c.id}>
-          <Card className="h-full">
-            <div className="flex items-start justify-between gap-2">
-              <h2 className="text-lg font-semibold">{c.title}</h2>
-              <Badge>{KIND[c.kind]}</Badge>
-            </div>
-            <p className="mt-2 text-sm text-muted-foreground">
-              {c.kind === 'flags'
-                ? `Best score: ${c.bestScore ?? 'none yet'}`
-                : `${c.attemptsLeft} of ${c.attemptsCap} attempts left. Best score: ${c.bestScore ?? 'none yet'}`}
-            </p>
-            <Link
-              to={`/ailab/security/${c.id}` as '/'}
-              className="mt-4 inline-flex min-h-11 items-center font-semibold text-primary underline"
-            >
-              Open {c.title}
-            </Link>
-          </Card>
-        </li>
+        <ItemRow
+          key={c.id}
+          title={c.title}
+          tag={KIND[c.kind]}
+          meta={[
+            ['Best score', c.bestScore === null ? 'none yet' : `${c.bestScore} of 100`],
+            ...(c.kind === 'flags'
+              ? []
+              : [['Attempts left', `${c.attemptsLeft} of ${c.attemptsCap}`] as const]),
+          ]}
+          action={{ to: `/ailab/security/${c.id}`, label: 'Open', name: `Open ${c.title}` }}
+        />
       ))}
-    </ul>
+    </ItemList>
   );
 }
 
@@ -66,7 +58,9 @@ export function SecurityHomePage() {
     return <ErrorState error={status.error} onRetry={() => void status.refetch()} />;
   return (
     <div className="space-y-6">
-      <PageHeader
+      <LabHeader
+        domain="security"
+        back={{ to: '/ailab', label: 'AI Skills Lab' }}
         title="Cyber Security & Ethical Hacking"
         description="The Security Lab: read logs, review code and solve puzzles. Everything is simulated and works offline on your own computer."
       />

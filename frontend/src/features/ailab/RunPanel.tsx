@@ -2,6 +2,7 @@ import type { PromptRunDetail } from '@lms/backend/contracts';
 import { useEffect, useState } from 'react';
 import { Alert } from '../../shared/ui/alert';
 import { Badge } from '../../shared/ui/layout';
+import { Verdict } from './components/lab';
 import { runFailedMessage } from './words';
 
 const STATUS_WORDS = {
@@ -101,18 +102,16 @@ export function RunPanel({ run }: { run: PromptRunDetail }) {
         </Alert>
       )}
       {run.status === 'failed' && <Alert>{runFailedMessage(run.errorCode)}</Alert>}
-      <ol className="space-y-2">
+      <ol className="divide-y divide-border rounded-md border border-border">
         {run.cases.map((c) => (
-          <li key={c.index} className="rounded-md border border-border p-3">
+          <li key={c.index} className="p-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="font-semibold">
                 {caseName(run, c.role, c.index)}
                 {!c.visible && <span className="font-normal text-muted-foreground"> · hidden</span>}
               </span>
               {c.status === 'done' ? (
-                <Badge tone={c.passed ? 'success' : 'danger'}>
-                  {c.passed ? 'Passed' : 'Failed'}
-                </Badge>
+                <Verdict ok={c.passed === true}>{c.passed ? 'Passed' : 'Failed'}</Verdict>
               ) : (
                 <Badge>{STATUS_WORDS[c.status]}</Badge>
               )}

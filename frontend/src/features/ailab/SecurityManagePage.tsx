@@ -4,11 +4,13 @@ import { useId, useState } from 'react';
 import { Alert } from '../../shared/ui/alert';
 import { Button } from '../../shared/ui/button';
 import { Field } from '../../shared/ui/field';
-import { Badge, Card, PageHeader } from '../../shared/ui/layout';
+import { Badge, Card } from '../../shared/ui/layout';
 import { EmptyState, ErrorState, ListSkeleton } from '../../shared/ui/states';
 import { toast } from '../../shared/ui/toast';
 import { usePermissions } from '../auth/useMe';
 import { listMembers } from '../members/members.api';
+import { LabHeader } from './components/lab';
+import { ManageNav } from './components/ManageNav';
 import {
   getAnswerKey,
   installChallenge,
@@ -150,10 +152,12 @@ function Challenge({ c }: { c: SecurityManagedChallenge }) {
     onError: (e) => toast.error(securityMessage(e)),
   });
   return (
-    <div className="space-y-4">
+    <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
       <Card title={c.title}>
         <p className="text-sm text-muted-foreground">
-          <Badge tone={c.status === 'published' ? 'success' : 'neutral'}>{c.status}</Badge>{' '}
+          <Badge tone={c.status === 'published' ? 'success' : 'neutral'}>
+            <span className="capitalize">{c.status}</span>
+          </Badge>{' '}
           {c.attempts} attempts so far. Every learner gets their own material; the questions are the
           same and so is the marking.
         </p>
@@ -233,10 +237,11 @@ export function SecurityManagePage() {
   if (q.isError) return <ErrorState error={q.error} onRetry={() => void q.refetch()} />;
   return (
     <div className="space-y-6">
-      <PageHeader
+      <LabHeader
         title="Manage security challenges"
         description="Cyber Security & Ethical Hacking: every learner gets their own logs, snippets and flags, made from a secret seed. Nothing is ever run."
       />
+      <ManageNav />
       {q.data.available.length > 0 && (
         <Card title="Available to set up">
           <ul className="space-y-2">

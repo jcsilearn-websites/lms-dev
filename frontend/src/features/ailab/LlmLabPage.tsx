@@ -1,9 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
 import { lazy, Suspense, useState } from 'react';
 import { Alert } from '../../shared/ui/alert';
-import { PageHeader } from '../../shared/ui/layout';
 import { ErrorState, ListSkeleton } from '../../shared/ui/states';
 import { ailabKeys, getStatus } from './ailab.api';
+import { LabHeader, Tabs } from './components/lab';
 
 const RagLab = lazy(() => import('./RagLab').then((m) => ({ default: m.RagLab })));
 const SamplingLab = lazy(() => import('./SamplingLab').then((m) => ({ default: m.SamplingLab })));
@@ -26,7 +26,7 @@ export function LlmLabPage() {
   if (!status.data.enabled)
     return (
       <div className="space-y-4">
-        <PageHeader title="LLM Lab" />
+        <LabHeader title="LLM Lab" />
         <Alert tone="info">
           AI Skills Lab is not switched on for your college yet. Ask an administrator.
         </Alert>
@@ -35,34 +35,21 @@ export function LlmLabPage() {
   const { callsUsedToday, dailyCallsPerMember } = status.data;
   return (
     <div className="space-y-6">
-      <PageHeader
+      <LabHeader
+        domain="llm"
+        back={{ to: '/ailab', label: 'AI Skills Lab' }}
         title="LLM Lab"
         description="Evaluating a retrieval setup uses no AI calls. Asking a question or sampling does."
-      />
-      <p className="text-sm" role="status">
-        AI calls used today: {callsUsedToday} of {dailyCallsPerMember}
-      </p>
-      <div role="tablist" aria-label="LLM Lab" className="tabs">
-        {TABS.map((t) => (
-          <button
-            key={t.id}
-            type="button"
-            role="tab"
-            id={`tab-${t.id}`}
-            aria-selected={tab === t.id}
-            aria-controls={`panel-${t.id}`}
-            tabIndex={tab === t.id ? 0 : -1}
-            className="tab"
-            onClick={() => setTab(t.id)}
-            onKeyDown={(e) => {
-              if (e.key === 'ArrowRight' || e.key === 'ArrowLeft')
-                setTab(tab === 'rag' ? 'sampling' : 'rag');
-            }}
+        actions={
+          <p
+            className="rounded-md border border-border px-3 py-2 text-sm tabular-nums"
+            role="status"
           >
-            {t.label}
-          </button>
-        ))}
-      </div>
+            AI calls used today: {callsUsedToday} of {dailyCallsPerMember}
+          </p>
+        }
+      />
+      <Tabs label="LLM Lab" tabs={TABS} value={tab} onChange={setTab} />
       <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`}>
         <Suspense fallback={<ListSkeleton rows={4} />}>
           {tab === 'rag' ? <RagLab /> : <SamplingLab />}

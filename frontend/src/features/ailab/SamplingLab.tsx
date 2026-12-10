@@ -4,7 +4,9 @@ import { Alert } from '../../shared/ui/alert';
 import { Button } from '../../shared/ui/button';
 import { Card } from '../../shared/ui/layout';
 import { Select } from '../../shared/ui/select';
+import { EmptyState } from '../../shared/ui/states';
 import { ailabKeys, sample } from './ailab.api';
+import { Split } from './components/lab';
 import { ailabMessage } from './words';
 
 function stoppedWords(why: 'budget' | 'unavailable' | 'rate_limited', made: number, of: number) {
@@ -28,64 +30,73 @@ export function SamplingLab() {
     onSettled: () => void qc.invalidateQueries({ queryKey: ailabKeys.status }),
   });
   return (
-    <div className="space-y-6">
-      <Card title="Sample a prompt">
-        <form
-          className="space-y-4"
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (prompt.trim()) run.mutate();
-          }}
-        >
-          <div className="space-y-1">
-            <label htmlFor={`${id}-p`} className="block text-sm font-semibold">
-              Prompt
-            </label>
-            <textarea
-              id={`${id}-p`}
-              className="block min-h-28 w-full rounded-md border border-input bg-surface p-3 text-base sm:text-sm"
-              maxLength={2000}
-              value={prompt}
-              onChange={(e) => setPrompt(e.target.value)}
-            />
-          </div>
-          <div className="space-y-1">
-            <label htmlFor={`${id}-t`} className="flex justify-between text-sm font-semibold">
-              <span>Temperature</span>
-              <span className="tabular-nums">{temperature.toFixed(1)}</span>
-            </label>
-            <input
-              id={`${id}-t`}
-              type="range"
-              className="h-11 w-full"
-              min={0}
-              max={2}
-              step={0.1}
-              value={temperature}
-              aria-describedby={`${id}-th`}
-              onChange={(e) => setTemperature(Number(e.target.value))}
-            />
-            <p id={`${id}-th`} className="text-xs text-muted-foreground">
-              Low is steady and repeats itself; high is varied and less predictable.
-            </p>
-          </div>
-          <Select
-            label="Runs (one AI call each)"
-            value={runs}
-            onChange={(e) => setRuns(Number(e.target.value))}
+    <Split
+      brief={
+        <Card title="Sample a prompt">
+          <form
+            className="space-y-4"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (prompt.trim()) run.mutate();
+            }}
           >
-            {[1, 2, 3].map((n) => (
-              <option key={n} value={n}>
-                {n}
-              </option>
-            ))}
-          </Select>
-          <Button type="submit" loading={run.isPending} disabled={!prompt.trim()}>
-            Run
-          </Button>
-        </form>
-        {run.isError && <Alert className="mt-3">{ailabMessage(run.error)}</Alert>}
-      </Card>
+            <div className="space-y-1">
+              <label htmlFor={`${id}-p`} className="block text-sm font-semibold">
+                Prompt
+              </label>
+              <textarea
+                id={`${id}-p`}
+                className="block min-h-28 w-full rounded-md border border-input bg-surface p-3 text-base sm:text-sm"
+                maxLength={2000}
+                value={prompt}
+                onChange={(e) => setPrompt(e.target.value)}
+              />
+            </div>
+            <div className="space-y-1">
+              <label htmlFor={`${id}-t`} className="flex justify-between text-sm font-semibold">
+                <span>Temperature</span>
+                <span className="tabular-nums">{temperature.toFixed(1)}</span>
+              </label>
+              <input
+                id={`${id}-t`}
+                type="range"
+                className="h-11 w-full accent-primary"
+                min={0}
+                max={2}
+                step={0.1}
+                value={temperature}
+                aria-describedby={`${id}-th`}
+                onChange={(e) => setTemperature(Number(e.target.value))}
+              />
+              <p id={`${id}-th`} className="text-xs text-muted-foreground">
+                Low is steady and repeats itself; high is varied and less predictable.
+              </p>
+            </div>
+            <Select
+              label="Runs (one AI call each)"
+              value={runs}
+              onChange={(e) => setRuns(Number(e.target.value))}
+            >
+              {[1, 2, 3].map((n) => (
+                <option key={n} value={n}>
+                  {n}
+                </option>
+              ))}
+            </Select>
+            <Button type="submit" loading={run.isPending} disabled={!prompt.trim()}>
+              Run
+            </Button>
+          </form>
+          {run.isError && <Alert className="mt-3">{ailabMessage(run.error)}</Alert>}
+        </Card>
+      }
+    >
+      {!run.data && (
+        <EmptyState
+          title="No answers yet"
+          description="Run your prompt to compare the answers side by side here."
+        />
+      )}
       {run.data && (
         <Card title="Answers">
           <ol className="space-y-3" aria-live="polite">
@@ -107,6 +118,6 @@ export function SamplingLab() {
           )}
         </Card>
       )}
-    </div>
+    </Split>
   );
 }
