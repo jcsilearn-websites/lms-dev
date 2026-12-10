@@ -51,6 +51,8 @@
     "demo:video": "cross-env UV_THREADPOOL_SIZE=8 tsx src/cli/demo.ts video",
     "program:install": "tsx src/cli/program-install.ts",
     "ailab:seed": "tsx src/cli/ailab-seed.ts",
+    "ailab:validate-seeds": "tsx src/cli/ailab-validate-seeds.ts",
+    "ailab:warm": "tsx src/cli/ailab-warm.ts",
     "ailab:llm:smoke": "tsx src/cli/ailab-llm-smoke.ts",
     "rewards:rebuild": "tsx src/cli/rewards-rebuild.ts"
   },

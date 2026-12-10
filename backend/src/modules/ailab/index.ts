@@ -59,7 +59,7 @@ export {
 } from './prompt/prompt.service';
 export { estimateTokens, promptScore } from './prompt/score';
 export { CODE_REVIEW_KEY, CODE_REVIEW_VERSION } from './security/code-review';
-export { FLAGS_KEY, FLAGS_VERSION } from './security/flags';
+export { FLAGS_KEY, FLAGS_VERSION, PUZZLE_IDS } from './security/flags';
 export {
   createSecurityController,
   type SecurityController,
