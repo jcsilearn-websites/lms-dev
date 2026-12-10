@@ -39,7 +39,7 @@ Reasoning and rules: [adr/0030-xp-ledger.md](adr/0030-xp-ledger.md). Numbers: [b
 ## Installing a program: `pnpm program:install`
 
 ```
-pnpm program:install --file backend/program-packages/irc.example.json --slug <college> [--term <term id>] [--dry-run]
+pnpm program:install --file program-packages/irc.example.json --slug <college> [--term <term id>] [--dry-run]
 pnpm program:install ... --allow-production --confirm-production <college slug>     # only for a production database
 ```
 

@@ -55,6 +55,24 @@ _What is the daily penalty for an overdue book?_ in "Ask the documents a questio
 
 **AI Skills Lab → Manage → Lab summary.** Four cards, a bar chart of scores per domain, "Show as table" for the numbers. Say: "The whole college at once, no names. A domain with fewer than 5 students shows only a head count." Mention: it cannot yet be narrowed to one batch.
 
+## Showing the IRC program (add 2 minutes, window A, then C)
+
+The program **AI Industry Ready** ties the four lab domains to four courses and one certificate. Prepare it the day before with
+[ai-industry-ready-setup.md](ai-industry-ready-setup.md) (install, 13 steps on screen, one learner enrolled). The script above is 8 minutes; with this it is 10, or
+use it in place of step 6.
+
+| Open                                                               | What it proves                                                                                           |
+| ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------- |
+| **Training programs → AI Industry Ready** (A)                      | A whole program is defined: four stages with their courses and milestones, a final, rules, three levels. |
+| **Completion rules** and **Levels** on the same page (A)           | What a certificate requires is written down and checked by the system, not decided case by case.         |
+| **Classes → Cyber Security & Ethical Hacking → Question bank** (A) | Real questions of several types, each tagged with a skill.                                               |
+| **My programs → AI Industry Ready** (C)                            | The student sees the path, what is done and which lab page each lesson sends them to.                    |
+| The LLM Foundations milestone, **Start** (C)                       | A paper of 10 questions drawn from 15, marked automatically.                                             |
+| The **Skills** section of the same program page (C)                | Four skills with scores that come from marked work.                                                      |
+
+Say plainly: **lab practice does not count toward the program or the certificate**. Only course work and assessments do ([ailab-bridge.md](ailab-bridge.md) is a
+design for changing that).
+
 ## If something fails
 
 | Problem                                             | What to do                                                                                                                       |
