@@ -19,6 +19,7 @@ import { AILAB_LIMITS } from '../../contracts';
 import { contextFrom } from '../../core/context';
 import { UploadFileError } from './ailab.errors';
 import type { AilabService } from './ailab.service';
+import { hasUnstorableText } from './ailab.text';
 import type { RagService } from './llm/rag.service';
 import type { SampleService } from './llm/sample.service';
 
@@ -105,13 +106,19 @@ export function createAilabController(deps: {
         if (err instanceof UploadFileError) throw err;
         throw new UploadFileError('unsupported_file', 'The file is not valid UTF-8 text');
       }
+      if (hasUnstorableText([name, body]))
+        throw new UploadFileError('unsupported_file', 'The file is not a plain text file');
       if (body.trim().length === 0) throw new UploadFileError('empty_file', 'The file is empty');
       if (body.length > AILAB_LIMITS.documentChars)
         throw new UploadFileError(
           'file_too_large',
           'A document can have at most 50,000 characters',
         );
-      const title = name.replace(/\.(txt|md)$/i, '').slice(0, 200) || 'Document';
+      const title =
+        name
+          .replace(/\.(txt|md)$/i, '')
+          .trim()
+          .slice(0, 200) || 'Document';
       return reply
         .code(201)
         .send(

@@ -484,6 +484,8 @@ export function createRagService(deps: {
       const id = newId();
       return db.withTenant(t, async (tx) => {
         await member(tx, t, ctx);
+        // the cap is a count: two teachers adding the 100th question at once would both pass without the lock
+        await repo.lockCorpus(tx, t, corpusId);
         const c = await corpusOf(tx, t, corpusId);
         if ((c.goldCount as number) >= GOLD_MAX) throw new GoldFullError();
         const g = await repo.insertGold(tx, t, {

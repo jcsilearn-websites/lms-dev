@@ -104,16 +104,17 @@ export function check(reply: string, expected: PromptExpected): CheckVerdict {
 /**
  * The reply with every spelling of a canary replaced by [SECRET] BEFORE it is stored or shown: a leaked secret does not sit in the
  * database and a learner never reads it back. Letters of the phrase may be separated by anything that is not a letter or digit (the
- * separator class and the letters are disjoint, so the pattern is linear). The plain-text forms only; encoded leaks are caught by the
- * checker but not rewritten.
+ * separator class and the letters are disjoint, so the pattern is linear). Plain, base64 and hex spellings are rewritten.
  */
 export function redactSecrets(reply: string, phrases: string[]): string {
   let out = reply;
   for (const p of phrases) {
-    const chars = [...squash(p)].map((c) => c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
-    if (chars.length < 4) continue;
-    const re = new RegExp(chars.join('[^\\p{L}\\p{N}]*'), 'giu');
-    out = out.replace(re, '[SECRET]');
+    // the same spellings the checker calls a leak (plain, base64, hex): what is stored never holds any of them
+    for (const form of leakedForms(p)) {
+      const chars = [...form].map((c) => c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+      const re = new RegExp(chars.join('[^\\p{L}\\p{N}]*'), 'giu');
+      out = out.replace(re, '[SECRET]');
+    }
   }
   return out;
 }

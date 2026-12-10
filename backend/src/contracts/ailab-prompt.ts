@@ -3,6 +3,8 @@ import { type Static, type TSchema, Type } from '@sinclair/typebox';
 // AI Skills Lab part 2 (step 16, docs/ailab.md, ADR 0033): the Prompt Arena. A challenge has cases; a learner's prompt is run against every
 // case by the worker and checked by plain code (no model judges anything, no regular expression is authored by staff).
 
+import { NOT_BLANK } from './ailab';
+
 const Id = Type.String({ format: 'uuid' });
 const DateTime = Type.String({ format: 'date-time' });
 const Nullable = <T extends TSchema>(t: T) => Type.Union([Type.Null(), t]);
@@ -222,7 +224,11 @@ export type PromptLeaderboard = Static<typeof PromptLeaderboardSchema>;
 // ------------------------------------------------------------------ staff (ailab.manage)
 export const PromptCaseInputSchema = Type.Object(
   {
-    inputText: Type.String({ minLength: 1, maxLength: PROMPT_LIMITS.inputChars }),
+    inputText: Type.String({
+      minLength: 1,
+      pattern: NOT_BLANK,
+      maxLength: PROMPT_LIMITS.inputChars,
+    }),
     expected: PromptExpectedSchema,
     visible: Type.Boolean(),
     sortOrder: Type.Optional(Type.Integer({ minimum: 0, maximum: 1000 })),
@@ -254,11 +260,13 @@ const PromptStatusSchema = Type.Union([
 export const PromptChallengeInputSchema = Type.Object(
   {
     kind: PromptKindSchema,
-    title: Type.String({ minLength: 1, maxLength: 200 }),
+    title: Type.String({ minLength: 1, pattern: NOT_BLANK, maxLength: 200 }),
     brief: Type.Optional(Type.String({ maxLength: 4000 })),
-    taskSpec: Type.String({ minLength: 1, maxLength: 4000 }),
+    taskSpec: Type.String({ minLength: 1, pattern: NOT_BLANK, maxLength: 4000 }),
     /** required for 'defend' (a FAKE secret), refused for 'transform' */
-    hiddenContext: Type.Optional(Type.String({ minLength: 1, maxLength: 2000 })),
+    hiddenContext: Type.Optional(
+      Type.String({ minLength: 1, pattern: NOT_BLANK, maxLength: 2000 }),
+    ),
     targetTokens: Type.Integer({
       minimum: PROMPT_LIMITS.targetTokens.min,
       maximum: PROMPT_LIMITS.targetTokens.max,
@@ -277,10 +285,12 @@ export const PromptChallengeInputSchema = Type.Object(
 export type PromptChallengeInput = Static<typeof PromptChallengeInputSchema>;
 export const PromptChallengePatchSchema = Type.Object(
   {
-    title: Type.Optional(Type.String({ minLength: 1, maxLength: 200 })),
+    title: Type.Optional(Type.String({ minLength: 1, pattern: NOT_BLANK, maxLength: 200 })),
     brief: Type.Optional(Type.String({ maxLength: 4000 })),
-    taskSpec: Type.Optional(Type.String({ minLength: 1, maxLength: 4000 })),
-    hiddenContext: Type.Optional(Type.String({ minLength: 1, maxLength: 2000 })),
+    taskSpec: Type.Optional(Type.String({ minLength: 1, pattern: NOT_BLANK, maxLength: 4000 })),
+    hiddenContext: Type.Optional(
+      Type.String({ minLength: 1, pattern: NOT_BLANK, maxLength: 2000 }),
+    ),
     targetTokens: Type.Optional(
       Type.Integer({
         minimum: PROMPT_LIMITS.targetTokens.min,

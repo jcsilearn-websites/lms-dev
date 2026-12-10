@@ -1,4 +1,5 @@
 import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox';
+import { rejectUnstorableText } from '../ailab.text';
 import type { PromptController } from './prompt.controller';
 import * as s from './prompt.schemas';
 
@@ -20,6 +21,7 @@ export function createAilabPromptRoutes(deps: {
 }): FastifyPluginAsyncTypebox {
   const { promptController: c } = deps;
   return async (app) => {
+    app.addHook('preValidation', rejectUnstorableText);
     app.get('/ailab/prompt/challenges', { config: use, schema: s.listChallengesSchema }, c.list);
     app.get(
       '/ailab/prompt/challenges/:challengeId',

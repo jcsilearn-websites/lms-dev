@@ -1,6 +1,7 @@
 import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox';
 import type { AilabController } from './ailab.controller';
 import * as s from './ailab.schemas';
+import { rejectUnstorableText } from './ailab.text';
 
 // Every route needs a permission AND (in the service) the college's switch `ailab.enabled`. A route that calls the model also has the
 // strict tier (per address, shared store) and the per-member burst limit of the gateway. The college's caps are a daily budget.
@@ -16,6 +17,7 @@ export function createAilabRoutes(deps: {
 }): FastifyPluginAsyncTypebox {
   const { ailabController: c } = deps;
   return async (app) => {
+    app.addHook('preValidation', rejectUnstorableText);
     app.get('/ailab/status', { config: use, schema: s.statusSchema }, c.status);
     app.get('/ailab/settings', { config: manage, schema: s.getSettingsSchema }, c.getSettings);
     app.patch(

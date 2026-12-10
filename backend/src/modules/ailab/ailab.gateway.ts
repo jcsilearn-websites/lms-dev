@@ -8,6 +8,7 @@ import { newId } from '../../core/uuid';
 import type { Database } from '../../db/client';
 import { AilabDisabledError, NotAMemberError } from './ailab.errors';
 import type { AilabRepository } from './ailab.repository';
+import { cleanText } from './ailab.text';
 
 // THE ONE WAY a domain of the lab calls the model (ADR 0032; parts 2-4 reuse it). Order, and what each step costs in round trips:
 //   1. a per-member burst limit (the strict tier, shared store);
@@ -52,6 +53,12 @@ export function createAilabGateway(deps: {
         JSON.stringify([tenantId, guard.provider.model, req.temperature, req.system, req.user]),
       )
       .digest('hex');
+
+  // the model's reply is untrusted: a character the database cannot hold must not fail the write of a call that was already made
+  const callModel = async (req: GatewayRequest) => {
+    const r = await guard.call(req);
+    return { ...r, text: cleanText(r.text) };
+  };
 
   return {
     async run(
@@ -131,7 +138,7 @@ export function createAilabGateway(deps: {
 
       let result: Awaited<ReturnType<LlmGuard['call']>>;
       try {
-        result = await guard.call(req);
+        result = await callModel(req);
       } catch (err) {
         // infrastructure failure: the call is given back and logged (no text). A failure of THIS bookkeeping must not hide the first one.
         try {
@@ -246,7 +253,7 @@ export function createAilabGateway(deps: {
       }
       let result: Awaited<ReturnType<LlmGuard['call']>>;
       try {
-        result = await guard.call(req);
+        result = await callModel(req);
       } catch (err) {
         try {
           await db.withTenant(t, (tx) =>

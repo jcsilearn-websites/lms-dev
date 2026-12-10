@@ -7,6 +7,12 @@ import { Select } from '../../shared/ui/select';
 import { ailabKeys, sample } from './ailab.api';
 import { ailabMessage } from './words';
 
+const STOPPED = {
+  budget: 'Your daily AI calls ran out.',
+  unavailable: 'The AI model stopped answering. Try again in a moment.',
+  rate_limited: 'You are going too fast. Wait a minute, then run it again.',
+};
+
 /** The same prompt several times: what temperature changes. Each run uses one AI call. */
 export function SamplingLab() {
   const qc = useQueryClient();
@@ -93,7 +99,8 @@ export function SamplingLab() {
           </ol>
           {run.data.runs.length < runs && (
             <Alert tone="info" className="mt-3">
-              Your daily AI calls ran out after {run.data.runs.length}.
+              {STOPPED[run.data.stopped ?? 'budget']} You got {run.data.runs.length} of {runs}{' '}
+              answers.
             </Alert>
           )}
         </Card>

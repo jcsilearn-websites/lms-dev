@@ -5,6 +5,8 @@
 // sections[].visualContainers[].config (a JSON STRING) -> singleVisual.visualType (community knowledge, not an official page).
 // Neither was checked against a file saved by Power BI Desktop.
 
+import { asObject, objects } from './shapes';
+
 export interface ReportModel {
   pages: number;
   /** the visualType of every DATA visual (decorative objects are not counted) */
@@ -44,11 +46,8 @@ export function parsePbir(files: { name: string; text: string }[]): ReportModel 
   for (const f of files) {
     if (/(^|\/)pages\/[^/]+\/page\.json$/i.test(f.name)) pages += 1;
     else if (/(^|\/)pages\/[^/]+\/visuals\/[^/]+\/visual\.json$/i.test(f.name)) {
-      const v = json(f.text, 'a visual file') as {
-        visual?: { visualType?: unknown };
-        visualGroup?: unknown;
-      };
-      const type = v.visual?.visualType;
+      const v = asObject(json(f.text, 'a visual file'));
+      const type = asObject(v.visual).visualType;
       if (typeof type === 'string' && !DECORATIVE.has(type.toLowerCase())) visuals.push(type);
     }
   }
@@ -56,18 +55,15 @@ export function parsePbir(files: { name: string; text: string }[]): ReportModel 
 }
 
 export function parseLegacy(text: string): ReportModel {
-  const r = json(text, 'report.json') as {
-    sections?: { visualContainers?: { config?: unknown }[] }[];
-  };
-  if (!r || !Array.isArray(r.sections))
+  const r = asObject(json(text, 'report.json'));
+  if (!Array.isArray(r.sections))
     throw new ReportReadError('report.json has no pages ("sections")');
   const visuals: string[] = [];
-  for (const s of r.sections) {
-    for (const c of s.visualContainers ?? []) {
+  for (const section of objects(r.sections)) {
+    for (const c of objects(section.visualContainers)) {
       if (typeof c.config !== 'string') continue;
       try {
-        const type = (JSON.parse(c.config) as { singleVisual?: { visualType?: unknown } })
-          .singleVisual?.visualType;
+        const type = asObject(asObject(JSON.parse(c.config)).singleVisual).visualType;
         if (typeof type === 'string' && !DECORATIVE.has(type.toLowerCase())) visuals.push(type);
       } catch {
         // a container whose config cannot be read is not counted

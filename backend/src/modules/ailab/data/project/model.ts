@@ -8,6 +8,8 @@
 // many (from) to one (to), single direction. TMDL spellings of those properties follow the TOM names in camelCase (the overview says
 // writing uses camelCase and reading is case-insensitive); they were NOT checked against a file saved by Power BI Desktop.
 
+import { asObject, objects, str } from './shapes';
+
 export interface ModelMeasure {
   table: string;
   name: string;
@@ -80,7 +82,7 @@ export function parseTmdl(files: { name: string; text: string }[]): SemanticMode
     const widths = lines
       .filter((l) => l.trim() !== '' && /^[\t ]/.test(l))
       .map((l) => (/^[\t ]*/.exec(l) as RegExpExecArray)[0].length);
-    const unit = widths.length ? Math.min(...widths) : 1;
+    const unit = widths.length ? widths.reduce((a, b) => Math.min(a, b)) : 1;
     let table = '';
     for (let i = 0; i < lines.length; i++) {
       const line = lines[i] as string;
@@ -181,32 +183,28 @@ export function parseTmsl(text: string): SemanticModel {
   } catch {
     throw new ModelReadError('model.bim is not valid JSON');
   }
-  const r = root as Record<string, unknown>;
-  const model = (r.model ??
-    (r.createOrReplace as Record<string, Record<string, unknown>> | undefined)?.database?.model ??
-    (r.database as Record<string, unknown> | undefined)?.model) as
-    | Record<string, unknown>
-    | undefined;
-  if (!model || typeof model !== 'object')
+  const r = asObject(root);
+  const found =
+    r.model ?? asObject(asObject(r.createOrReplace).database).model ?? asObject(r.database).model;
+  if (!found || typeof found !== 'object')
     throw new ModelReadError('model.bim has no "model" object');
+  const model = asObject(found);
   const tables: string[] = [];
   const measures: ModelMeasure[] = [];
-  for (const t of (model.tables as Record<string, unknown>[] | undefined) ?? []) {
-    const name = String(t.name ?? '');
+  for (const t of objects(model.tables)) {
+    const name = str(t.name);
     tables.push(name);
-    for (const m of (t.measures as Record<string, unknown>[] | undefined) ?? [])
-      measures.push({ table: name, name: String(m.name ?? ''), dax: asText(m.expression).trim() });
+    for (const m of objects(t.measures))
+      measures.push({ table: name, name: str(m.name), dax: asText(m.expression).trim() });
   }
-  const relationships = ((model.relationships as Record<string, unknown>[] | undefined) ?? []).map(
-    (x) => ({
-      fromTable: String(x.fromTable ?? ''),
-      toTable: String(x.toTable ?? ''),
-      active: x.isActive !== false,
-      bothDirections: String(x.crossFilteringBehavior ?? '').toLowerCase() === 'bothdirections',
-      manyToMany:
-        String(x.fromCardinality ?? 'many').toLowerCase() === 'many' &&
-        String(x.toCardinality ?? 'one').toLowerCase() === 'many',
-    }),
-  );
+  const relationships = objects(model.relationships).map((x) => ({
+    fromTable: str(x.fromTable),
+    toTable: str(x.toTable),
+    active: x.isActive !== false,
+    bothDirections: str(x.crossFilteringBehavior).toLowerCase() === 'bothdirections',
+    manyToMany:
+      (str(x.fromCardinality) || 'many').toLowerCase() === 'many' &&
+      (str(x.toCardinality) || 'one').toLowerCase() === 'many',
+  }));
   return { tables, measures, relationships };
 }

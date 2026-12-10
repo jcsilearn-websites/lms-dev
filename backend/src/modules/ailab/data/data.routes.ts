@@ -1,4 +1,5 @@
 import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox';
+import { rejectUnstorableText } from '../ailab.text';
 import type { DataController } from './data.controller';
 import * as s from './data.schemas';
 
@@ -13,6 +14,7 @@ export function createAilabDataRoutes(deps: {
 }): FastifyPluginAsyncTypebox {
   const { dataController: c } = deps;
   return async (app) => {
+    app.addHook('preValidation', rejectUnstorableText);
     app.get('/ailab/data/challenges', { config: use, schema: s.listSchema }, c.list);
     app.get(
       '/ailab/data/challenges/:challengeId',

@@ -366,3 +366,20 @@ describe('fixtures are what they claim', () => {
     expect(JSON.parse(LEGACY_REPORT(GOOD_VISUALS)).sections).toHaveLength(2);
   });
 });
+
+describe('stripDax on untrusted text', () => {
+  it('removes comments and strings, also unclosed ones', () => {
+    expect(stripDax('/* DIVIDE( */ SUM(x) // CALCULATE(\n -- y\n "a""b" & 1')).not.toMatch(
+      /DIVIDE|CALCULATE|a""b/,
+    );
+    expect(stripDax('1 /* never closed CALCULATE(')).toBe('1  ');
+    expect(stripDax('"never closed CALCULATE(')).toBe('""');
+    expect(stripDax('[a] / [b]')).toBe('[a] / [b]');
+  });
+  it('stays linear on a megabyte of openers', () => {
+    const started = performance.now();
+    stripDax('/* '.repeat(400_000));
+    stripDax('"'.repeat(1_000_001));
+    expect(performance.now() - started).toBeLessThan(1000);
+  });
+});

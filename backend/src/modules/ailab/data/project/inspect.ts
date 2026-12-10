@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { DATA_LIMITS, type ProjectFormat, type ProjectReport } from '../../../../contracts';
+import { cleanText } from '../../ailab.text';
 import { ModelReadError, parseTmdl, parseTmsl, type SemanticModel } from './model';
 import { decodeText, parseLegacy, parsePbir, type ReportModel, ReportReadError } from './report';
 import { scoreProject } from './rubric';
@@ -14,7 +15,12 @@ const MODEL_DIR = /^(?:.*\/)?([^/]+)\.SemanticModel\//i;
 const REPORT_DIR = /^(?:.*\/)?([^/]+)\.Report\//i;
 const MAX_MEASURES_KEPT = 40;
 const MAX_DAX_KEPT = 400;
-const REPORT_BUDGET = 18_000;
+// BYTES of the stored report: the column allows 20 KB (migration 0102), a name can be 4 bytes a character
+const REPORT_BUDGET = 16_000;
+const MAX_TYPE_NAME = 60;
+
+const cut = (s: string, max: number): string => cleanText(s.slice(0, max));
+const size = (report: ProjectReport): number => Buffer.byteLength(JSON.stringify(report));
 
 export interface InspectResult {
   format: ProjectFormat;
@@ -144,22 +150,23 @@ export async function inspectProject(bytes: Buffer): Promise<InspectResult> {
         measures: model.measures.length,
         pages: rep.pages,
         visuals: rep.visuals.length,
-        visualTypes: [...new Set(rep.visuals)].sort().slice(0, 30),
+        visualTypes: [...new Set(rep.visuals.map((v) => cut(v, MAX_TYPE_NAME)))]
+          .sort()
+          .slice(0, 30),
       },
       measures: model.measures.slice(0, MAX_MEASURES_KEPT).map((m) => ({
-        table: m.table.slice(0, 100),
-        name: m.name.slice(0, 100),
-        dax: m.dax.slice(0, MAX_DAX_KEPT),
+        table: cut(m.table, 100),
+        name: cut(m.name, 100),
+        dax: cut(m.dax, MAX_DAX_KEPT),
       })),
       criteria,
     };
-    // the stored report must stay under 20 KB: shorten the DAX, then drop measures
-    for (const cut of [MAX_DAX_KEPT, 150, 60, 0]) {
-      for (const m of report.measures) m.dax = m.dax.slice(0, cut);
-      if (JSON.stringify(report).length <= REPORT_BUDGET) break;
+    // the stored report must stay under the column's limit: shorten the DAX, then drop measures
+    for (const max of [MAX_DAX_KEPT, 150, 60, 0]) {
+      for (const m of report.measures) m.dax = cut(m.dax, max);
+      if (size(report) <= REPORT_BUDGET) break;
     }
-    while (JSON.stringify(report).length > REPORT_BUDGET && report.measures.length > 0)
-      report.measures.pop();
+    while (size(report) > REPORT_BUDGET && report.measures.length > 0) report.measures.pop();
     return { format, score, report, sha256 };
   } catch (err) {
     if (err instanceof ZipReadError)

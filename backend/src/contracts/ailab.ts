@@ -6,6 +6,8 @@ const Id = Type.String({ format: 'uuid' });
 const DateTime = Type.String({ format: 'date-time' });
 const Nullable = <T extends TSchema>(t: T) => Type.Union([Type.Null(), t]);
 const closed = { additionalProperties: false } as const;
+/** at least one character that is not white space (the database refuses a blank title or text) */
+export const NOT_BLANK = '\\S';
 
 export const AILAB_LIMITS = {
   chunkSize: { min: 200, max: 1500, default: 600 },
@@ -83,14 +85,14 @@ export const CorpusListSchema = Type.Object({ items: Type.Array(CorpusSchema) },
 
 export const CorpusInputSchema = Type.Object(
   {
-    title: Type.String({ minLength: 1, maxLength: 200 }),
+    title: Type.String({ minLength: 1, pattern: NOT_BLANK, maxLength: 200 }),
     description: Type.Optional(Type.String({ maxLength: 2000 })),
   },
   closed,
 );
 export const CorpusPatchSchema = Type.Object(
   {
-    title: Type.Optional(Type.String({ minLength: 1, maxLength: 200 })),
+    title: Type.Optional(Type.String({ minLength: 1, pattern: NOT_BLANK, maxLength: 200 })),
     description: Type.Optional(Type.String({ maxLength: 2000 })),
     status: Type.Optional(Type.Union([Type.Literal('active'), Type.Literal('archived')])),
   },
@@ -103,15 +105,17 @@ export const DocumentSchema = Type.Object(
 );
 export const DocumentInputSchema = Type.Object(
   {
-    title: Type.String({ minLength: 1, maxLength: 200 }),
-    body: Type.String({ minLength: 1, maxLength: AILAB_LIMITS.documentChars }),
+    title: Type.String({ minLength: 1, pattern: NOT_BLANK, maxLength: 200 }),
+    body: Type.String({ minLength: 1, pattern: NOT_BLANK, maxLength: AILAB_LIMITS.documentChars }),
   },
   closed,
 );
 export const DocumentPatchSchema = Type.Object(
   {
-    title: Type.Optional(Type.String({ minLength: 1, maxLength: 200 })),
-    body: Type.Optional(Type.String({ minLength: 1, maxLength: AILAB_LIMITS.documentChars })),
+    title: Type.Optional(Type.String({ minLength: 1, pattern: NOT_BLANK, maxLength: 200 })),
+    body: Type.Optional(
+      Type.String({ minLength: 1, pattern: NOT_BLANK, maxLength: AILAB_LIMITS.documentChars }),
+    ),
   },
   { additionalProperties: false, minProperties: 1 },
 );
@@ -122,17 +126,27 @@ export const GoldSchema = Type.Object(
 );
 export const GoldInputSchema = Type.Object(
   {
-    question: Type.String({ minLength: 1, maxLength: AILAB_LIMITS.questionChars }),
-    expectedSnippet: Type.String({ minLength: 1, maxLength: AILAB_LIMITS.questionChars }),
+    question: Type.String({
+      minLength: 1,
+      pattern: NOT_BLANK,
+      maxLength: AILAB_LIMITS.questionChars,
+    }),
+    expectedSnippet: Type.String({
+      minLength: 1,
+      pattern: NOT_BLANK,
+      maxLength: AILAB_LIMITS.questionChars,
+    }),
     visible: Type.Boolean(),
   },
   closed,
 );
 export const GoldPatchSchema = Type.Object(
   {
-    question: Type.Optional(Type.String({ minLength: 1, maxLength: AILAB_LIMITS.questionChars })),
+    question: Type.Optional(
+      Type.String({ minLength: 1, pattern: NOT_BLANK, maxLength: AILAB_LIMITS.questionChars }),
+    ),
     expectedSnippet: Type.Optional(
-      Type.String({ minLength: 1, maxLength: AILAB_LIMITS.questionChars }),
+      Type.String({ minLength: 1, pattern: NOT_BLANK, maxLength: AILAB_LIMITS.questionChars }),
     ),
     visible: Type.Optional(Type.Boolean()),
   },
@@ -179,7 +193,11 @@ export type EvaluateResult = Static<typeof EvaluateResultSchema>;
 
 export const AskBodySchema = Type.Object(
   {
-    question: Type.String({ minLength: 1, maxLength: AILAB_LIMITS.questionChars }),
+    question: Type.String({
+      minLength: 1,
+      pattern: NOT_BLANK,
+      maxLength: AILAB_LIMITS.questionChars,
+    }),
     ...RagParamsSchema.properties,
   },
   closed,
@@ -236,7 +254,7 @@ export type Leaderboard = Static<typeof LeaderboardSchema>;
 // ------------------------------------------------------------------ Sampling lab
 export const SampleBodySchema = Type.Object(
   {
-    prompt: Type.String({ minLength: 1, maxLength: AILAB_LIMITS.promptChars }),
+    prompt: Type.String({ minLength: 1, pattern: NOT_BLANK, maxLength: AILAB_LIMITS.promptChars }),
     temperature: Type.Number({ minimum: 0, maximum: 2 }),
     runs: Type.Integer({ minimum: 1, maximum: AILAB_LIMITS.sampleRuns }),
   },
@@ -251,6 +269,14 @@ export const SampleResultSchema = Type.Object(
       ),
     ),
     callsUsed: Type.Integer(),
+    /** set when fewer runs than asked were made: why */
+    stopped: Type.Optional(
+      Type.Union([
+        Type.Literal('budget'),
+        Type.Literal('unavailable'),
+        Type.Literal('rate_limited'),
+      ]),
+    ),
   },
   closed,
 );

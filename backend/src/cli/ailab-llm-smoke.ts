@@ -1,11 +1,11 @@
-import { loadDotEnv } from '../config/env';
+import { loadLabEnv } from '../ailab-seed/lab-tools';
 import { createGeminiProvider, createLlmGuard } from '../core/llm';
 
 // pnpm ailab:llm:smoke : ONE real call to the configured model, only when GEMINI_API_KEY and GEMINI_MODEL are set (backend/.env).
 // Prints the latency and the provider's token counts. The key is never printed, and neither is anything but the first words of the answer.
 
 async function main(): Promise<void> {
-  loadDotEnv();
+  loadLabEnv();
   const key = process.env.GEMINI_API_KEY;
   const model = process.env.GEMINI_MODEL;
   if (!key || !model) {

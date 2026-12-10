@@ -3,6 +3,8 @@ import { type Static, type TSchema, Type } from '@sinclair/typebox';
 // AI Skills Lab part 3 (step 16, docs/ailab.md, ADR 0034): per-member seeded data challenges (Power BI practice) and the project inspector.
 // No response here ever carries an expected value: a learner gets correct / incorrect per question and a score.
 
+import { NOT_BLANK } from './ailab';
+
 const Id = Type.String({ format: 'uuid' });
 const DateTime = Type.String({ format: 'date-time' });
 const Nullable = <T extends TSchema>(t: T) => Type.Union([Type.Null(), t]);
@@ -86,7 +88,8 @@ export const DataAttemptBodySchema = Type.Object(
     answers: Type.Record(
       Type.String({ pattern: '^[a-z0-9_]{1,40}$' }),
       Type.String({ maxLength: DATA_LIMITS.answerChars }),
-      { maxProperties: DATA_LIMITS.answers },
+      // a name that does not match is removed, never passed on with an unchecked value
+      { maxProperties: DATA_LIMITS.answers, additionalProperties: false },
     ),
     requestKey: Type.String({ pattern: '^[A-Za-z0-9_-]{8,64}$' }),
   },
@@ -167,7 +170,9 @@ export const DataChallengeInputSchema = Type.Object(
 );
 export const DataChallengePatchSchema = Type.Object(
   {
-    title: Type.Optional(Type.String({ minLength: 1, maxLength: DATA_LIMITS.titleChars })),
+    title: Type.Optional(
+      Type.String({ minLength: 1, maxLength: DATA_LIMITS.titleChars, pattern: NOT_BLANK }),
+    ),
     brief: Type.Optional(Type.String({ maxLength: DATA_LIMITS.briefChars })),
     attemptsCap: Type.Optional(
       Type.Integer({ minimum: DATA_LIMITS.attemptsCap.min, maximum: DATA_LIMITS.attemptsCap.max }),

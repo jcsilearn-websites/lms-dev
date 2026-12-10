@@ -1,4 +1,5 @@
 import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox';
+import { rejectUnstorableText } from '../ailab.text';
 import type { SecurityController } from './security.controller';
 import * as s from './security.schemas';
 
@@ -13,6 +14,7 @@ export function createAilabSecurityRoutes(deps: {
 }): FastifyPluginAsyncTypebox {
   const { securityController: c } = deps;
   return async (app) => {
+    app.addHook('preValidation', rejectUnstorableText);
     app.get('/ailab/security/rules', { config: use, schema: s.rulesSchema }, c.rules);
     app.post('/ailab/security/rules', { config: use, schema: s.acceptRulesSchema }, c.acceptRules);
 

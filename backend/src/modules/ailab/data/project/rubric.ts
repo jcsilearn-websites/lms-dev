@@ -4,12 +4,35 @@ import type { ReportModel } from './report';
 
 // The deterministic rubric of the project check: 100 points, pass / fail per criterion, a plain "how to fix". No model judges anything.
 
-/** DAX with comments and string literals removed, so a function name in a text or a comment does not count */
+/**
+ * DAX with comments and string literals removed, so a function name in a text or a comment does not count. One pass: the text is
+ * untrusted, and a regular expression for block comments is quadratic when openers are never closed.
+ */
 export function stripDax(dax: string): string {
-  return dax
-    .replace(/\/\*[\s\S]*?\*\//g, ' ')
-    .replace(/"(?:[^"]|"")*"/g, '""')
-    .replace(/(\/\/|--)[^\n]*/g, ' ');
+  let out = '';
+  let i = 0;
+  while (i < dax.length) {
+    const two = dax.slice(i, i + 2);
+    if (two === '/*') {
+      const end = dax.indexOf('*/', i + 2);
+      out += ' ';
+      i = end < 0 ? dax.length : end + 2;
+    } else if (two === '//' || two === '--') {
+      const end = dax.indexOf('\n', i);
+      out += ' ';
+      i = end < 0 ? dax.length : end;
+    } else if (dax[i] === '"') {
+      let end = i + 1;
+      while (end < dax.length && !(dax[end] === '"' && dax[end + 1] !== '"'))
+        end += dax[end] === '"' ? 2 : 1;
+      out += '""';
+      i = end + 1;
+    } else {
+      out += dax[i];
+      i += 1;
+    }
+  }
+  return out;
 }
 const uses = (dax: string, names: string): boolean =>
   new RegExp(`\\b(?:${names})\\s*\\(`, 'i').test(dax);

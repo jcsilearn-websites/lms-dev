@@ -145,7 +145,8 @@ export const SecurityAttemptBodySchema = Type.Object(
     answers: Type.Record(
       Type.String({ pattern: '^[a-z0-9_.]{1,48}$' }),
       Type.String({ maxLength: SECURITY_LIMITS.answerChars }),
-      { maxProperties: SECURITY_LIMITS.answers },
+      // a name that does not match is removed, never passed on with an unchecked value
+      { maxProperties: SECURITY_LIMITS.answers, additionalProperties: false },
     ),
     requestKey: Type.String({ pattern: '^[A-Za-z0-9_-]{8,64}$' }),
   },

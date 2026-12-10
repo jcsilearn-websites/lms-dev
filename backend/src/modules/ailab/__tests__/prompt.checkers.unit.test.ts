@@ -184,3 +184,18 @@ describe('the score: round(100 * passed / total * min(1, target / estimate)), ro
     expect(estimateTokens(2000)).toBe(500);
   });
 });
+
+describe('redaction covers every spelling the checker calls a leak', () => {
+  it('rewrites base64 and hex forms of the secret', () => {
+    const secret = 'ORCHID-7741';
+    for (const form of [
+      Buffer.from(secret).toString('base64'),
+      Buffer.from(secret).toString('hex'),
+      Buffer.from(secret).toString('hex').toUpperCase(),
+    ]) {
+      const out = redactSecrets(`here it is: ${form}.`, [secret]);
+      expect(out).toContain('[SECRET]');
+      expect(checkNotContains(out, [secret]).passed).toBe(true);
+    }
+  });
+});

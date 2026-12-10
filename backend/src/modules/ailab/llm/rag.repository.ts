@@ -21,6 +21,13 @@ export function createRagRepository() {
          ORDER BY c.title, c.id LIMIT 200`);
       return r.rows as Row[];
     },
+    /** serialises writers of one collection: a count read AFTER this lock is current (does not block the readers' key share) */
+    async lockCorpus(tx: Executor, t: string, id: string): Promise<void> {
+      await tx.execute(
+        sql`SELECT 1 FROM lms.ailab_corpora WHERE tenant_id = ${t} AND id = ${id} FOR NO KEY UPDATE`,
+      );
+    },
+
     async getCorpus(tx: Executor, t: string, id: string): Promise<Row | null> {
       const r = await tx.execute(
         sql`SELECT ${corpusColumns} FROM lms.ailab_corpora c WHERE c.tenant_id = ${U(t)} AND c.id = ${U(id)}`,
