@@ -1,0 +1,239 @@
+{
+  "formatVersion": 1,
+  "code": "AIIR",
+  "version": 1,
+  "title": "AI Industry Ready",
+  "description": "A four-stage program for second and third year engineering students: LLM foundations, prompt engineering, data analytics with Power BI, and cyber security. Each stage ends with a milestone assessment and the program ends with a final assessment across all four areas.",
+  "durationWeeks": 12,
+  "requirePlatformApproval": false,
+  "showScoresInVerification": false,
+  "skills": [
+    {
+      "key": "llm_foundations",
+      "name": "LLM foundations",
+      "description": "How large language models work, their limits, and retrieval-augmented generation",
+      "minPercent": 50
+    },
+    {
+      "key": "genai_prompting",
+      "name": "GenAI and prompting",
+      "description": "Writing clear prompts, structured output and defending against prompt injection",
+      "minPercent": 50
+    },
+    {
+      "key": "data_powerbi",
+      "name": "Data analytics with Power BI",
+      "description": "Data cleaning, star schema modelling, DAX measures and reporting",
+      "minPercent": 50
+    },
+    {
+      "key": "security_fundamentals",
+      "name": "Security fundamentals",
+      "description": "Core security principles, common web flaws, log reading and ethical rules",
+      "minPercent": 50
+    }
+  ],
+  "courses": [
+    {
+      "code": "AIIR-LLM",
+      "title": "LLM Foundations",
+      "description": "Tokens, context, sampling, hallucination, embeddings and retrieval-augmented generation. Practise in the AI Skills Lab: LLM Lab (RAG Lab and Sampling Lab).",
+      "modules": [
+        {
+          "title": "Lessons",
+          "items": [
+            {
+              "key": "llm-lesson-1",
+              "kind": "text",
+              "title": "How large language models work"
+            },
+            {
+              "key": "llm-lesson-2",
+              "kind": "text",
+              "title": "Sampling, limits and model families"
+            },
+            {
+              "key": "llm-lesson-3",
+              "kind": "text",
+              "title": "Retrieval-augmented generation (AI Skills Lab: RAG Lab)"
+            }
+          ]
+        },
+        {
+          "title": "Milestone",
+          "items": [
+            {
+              "key": "llm-milestone",
+              "kind": "assessment",
+              "title": "LLM Foundations milestone",
+              "passingScore": 60,
+              "skillTags": [{ "skill": "llm_foundations", "weight": 1 }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "AIIR-GEN",
+      "title": "GenAI & Prompt Engineering",
+      "description": "Clear prompts, examples, structured output, evaluation and prompt injection. Practise in the AI Skills Lab: Prompt Arena, including the Guardian challenge.",
+      "modules": [
+        {
+          "title": "Lessons",
+          "items": [
+            {
+              "key": "gen-lesson-1",
+              "kind": "text",
+              "title": "Writing a clear prompt (AI Skills Lab: Prompt Arena)"
+            },
+            {
+              "key": "gen-lesson-2",
+              "kind": "text",
+              "title": "Structured output and testing a prompt"
+            },
+            {
+              "key": "gen-lesson-3",
+              "kind": "text",
+              "title": "Prompt injection and defences (AI Skills Lab: Guardian)"
+            }
+          ]
+        },
+        {
+          "title": "Milestone",
+          "items": [
+            {
+              "key": "gen-milestone",
+              "kind": "assessment",
+              "title": "GenAI & Prompt Engineering milestone",
+              "passingScore": 60,
+              "skillTags": [{ "skill": "genai_prompting", "weight": 1 }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "AIIR-PBI",
+      "title": "Data Analytics with Power BI",
+      "description": "Cleaning data, building a star schema, writing DAX and designing a report. Practise in the AI Skills Lab: Power BI and Data Analytics (Retail Sales and Project check).",
+      "modules": [
+        {
+          "title": "Lessons",
+          "items": [
+            {
+              "key": "pbi-lesson-1",
+              "kind": "text",
+              "title": "Cleaning data and modelling a star schema"
+            },
+            {
+              "key": "pbi-lesson-2",
+              "kind": "text",
+              "title": "DAX measures (AI Skills Lab: Retail Sales)"
+            },
+            {
+              "key": "pbi-lesson-3",
+              "kind": "text",
+              "title": "Report design (AI Skills Lab: Project check)"
+            }
+          ]
+        },
+        {
+          "title": "Milestone",
+          "items": [
+            {
+              "key": "pbi-milestone",
+              "kind": "assessment",
+              "title": "Data Analytics milestone",
+              "passingScore": 60,
+              "skillTags": [{ "skill": "data_powerbi", "weight": 1 }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "AIIR-SEC",
+      "title": "Cyber Security & Ethical Hacking",
+      "description": "Security principles, web flaws, log reading, and the rules of authorised testing. Practise in the AI Skills Lab: Cyber Security & Ethical Hacking (SOC Log Analysis, Secure Code Review, Offline CTF).",
+      "modules": [
+        {
+          "title": "Lessons",
+          "items": [
+            {
+              "key": "sec-lesson-1",
+              "kind": "text",
+              "title": "Security principles and ethical rules"
+            },
+            {
+              "key": "sec-lesson-2",
+              "kind": "text",
+              "title": "Web flaws and secure code (AI Skills Lab: Secure Code Review)"
+            },
+            {
+              "key": "sec-lesson-3",
+              "kind": "text",
+              "title": "Reading logs and responding (AI Skills Lab: SOC Log Analysis)"
+            }
+          ]
+        },
+        {
+          "title": "Assessments",
+          "items": [
+            {
+              "key": "sec-milestone",
+              "kind": "assessment",
+              "title": "Cyber Security milestone",
+              "passingScore": 60,
+              "skillTags": [{ "skill": "security_fundamentals", "weight": 1 }]
+            },
+            {
+              "key": "final-assessment",
+              "kind": "assessment",
+              "title": "AI Industry Ready final assessment",
+              "passingScore": 60,
+              "skillTags": [
+                { "skill": "llm_foundations", "weight": 1 },
+                { "skill": "genai_prompting", "weight": 1 },
+                { "skill": "data_powerbi", "weight": 1 },
+                { "skill": "security_fundamentals", "weight": 1 }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "stages": [
+    {
+      "title": "Stage 1: LLM Foundations",
+      "courses": ["AIIR-LLM"],
+      "milestone": "llm-milestone"
+    },
+    {
+      "title": "Stage 2: GenAI & Prompt Engineering",
+      "courses": ["AIIR-GEN"],
+      "milestone": "gen-milestone"
+    },
+    {
+      "title": "Stage 3: Data Analytics with Power BI",
+      "courses": ["AIIR-PBI"],
+      "milestone": "pbi-milestone"
+    },
+    {
+      "title": "Stage 4: Cyber Security & Ethical Hacking",
+      "courses": ["AIIR-SEC"],
+      "milestone": "sec-milestone"
+    }
+  ],
+  "completionRules": {
+    "minLearningPercent": 80,
+    "mandatory": ["llm-milestone", "gen-milestone", "pbi-milestone", "sec-milestone"],
+    "finalPassed": true
+  },
+  "final": "final-assessment",
+  "levelThresholds": [
+    { "name": "Certified", "minPercent": 50 },
+    { "name": "Merit", "minPercent": 70 },
+    { "name": "Distinction", "minPercent": 85 }
+  ]
+}
