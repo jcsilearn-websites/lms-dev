@@ -173,3 +173,12 @@ No migration, no new table. Everything is computed on read from the attempts.
 - `pnpm ailab:warm --slug <college>`: runs the same prompts and the two demo RAG questions so the cache holds them; prints the calls it spent (cached answers record none).
 - `pnpm ailab:seed --slug demo-<name> --demo-activity`: synthetic attempts, prompt runs and RAG runs for up to 30 active members in all four domains, written straight into the tables (no model call), repeatable (a second run adds nothing), demo slugs only (the `demo:seed` guard). Removed by `pnpm demo:reset`.
 - The script and the pre-flight list: `docs/ailab-demo.md`. Screenshots: `docs/ui-review/ailab/` (`pnpm e2e:demo ailab-screens`, which also seeds the lab and the demo activity).
+
+## Audit and polish (after part 4)
+
+- **Input**: a NUL character or a lone surrogate in any request body is 400 `invalid_text` (`core/unstorable-text.ts`, a `preValidation` hook on every lab route plugin; **a new lab route plugin adds it**). Text from a model or an uploaded project file is cleaned instead. Titles, bodies, questions and prompts need a non-blank character; answer objects are closed.
+- **Project check**: any JSON shape is read safely, the DAX stripper is linear, names are cleaned and the stored report is bounded in bytes. Attempt answer sheets may be as large as the contract allows (migration 0104).
+- **Behaviour**: base64 and hex forms of a Guardian secret are redacted too; a run that makes no progress for 20 s says it is waiting; sampling keeps the answers already paid for when a later call fails; the 100 test question cap holds under concurrency.
+- **Screens**: the shared pieces are in `frontend/src/features/ailab/components/` (header, item list, meta row, verdicts, split layout, action bar, tabs, figure row, staff navigation). **A new lab screen is built from them.** Why they look as they do, with before / after pictures: `docs/ui-review/ailab-polish/`.
+- **Widths**: `pnpm e2e:demo ailab-screens` fails when a lab page scrolls sideways at 360 or 768 px (a wide table goes into `ScrollRegion`; a `fieldset` around code needs `min-w-0`).
+- **Known and left**: security explanations appear when attempts are used up, so raising the cap afterwards lets a learner answer with them; evaluating a retrieval setup on the largest possible collection (5 MB, 200-character pieces) occupies the API for about a second.

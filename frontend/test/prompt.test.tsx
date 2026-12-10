@@ -173,8 +173,10 @@ describe('Prompt Arena list', () => {
     expect(await screen.findByRole('heading', { name: 'Prompt Arena' })).toBeTruthy();
     expect(await screen.findByText('Guardian')).toBeTruthy();
     expect(screen.getByText('Defend')).toBeTruthy();
-    expect(screen.getByText(/Your best score/)).toBeTruthy();
-    expect(screen.getByText('Not tried yet')).toBeTruthy();
+    const labels = screen.getAllByText('Best score');
+    const scores = labels.map((l) => l.parentElement?.textContent);
+    expect(scores).toContain('Best scoreNot tried yet');
+    expect(scores.some((t) => /^Best score\d+ of 100$/.test(t ?? ''))).toBe(true);
   });
   it('says the lab is off', async () => {
     mockArena({ status: status({ enabled: false }) });

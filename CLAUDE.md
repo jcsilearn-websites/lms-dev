@@ -1071,6 +1071,8 @@ Full reasoning: `docs/adr/0032-ailab.md`; one page: `docs/ailab.md`; retention: 
 
 - **Part 4c, the IRC program package for the four lab domains** (data and docs only): `backend/program-packages/ai-industry-ready.json` (code AIIR) with one question CSV per course (bulk import) in `ai-industry-ready-questions/`; lesson texts `docs/ai-industry-ready-lessons.md` (the package format has no item body and no link kind); setup click path `docs/ai-industry-ready-setup.md`; `docs/ailab-bridge.md` is a DESIGN only (lab results do not count toward skills, XP or certificates). `program:install --file` is relative to `backend/`.
 
+- **Step 16 audit and polish** (migration 0104, **the next migration is 0105**; `docs/ailab.md` "Audit and polish", `docs/ui-review/ailab-polish/`): lab route plugins keep the `rejectUnstorableText` hook (`core/unstorable-text.ts`); new lab screens are built from `features/ailab/components/`; `pnpm e2e:demo ailab-screens` also checks 360 / 768 px.
+
 ## Backend design review (after 14c)
 
 `docs/system-design-review.md`: consistency, every route's rate-limit tier, caching, resilience, observability, lifecycle, scalability, and the prioritised follow-ups. Rules it added:

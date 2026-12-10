@@ -166,7 +166,8 @@ describe('the home and the challenge list', () => {
     mockData();
     const { user, router } = renderApp('/ailab/data');
     expect(await screen.findByRole('heading', { name: 'Power BI & Data Analytics' })).toBeTruthy();
-    expect(await screen.findByText(/Best score 80 out of 100/)).toBeTruthy();
+    const score = await screen.findByText('80 of 100');
+    expect(score.parentElement?.textContent).toBe('Best score80 of 100');
     await user.click(screen.getByRole('link', { name: /Open Retail Sales Analysis/ }));
     await waitFor(() => expect(router.state.location.pathname).toBe(`/ailab/data/${id(1)}`));
   });
@@ -217,8 +218,12 @@ describe('the challenge page', () => {
     expect(posts[0]?.answers).toEqual({ net_revenue: '12,34,567', top_region: 'North' });
     expect(posts[0]?.requestKey).toMatch(/^[a-z0-9]{24}$/);
     const chips = within(screen.getByRole('list', { name: 'Result of each question' }));
-    expect(chips.getAllByText(/not correct/)).toHaveLength(2);
-    expect(chips.getAllByText(/: correct/)).toHaveLength(4);
+    expect(chips.getAllByText('Not correct')).toHaveLength(2);
+    expect(chips.getAllByText('Correct')).toHaveLength(4);
+    // each row still says which question it is about
+    expect(chips.getAllByRole('listitem')[0]?.textContent).toMatch(
+      /^Question 1(Correct|Not correct)$/,
+    );
     expect(screen.getByText(/4 of 5 attempts left/)).toBeTruthy();
   });
   it('a double click is ONE request', async () => {

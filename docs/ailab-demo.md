@@ -19,7 +19,7 @@ Two windows: **A** = administrator `principal@demo-nilgiri.example` (two-step si
 
 - [ ] `backend/.env` has `AILAB_LLM_PROVIDER=gemini`, `GEMINI_API_KEY` and `GEMINI_MODEL` (the model id uses **hyphens**, for example `gemini-3.5-flash-lite`; an id with underscores is refused by Google and every call fails as `ai_unavailable`). `pnpm ailab:llm:smoke` makes one real call and prints the answer.
 - [ ] `AILAB_SEED_SECRET` is set (any long random text; the same value for the whole demo, or every student's data changes).
-- [ ] Migrations are applied: `pnpm db:migrate` (the lab needs 0100 to 0103).
+- [ ] Migrations are applied: `pnpm db:migrate` (the lab needs 0100 to 0104).
 - [ ] The **worker is running** (`pnpm dev` starts it): Prompt Arena runs are background jobs.
 - [ ] The demo college exists: `pnpm demo:seed` (see the walkthrough).
 - [ ] The lab is on and has its content: `pnpm ailab:seed --slug demo-nilgiri`.
@@ -32,7 +32,7 @@ Two windows: **A** = administrator `principal@demo-nilgiri.example` (two-step si
 
 ### 1. The home page (1 min, window C)
 
-Open **AI Skills Lab**. Four cards, one per domain, each with a ring and a **Lab level** (Not started, Aware, Practitioner, Proven) and a next step. Say: "A lab level is practice progress, not a certificate."
+Open **AI Skills Lab**. At the top, **Practise next** with one button; below it one row per domain, each with a ring, a **Lab level** (Not started, Aware, Practitioner, Proven) and a next step. Say: "A lab level is practice progress, not a certificate."
 
 ### 2. LLM Lab: RAG Lab (2 min, window C)
 
@@ -53,7 +53,7 @@ _What is the daily penalty for an overdue book?_ in "Ask the documents a questio
 
 ### 6. The staff summary: the HOD view (1 min, window A)
 
-**AI Skills Lab → Manage → Lab summary.** Four cards, a bar chart of scores per domain, "Show as table" for the numbers. Say: "The whole college at once, no names. A domain with fewer than 5 students shows only a head count." Mention: it cannot yet be narrowed to one batch.
+**AI Skills Lab → Manage the lab → Lab summary** (the strip under the title). Three key figures, one table for the four domains, a bar chart of scores per domain, "Show as table" for a chart's numbers. Say: "The whole college at once, no names. A domain with fewer than 5 students shows only a head count." Mention: it cannot yet be narrowed to one batch.
 
 ## Showing the IRC program (add 2 minutes, window A, then C)
 
