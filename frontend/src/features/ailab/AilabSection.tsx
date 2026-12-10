@@ -8,6 +8,7 @@ import {
   getChallenge as getDataChallenge,
   listChallenges as listDataChallenges,
 } from './data.api';
+import { getProgress, progressKeys } from './progress.api';
 import { getChallenge, getHistory, promptKeys } from './prompt.api';
 import { getChallenge as getSecurityChallenge, securityKeys } from './security.api';
 
@@ -29,6 +30,7 @@ const chunks = {
     import('./SecurityChallengePage').then((m) => ({ default: m.SecurityChallengePage })),
   securityManage: () =>
     import('./SecurityManagePage').then((m) => ({ default: m.SecurityManagePage })),
+  summary: () => import('./SummaryPage').then((m) => ({ default: m.SummaryPage })),
   promptManage: () => import('./PromptManagePage').then((m) => ({ default: m.PromptManagePage })),
 };
 type Name = keyof typeof chunks;
@@ -44,6 +46,7 @@ function pageFor(path: string): Name | null {
     if (third === 'prompt') return 'promptManage';
     if (third === 'data') return 'dataManage';
     if (third === 'security') return 'securityManage';
+    if (third === 'summary') return 'summary';
     return third ? null : second;
   }
   if (second === 'prompt') return !third ? 'prompt' : fourth ? null : 'challenge';
@@ -86,6 +89,12 @@ export function preload(qc: QueryClient, path: string): void {
       staleTime: 10_000,
     });
   }
+  if (name === 'home')
+    void qc.prefetchQuery({
+      queryKey: progressKeys.mine,
+      queryFn: ({ signal }) => getProgress(signal),
+      staleTime: 10_000,
+    });
   if (name === 'dataChallenge')
     void qc.prefetchQuery({
       queryKey: dataKeys.challenge(id),

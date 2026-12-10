@@ -4,6 +4,7 @@ import type {
   Corpus,
   EvaluateResult,
   Leaderboard,
+  Progress,
   SampleResult,
 } from '@lms/backend/contracts';
 import { screen, waitFor } from '@testing-library/react';
@@ -68,10 +69,28 @@ const board: Leaderboard = {
   mine: { rank: 1, hits: 7, of: 12 },
 };
 
+const progressBody = (): Progress => ({
+  practitionerScore: 60,
+  provenScore: 80,
+  domains: (['llm', 'genai', 'data', 'security'] as const).map((domain) => ({
+    domain,
+    published: 0,
+    attempted: 0,
+    atLeast60: 0,
+    atLeast80: 0,
+    level: 'not_started' as const,
+    score: null,
+    challenges: [],
+    needsRules: false,
+    nextStep: 'Nothing is published here yet.',
+  })),
+});
+
 function mockLab(s: AilabStatus = status()) {
   mockSignedIn(learner);
   server.use(
     http.get(`${API}/ailab/status`, () => HttpResponse.json(s)),
+    http.get(`${API}/ailab/progress`, () => HttpResponse.json(progressBody())),
     http.get(`${API}/ailab/rag/corpora`, () => HttpResponse.json({ items: [corpus] })),
     http.get(`${API}/ailab/rag/corpora/${corpus.id}/leaderboard`, () => HttpResponse.json(board)),
   );

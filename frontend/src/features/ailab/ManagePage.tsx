@@ -376,6 +376,12 @@ export function ManagePage() {
         actions={
           <>
             <Link
+              to={'/ailab/manage/summary' as '/'}
+              className="inline-flex min-h-11 items-center font-semibold text-primary underline"
+            >
+              Lab summary
+            </Link>
+            <Link
               to={'/ailab/manage/prompt' as '/'}
               className="inline-flex min-h-11 items-center font-semibold text-primary underline"
             >

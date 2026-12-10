@@ -41,6 +41,7 @@ const FIXED: Record<string, string> = {
   '/ailab/manage/prompt': 'Prompt Arena challenges',
   '/ailab/data': 'Power BI & Data Analytics',
   '/ailab/manage/data': 'Data challenges',
+  '/ailab/manage/summary': 'Lab summary',
   '/ailab/security': 'Cyber Security & Ethical Hacking',
   '/ailab/manage/security': 'Security challenges',
   '/trainer': 'Grading queue',

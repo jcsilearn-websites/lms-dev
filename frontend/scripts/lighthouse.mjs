@@ -409,6 +409,11 @@ const rows = await withStack(
         cookie: learnerCookie,
       },
       {
+        name: 'Lab summary',
+        url: `http://e2e-one.localhost:${webPort}/ailab/manage/summary`,
+        cookie,
+      },
+      {
         name: 'Security Lab',
         url: `http://e2e-one.localhost:${webPort}/ailab/security`,
         cookie: learnerCookie,
