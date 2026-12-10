@@ -3,6 +3,7 @@ import { mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, originOf, type Page, test } from '../support';
 
+// (Named zz- so it runs LAST: it signs the administrator in with a one-time code, and a code of an earlier 30 s step than the last accepted one is refused, which would break the demo-roles administrator test.)
 // Every AI Skills Lab page, learner and staff, of the demo college WITH its demo activity, in light mode at 1280 px: the screenshots of
 // docs/ui-review/ailab/ (docs/ailab-demo.md). The demo seed runs `ailab:seed` and `ailab:seed --demo-activity` first (scripts/e2e-demo.mjs).
 // No model is called here (the stack uses the mock provider), so the pages that need an answer are shown as they open.
