@@ -1163,3 +1163,14 @@ The board header probes the 101 rows of the head; the program read probes every 
 | 1500 / 300 / 10         | 4,100  | 56 ms    | 189 ms | 217 ms       |
 
 The index is cached per corpus version, so a repeat with the same parameters pays only the search. Round trips: `test/query-budget.ailab.test.ts`.
+
+## Step 16 part 4b: lab progress and summary (2026-12-10)
+
+`pnpm --filter @lms/backend run bench:ailab-progress` (a scratch database it creates and drops, 5,000 members x 4 domains, dev laptop):
+
+| Statement                          | Fresh (no statistics) | After ANALYZE |
+| ---------------------------------- | --------------------- | ------------- |
+| `GET /ailab/progress` (one member) | 6 ms                  | 5 ms          |
+| `GET /ailab/manage/summary`        | 269 ms                | 238 ms        |
+
+The summary's first version took 1.1 s (the acknowledgement joined per attempt row) and a variant 8 s; aggregating first and probing by unique key with `LATERAL ... OFFSET 0` fixed it (ADR 0036). Round trips: 4 each (`test/query-budget.ailab.progress.test.ts`).

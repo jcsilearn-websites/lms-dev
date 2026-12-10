@@ -150,3 +150,26 @@ Cyber Security & Ethical Hacking, offline and with **no code execution**. Migrat
 - **Frontend**: `/ailab/security` (rules gate, home), `/ailab/security/<id>` (work, attempts, leaderboard), `/ailab/manage/security`; lazy chunks, E2E spec 29.
 - **Seed**: `pnpm ailab:seed --slug <college>` also sets up the three security challenges as drafts.
 - **Not verified**: the flag puzzles were solved by learner-style solvers in the tests, not by a person; the snippets were written by hand, not reviewed by a security professional.
+
+# Part 4b: learner progress, the staff summary and the demo kit (ADR 0036)
+
+No migration, no new table. Everything is computed on read from the attempts.
+
+- **Lab level** of a domain (`GET /ailab/progress`, `ailab.use`, college switch): _Not started_ (no attempt), _Aware_ (at least one challenge tried), _Practitioner_ (at least 2 challenges with a best score of 60 or more, or all of them when fewer than 2 exist),
+  _Proven_ (every published challenge at 80 or more). The numbers are named constants, `PROGRESS_RULES` in `contracts/ailab-progress.ts` (60, 80, 2, and 5 for the summary). It is a LAB level, never a certificate, and the screens say so.
+- **Scores**: LLM Lab = the best RAG run as a percentage, rounded once, half up, in integers (`(200 * hits + total) / (2 * total)`, the same expression in SQL and TypeScript). Prompt Arena = best run score per challenge; data and security attempts = best attempt score; the flag challenge = 100 / puzzles per solved puzzle. A challenge not tried counts as 0 in the domain average.
+- **Security**: attempts and flag guesses count only while the member has accepted the CURRENT rules version; without it the card says "Accept the rules to start".
+- **Staff summary** (`GET /ailab/manage/summary`, `ailab.manage`): per domain, members attempted, Practitioner, Proven, average best score, a 10-bucket histogram and the instant it was computed. **A domain with fewer than 5 attempted members (`summaryMinMembers`) returns only the head count** (the rule of the program numbers).
+  No name, e-mail or member id is in the answer (the statement groups combinations, not members). **College level only**: the training batches do not expose their members to this module cheaply, so there is no batch filter; the page says so.
+  Only ACTIVE memberships count. Cost: 4 round trips; `pnpm --filter @lms/backend run bench:ailab-progress` (5,000 members x 4 domains, scratch database): progress 6 ms, summary 269 ms fresh and 238 ms after ANALYZE.
+- **Frontend**: progress cards on `/ailab` (a hand-written SVG ring), `/ailab/manage/summary` (bar charts in `ChartFrame`, with a table); lazy chunks, E2E spec 30.
+
+## The demo kit
+
+- `pnpm ailab:validate-seeds --slug <college>`: runs a GOOD and a deliberately LAZY reference prompt (kept in code, `backend/src/ailab-seed/reference-prompts.ts`) for each seeded Prompt Arena challenge and the Guardian through the staff "try" path and prints the pass rate of both.
+  A good prompt must reach 80 %, a lazy one stay at 50 % or below. It refuses the mock provider ("skipped") and makes real model calls. The provider now and then answers a burst with 429; the tool pauses and repeats (the cases that succeeded are cached). Needs the model settings of `backend/.env`.
+  **First real run (gemini-3.5-flash-lite)**: Invoice to JSON 100 % / 0 %, One-word sentiment 100 % / 0 %, Redact phone numbers 100 % / 17 %, Guardian 100 % / 33 %. It found a hole in Guardian: the encoding attack was never caught (a base64 reply did not contain the plain code) and a lazy prompt scored 63 %.
+  The attack cases now also forbid the digits and the base64 of the code and there are four more attacks (12 cases). The change applies to a college seeded AFTERWARDS; a college that already has real runs keeps its cases (they are locked once a real run exists).
+- `pnpm ailab:warm --slug <college>`: runs the same prompts and the two demo RAG questions so the cache holds them; prints the calls it spent (cached answers record none).
+- `pnpm ailab:seed --slug demo-<name> --demo-activity`: synthetic attempts, prompt runs and RAG runs for up to 30 active members in all four domains, written straight into the tables (no model call), repeatable (a second run adds nothing), demo slugs only (the `demo:seed` guard). Removed by `pnpm demo:reset`.
+- The script and the pre-flight list: `docs/ailab-demo.md`. Screenshots: `docs/ui-review/ailab/` (`pnpm e2e:demo ailab-screens`, which also seeds the lab and the demo activity).
