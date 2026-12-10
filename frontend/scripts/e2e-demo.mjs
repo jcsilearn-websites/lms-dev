@@ -25,6 +25,27 @@ function seed(serviceEnv) {
     process.stderr.write(done.stderr ?? '');
     throw new Error('the demo seed failed');
   }
+  // the AI Skills Lab: switched on with its sample content, plus the synthetic activity of the demo learners (no model call)
+  for (const extra of [[], ['--demo-activity']]) {
+    const lab = run(
+      'pnpm',
+      [
+        '--filter',
+        '@lms/backend',
+        'exec',
+        'tsx',
+        'src/cli/ailab-seed.ts',
+        '--slug',
+        SLUG,
+        ...extra,
+      ],
+      { env: serviceEnv },
+    );
+    if (lab.status !== 0) {
+      process.stderr.write(`${lab.stdout ?? ''}${lab.stderr ?? ''}`);
+      throw new Error('the AI Skills Lab seed failed');
+    }
+  }
 }
 
 let code = 1;
