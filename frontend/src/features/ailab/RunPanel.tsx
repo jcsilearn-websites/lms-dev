@@ -1,4 +1,5 @@
 import type { PromptRunDetail } from '@lms/backend/contracts';
+import { useEffect, useState } from 'react';
 import { Alert } from '../../shared/ui/alert';
 import { Badge } from '../../shared/ui/layout';
 import { runFailedMessage } from './words';
@@ -9,6 +10,20 @@ const STATUS_WORDS = {
   done: 'Done',
   failed: 'Failed',
 } as const;
+
+/** how long a run may make no progress before the learner is told what is going on */
+export const STALLED_AFTER_MS = 20_000;
+
+/** true when `progress` has not changed for a while and the run is still open (a worker that is down, or a slow model) */
+function useStalled(progress: string, open: boolean): boolean {
+  const [stalled, setStalled] = useState<string | null>(null);
+  useEffect(() => {
+    if (!open) return;
+    const timer = setTimeout(() => setStalled(progress), STALLED_AFTER_MS);
+    return () => clearTimeout(timer);
+  }, [progress, open]);
+  return open && stalled === progress;
+}
 
 /** The score as a ring. The number and the words carry the meaning; the ring is a picture of them. */
 export function ScoreRing({ score }: { score: number }) {
@@ -56,6 +71,7 @@ function caseName(run: PromptRunDetail, role: string, index: number) {
 export function RunPanel({ run }: { run: PromptRunDetail }) {
   const finished = run.status === 'done' || run.status === 'failed';
   const settled = run.cases.filter((c) => c.status === 'done' || c.status === 'failed').length;
+  const stalled = useStalled(`${run.id}:${run.status}:${settled}`, !finished);
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-4">
@@ -78,6 +94,12 @@ export function RunPanel({ run }: { run: PromptRunDetail }) {
           )}
         </div>
       </div>
+      {stalled && (
+        <Alert tone="info">
+          Still waiting for the grader. Your run is saved: you can leave this page and come back. If
+          it cannot be finished, it is cancelled and your AI calls are given back.
+        </Alert>
+      )}
       {run.status === 'failed' && <Alert>{runFailedMessage(run.errorCode)}</Alert>}
       <ol className="space-y-2">
         {run.cases.map((c) => (
