@@ -424,3 +424,100 @@ describe('caps and partial results', () => {
     expect(body(r)).toMatchObject({ callsUsed: 1, stopped: 'unavailable' });
   });
 });
+
+describe('who may see what', () => {
+  it('another member of the same college cannot read my prompt run or see it in their history', async () => {
+    const r = await admin.post(`/ailab/prompt/challenges/${promptCh}/runs`, {
+      promptText: 'Return the fields as JSON.',
+      requestKey: key(),
+    });
+    expect(r.statusCode, r.body).toBe(202);
+    const runId = body(r).run.id as string;
+    const other = await member.get(`/ailab/prompt/runs/${runId}`);
+    expect(other.statusCode).toBe(404);
+    expect(body(other).error.code).toBe('prompt_run_not_found');
+    const history = await member.get(`/ailab/prompt/challenges/${promptCh}/runs`);
+    expect(history.body).not.toContain(runId);
+  });
+
+  it('what a person types is in no log line, at the most talkative level', async () => {
+    const app = makeApp({
+      logLevel: 'debug',
+      env: { TENANT_CACHE_TTL_MS: '3600000', RATE_LIMIT_MAX: '1000000' },
+    });
+    try {
+      await app.app.ready();
+      app.app.modules.ailab.limiter.strict = createStrictLimiter({ shared: null });
+      const me = await loginAs(app, A.host, A.memberEmail);
+      const secret = `LABSENTINEL-${key()}`;
+      const model = app.app.modules.ailab.guard.provider as MockProvider;
+      model.script({ text: `reply ${secret}R`, inputTokens: 1, outputTokens: 1 });
+      await me.post(`/ailab/rag/corpora/${corpus}/ask`, { question: `fee ${secret}`, ...BASE });
+      model.script({ fail: new LlmProviderError('rejected', 400) });
+      await me.post('/ailab/llm/sample', { prompt: `${secret}P`, temperature: 1, runs: 1 });
+      await me.post(`/ailab/data/challenges/${dataCh}/attempts`, {
+        answers: { q1: `${secret}A` },
+        requestKey: key(),
+      });
+      await me.post(`/ailab/prompt/challenges/${promptCh}/runs`, {
+        promptText: `${secret}T`,
+        requestKey: key(),
+      });
+      await app.app.modules.background.drain();
+      const text = app.logs.map((l) => JSON.stringify(l)).join('\n');
+      expect(text).toContain('/ailab/llm/sample');
+      expect(text.includes(secret), 'a log line holds what a learner typed').toBe(false);
+    } finally {
+      await app.close();
+    }
+  });
+
+  it('with the college switch off every route that does something says ailab_disabled', async () => {
+    const some = newId();
+    expect((await admin.patch('/ailab/settings', { enabled: false })).statusCode).toBe(200);
+    const learnerGets = [
+      '/ailab/rag/corpora',
+      `/ailab/rag/corpora/${corpus}`,
+      `/ailab/rag/corpora/${corpus}/leaderboard`,
+      '/ailab/data/challenges',
+      `/ailab/data/challenges/${dataCh}`,
+      `/ailab/data/challenges/${dataCh}/files.zip`,
+      `/ailab/data/challenges/${dataCh}/attempts`,
+      `/ailab/data/challenges/${dataCh}/leaderboard`,
+      '/ailab/data/project-checks',
+      '/ailab/prompt/challenges',
+      `/ailab/prompt/challenges/${promptCh}`,
+      `/ailab/prompt/challenges/${promptCh}/runs`,
+      `/ailab/prompt/challenges/${promptCh}/leaderboard`,
+      `/ailab/prompt/runs/${some}`,
+      '/ailab/security/rules',
+      '/ailab/security/challenges',
+      `/ailab/security/challenges/${secCh}`,
+      '/ailab/progress',
+    ];
+    const staffGets = [
+      '/ailab/manage/corpora',
+      `/ailab/manage/corpora/${corpus}`,
+      '/ailab/manage/data/challenges',
+      '/ailab/manage/prompt/challenges',
+      '/ailab/manage/security/challenges',
+      '/ailab/manage/summary',
+    ];
+    const answers: [string, number, string | undefined][] = [];
+    const record = (url: string, r: { statusCode: number; body: string }) =>
+      answers.push([url, r.statusCode, body(r).error?.code]);
+    for (const url of learnerGets) record(url, await member.get(url));
+    for (const url of staffGets) record(url, await admin.get(url));
+    record(
+      'ask',
+      await member.post(`/ailab/rag/corpora/${corpus}/ask`, { question: 'q', ...BASE }),
+    );
+    record(
+      'sample',
+      await member.post('/ailab/llm/sample', { prompt: 'q', temperature: 0, runs: 1 }),
+    );
+    record('evaluate', await member.post(`/ailab/rag/corpora/${corpus}/evaluate`, BASE));
+    expect(answers.filter(([, s, c]) => s !== 403 || c !== 'ailab_disabled')).toEqual([]);
+    expect((await admin.patch('/ailab/settings', { enabled: true })).statusCode).toBe(200);
+  });
+});
