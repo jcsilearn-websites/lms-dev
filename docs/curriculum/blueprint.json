@@ -19,7 +19,7 @@
           "modules": [
             {
               "id": "llm-f-m1",
-              "title": "Module 1: Tokens, tokenisation and cost and more",
+              "title": "Module 1: How language models read text",
               "quizSize": 9,
               "lessons": [
                 {
@@ -79,7 +79,7 @@
             },
             {
               "id": "llm-f-m2",
-              "title": "Module 2: How models are trained: pre-training to alignment and more",
+              "title": "Module 2: Training, model families and sampling",
               "quizSize": 9,
               "lessons": [
                 {
@@ -143,7 +143,7 @@
             },
             {
               "id": "llm-f-m3",
-              "title": "Module 3: Hallucination, limitations and basic evaluation and more",
+              "title": "Module 3: Limits, evaluation and calling an API",
               "quizSize": 8,
               "lessons": [
                 {
@@ -202,7 +202,7 @@
           "modules": [
             {
               "id": "llm-p-m1",
-              "title": "Module 1: RAG end to end: ingestion and chunking and more",
+              "title": "Module 1: Retrieval-augmented generation",
               "quizSize": 9,
               "lessons": [
                 {
@@ -266,7 +266,7 @@
             },
             {
               "id": "llm-p-m2",
-              "title": "Module 2: Fine-tuning: data, LoRA, QLoRA and evaluation and more",
+              "title": "Module 2: Fine-tuning, tools and evaluation",
               "quizSize": 9,
               "lessons": [
                 {
@@ -334,7 +334,7 @@
             },
             {
               "id": "llm-p-m3",
-              "title": "Module 3: Cost, latency and caching engineering and more",
+              "title": "Module 3: Cost, vector search and multimodal",
               "quizSize": 9,
               "lessons": [
                 {
@@ -404,7 +404,7 @@
           "modules": [
             {
               "id": "llm-a-m1",
-              "title": "Module 1: Agents: loops, tools, memory and protocols and more",
+              "title": "Module 1: Agents, reasoning and serving",
               "quizSize": 10,
               "lessons": [
                 {
@@ -487,7 +487,7 @@
             },
             {
               "id": "llm-a-m2",
-              "title": "Module 2: Advanced RAG and more",
+              "title": "Module 2: Production, security and governance",
               "quizSize": 10,
               "lessons": [
                 {
@@ -570,7 +570,7 @@
             },
             {
               "id": "llm-a-m3",
-              "title": "Module 3: AGI seminar 1: what the term means and more",
+              "title": "Module 3: AGI seminar",
               "quizSize": 9,
               "lessons": [
                 {
@@ -632,7 +632,7 @@
           "modules": [
             {
               "id": "gen-f-m1",
-              "title": "Module 1: What generative AI is and how it produces content and more",
+              "title": "Module 1: Generative AI and prompt basics",
               "quizSize": 9,
               "lessons": [
                 {
@@ -680,7 +680,7 @@
             },
             {
               "id": "gen-f-m2",
-              "title": "Module 2: Generative AI beyond text and more",
+              "title": "Module 2: Modalities, responsibility and productivity",
               "quizSize": 9,
               "lessons": [
                 {
@@ -746,7 +746,7 @@
           "modules": [
             {
               "id": "gen-p-m1",
-              "title": "Module 1: Reasoning prompts and more",
+              "title": "Module 1: Reasoning, roles and templates",
               "quizSize": 9,
               "lessons": [
                 {
@@ -798,7 +798,7 @@
             },
             {
               "id": "gen-p-m2",
-              "title": "Module 2: Prompt evaluation and versioning and more",
+              "title": "Module 2: Evaluation, injection and AI-assisted work",
               "quizSize": 9,
               "lessons": [
                 {
@@ -854,7 +854,7 @@
             },
             {
               "id": "gen-p-m3",
-              "title": "Module 3: Extraction, classification and summarisation pipelines and more",
+              "title": "Module 3: Pipelines, multimodal and automation",
               "quizSize": 9,
               "lessons": [
                 {
@@ -912,7 +912,7 @@
           "modules": [
             {
               "id": "gen-a-m1",
-              "title": "Module 1: Agentic design patterns and more",
+              "title": "Module 1: Agentic patterns and evaluation harnesses",
               "quizSize": 9,
               "lessons": [
                 {
@@ -964,7 +964,7 @@
             },
             {
               "id": "gen-a-m2",
-              "title": "Module 2: Guardrails and policy enforcement and more",
+              "title": "Module 2: Guardrails, synthetic data and safety",
               "quizSize": 9,
               "lessons": [
                 {
@@ -1016,7 +1016,7 @@
             },
             {
               "id": "gen-a-m3",
-              "title": "Module 3: Productising generative AI and more",
+              "title": "Module 3: Products, value and deployment",
               "quizSize": 9,
               "lessons": [
                 {
@@ -1082,7 +1082,7 @@
           "modules": [
             {
               "id": "pbi-f-m1",
-              "title": "Module 1: The BI lifecycle and the analyst and more",
+              "title": "Module 1: Data, cleaning and modelling",
               "quizSize": 10,
               "lessons": [
                 {
@@ -1149,7 +1149,7 @@
             },
             {
               "id": "pbi-f-m2",
-              "title": "Module 2: DAX basics and more",
+              "title": "Module 2: DAX, visuals and publishing",
               "quizSize": 9,
               "lessons": [
                 {
@@ -1211,7 +1211,7 @@
           "modules": [
             {
               "id": "pbi-p-m1",
-              "title": "Module 1: DAX evaluation context and more",
+              "title": "Module 1: Evaluation context and relationships",
               "quizSize": 10,
               "lessons": [
                 {
@@ -1278,7 +1278,7 @@
             },
             {
               "id": "pbi-p-m2",
-              "title": "Module 2: Row-level security and more",
+              "title": "Module 2: Security, performance and the Service",
               "quizSize": 9,
               "lessons": [
                 {
@@ -1330,7 +1330,7 @@
             },
             {
               "id": "pbi-p-m3",
-              "title": "Module 3: DAX patterns and more",
+              "title": "Module 3: DAX patterns, SQL and PL-300",
               "quizSize": 9,
               "lessons": [
                 {
@@ -1384,7 +1384,7 @@
           "modules": [
             {
               "id": "pbi-a-m1",
-              "title": "Module 1: Storage modes and composite models and more",
+              "title": "Module 1: Enterprise models, Fabric and CI/CD",
               "quizSize": 10,
               "lessons": [
                 {
@@ -1455,7 +1455,7 @@
             },
             {
               "id": "pbi-a-m2",
-              "title": "Module 2: Tabular Editor and advanced modelling tools and more",
+              "title": "Module 2: Tooling, governance and AI assistance",
               "quizSize": 10,
               "lessons": [
                 {
@@ -1526,7 +1526,7 @@
             },
             {
               "id": "pbi-a-m3",
-              "title": "Module 3: A/B testing statistics for analysts and more",
+              "title": "Module 3: Experiments, embedding and storytelling",
               "quizSize": 9,
               "lessons": [
                 {
@@ -1588,7 +1588,7 @@
           "modules": [
             {
               "id": "sec-f-m1",
-              "title": "Module 1: Security principles, threats and risk and more",
+              "title": "Module 1: Principles, networks and operating systems",
               "quizSize": 9,
               "lessons": [
                 {
@@ -1644,7 +1644,7 @@
             },
             {
               "id": "sec-f-m2",
-              "title": "Module 2: Cryptography basics and more",
+              "title": "Module 2: Cryptography, authentication and web risks",
               "quizSize": 9,
               "lessons": [
                 {
@@ -1700,7 +1700,7 @@
             },
             {
               "id": "sec-f-m3",
-              "title": "Module 3: Phishing and social engineering and more",
+              "title": "Module 3: People, ethics and law",
               "quizSize": 8,
               "lessons": [
                 {
@@ -1751,7 +1751,7 @@
           "modules": [
             {
               "id": "sec-p-m1",
-              "title": "Module 1: SOC operations and log analysis and more",
+              "title": "Module 1: Monitoring, threats and web testing",
               "quizSize": 10,
               "lessons": [
                 {
@@ -1818,7 +1818,7 @@
             },
             {
               "id": "sec-p-m2",
-              "title": "Module 2: Web application testing: access control and server-side flaws and more",
+              "title": "Module 2: Access control, cloud and networks",
               "quizSize": 10,
               "lessons": [
                 {
@@ -1889,7 +1889,7 @@
             },
             {
               "id": "sec-p-m3",
-              "title": "Module 3: Secure coding and code review and more",
+              "title": "Module 3: Secure code, response and hardening",
               "quizSize": 9,
               "lessons": [
                 {
@@ -1947,7 +1947,7 @@
           "modules": [
             {
               "id": "sec-a-m1",
-              "title": "Module 1: Red, blue and purple teaming and more",
+              "title": "Module 1: Teams, incidents, malware and containers",
               "quizSize": 10,
               "lessons": [
                 {
@@ -2014,7 +2014,7 @@
             },
             {
               "id": "sec-a-m2",
-              "title": "Module 2: Cloud security architecture and more",
+              "title": "Module 2: Cloud, supply chain, AI and detection",
               "quizSize": 10,
               "lessons": [
                 {
@@ -2089,7 +2089,7 @@
             },
             {
               "id": "sec-a-m3",
-              "title": "Module 3: Zero trust and more",
+              "title": "Module 3: Zero trust, governance and careers",
               "quizSize": 9,
               "lessons": [
                 {

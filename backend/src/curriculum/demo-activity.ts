@@ -7,7 +7,7 @@ import { markdownToDoc } from './markdown';
 import type { BankQuestion, Curriculum } from './types';
 
 // Demonstration activity for a demo-* college (`--demo-activity`): its students are enrolled in the cohort and work through part of
-// the Foundation level through the same services a learner uses. Deterministic, and a learner who already has attempts is skipped.
+// the Foundation level through the same services a learner uses. Deterministic, and nothing already done is done again.
 
 export const DEMO_LEARNERS = 30;
 
@@ -34,23 +34,19 @@ export async function demoActivity(args: {
   const tenantId = ctx.tenantId as string;
   const learners = (
     await owner.query(
-      `SELECT u.membership_id, u.user_id, u.email, u.display_name,
-              (SELECT count(*) FROM lms.attempts a
-                 JOIN lms.course_participants cp ON cp.tenant_id = a.tenant_id AND cp.id = a.participant_id
-                WHERE a.tenant_id = u.tenant_id AND a.offering_id = ANY($3) AND cp.membership_id = u.membership_id) AS attempts
+      `SELECT u.membership_id, u.user_id, u.email, u.display_name
          FROM lms.member_identity u
          JOIN lms.tenant_memberships t ON t.tenant_id = u.tenant_id AND t.id = u.membership_id
          JOIN lms.member_profiles p ON p.tenant_id = t.tenant_id AND p.membership_id = t.id AND p.profile_type = 'student'
         WHERE u.tenant_id = $1 AND t.status = 'active' AND t.role = 'member'
         ORDER BY u.email LIMIT $2`,
-      [tenantId, DEMO_LEARNERS, outline.domains.flatMap((d) => d.levels.map((l) => l.offeringId))],
+      [tenantId, DEMO_LEARNERS],
     )
   ).rows as {
     membership_id: string;
     user_id: string;
     email: string;
     display_name: string;
-    attempts: string;
   }[];
   if (learners.length === 0) return 0;
   await m.programs.service.enrolLearners(
@@ -83,7 +79,6 @@ export async function demoActivity(args: {
 
   let done = 0;
   for (const [i, l] of learners.entries()) {
-    if (Number(l.attempts) > 0) continue;
     const learner: RequestContext = {
       ...ctx,
       userId: l.user_id,
@@ -92,10 +87,16 @@ export async function demoActivity(args: {
       displayName: l.display_name,
     };
     // between a third and all of the lessons, and a score that varies with the person
-    const share = 0.35 + ((i * 7) % 14) / 20;
+    const share = 0.55 + ((i * 7) % 14) / 20;
     const skill = 0.5 + ((i * 11) % 10) / 22;
     let asked = 0;
     const takes = async (offeringId: string, itemId: string) => {
+      const had = await owner.query(
+        `SELECT 1 FROM lms.attempts a JOIN lms.course_participants cp ON cp.tenant_id = a.tenant_id AND cp.id = a.participant_id
+          WHERE a.tenant_id = $1 AND a.assessment_item_id = $2 AND cp.membership_id = $3 LIMIT 1`,
+        [tenantId, itemId, l.membership_id],
+      );
+      if (had.rowCount) return;
       const { attemptId } = await m.assessments.service.start(learner, offeringId, itemId);
       const paper = await m.assessments.service.readAttempt(learner, offeringId, attemptId);
       const answers = (
