@@ -1,0 +1,2594 @@
+[
+  {
+    "id": "sec-p-q001",
+    "lesson": "sec-p-01",
+    "outcomes": [1],
+    "type": "single_choice",
+    "difficulty": "easy",
+    "bloom": "understand",
+    "scenario": false,
+    "stem": "A SIEM raises an alert. What does the alert establish on its own?",
+    "options": [
+      {
+        "text": "That a rule matched, so something may be wrong and needs a verdict",
+        "correct": true
+      },
+      {
+        "text": "That the affected account has already been taken over"
+      },
+      {
+        "text": "That an incident has occurred and must be reported to management"
+      },
+      {
+        "text": "That the source address belongs to a confirmed attacker"
+      }
+    ],
+    "explanation": "An alert is a claim produced by a rule. An analyst must check evidence before it becomes a verdict or an incident. See the lesson SOC operations and log analysis."
+  },
+  {
+    "id": "sec-p-q002",
+    "lesson": "sec-p-01",
+    "outcomes": [2],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "analyze",
+    "scenario": true,
+    "stem": "An authentication log shows one address trying the same two passwords against 300 different accounts over an hour. Each account sees at most two failures. Which description and control fit best?",
+    "options": [
+      {
+        "text": "SQL injection; use parameterised queries on the login form"
+      },
+      {
+        "text": "Password spraying; limit attempts per source and require MFA",
+        "correct": true
+      },
+      {
+        "text": "Brute force; lower the per-account lockout threshold to three"
+      },
+      {
+        "text": "Session hijacking; shorten the idle timeout of every session"
+      }
+    ],
+    "explanation": "Spreading a few guesses over many accounts keeps each account counter low, so per-account lockout rarely trips. Per-source limits and MFA address it. See the lesson SOC operations and log analysis."
+  },
+  {
+    "id": "sec-p-q003",
+    "lesson": "sec-p-01",
+    "outcomes": [3],
+    "type": "numeric",
+    "difficulty": "easy",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "A detection rule raised 250 alerts last month. Analysts confirmed 20 as true positives. What is the rule's precision as a percentage? Give a number without the percent sign.",
+    "numeric": {
+      "value": 8,
+      "tolerance": 0.01
+    },
+    "explanation": "Precision is true positives divided by all alerts: 20 / 250 = 0.08, or 8 percent. See the lesson SOC operations and log analysis."
+  },
+  {
+    "id": "sec-p-q004",
+    "lesson": "sec-p-01",
+    "outcomes": [4],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "evaluate",
+    "scenario": true,
+    "stem": "Which triage note is the most useful to the next analyst?",
+    "options": [
+      {
+        "text": "Closed the alert because failed logins happen all the time on internet-facing servers"
+      },
+      {
+        "text": "Blocked the address on the firewall, so there is nothing further for anyone to examine here"
+      },
+      {
+        "text": "web01: 5 accounts failed from 203.0.113.45, then sunil succeeded at 02:14:21 IST; session actions not yet checked",
+        "correct": true
+      },
+      {
+        "text": "web01 looks very suspicious and someone is probably attacking us; please investigate urgently when you can"
+      }
+    ],
+    "explanation": "A good note records evidence with times, and states what is still unknown. The others give opinion, dismiss the signal, or assume blocking ends the matter. See the lesson SOC operations and log analysis."
+  },
+  {
+    "id": "sec-p-q005",
+    "lesson": "sec-p-01",
+    "outcomes": [2],
+    "type": "multiple_choice",
+    "difficulty": "hard",
+    "bloom": "analyze",
+    "scenario": true,
+    "stem": "A web server log shows this for one address within two minutes:\n\n```text\nGET /login 200\nPOST /login 401  (40 times)\nPOST /login 302\nGET /account/export 200  size=48213907\n```\n\nWhich statements are supported by the lines shown?",
+    "partialCredit": true,
+    "options": [
+      {
+        "text": "Many failed sign-ins were followed by a response consistent with a successful one",
+        "correct": true
+      },
+      {
+        "text": "The attacker has installed malware on the web server"
+      },
+      {
+        "text": "A large response was returned from the export path afterwards",
+        "correct": true
+      },
+      {
+        "text": "The password database of the application was downloaded"
+      }
+    ],
+    "explanation": "The log shows failures, a redirect typical of success, and a large export. It says nothing about malware or about what the exported bytes contained. See the lesson SOC operations and log analysis."
+  },
+  {
+    "id": "sec-p-q006",
+    "lesson": "sec-p-01",
+    "outcomes": [1],
+    "type": "single_choice",
+    "difficulty": "hard",
+    "bloom": "evaluate",
+    "scenario": true,
+    "stem": "A quiet dashboard shows no alerts from a payment server for ten days. The server was upgraded eleven days ago. What should the analyst do first?",
+    "options": [
+      {
+        "text": "Lower every rule threshold so that more alerts appear"
+      },
+      {
+        "text": "Remove the server from monitoring to reduce the noise"
+      },
+      {
+        "text": "Record the ten days as a period with no malicious activity"
+      },
+      {
+        "text": "Check whether the server is still sending logs to the SIEM",
+        "correct": true
+      }
+    ],
+    "explanation": "Silence after a change may mean lost visibility. Confirm that events still arrive before concluding anything about activity. See the lesson SOC operations and log analysis."
+  },
+  {
+    "id": "sec-p-q007",
+    "lesson": "sec-p-02",
+    "outcomes": [1],
+    "type": "single_choice",
+    "difficulty": "easy",
+    "bloom": "remember",
+    "scenario": false,
+    "stem": "In MITRE ATT&CK, what does a tactic describe?",
+    "options": [
+      {
+        "text": "The adversary's goal at that point in the intrusion",
+        "correct": true
+      },
+      {
+        "text": "The severity score assigned to an observed behaviour"
+      },
+      {
+        "text": "The software vulnerability that was exploited"
+      },
+      {
+        "text": "The exact commands used in one particular intrusion"
+      }
+    ],
+    "explanation": "Tactics are the why; techniques are the how, and the exact implementation is a procedure. See the lesson MITRE ATT&CK."
+  },
+  {
+    "id": "sec-p-q008",
+    "lesson": "sec-p-02",
+    "outcomes": [1],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "understand",
+    "scenario": true,
+    "stem": "A stolen but legitimate password lets an intruder sign in and later keep access. Why can `Valid Accounts` appear under more than one tactic?",
+    "options": [
+      {
+        "text": "Tactics are assigned by the severity of the damage"
+      },
+      {
+        "text": "The same behaviour can serve several adversary goals",
+        "correct": true
+      },
+      {
+        "text": "ATT&CK lists every technique under every tactic"
+      },
+      {
+        "text": "Each sign-in attempt is a separate technique"
+      }
+    ],
+    "explanation": "A technique belongs to the tactics whose goals it can serve. Here it can give initial access, persistence, privilege escalation or stealth. See the lesson MITRE ATT&CK."
+  },
+  {
+    "id": "sec-p-q009",
+    "lesson": "sec-p-02",
+    "outcomes": [2],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "A mailbox audit shows a new rule forwarding every incoming message to `ext@example.net`. Which mapping is best supported?",
+    "options": [
+      {
+        "text": "Exploit Public-Facing Application, under Initial Access"
+      },
+      {
+        "text": "Spearphishing Link, under Initial Access"
+      },
+      {
+        "text": "Email Forwarding Rule, under Collection",
+        "correct": true
+      },
+      {
+        "text": "Brute Force, under Credential Access"
+      }
+    ],
+    "explanation": "The observed behaviour is automatic forwarding of mail. The log says nothing about how the account was obtained, so guessing or phishing is not supported by it. See the lesson MITRE ATT&CK."
+  },
+  {
+    "id": "sec-p-q010",
+    "lesson": "sec-p-02",
+    "outcomes": [2],
+    "type": "single_choice",
+    "difficulty": "hard",
+    "bloom": "evaluate",
+    "scenario": true,
+    "stem": "A proxy log shows a user visiting a look-alike login page. Thirty minutes later the account signs in from a new country. No log shows what was typed. How should the analyst record the link between the two?",
+    "options": [
+      {
+        "text": "As proven credential theft, since the timing is close"
+      },
+      {
+        "text": "As unrelated events, since nothing was typed in any log"
+      },
+      {
+        "text": "As a Defense Impairment technique, since controls failed"
+      },
+      {
+        "text": "As a likely but unproven connection, with confidence stated",
+        "correct": true
+      }
+    ],
+    "explanation": "The sequence is suggestive, not proof. Mapping should state confidence and leave unsupported techniques unclaimed. See the lesson MITRE ATT&CK."
+  },
+  {
+    "id": "sec-p-q011",
+    "lesson": "sec-p-02",
+    "outcomes": [3],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "evaluate",
+    "scenario": true,
+    "stem": "A manager says the team is safe because the ATT&CK heat map is 80 percent green. What is the strongest reply?",
+    "options": [
+      {
+        "text": "A green cell may mean one narrow rule that nobody has tested",
+        "correct": true
+      },
+      {
+        "text": "The remaining 20 percent are tactics that cannot occur here"
+      },
+      {
+        "text": "Coverage figures are accurate only when all cells are red"
+      },
+      {
+        "text": "A green cell proves every procedure of that technique is detected"
+      }
+    ],
+    "explanation": "Coverage colouring does not show rule quality or whether rules still fire. Tested detections are stronger evidence. See the lesson MITRE ATT&CK."
+  },
+  {
+    "id": "sec-p-q012",
+    "lesson": "sec-p-02",
+    "outcomes": [1],
+    "type": "matching",
+    "difficulty": "easy",
+    "bloom": "understand",
+    "scenario": false,
+    "stem": "Match each level of the MITRE ATT&CK hierarchy to what it describes.",
+    "pairs": [
+      ["Tactic", "The goal being pursued"],
+      ["Technique", "A general way of reaching a goal"],
+      ["Sub-technique", "A more specific variant of a technique"],
+      ["Procedure", "The implementation seen in one intrusion"]
+    ],
+    "explanation": "The four levels move from the goal down to the concrete implementation. See the lesson MITRE ATT&CK."
+  },
+  {
+    "id": "sec-p-q013",
+    "lesson": "sec-p-03",
+    "outcomes": [1],
+    "type": "single_choice",
+    "difficulty": "easy",
+    "bloom": "understand",
+    "scenario": false,
+    "stem": "In a data-flow diagram, what does a trust boundary mark?",
+    "options": [
+      {
+        "text": "The order in which processes must be started"
+      },
+      {
+        "text": "A place where the level of trust in data or callers changes",
+        "correct": true
+      },
+      {
+        "text": "The largest data store in the system"
+      },
+      {
+        "text": "The physical wall around the server room"
+      }
+    ],
+    "explanation": "Data crossing the boundary cannot be assumed honest or well formed, so threats concentrate there. See the lesson Threat modelling with STRIDE."
+  },
+  {
+    "id": "sec-p-q014",
+    "lesson": "sec-p-03",
+    "outcomes": [2],
+    "type": "matching",
+    "difficulty": "easy",
+    "bloom": "understand",
+    "scenario": false,
+    "stem": "Match each STRIDE threat to the property it violates.",
+    "pairs": [
+      ["Spoofing", "Authentication"],
+      ["Tampering", "Integrity"],
+      ["Repudiation", "Non-repudiation"],
+      ["Information disclosure", "Confidentiality"],
+      ["Elevation of privilege", "Authorisation"]
+    ],
+    "explanation": "STRIDE letters are the opposites of security properties; denial of service, not listed here, violates availability. See the lesson Threat modelling with STRIDE."
+  },
+  {
+    "id": "sec-p-q015",
+    "lesson": "sec-p-03",
+    "outcomes": [2],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "A college portal lets a student change the `marks` field of their own record by editing the request the browser sends. Which STRIDE category fits the change to the data best?",
+    "options": [
+      {
+        "text": "Repudiation"
+      },
+      {
+        "text": "Denial of service"
+      },
+      {
+        "text": "Tampering",
+        "correct": true
+      },
+      {
+        "text": "Spoofing"
+      }
+    ],
+    "explanation": "Unauthorised modification of data is tampering. A related authorisation weakness may also be recorded as elevation of privilege. See the lesson Threat modelling with STRIDE."
+  },
+  {
+    "id": "sec-p-q016",
+    "lesson": "sec-p-03",
+    "outcomes": [3],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "evaluate",
+    "scenario": true,
+    "stem": "A threat has low likelihood and low impact, and fixing it needs a major redesign. The team decides to leave it. What makes this a sound acceptance?",
+    "options": [
+      {
+        "text": "Removing the threat from the diagram and the table"
+      },
+      {
+        "text": "Assuming the firewall will block it if it happens"
+      },
+      {
+        "text": "A verbal agreement among the developers present"
+      },
+      {
+        "text": "A named owner, a written reason and a review date",
+        "correct": true
+      }
+    ],
+    "explanation": "Acceptance is a recorded decision by someone accountable, revisited later. Deleting or assuming hides the risk. See the lesson Threat modelling with STRIDE."
+  },
+  {
+    "id": "sec-p-q017",
+    "lesson": "sec-p-03",
+    "outcomes": [3],
+    "type": "single_choice",
+    "difficulty": "hard",
+    "bloom": "evaluate",
+    "scenario": true,
+    "stem": "A team's model says the API gateway authenticates all requests. A new internal route is added that is reachable without the gateway. Which action best prevents this class of gap returning?",
+    "options": [
+      {
+        "text": "Add an automated test that unauthenticated calls to each route are refused",
+        "correct": true
+      },
+      {
+        "text": "Rename internal routes so that they are harder to guess"
+      },
+      {
+        "text": "Repeat the same threat modelling meeting once a year"
+      },
+      {
+        "text": "Add a note to the diagram saying that the gateway is mandatory"
+      }
+    ],
+    "explanation": "A mitigation turned into a test is checked on every change. Notes, obscure names and rare meetings do not enforce it. See the lesson Threat modelling with STRIDE."
+  },
+  {
+    "id": "sec-p-q018",
+    "lesson": "sec-p-03",
+    "outcomes": [1],
+    "type": "multiple_choice",
+    "difficulty": "hard",
+    "bloom": "analyze",
+    "scenario": true,
+    "stem": "A diagram shows: browser to web API (HTTPS), API to database (SQL), payment provider to API (webhook). The API and database are in the college network. Which flows cross from an untrusted source into the college systems?",
+    "partialCredit": true,
+    "options": [
+      {
+        "text": "Browser to web API",
+        "correct": true
+      },
+      {
+        "text": "API to database inside the same network segment"
+      },
+      {
+        "text": "The database writing to its own local disk"
+      },
+      {
+        "text": "Payment provider webhook to the API",
+        "correct": true
+      }
+    ],
+    "explanation": "The browser and the external provider are outside the college's control. The other two stay within it, although they still deserve review. See the lesson Threat modelling with STRIDE."
+  },
+  {
+    "id": "sec-p-q019",
+    "lesson": "sec-p-04",
+    "outcomes": [1],
+    "type": "single_choice",
+    "difficulty": "easy",
+    "bloom": "understand",
+    "scenario": false,
+    "stem": "What must be in place before you test a web application that you do not own?",
+    "options": [
+      {
+        "text": "A recent backup of your own laptop"
+      },
+      {
+        "text": "Written authorisation with an agreed scope",
+        "correct": true
+      },
+      {
+        "text": "A verbal request from any user of the site"
+      },
+      {
+        "text": "A scanner that avoids sending long inputs"
+      }
+    ],
+    "explanation": "Testing without written permission can be unlawful, and the scope states what may be tested, when and how. See the lesson Web application testing: methodology and injection."
+  },
+  {
+    "id": "sec-p-q020",
+    "lesson": "sec-p-04",
+    "outcomes": [2],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "understand",
+    "scenario": false,
+    "stem": "What is the common cause of both SQL injection and cross-site scripting?",
+    "options": [
+      {
+        "text": "Traffic between the browser and server is not encrypted"
+      },
+      {
+        "text": "Passwords are stored with a fast hash function"
+      },
+      {
+        "text": "Untrusted data is interpreted as code by a parser",
+        "correct": true
+      },
+      {
+        "text": "The server accepts more than one HTTP method"
+      }
+    ],
+    "explanation": "In both, data is mixed into text that an interpreter (a database or a browser) executes. The other items are real weaknesses but a different kind. See the lesson Web application testing: methodology and injection."
+  },
+  {
+    "id": "sec-p-q021",
+    "lesson": "sec-p-04",
+    "outcomes": [3],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "A developer must let users sort a report by a column they choose. A parameter placeholder cannot stand for a column name. What is the safe approach?",
+    "options": [
+      {
+        "text": "Reject input containing the words SELECT or DROP"
+      },
+      {
+        "text": "Escape quotes in the value and concatenate it into the query"
+      },
+      {
+        "text": "Send the column name in a POST body instead of the URL"
+      },
+      {
+        "text": "Map the user's choice to a fixed allow-list of column names",
+        "correct": true
+      }
+    ],
+    "explanation": "Identifiers cannot be bound as parameters, so code must choose from known names. Filtering words or changing the method does not separate data from code. See the lesson Web application testing: methodology and injection."
+  },
+  {
+    "id": "sec-p-q022",
+    "lesson": "sec-p-04",
+    "outcomes": [3],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "A page displays a user's chosen nickname inside an element. Which change fixes stored XSS here?",
+    "options": [
+      {
+        "text": "Insert it with `textContent` instead of `innerHTML`",
+        "correct": true
+      },
+      {
+        "text": "Limit nicknames to forty characters on the server"
+      },
+      {
+        "text": "Move the script tags to the end of the page"
+      },
+      {
+        "text": "Mark the session cookie `HttpOnly` and leave the code"
+      }
+    ],
+    "explanation": "`textContent` makes the browser treat the value as text. `HttpOnly` only limits cookie theft, and a length limit does not stop short markup. See the lesson Web application testing: methodology and injection."
+  },
+  {
+    "id": "sec-p-q023",
+    "lesson": "sec-p-04",
+    "outcomes": [4],
+    "type": "single_choice",
+    "difficulty": "hard",
+    "bloom": "analyze",
+    "scenario": true,
+    "stem": "A reviewer finds this code:\n\n```python\nq = \"SELECT * FROM fees WHERE reg = '%s'\" % request.args['reg']\ncur.execute(q)\n```\n\nThe web form validates `reg` in the browser. What is the correct finding?",
+    "options": [
+      {
+        "text": "Injectable only if the database user is an administrator"
+      },
+      {
+        "text": "Injectable: the server builds SQL from input it has not bound",
+        "correct": true
+      },
+      {
+        "text": "Safe: the browser validation stops harmful characters"
+      },
+      {
+        "text": "Safe: `execute` automatically parameterises any string"
+      }
+    ],
+    "explanation": "Client-side validation can be bypassed, and `execute` of an already formatted string parameterises nothing. Limited database rights reduce impact but do not remove the flaw. See the lesson Web application testing: methodology and injection."
+  },
+  {
+    "id": "sec-p-q024",
+    "lesson": "sec-p-04",
+    "outcomes": [1],
+    "type": "ordering",
+    "difficulty": "easy",
+    "bloom": "apply",
+    "scenario": false,
+    "stem": "Put these web testing activities in the usual order.",
+    "sequence": [
+      "Agree scope and rules in writing",
+      "Map pages, parameters and roles",
+      "Test by category",
+      "Report findings with fixes",
+      "Retest after the fix"
+    ],
+    "explanation": "Authorisation comes first and retesting closes the loop. See the lesson Web application testing: methodology and injection."
+  },
+  {
+    "id": "sec-p-q025",
+    "lesson": "sec-p-05",
+    "outcomes": [1],
+    "type": "single_choice",
+    "difficulty": "easy",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "A signed-in student changes `/results/881` to `/results/882` and sees another student's marks. What is the flaw?",
+    "options": [
+      {
+        "text": "Server-side request forgery"
+      },
+      {
+        "text": "Cross-site scripting"
+      },
+      {
+        "text": "Insecure direct object reference",
+        "correct": true
+      },
+      {
+        "text": "Password spraying"
+      }
+    ],
+    "explanation": "The server returned an object without checking that the caller may see it. See the lesson Web application testing: access control and server-side flaws."
+  },
+  {
+    "id": "sec-p-q026",
+    "lesson": "sec-p-05",
+    "outcomes": [2],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "evaluate",
+    "scenario": true,
+    "stem": "A team replaces sequential invoice numbers with random UUIDs and closes the access control ticket. What is the right assessment?",
+    "options": [
+      {
+        "text": "Fixed if the UUIDs are also sent only over HTTPS"
+      },
+      {
+        "text": "Fixed: a random identifier cannot be obtained by anyone else"
+      },
+      {
+        "text": "Not fixed only because UUIDs are too short to be random"
+      },
+      {
+        "text": "Not fixed: the server must still check who may read each invoice",
+        "correct": true
+      }
+    ],
+    "explanation": "Identifiers leak through links, logs and screenshots. Authorisation, not secrecy of the ID, is the control. See the lesson Web application testing: access control and server-side flaws."
+  },
+  {
+    "id": "sec-p-q027",
+    "lesson": "sec-p-05",
+    "outcomes": [3],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "A link preview service fetches any URL a user pastes. Which design is the strongest first defence against server-side request forgery?",
+    "options": [
+      {
+        "text": "Allow only listed destinations and check the resolved address",
+        "correct": true
+      },
+      {
+        "text": "Require the user to be signed in before fetching"
+      },
+      {
+        "text": "Block URLs that contain the text `localhost`"
+      },
+      {
+        "text": "Show the preview in a separate browser tab"
+      }
+    ],
+    "explanation": "An allow-list plus checking the real address resists name tricks. A text filter is easy to bypass, and sign-in does not limit where the server connects. See the lesson Web application testing: access control and server-side flaws."
+  },
+  {
+    "id": "sec-p-q028",
+    "lesson": "sec-p-05",
+    "outcomes": [3],
+    "type": "multiple_choice",
+    "difficulty": "hard",
+    "bloom": "analyze",
+    "scenario": true,
+    "stem": "Egress logs from an application server show these destinations. Which deserve an SSRF investigation if the application should only call `images.example.com`?",
+    "partialCredit": true,
+    "options": [
+      {
+        "text": "`images.example.com` over port 443"
+      },
+      {
+        "text": "`169.254.169.254` (a cloud metadata address)",
+        "correct": true
+      },
+      {
+        "text": "The configured DNS resolver, for looking up `images.example.com`"
+      },
+      {
+        "text": "`10.0.3.7` port 8080 (an internal admin service)",
+        "correct": true
+      }
+    ],
+    "explanation": "Metadata and internal admin addresses are classic SSRF targets. The other two are expected behaviour. See the lesson Web application testing: access control and server-side flaws."
+  },
+  {
+    "id": "sec-p-q029",
+    "lesson": "sec-p-05",
+    "outcomes": [4],
+    "type": "single_choice",
+    "difficulty": "easy",
+    "bloom": "understand",
+    "scenario": false,
+    "stem": "Where should DVWA or OWASP Juice Shop run when used for practice?",
+    "options": [
+      {
+        "text": "On a public cloud address so classmates can reach it"
+      },
+      {
+        "text": "In an isolated virtual machine or internal network",
+        "correct": true
+      },
+      {
+        "text": "On a production server outside working hours"
+      },
+      {
+        "text": "On the college LAN with its default settings"
+      }
+    ],
+    "explanation": "These applications are deliberately vulnerable, so they must not be reachable by others. See the lesson Web application testing: access control and server-side flaws."
+  },
+  {
+    "id": "sec-p-q030",
+    "lesson": "sec-p-05",
+    "outcomes": [2],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "create",
+    "scenario": true,
+    "stem": "An API lets users update their profile by copying every JSON field into the user record. What is the safest redesign?",
+    "options": [
+      {
+        "text": "Reject requests that contain the word `admin`"
+      },
+      {
+        "text": "Log each update and review the log monthly"
+      },
+      {
+        "text": "Copy only an explicit list of fields the user may change",
+        "correct": true
+      },
+      {
+        "text": "Hide the role field from the web form"
+      }
+    ],
+    "explanation": "This is mass assignment. An allow-list of fields stops a client from setting `role`; hiding a form field does not. See the lesson Web application testing: access control and server-side flaws."
+  },
+  {
+    "id": "sec-p-q031",
+    "lesson": "sec-p-06",
+    "outcomes": [1],
+    "type": "single_choice",
+    "difficulty": "easy",
+    "bloom": "understand",
+    "scenario": false,
+    "stem": "What does an EPSS probability estimate?",
+    "options": [
+      {
+        "text": "The chance that a patch will break the system"
+      },
+      {
+        "text": "The share of your hosts that run the software"
+      },
+      {
+        "text": "The damage a successful exploit would cause"
+      },
+      {
+        "text": "The chance of exploitation in the wild within 30 days",
+        "correct": true
+      }
+    ],
+    "explanation": "EPSS forecasts exploitation; severity is described by CVSS and exposure comes from your own inventory. See the lesson Vulnerability management."
+  },
+  {
+    "id": "sec-p-q032",
+    "lesson": "sec-p-06",
+    "outcomes": [2],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "analyze",
+    "scenario": true,
+    "stem": "A finding has the vector `CVSS:4.0/AV:L/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N`. What does it say about the attacker's position?",
+    "options": [
+      {
+        "text": "Local access with low privileges is needed",
+        "correct": true
+      },
+      {
+        "text": "Physical access to the device is required"
+      },
+      {
+        "text": "Network access with no privileges is enough"
+      },
+      {
+        "text": "A victim must click a link while signed in"
+      }
+    ],
+    "explanation": "`AV:L` means local, `PR:L` low privileges, and `UI:N` no user interaction. See the lesson Vulnerability management."
+  },
+  {
+    "id": "sec-p-q033",
+    "lesson": "sec-p-06",
+    "outcomes": [3],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "evaluate",
+    "scenario": true,
+    "stem": "Two findings: X is CVSS 9.1, EPSS 0.01, on an isolated test machine with no sensitive data. Y is CVSS 7.2, listed in CISA KEV, on an internet-facing server. Which should be fixed first?",
+    "options": [
+      {
+        "text": "Neither, until both have the same CVSS version"
+      },
+      {
+        "text": "Y, because it is known exploited and exposed",
+        "correct": true
+      },
+      {
+        "text": "X, because test machines carry the most risk"
+      },
+      {
+        "text": "X, because the higher CVSS score always comes first"
+      }
+    ],
+    "explanation": "Evidence of exploitation and exposure outweigh a higher base score on an isolated host. X still gets a deadline. See the lesson Vulnerability management."
+  },
+  {
+    "id": "sec-p-q034",
+    "lesson": "sec-p-06",
+    "outcomes": [4],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "A critical flaw is announced in a logging library. Which artefact most directly tells you which of your products include the affected version?",
+    "options": [
+      {
+        "text": "The CVSS vector of the flaw"
+      },
+      {
+        "text": "The EPSS percentile of the flaw"
+      },
+      {
+        "text": "An SBOM for each product",
+        "correct": true
+      },
+      {
+        "text": "A firewall rule export"
+      }
+    ],
+    "explanation": "An SBOM lists components and versions, including indirect ones. The others describe the flaw or the network, not your contents. See the lesson Vulnerability management."
+  },
+  {
+    "id": "sec-p-q035",
+    "lesson": "sec-p-06",
+    "outcomes": [4],
+    "type": "single_choice",
+    "difficulty": "hard",
+    "bloom": "understand",
+    "scenario": true,
+    "stem": "A supplier publishes a VEX statement saying a vulnerable component is present in its product but the vulnerable code is not reachable. How should you treat it?",
+    "options": [
+      {
+        "text": "Delete the finding, since the component is not really present"
+      },
+      {
+        "text": "Ignore the SBOM from now on, as VEX replaces it"
+      },
+      {
+        "text": "Escalate to critical, since the component is still present"
+      },
+      {
+        "text": "Lower the urgency, keep the record and re-check on new versions",
+        "correct": true
+      }
+    ],
+    "explanation": "VEX adds affectedness information to the inventory. It is a supplier claim to record and revisit, not a replacement for the SBOM. See the lesson Vulnerability management."
+  },
+  {
+    "id": "sec-p-q036",
+    "lesson": "sec-p-06",
+    "outcomes": [3],
+    "type": "numeric",
+    "difficulty": "hard",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "Policy: P1 if known exploited (KEV) and internet-exposed; P2 if KEV, or EPSS at least 0.1 and exposed; P3 if CVSS at least 7.0; otherwise P4.\n\n| Finding | CVSS | EPSS | KEV | Exposed |\n|---|---|---|---|---|\n| 1 | 9.8 | 0.04 | no | yes |\n| 2 | 6.1 | 0.30 | no | yes |\n| 3 | 7.4 | 0.50 | yes | no |\n| 4 | 8.0 | 0.12 | no | yes |\n| 5 | 5.0 | 0.02 | yes | yes |\n\nHow many findings are P2?",
+    "numeric": {
+      "value": 3,
+      "tolerance": 0
+    },
+    "explanation": "Finding 1 is P3, 2 is P2 (EPSS and exposed), 3 is P2 (KEV), 4 is P2, and 5 is P1, so three are P2. See the lesson Vulnerability management."
+  },
+  {
+    "id": "sec-p-q037",
+    "lesson": "sec-p-07",
+    "outcomes": [1],
+    "type": "single_choice",
+    "difficulty": "easy",
+    "bloom": "remember",
+    "scenario": false,
+    "stem": "In AWS-style IAM, what happens to a request that no policy statement mentions?",
+    "options": [
+      {
+        "text": "It is denied by default",
+        "correct": true
+      },
+      {
+        "text": "It is allowed if the user has MFA"
+      },
+      {
+        "text": "It is allowed by default"
+      },
+      {
+        "text": "It is queued for an administrator"
+      }
+    ],
+    "explanation": "The default is an implicit deny; an allow statement is needed to permit an action. See the lesson Cloud IAM and misconfiguration."
+  },
+  {
+    "id": "sec-p-q038",
+    "lesson": "sec-p-07",
+    "outcomes": [2],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "A service only needs to read objects under `logs/` in one bucket. Which statement follows least privilege?",
+    "options": [
+      {
+        "text": "Allow every action on that bucket, with MFA required"
+      },
+      {
+        "text": "Allow `s3:GetObject` on that bucket's `logs/*` objects",
+        "correct": true
+      },
+      {
+        "text": "Allow `s3:GetObject` on every resource"
+      },
+      {
+        "text": "Allow `s3:*` on that bucket and all its objects"
+      }
+    ],
+    "explanation": "Least privilege narrows both the action and the resource. Each other option leaves one of them broad. See the lesson Cloud IAM and misconfiguration."
+  },
+  {
+    "id": "sec-p-q039",
+    "lesson": "sec-p-07",
+    "outcomes": [3],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "analyze",
+    "scenario": true,
+    "stem": "An audit log shows an unfamiliar address calling `StopLogging` on the organisation's audit trail. Why is this a high priority signal?",
+    "options": [
+      {
+        "text": "It raises the cost of storage for the account"
+      },
+      {
+        "text": "It makes all storage buckets public immediately"
+      },
+      {
+        "text": "It reduces visibility of what the caller does next",
+        "correct": true
+      },
+      {
+        "text": "It deletes every user account in the organisation"
+      }
+    ],
+    "explanation": "Turning logging off hides later actions, so it needs immediate investigation. It does not by itself delete users or expose data. See the lesson Cloud IAM and misconfiguration."
+  },
+  {
+    "id": "sec-p-q040",
+    "lesson": "sec-p-07",
+    "outcomes": [4],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "create",
+    "scenario": true,
+    "stem": "A college wants no team to be able to make a storage bucket public, even by mistake. Which control fits best?",
+    "options": [
+      {
+        "text": "Checking bucket settings by hand once a year"
+      },
+      {
+        "text": "A naming rule that includes the word `private`"
+      },
+      {
+        "text": "A reminder email to all developers each term"
+      },
+      {
+        "text": "An account or organisation level block on public access",
+        "correct": true
+      }
+    ],
+    "explanation": "A guardrail set above individual resources prevents the mistake. Reminders and names enforce nothing. See the lesson Cloud IAM and misconfiguration."
+  },
+  {
+    "id": "sec-p-q041",
+    "lesson": "sec-p-07",
+    "outcomes": [2],
+    "type": "single_choice",
+    "difficulty": "hard",
+    "bloom": "evaluate",
+    "scenario": true,
+    "stem": "A policy has `Allow s3:*` on `*` and a separate `Deny s3:DeleteObject` on `*`. A reviewer calls it least privilege because deletion is blocked. What is correct?",
+    "options": [
+      {
+        "text": "Still excessive: it permits many actions the workload does not need",
+        "correct": true
+      },
+      {
+        "text": "Least privilege if the workload also uses long-lived keys"
+      },
+      {
+        "text": "Least privilege: a deny statement cancels the broad allow"
+      },
+      {
+        "text": "Invalid: allow and deny cannot appear for one service"
+      }
+    ],
+    "explanation": "The deny removes only one action. Reading all buckets, changing policies and more remain allowed. See the lesson Cloud IAM and misconfiguration."
+  },
+  {
+    "id": "sec-p-q042",
+    "lesson": "sec-p-07",
+    "outcomes": [1],
+    "type": "multiple_choice",
+    "difficulty": "easy",
+    "bloom": "understand",
+    "scenario": false,
+    "stem": "Which are reasons to prefer a role over a long-lived access key for a workload?",
+    "partialCredit": true,
+    "options": [
+      {
+        "text": "A role cannot be misused by anyone"
+      },
+      {
+        "text": "Its credentials are short-lived",
+        "correct": true
+      },
+      {
+        "text": "No secret needs to be stored in the application's code",
+        "correct": true
+      },
+      {
+        "text": "A role removes the need for any permission policy"
+      }
+    ],
+    "explanation": "Roles issue temporary credentials. They still need policies and can still be misused if too broad. See the lesson Cloud IAM and misconfiguration."
+  },
+  {
+    "id": "sec-p-q043",
+    "lesson": "sec-p-08",
+    "outcomes": [1],
+    "type": "single_choice",
+    "difficulty": "easy",
+    "bloom": "understand",
+    "scenario": false,
+    "stem": "What distinguishes an intrusion prevention system from an intrusion detection system?",
+    "options": [
+      {
+        "text": "It only reads logs after the day ends"
+      },
+      {
+        "text": "It sits inline and can block traffic",
+        "correct": true
+      },
+      {
+        "text": "It can inspect encrypted payloads without keys"
+      },
+      {
+        "text": "It replaces the need for a firewall"
+      }
+    ],
+    "explanation": "An IPS can drop packets; an IDS watches a copy and alerts. See the lesson Network security and detection."
+  },
+  {
+    "id": "sec-p-q044",
+    "lesson": "sec-p-08",
+    "outcomes": [2],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "Rules are evaluated top down; first match wins:\n\n| # | Source | Port | Action |\n|---|---|---|---|\n| 1 | 192.168.1.0/24 | 22 | deny |\n| 2 | 192.168.0.0/16 | 22 | allow |\n| 3 | any | any | deny |\n\nWhat happens to SSH from `192.168.1.40` and from `192.168.7.9`?",
+    "options": [
+      {
+        "text": "Both are allowed by rule 2"
+      },
+      {
+        "text": "Both are denied by rule 3"
+      },
+      {
+        "text": "The first is denied; the second is allowed",
+        "correct": true
+      },
+      {
+        "text": "The first is allowed; the second is denied"
+      }
+    ],
+    "explanation": "`192.168.1.40` matches rule 1 first. `192.168.7.9` is outside that /24 but inside the /16, so rule 2 applies. See the lesson Network security and detection."
+  },
+  {
+    "id": "sec-p-q045",
+    "lesson": "sec-p-08",
+    "outcomes": [3],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "evaluate",
+    "scenario": true,
+    "stem": "A new rule alerts on more than ten SSH connection attempts a minute from one source. It fires daily for the team's approved vulnerability scanner. What is the best response?",
+    "options": [
+      {
+        "text": "Delete the rule, since it produces noise"
+      },
+      {
+        "text": "Raise the threshold to 100,000 attempts"
+      },
+      {
+        "text": "Move the rule from alert to drop mode"
+      },
+      {
+        "text": "Add a narrow exception for the scanner's address",
+        "correct": true
+      }
+    ],
+    "explanation": "A narrow exception keeps detection for everyone else. Deleting or extreme thresholds remove it, and dropping would block the approved scanner. See the lesson Network security and detection."
+  },
+  {
+    "id": "sec-p-q046",
+    "lesson": "sec-p-08",
+    "outcomes": [4],
+    "type": "single_choice",
+    "difficulty": "easy",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "A capture shows a host sending SYN and the server answering with RST, ACK. What does this usually indicate?",
+    "options": [
+      {
+        "text": "The port on the server is closed",
+        "correct": true
+      },
+      {
+        "text": "The packet was silently dropped by a filter"
+      },
+      {
+        "text": "The server finished sending a file"
+      },
+      {
+        "text": "The connection was opened successfully"
+      }
+    ],
+    "explanation": "A reset in reply to a SYN refuses the connection. Silent drops show no reply at all. See the lesson Network security and detection."
+  },
+  {
+    "id": "sec-p-q047",
+    "lesson": "sec-p-08",
+    "outcomes": [4],
+    "type": "ordering",
+    "difficulty": "easy",
+    "bloom": "remember",
+    "scenario": false,
+    "stem": "Order the packets that open a normal TCP connection and then start a TLS session.",
+    "sequence": [
+      "SYN from the client",
+      "SYN-ACK from the server",
+      "ACK from the client",
+      "TLS ClientHello from the client"
+    ],
+    "explanation": "The TCP three-way handshake completes before TLS negotiation begins. See the lesson Network security and detection."
+  },
+  {
+    "id": "sec-p-q048",
+    "lesson": "sec-p-08",
+    "outcomes": [2],
+    "type": "single_choice",
+    "difficulty": "hard",
+    "bloom": "create",
+    "scenario": true,
+    "stem": "A web server must accept HTTPS from anyone, SSH only from `10.20.0.0/16`, and nothing else inbound. Which ordered rule set does that?",
+    "options": [
+      {
+        "text": "Deny all; allow 443 from any; allow 22 from 10.20.0.0/16"
+      },
+      {
+        "text": "Allow 443 from any; allow 22 from 10.20.0.0/16; deny all",
+        "correct": true
+      },
+      {
+        "text": "Allow 443 from any; allow 22 from any; deny all"
+      },
+      {
+        "text": "Allow any from 10.20.0.0/16; allow 443 from any; deny all"
+      }
+    ],
+    "explanation": "With first match wins, the catch-all deny must be last. The third set gives the internal range every port, and the last opens SSH to everyone. See the lesson Network security and detection."
+  },
+  {
+    "id": "sec-p-q049",
+    "lesson": "sec-p-09",
+    "outcomes": [1],
+    "type": "single_choice",
+    "difficulty": "easy",
+    "bloom": "understand",
+    "scenario": false,
+    "stem": "A call to the authorisation service times out. What should secure code do?",
+    "options": [
+      {
+        "text": "Allow it if the user was allowed yesterday"
+      },
+      {
+        "text": "Allow the request so users are not disturbed"
+      },
+      {
+        "text": "Deny the request and report the failure",
+        "correct": true
+      },
+      {
+        "text": "Retry without limit until the service answers"
+      }
+    ],
+    "explanation": "Failing closed prevents an outage from becoming open access. Unbounded retries create their own availability problem. See the lesson Secure coding and code review."
+  },
+  {
+    "id": "sec-p-q050",
+    "lesson": "sec-p-09",
+    "outcomes": [1],
+    "type": "multiple_choice",
+    "difficulty": "medium",
+    "bloom": "apply",
+    "scenario": false,
+    "stem": "Which practices keep secrets safe in an application?",
+    "partialCredit": true,
+    "options": [
+      {
+        "text": "Write the token to the debug log for troubleshooting"
+      },
+      {
+        "text": "Commit secrets to a private repository only"
+      },
+      {
+        "text": "Inject secrets from a secret manager or the environment",
+        "correct": true
+      },
+      {
+        "text": "Rotate a secret as soon as it is exposed",
+        "correct": true
+      }
+    ],
+    "explanation": "Private repositories and logs still spread copies. Injection at run time and rotation limit exposure. See the lesson Secure coding and code review."
+  },
+  {
+    "id": "sec-p-q051",
+    "lesson": "sec-p-09",
+    "outcomes": [2],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "analyze",
+    "scenario": true,
+    "stem": "In this handler, which is the sink that makes the input dangerous?\n\n```python\nname = request.args['name']\nclean = name.strip()\nos.system('ping -c 1 ' + clean)\n```",
+    "options": [
+      {
+        "text": "The `request.args` lookup"
+      },
+      {
+        "text": "The `strip` call"
+      },
+      {
+        "text": "The assignment to `clean`"
+      },
+      {
+        "text": "The `os.system` call that runs a shell",
+        "correct": true
+      }
+    ],
+    "explanation": "The lookup is the source and the shell call is the sink. Stripping spaces does not stop shell metacharacters. See the lesson Secure coding and code review."
+  },
+  {
+    "id": "sec-p-q052",
+    "lesson": "sec-p-09",
+    "outcomes": [3],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "create",
+    "scenario": true,
+    "stem": "Which review comment is the most useful?",
+    "options": [
+      {
+        "text": "[blocking] A raised error sets `allowed` to True; deny instead and add a test that raises",
+        "correct": true
+      },
+      {
+        "text": "This function is badly written and you should be more careful next time"
+      },
+      {
+        "text": "Looks fine to me overall, although I did not read the error path closely"
+      },
+      {
+        "text": "Security problem here, please fix it before we merge anything else"
+      }
+    ],
+    "explanation": "It names the defect, the effect, the fix and a test, and it concerns the code rather than the author. See the lesson Secure coding and code review."
+  },
+  {
+    "id": "sec-p-q053",
+    "lesson": "sec-p-09",
+    "outcomes": [2],
+    "type": "single_choice",
+    "difficulty": "hard",
+    "bloom": "evaluate",
+    "scenario": true,
+    "stem": "A scanner reports no findings on a service where any signed-in user can download any other user's report. What is the most likely reason?",
+    "options": [
+      {
+        "text": "Scanners cannot read code that handles files"
+      },
+      {
+        "text": "The tool does not know who should own which report",
+        "correct": true
+      },
+      {
+        "text": "The flaw disappears when tests pass"
+      },
+      {
+        "text": "Access control defects exist only in front-end code"
+      }
+    ],
+    "explanation": "Ownership is business logic. Human review and access control tests are needed. See the lesson Secure coding and code review."
+  },
+  {
+    "id": "sec-p-q054",
+    "lesson": "sec-p-09",
+    "outcomes": [2],
+    "type": "ordering",
+    "difficulty": "easy",
+    "bloom": "apply",
+    "scenario": false,
+    "stem": "Order the steps of a data-flow code review.",
+    "sequence": [
+      "Understand the change and the data it touches",
+      "Identify the untrusted sources",
+      "Trace each source to its sinks",
+      "Check the controls between source and sink",
+      "Write comments with risk and fix"
+    ],
+    "explanation": "Understanding comes first; the comments record what the trace found. See the lesson Secure coding and code review."
+  },
+  {
+    "id": "sec-p-q055",
+    "lesson": "sec-p-10",
+    "outcomes": [1],
+    "type": "single_choice",
+    "difficulty": "easy",
+    "bloom": "remember",
+    "scenario": false,
+    "stem": "What did NIST SP 800-61 Revision 3 do?",
+    "options": [
+      {
+        "text": "Limited its scope to cloud environments"
+      },
+      {
+        "text": "Replaced incident response with penetration testing"
+      },
+      {
+        "text": "Placed incident response within the Cybersecurity Framework 2.0",
+        "correct": true
+      },
+      {
+        "text": "Removed preparation from incident response"
+      }
+    ],
+    "explanation": "Revision 3 (April 2025) is a CSF 2.0 community profile that ties response to ongoing risk management. See the lesson Incident response and digital forensics basics."
+  },
+  {
+    "id": "sec-p-q056",
+    "lesson": "sec-p-10",
+    "outcomes": [2],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "evaluate",
+    "scenario": true,
+    "stem": "A server is making suspicious outbound connections. You need to stop them and keep memory evidence. What is the best first containment step?",
+    "options": [
+      {
+        "text": "Log in as a domain administrator and look around"
+      },
+      {
+        "text": "Switch it off at the power supply"
+      },
+      {
+        "text": "Reinstall the operating system at once"
+      },
+      {
+        "text": "Isolate it from the network and leave it powered on",
+        "correct": true
+      }
+    ],
+    "explanation": "Isolation stops communication while keeping volatile data. The other actions destroy evidence or expose powerful credentials. See the lesson Incident response and digital forensics basics."
+  },
+  {
+    "id": "sec-p-q057",
+    "lesson": "sec-p-10",
+    "outcomes": [2],
+    "type": "ordering",
+    "difficulty": "medium",
+    "bloom": "apply",
+    "scenario": false,
+    "stem": "Order these evidence sources from most to least volatile, following RFC 3227.",
+    "sequence": [
+      "CPU registers and cache",
+      "Process table and memory",
+      "Temporary file systems",
+      "Disk",
+      "Archival media"
+    ],
+    "explanation": "Collect what disappears first. See the lesson Incident response and digital forensics basics."
+  },
+  {
+    "id": "sec-p-q058",
+    "lesson": "sec-p-10",
+    "outcomes": [3],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "An evidence file's SHA-256 recorded at collection differs from the one calculated a week later. What follows?",
+    "options": [
+      {
+        "text": "The file's bytes changed, so find out how before relying on it",
+        "correct": true
+      },
+      {
+        "text": "The file was only copied, which always changes its hash"
+      },
+      {
+        "text": "The hash algorithm produces a new value each day"
+      },
+      {
+        "text": "The difference proves which person edited the file"
+      }
+    ],
+    "explanation": "A hash depends only on content. A mismatch shows change but not who or why; the custody record helps answer that. See the lesson Incident response and digital forensics basics."
+  },
+  {
+    "id": "sec-p-q059",
+    "lesson": "sec-p-10",
+    "outcomes": [4],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "analyze",
+    "scenario": true,
+    "stem": "Which line belongs under **Fact** in a post-incident review?",
+    "options": [
+      {
+        "text": "The administrator was probably careless"
+      },
+      {
+        "text": "The firewall log shows no outbound filtering rule for web servers",
+        "correct": true
+      },
+      {
+        "text": "No customer data could have left the server"
+      },
+      {
+        "text": "The attacker must have used an automated tool"
+      }
+    ],
+    "explanation": "A fact names evidence. The others are assumptions or blame. See the lesson Incident response and digital forensics basics."
+  },
+  {
+    "id": "sec-p-q060",
+    "lesson": "sec-p-10",
+    "outcomes": [1],
+    "type": "single_choice",
+    "difficulty": "hard",
+    "bloom": "evaluate",
+    "scenario": true,
+    "stem": "An organisation notices a listed cyber incident at 10:00. Under CERT-In's April 2022 directions, by what time must it report if the 6 hour rule applies to it?",
+    "options": [
+      {
+        "text": "10:00 three days later"
+      },
+      {
+        "text": "18:00 the same day"
+      },
+      {
+        "text": "16:00 the same day",
+        "correct": true
+      },
+      {
+        "text": "10:00 the following day"
+      }
+    ],
+    "explanation": "The directions require reporting within 6 hours of noticing the incident or being told of it. See the lesson Incident response and digital forensics basics."
+  },
+  {
+    "id": "sec-p-q061",
+    "lesson": "sec-p-11",
+    "outcomes": [1],
+    "type": "single_choice",
+    "difficulty": "easy",
+    "bloom": "apply",
+    "scenario": false,
+    "stem": "Which `sshd_config` line stops anyone from logging in directly as root over SSH?",
+    "options": [
+      {
+        "text": "`MaxAuthTries 6`"
+      },
+      {
+        "text": "`AllowGroups root`"
+      },
+      {
+        "text": "`PasswordAuthentication yes`"
+      },
+      {
+        "text": "`PermitRootLogin no`",
+        "correct": true
+      }
+    ],
+    "explanation": "`PermitRootLogin no` refuses root logins by any method. See the lesson Linux hardening."
+  },
+  {
+    "id": "sec-p-q062",
+    "lesson": "sec-p-11",
+    "outcomes": [2],
+    "type": "numeric",
+    "difficulty": "medium",
+    "bloom": "apply",
+    "scenario": false,
+    "stem": "With umask `027`, what mode does a newly created regular file get when the program requests `666`? Answer with the three octal digits.",
+    "numeric": {
+      "value": 640,
+      "tolerance": 0
+    },
+    "explanation": "Clear the umask bits from 666: owner 6, group 6 without write is 4, others 0. See the lesson Linux hardening."
+  },
+  {
+    "id": "sec-p-q063",
+    "lesson": "sec-p-11",
+    "outcomes": [3],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "analyze",
+    "scenario": true,
+    "stem": "`ss -tulpn` on a web server shows `mysqld` listening on `0.0.0.0:3306`. The application runs on the same host. What is the best change?",
+    "options": [
+      {
+        "text": "Bind the database to `127.0.0.1` and keep the host firewall closed",
+        "correct": true
+      },
+      {
+        "text": "Change the database port to a high random number"
+      },
+      {
+        "text": "Leave it, since the database requires a password"
+      },
+      {
+        "text": "Disable SELinux so the database starts faster"
+      }
+    ],
+    "explanation": "Local-only binding removes network exposure. A different port is easily found, and a password does not reduce who can try it. See the lesson Linux hardening."
+  },
+  {
+    "id": "sec-p-q064",
+    "lesson": "sec-p-11",
+    "outcomes": [4],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "create",
+    "scenario": true,
+    "stem": "A team hardened ten servers by hand. Six months later three have drifted. Which approach best prevents this?",
+    "options": [
+      {
+        "text": "Turn off updates so that settings never change"
+      },
+      {
+        "text": "Keep the baseline as code, apply it automatically and scan on a schedule",
+        "correct": true
+      },
+      {
+        "text": "Ask each administrator to remember the checklist"
+      },
+      {
+        "text": "Harden again by hand once every two years"
+      }
+    ],
+    "explanation": "Automation plus scheduled checks detect and correct drift. Stopping updates adds risk. See the lesson Linux hardening."
+  },
+  {
+    "id": "sec-p-q065",
+    "lesson": "sec-p-11",
+    "outcomes": [1],
+    "type": "single_choice",
+    "difficulty": "hard",
+    "bloom": "evaluate",
+    "scenario": true,
+    "stem": "A developer needs to restart one service on a server. Which grant fits least privilege?",
+    "options": [
+      {
+        "text": "A set-user-ID bit on a general purpose shell"
+      },
+      {
+        "text": "The root password, shared with the whole team"
+      },
+      {
+        "text": "A `sudo` rule that allows only that restart command for their account",
+        "correct": true
+      },
+      {
+        "text": "Membership of a group with full `sudo` rights"
+      }
+    ],
+    "explanation": "A narrow command rule keeps accountability and limits harm. The others give far more than the task needs. See the lesson Linux hardening."
+  },
+  {
+    "id": "sec-p-q066",
+    "lesson": "sec-p-11",
+    "outcomes": [4],
+    "type": "single_choice",
+    "difficulty": "easy",
+    "bloom": "understand",
+    "scenario": false,
+    "stem": "Why should a hardened server also send its logs to a separate host?",
+    "options": [
+      {
+        "text": "Remote logs make the local disk impossible to fill"
+      },
+      {
+        "text": "It encrypts all traffic the server sends"
+      },
+      {
+        "text": "It removes the need to install security updates"
+      },
+      {
+        "text": "An intruder on the server cannot quietly erase the remote copy",
+        "correct": true
+      }
+    ],
+    "explanation": "Local logs can be altered by whoever controls the host. See the lesson Linux hardening."
+  },
+  {
+    "id": "sec-p-q067",
+    "lesson": "sec-p-01",
+    "outcomes": [3],
+    "type": "numeric",
+    "difficulty": "easy",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "Four alerts were acknowledged 3, 7, 12 and 22 minutes after they were raised. What is the mean time to acknowledge in minutes?",
+    "numeric": {
+      "value": 11,
+      "tolerance": 0.01
+    },
+    "pool": "exit",
+    "explanation": "The sum is 44 minutes over 4 alerts, so the mean is 11. See the lesson SOC operations and log analysis."
+  },
+  {
+    "id": "sec-p-q068",
+    "lesson": "sec-p-01",
+    "outcomes": [1, 4],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "A tier 1 analyst escalates an alert they could not resolve. What must the handover contain?",
+    "pool": "exit",
+    "options": [
+      {
+        "text": "What was seen, what was checked and what is still unknown",
+        "correct": true
+      },
+      {
+        "text": "The analyst's guess about who is behind the activity"
+      },
+      {
+        "text": "A verdict of false positive, to keep the queue short"
+      },
+      {
+        "text": "Only the alert identifier, so the next analyst starts fresh"
+      }
+    ],
+    "explanation": "A handover that records evidence and gaps avoids repeated work and unsupported conclusions. See the lesson SOC operations and log analysis."
+  },
+  {
+    "id": "sec-p-q069",
+    "lesson": "sec-p-01",
+    "outcomes": [2],
+    "type": "single_choice",
+    "difficulty": "hard",
+    "bloom": "analyze",
+    "scenario": true,
+    "stem": "Two sources log the same sign-in:\n\n```text\nidp   2026-11-04T04:00:10Z    sign-in ok user=anu\nhost  2026-11-04 09:29:55 IST session opened user=anu\n```\n\nWhat do the timestamps show?",
+    "pool": "exit",
+    "options": [
+      {
+        "text": "The host session opened 5.5 hours after the identity provider's event"
+      },
+      {
+        "text": "The host session opened 15 seconds before the identity provider's event",
+        "correct": true
+      },
+      {
+        "text": "The two events are about 5.5 hours apart and cannot be related"
+      },
+      {
+        "text": "The identity provider's event came 15 seconds before the host session"
+      }
+    ],
+    "explanation": "IST is UTC+05:30, so 09:29:55 IST is 03:59:55Z, which is 15 seconds earlier than 04:00:10Z. See the lesson SOC operations and log analysis."
+  },
+  {
+    "id": "sec-p-q070",
+    "lesson": "sec-p-02",
+    "outcomes": [1],
+    "type": "single_choice",
+    "difficulty": "easy",
+    "bloom": "remember",
+    "scenario": false,
+    "stem": "Which statement about ATT&CK tactics is correct?",
+    "pool": "exit",
+    "options": [
+      {
+        "text": "They always occur in the order shown in the matrix"
+      },
+      {
+        "text": "Each intrusion must use all of them at least once"
+      },
+      {
+        "text": "An intrusion may skip, repeat or revisit them",
+        "correct": true
+      },
+      {
+        "text": "They are ranked from least to most severe"
+      }
+    ],
+    "explanation": "The matrix is a catalogue of goals, not a fixed sequence or a severity ranking. See the lesson MITRE ATT&CK."
+  },
+  {
+    "id": "sec-p-q071",
+    "lesson": "sec-p-02",
+    "outcomes": [2],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "A report from last year maps activity to the tactic `Defense Evasion`. You are updating it against the current matrix. What should you do?",
+    "pool": "exit",
+    "options": [
+      {
+        "text": "Keep the old name, since ATT&CK never changes tactics"
+      },
+      {
+        "text": "Move all of them to Impact, the closest remaining tactic"
+      },
+      {
+        "text": "Delete those rows, since evasion is no longer a threat"
+      },
+      {
+        "text": "Re-map to the current tactics and record the version used",
+        "correct": true
+      }
+    ],
+    "explanation": "Releases in 2026 replaced that tactic with Stealth and Defense Impairment, so each item needs a fresh look and a stated version. See the lesson MITRE ATT&CK."
+  },
+  {
+    "id": "sec-p-q072",
+    "lesson": "sec-p-02",
+    "outcomes": [3],
+    "type": "single_choice",
+    "difficulty": "hard",
+    "bloom": "evaluate",
+    "scenario": true,
+    "stem": "An incident used five techniques. Rules exist for two, but one of those two has been disabled for a month. What should the coverage report say?",
+    "pool": "exit",
+    "options": [
+      {
+        "text": "Only one of five has a working detection at present",
+        "correct": true
+      },
+      {
+        "text": "Four of five are covered, since logs are collected"
+      },
+      {
+        "text": "All five are covered, since the incident was found"
+      },
+      {
+        "text": "Two of five are covered, since the rules exist"
+      }
+    ],
+    "explanation": "A disabled rule detects nothing, and collecting logs is not the same as detecting. See the lesson MITRE ATT&CK."
+  },
+  {
+    "id": "sec-p-q073",
+    "lesson": "sec-p-03",
+    "outcomes": [1],
+    "type": "single_choice",
+    "difficulty": "easy",
+    "bloom": "understand",
+    "scenario": false,
+    "stem": "Which of these is a data store in a data-flow diagram?",
+    "pool": "exit",
+    "options": [
+      {
+        "text": "The HTTPS request that carries a payment"
+      },
+      {
+        "text": "A database holding fee records",
+        "correct": true
+      },
+      {
+        "text": "A worker that calculates late fees"
+      },
+      {
+        "text": "A student's web browser"
+      }
+    ],
+    "explanation": "A store is where data rests. The others are an external entity, a flow and a process. See the lesson Threat modelling with STRIDE."
+  },
+  {
+    "id": "sec-p-q074",
+    "lesson": "sec-p-03",
+    "outcomes": [2],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "An attendance system writes no record of who edited an entry. A lecturer later says they never changed it. Which STRIDE threat has materialised?",
+    "pool": "exit",
+    "options": [
+      {
+        "text": "Denial of service"
+      },
+      {
+        "text": "Information disclosure"
+      },
+      {
+        "text": "Repudiation",
+        "correct": true
+      },
+      {
+        "text": "Spoofing"
+      }
+    ],
+    "explanation": "Without a trustworthy record the action cannot be attributed. See the lesson Threat modelling with STRIDE."
+  },
+  {
+    "id": "sec-p-q075",
+    "lesson": "sec-p-03",
+    "outcomes": [3],
+    "type": "single_choice",
+    "difficulty": "hard",
+    "bloom": "create",
+    "scenario": true,
+    "stem": "A canteen app plans to store customers' card numbers. Which design decision best removes the related threats?",
+    "pool": "exit",
+    "options": [
+      {
+        "text": "Store them in a second database with the same credentials"
+      },
+      {
+        "text": "Store the numbers and review the access list each year"
+      },
+      {
+        "text": "Mask the numbers on screen but keep them in full on disk"
+      },
+      {
+        "text": "Let a payment provider collect and hold the card data",
+        "correct": true
+      }
+    ],
+    "explanation": "Not holding the data eliminates or transfers the risk. Masking the display leaves the stored data exposed. See the lesson Threat modelling with STRIDE."
+  },
+  {
+    "id": "sec-p-q076",
+    "lesson": "sec-p-04",
+    "outcomes": [1],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "evaluate",
+    "scenario": true,
+    "stem": "A lab testing plan lists: target `192.0.2.20`, weekdays 14:00 to 17:00, no denial of service. During testing you find a second host, `192.0.2.21`, that looks weak. What do you do?",
+    "pool": "exit",
+    "options": [
+      {
+        "text": "Leave it untested and ask for the scope to be extended",
+        "correct": true
+      },
+      {
+        "text": "Test it and mention it only if something is found"
+      },
+      {
+        "text": "Test it after hours so nobody is disturbed"
+      },
+      {
+        "text": "Test it quickly, since it is on the same network"
+      }
+    ],
+    "explanation": "Authorisation covers what is written. Anything else needs a new written agreement. See the lesson Web application testing: methodology and injection."
+  },
+  {
+    "id": "sec-p-q077",
+    "lesson": "sec-p-04",
+    "outcomes": [2, 4],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "analyze",
+    "scenario": true,
+    "stem": "A comment saved by one user runs a script in the browsers of everyone who later opens the page. Which type is this?",
+    "pool": "exit",
+    "options": [
+      {
+        "text": "SQL injection"
+      },
+      {
+        "text": "Stored cross-site scripting",
+        "correct": true
+      },
+      {
+        "text": "Reflected cross-site scripting"
+      },
+      {
+        "text": "Server-side request forgery"
+      }
+    ],
+    "explanation": "The payload is saved on the server and served to other users, which is the stored form. See the lesson Web application testing: methodology and injection."
+  },
+  {
+    "id": "sec-p-q078",
+    "lesson": "sec-p-04",
+    "outcomes": [3],
+    "type": "single_choice",
+    "difficulty": "hard",
+    "bloom": "evaluate",
+    "scenario": true,
+    "stem": "A team adds a strict Content Security Policy and closes its XSS ticket, while the page still writes user text with `innerHTML`. What is the correct view?",
+    "pool": "exit",
+    "options": [
+      {
+        "text": "CSP fully fixes XSS, so the code may stay"
+      },
+      {
+        "text": "The code is safe if the users are signed in"
+      },
+      {
+        "text": "CSP reduces impact, but the unsafe write still needs fixing",
+        "correct": true
+      },
+      {
+        "text": "CSP is irrelevant to any script injection"
+      }
+    ],
+    "explanation": "CSP is defence in depth. The root cause is that data is parsed as markup. See the lesson Web application testing: methodology and injection."
+  },
+  {
+    "id": "sec-p-q079",
+    "lesson": "sec-p-05",
+    "outcomes": [1],
+    "type": "single_choice",
+    "difficulty": "easy",
+    "bloom": "understand",
+    "scenario": false,
+    "stem": "What is the difference between authentication and authorisation?",
+    "pool": "exit",
+    "options": [
+      {
+        "text": "Both check identity, one of them twice"
+      },
+      {
+        "text": "The first applies to people and the second to programs"
+      },
+      {
+        "text": "The first checks permission; the second checks identity"
+      },
+      {
+        "text": "The first checks identity; the second checks permission",
+        "correct": true
+      }
+    ],
+    "explanation": "Signing in proves who you are. Authorisation decides what you may do. See the lesson Web application testing: access control and server-side flaws."
+  },
+  {
+    "id": "sec-p-q080",
+    "lesson": "sec-p-05",
+    "outcomes": [2],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "An admin page hides its delete button from ordinary users, but the delete endpoint accepts any signed-in request. Which fix is needed?",
+    "pool": "exit",
+    "options": [
+      {
+        "text": "Check the caller's permission in the endpoint on every request",
+        "correct": true
+      },
+      {
+        "text": "Disable the button with CSS as well as hiding it"
+      },
+      {
+        "text": "Show a warning before ordinary users call it"
+      },
+      {
+        "text": "Rename the endpoint to something hard to guess"
+      }
+    ],
+    "explanation": "The user interface is not a control; the server must enforce the permission. See the lesson Web application testing: access control and server-side flaws."
+  },
+  {
+    "id": "sec-p-q081",
+    "lesson": "sec-p-05",
+    "outcomes": [3],
+    "type": "single_choice",
+    "difficulty": "hard",
+    "bloom": "analyze",
+    "scenario": true,
+    "stem": "A server checks that `files.example.com` resolves to a public address, then lets the HTTP client resolve the name again when connecting. What risk remains?",
+    "pool": "exit",
+    "options": [
+      {
+        "text": "The client will always refuse a changed address"
+      },
+      {
+        "text": "The second lookup can return an internal address",
+        "correct": true
+      },
+      {
+        "text": "HTTPS makes the second lookup return the first answer"
+      },
+      {
+        "text": "Only the browser of the user is affected"
+      }
+    ],
+    "explanation": "A changing DNS answer between check and use defeats the check, so connect to the validated address and apply the same to redirects. See the lesson Web application testing: access control and server-side flaws."
+  },
+  {
+    "id": "sec-p-q082",
+    "lesson": "sec-p-06",
+    "outcomes": [1],
+    "type": "single_choice",
+    "difficulty": "easy",
+    "bloom": "remember",
+    "scenario": false,
+    "stem": "What does a CVE identifier give you?",
+    "pool": "exit",
+    "options": [
+      {
+        "text": "A guarantee that a patch is available"
+      },
+      {
+        "text": "A category of programming weakness"
+      },
+      {
+        "text": "A shared name for one publicly known vulnerability",
+        "correct": true
+      },
+      {
+        "text": "A severity score specific to your network"
+      }
+    ],
+    "explanation": "Scores, patches and weakness types (CWE) are separate pieces of information. See the lesson Vulnerability management."
+  },
+  {
+    "id": "sec-p-q083",
+    "lesson": "sec-p-06",
+    "outcomes": [2],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "understand",
+    "scenario": true,
+    "stem": "A bulletin shows a score labelled CVSS-B. What should you assume it leaves out?",
+    "pool": "exit",
+    "options": [
+      {
+        "text": "The impact on confidentiality"
+      },
+      {
+        "text": "The privileges an attacker needs"
+      },
+      {
+        "text": "Whether the flaw can be reached over a network"
+      },
+      {
+        "text": "Exploit maturity and your own environment",
+        "correct": true
+      }
+    ],
+    "explanation": "CVSS-B uses only base metrics, which already include reach, privileges and impact. Threat and environmental metrics are not applied. See the lesson Vulnerability management."
+  },
+  {
+    "id": "sec-p-q084",
+    "lesson": "sec-p-06",
+    "outcomes": [3],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "evaluate",
+    "scenario": true,
+    "stem": "A flaw cannot be patched for a month because the vendor has no fix. Which record shows responsible management?",
+    "pool": "exit",
+    "options": [
+      {
+        "text": "A compensating control, an owner and an expiry date",
+        "correct": true
+      },
+      {
+        "text": "The finding marked closed until the patch arrives"
+      },
+      {
+        "text": "A lower CVSS score chosen to move it down the queue"
+      },
+      {
+        "text": "A note that the scanner will be configured to hide it"
+      }
+    ],
+    "explanation": "An exception keeps the risk visible and time limited. Closing, hiding or rescoring conceals it. See the lesson Vulnerability management."
+  },
+  {
+    "id": "sec-p-q085",
+    "lesson": "sec-p-07",
+    "outcomes": [1],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "A role's policy allows `s3:GetObject` on a bucket. An organisation-wide policy that applies to the account explicitly denies it from outside the college network. A request comes from outside. What is the result?",
+    "pool": "exit",
+    "options": [
+      {
+        "text": "Held until an administrator approves it"
+      },
+      {
+        "text": "Denied",
+        "correct": true
+      },
+      {
+        "text": "Allowed, because the role policy is more specific"
+      },
+      {
+        "text": "Allowed, because organisation policies only add rights"
+      }
+    ],
+    "explanation": "An explicit deny overrides any allow, and organisation policies only narrow permissions. See the lesson Cloud IAM and misconfiguration."
+  },
+  {
+    "id": "sec-p-q086",
+    "lesson": "sec-p-07",
+    "outcomes": [3],
+    "type": "single_choice",
+    "difficulty": "easy",
+    "bloom": "analyze",
+    "scenario": true,
+    "stem": "A secret scanner reports an access key in a public repository. What is the first action?",
+    "pool": "exit",
+    "options": [
+      {
+        "text": "Delete the file in a new commit and wait"
+      },
+      {
+        "text": "Rename the variable that holds the key"
+      },
+      {
+        "text": "Revoke or rotate the key and review its use",
+        "correct": true
+      },
+      {
+        "text": "Make the repository private and keep the key"
+      }
+    ],
+    "explanation": "The value may already have been copied, and history keeps it. See the lesson Cloud IAM and misconfiguration."
+  },
+  {
+    "id": "sec-p-q087",
+    "lesson": "sec-p-07",
+    "outcomes": [4],
+    "type": "multiple_choice",
+    "difficulty": "hard",
+    "bloom": "create",
+    "scenario": true,
+    "stem": "A fictional college wants to catch dangerous changes in its cloud account quickly. Which events should raise alerts?",
+    "partialCredit": true,
+    "pool": "exit",
+    "options": [
+      {
+        "text": "A policy that grants every action on every resource is attached",
+        "correct": true
+      },
+      {
+        "text": "Audit logging is switched off",
+        "correct": true
+      },
+      {
+        "text": "A scheduled report reads the one file it is allowed to read"
+      },
+      {
+        "text": "A storage bucket is changed to allow anonymous access",
+        "correct": true
+      },
+      {
+        "text": "A developer reads their own project's documentation page"
+      }
+    ],
+    "explanation": "The first three widen access or remove visibility. The others are normal activity. See the lesson Cloud IAM and misconfiguration."
+  },
+  {
+    "id": "sec-p-q088",
+    "lesson": "sec-p-08",
+    "outcomes": [1],
+    "type": "single_choice",
+    "difficulty": "easy",
+    "bloom": "understand",
+    "scenario": false,
+    "stem": "Why is a default deny egress rule useful on a database server?",
+    "pool": "exit",
+    "options": [
+      {
+        "text": "It stops all inbound connections from the application"
+      },
+      {
+        "text": "It makes queries from the application faster"
+      },
+      {
+        "text": "It encrypts the data stored on the disk"
+      },
+      {
+        "text": "It limits where a compromised server can send data",
+        "correct": true
+      }
+    ],
+    "explanation": "Egress filtering restricts outbound traffic; it does not encrypt storage or affect inbound rules. See the lesson Network security and detection."
+  },
+  {
+    "id": "sec-p-q089",
+    "lesson": "sec-p-08",
+    "outcomes": [3, 4],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "analyze",
+    "scenario": true,
+    "stem": "DNS logs show one laptop sending thousands of queries with long random-looking subdomains of one domain. What should the analyst suspect and do?",
+    "pool": "exit",
+    "options": [
+      {
+        "text": "Possible DNS tunnelling; investigate the host and the domain",
+        "correct": true
+      },
+      {
+        "text": "An expired certificate; renew it on the laptop"
+      },
+      {
+        "text": "A closed TCP port; restart the DNS server"
+      },
+      {
+        "text": "Normal browsing; close without further checks"
+      }
+    ],
+    "explanation": "The pattern can carry data inside lookups. It needs investigation, since some legitimate services also generate odd names. See the lesson Network security and detection."
+  },
+  {
+    "id": "sec-p-q090",
+    "lesson": "sec-p-08",
+    "outcomes": [2],
+    "type": "single_choice",
+    "difficulty": "hard",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "A stateful firewall allows outbound HTTPS from a host and has an inbound default deny. The server's reply packets arrive. What happens to them?",
+    "pool": "exit",
+    "options": [
+      {
+        "text": "Dropped, until the host sends a second request"
+      },
+      {
+        "text": "Allowed, since they belong to a tracked connection",
+        "correct": true
+      },
+      {
+        "text": "Dropped, since no inbound rule lists port 443"
+      },
+      {
+        "text": "Allowed only if the inbound default is removed"
+      }
+    ],
+    "explanation": "A stateful firewall tracks the connection and permits its return traffic. See the lesson Network security and detection."
+  },
+  {
+    "id": "sec-p-q091",
+    "lesson": "sec-p-09",
+    "outcomes": [1],
+    "type": "single_choice",
+    "difficulty": "easy",
+    "bloom": "remember",
+    "scenario": false,
+    "stem": "Which is the right way to store user passwords?",
+    "pool": "exit",
+    "options": [
+      {
+        "text": "A single round of SHA-256 without a salt"
+      },
+      {
+        "text": "Base64 encoded in a restricted column"
+      },
+      {
+        "text": "A slow, salted hash such as Argon2id",
+        "correct": true
+      },
+      {
+        "text": "Encrypted with a key kept in the same table"
+      }
+    ],
+    "explanation": "Password hashing must be slow and salted. Encoding is reversible and a fast unsalted hash is easy to attack. See the lesson Secure coding and code review."
+  },
+  {
+    "id": "sec-p-q092",
+    "lesson": "sec-p-09",
+    "outcomes": [2],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "A coupon is checked with `if not coupon.used:` and marked used a few lines later. Two requests arrive together. What is the defect and fix?",
+    "pool": "exit",
+    "options": [
+      {
+        "text": "XSS: encode the coupon name"
+      },
+      {
+        "text": "Injection: escape the coupon code"
+      },
+      {
+        "text": "Weak hashing: use a slower hash"
+      },
+      {
+        "text": "A race: claim it with one conditional update",
+        "correct": true
+      }
+    ],
+    "explanation": "Both requests can pass the check before either writes. A single conditional update or a lock makes it atomic. See the lesson Secure coding and code review."
+  },
+  {
+    "id": "sec-p-q093",
+    "lesson": "sec-p-09",
+    "outcomes": [3],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "evaluate",
+    "scenario": true,
+    "stem": "A pull request changes 4,000 lines across many features. What should the reviewer ask for?",
+    "pool": "exit",
+    "options": [
+      {
+        "text": "Smaller focused changes that can be reviewed properly",
+        "correct": true
+      },
+      {
+        "text": "A promise from the author that it is secure"
+      },
+      {
+        "text": "Approval now, with the tests as the only check"
+      },
+      {
+        "text": "A second reviewer who skims the same diff faster"
+      }
+    ],
+    "explanation": "Very large changes get shallow review. Splitting them restores scrutiny. See the lesson Secure coding and code review."
+  },
+  {
+    "id": "sec-p-q094",
+    "lesson": "sec-p-09",
+    "outcomes": [1],
+    "type": "matching",
+    "difficulty": "hard",
+    "bloom": "analyze",
+    "scenario": false,
+    "stem": "Match each defect to its primary fix.",
+    "pairs": [
+      ["SQL built by string formatting", "Bound parameters"],
+      ["File name taken from the request", "Server-side ID lookup after authorisation"],
+      ["Unlimited upload size", "Size limit and timeout"],
+      ["Untrusted data loaded with pickle", "Plain format such as JSON with a schema"]
+    ],
+    "pool": "exit",
+    "explanation": "Each fix addresses the cause: keeping data apart from code, not trusting names, limiting resources and avoiding unsafe deserialisation. See the lesson Secure coding and code review."
+  },
+  {
+    "id": "sec-p-q095",
+    "lesson": "sec-p-10",
+    "outcomes": [1],
+    "type": "ordering",
+    "difficulty": "easy",
+    "bloom": "understand",
+    "scenario": false,
+    "stem": "Order the activities in the classic incident response lifecycle.",
+    "sequence": [
+      "Preparation",
+      "Detection and analysis",
+      "Containment, eradication and recovery",
+      "Post-incident activity"
+    ],
+    "pool": "exit",
+    "explanation": "This is the lifecycle from SP 800-61 Revision 2, still widely used in training. See the lesson Incident response and digital forensics basics."
+  },
+  {
+    "id": "sec-p-q096",
+    "lesson": "sec-p-10",
+    "outcomes": [2],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "An account is confirmed to be taken over. Besides resetting the password, which containment step matters?",
+    "pool": "exit",
+    "options": [
+      {
+        "text": "Wait for the attacker to sign in again"
+      },
+      {
+        "text": "Revoke the account's active sessions and tokens",
+        "correct": true
+      },
+      {
+        "text": "Delete the account's sign-in logs"
+      },
+      {
+        "text": "Reimage every laptop in the department"
+      }
+    ],
+    "explanation": "Existing sessions can survive a password change unless revoked. Deleting logs destroys evidence. See the lesson Incident response and digital forensics basics."
+  },
+  {
+    "id": "sec-p-q097",
+    "lesson": "sec-p-10",
+    "outcomes": [3],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "understand",
+    "scenario": false,
+    "stem": "What does a chain of custody record add that a hash cannot?",
+    "pool": "exit",
+    "options": [
+      {
+        "text": "The original time zone of every log line"
+      },
+      {
+        "text": "A guarantee the data was true when collected"
+      },
+      {
+        "text": "Who held the evidence, when and where",
+        "correct": true
+      },
+      {
+        "text": "Whether the file's bytes have changed"
+      }
+    ],
+    "explanation": "A hash checks integrity of bytes; custody records handling. See the lesson Incident response and digital forensics basics."
+  },
+  {
+    "id": "sec-p-q098",
+    "lesson": "sec-p-10",
+    "outcomes": [4],
+    "type": "single_choice",
+    "difficulty": "hard",
+    "bloom": "evaluate",
+    "scenario": true,
+    "stem": "A timeline entry reads: \"11:30 data was stolen.\" The evidence is a 600 MB upload from one laptop to a hosting site. How should it be rewritten?",
+    "pool": "exit",
+    "options": [
+      {
+        "text": "11:30 confidential records were stolen by an external attacker"
+      },
+      {
+        "text": "11:30 nothing happened that can be reported with certainty"
+      },
+      {
+        "text": "11:30 the user deliberately leaked the finance folder"
+      },
+      {
+        "text": "11:30 proxy log shows 600 MB uploaded; contents not yet known",
+        "correct": true
+      }
+    ],
+    "explanation": "State what the log shows and what remains unknown. Content and intent are not proven by volume. See the lesson Incident response and digital forensics basics."
+  },
+  {
+    "id": "sec-p-q099",
+    "lesson": "sec-p-11",
+    "outcomes": [1],
+    "type": "single_choice",
+    "difficulty": "easy",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "Before setting `PasswordAuthentication no` on a lab server, what should you confirm?",
+    "pool": "exit",
+    "options": [
+      {
+        "text": "That key-based login already works, with a session kept open",
+        "correct": true
+      },
+      {
+        "text": "That `MaxAuthTries` is set to zero"
+      },
+      {
+        "text": "That the host firewall has been switched off"
+      },
+      {
+        "text": "That the root password is at least twelve characters"
+      }
+    ],
+    "explanation": "Testing keys first and keeping a session open avoids locking yourself out. See the lesson Linux hardening."
+  },
+  {
+    "id": "sec-p-q100",
+    "lesson": "sec-p-11",
+    "outcomes": [2],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "apply",
+    "scenario": false,
+    "stem": "A directory is created by a program requesting `777` under umask `022`. What are its permissions?",
+    "pool": "exit",
+    "options": [
+      {
+        "text": "`644`: the owner can write; others can only read"
+      },
+      {
+        "text": "`755`: the owner can write; others can list and enter",
+        "correct": true
+      },
+      {
+        "text": "`700`: only the owner has any access"
+      },
+      {
+        "text": "`775`: owner and group can write"
+      }
+    ],
+    "explanation": "Clearing the 022 bits from 777 removes write for group and others. See the lesson Linux hardening."
+  },
+  {
+    "id": "sec-p-q101",
+    "lesson": "sec-p-11",
+    "outcomes": [3],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "analyze",
+    "scenario": true,
+    "stem": "An audit finds a new set-user-ID program owned by root in `/tmp`. How should it be treated?",
+    "pool": "exit",
+    "options": [
+      {
+        "text": "As a reason to disable the audit rule"
+      },
+      {
+        "text": "As normal, since temporary files vanish at reboot"
+      },
+      {
+        "text": "As an unexplained change to investigate at once",
+        "correct": true
+      },
+      {
+        "text": "As safe, if it is smaller than one megabyte"
+      }
+    ],
+    "explanation": "A root-owned SUID file in a world-writable area is not part of any normal baseline. See the lesson Linux hardening."
+  },
+  {
+    "id": "sec-p-q102",
+    "lesson": "sec-p-11",
+    "outcomes": [4],
+    "type": "single_choice",
+    "difficulty": "hard",
+    "bloom": "evaluate",
+    "scenario": true,
+    "stem": "A strict systemd sandbox setting breaks one service in testing. What is the best course?",
+    "pool": "exit",
+    "options": [
+      {
+        "text": "Deploy to production and see whether users notice"
+      },
+      {
+        "text": "Run the service as root to avoid the restriction"
+      },
+      {
+        "text": "Remove sandboxing from all services on the host"
+      },
+      {
+        "text": "Relax only the setting that service needs, record why and review it",
+        "correct": true
+      }
+    ],
+    "explanation": "A narrow, documented exception keeps protection elsewhere. See the lesson Linux hardening."
+  }
+]

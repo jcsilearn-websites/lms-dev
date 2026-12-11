@@ -1,0 +1,6 @@
+time,user,source_ip,event,detail
+2026-11-03T10:05:17+05:30,reception.anu,10.50.4.20,MailOpened,Subject: Reminder vendor portal password expiry
+2026-11-03T10:06:02+05:30,reception.anu,10.50.4.20,LinkClicked,http://lotusvalley-sms.example.net/login
+2026-11-03T10:18:09+05:30,reception.anu,203.0.113.77,SearchPerformed,export bucket link
+2026-11-03T10:19:31+05:30,reception.anu,203.0.113.77,MailRuleCreated,forward all to archive.lvc@mail.example.net and delete from inbox
+2026-11-03T10:24:12+05:30,reception.anu,203.0.113.77,MailOpened,Subject: Export links for SMS vendor (last 30 days)

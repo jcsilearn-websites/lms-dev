@@ -1,0 +1,157 @@
+{
+  "id": "pbi-capstone",
+  "course": "AIIRP-CAP",
+  "title": "Capstone: a secured and documented lending semantic model from messy data",
+  "hours": 24,
+  "maxPoints": 100,
+  "brief": "## Situation\n\nNarmada Retail Finance is a fictional lender. Its risk team wants a single model of disbursement, collections and overdue loans that zone managers can use safely. The extract of 30 September 2026 has quality problems, and the customer file holds personal data nobody asked for.\n\n## Your task\n\n1. **Requirements and metric definitions.** Define each measure, its grain and its denominator, from `data-dictionary.md`, before building.\n2. **Data quality.** Profile all files, fix in Power Query, keep rejected rows visible and reconcile loan counts, principal and amounts received before and after.\n3. **Model.** A star or galaxy schema from loans and instalments with conformed date, branch, merchant and customer dimensions. Do not load names or phone numbers. State the grain of each table.\n4. **Measures.** Disbursed principal, amount due and received, collection efficiency by month, days past due, DPD buckets as of 30 September 2026, overdue amount, portfolio at risk (state your definition, for example principal not yet repaid on loans over 30 days past due) and month-over-month change.\n5. **Row-level security.** Dynamic security from `staff_access.csv` for head office, zone managers, auditors and an unknown user. Prove it with View as for every user in the file and one that is not, and check that totals add up.\n6. **Report.** An executive page, a collections page and a drill-through page, accessible and readable.\n7. **Documentation.** A model document: diagram, data dictionary, measure catalogue with DAX and a hand-checked example, refresh and security notes, known limits and a runbook for a failed refresh. Add descriptions to tables and measures in the model itself.\n8. **Decision memo.** One page with three findings and actions, without claiming causes that the data cannot show.\n9. **Lab evidence.** In the AI Skills Lab, run Project check on the zipped project folder (5 MB limit) and complete the Retail Sales challenge. Submit both results. Project check is a structural checklist and does not test security or reconciliation, so show those yourself.\n\n## Deliverables\n\n- The Power BI Project folder with security roles and descriptions.\n- The model document of 8 to 12 pages with reconciliation and security test evidence.\n- The one-page memo and the lab results.\n\n## Starter material\n\n- `loans.csv`, `instalments.csv`, `customers.csv`, `merchants.csv`, `branches.csv`, `staff_access.csv`.\n- `data-dictionary.md`: grain, rules and privacy note.\n\n## How to submit\n\nUpload one ZIP holding your report PDF and your whole Power BI Project folder (the `.pbip` file, the `.SemanticModel` folder and the `.Report` folder). Delete any `.pbi/cache.abf` file inside it first, so that the data cache is not uploaded. Put your name and register number on the first page of the PDF. Use the link field only for an optional read-only repository.\n\n## Academic integrity and AI use\n\n- You may use AI tools. Disclose each one in a short section headed AI use: which tool, for which part, what you asked, and how you checked the result.\n- You must be able to explain every part at a viva of 10 to 15 minutes. Work you cannot explain earns no marks. An invented output, measurement or screenshot is treated as misconduct.\n- Work alone unless your faculty member says otherwise. You may discuss ideas, but not share text, prompts, files or results.\n- All organisations and people here are fictional. Do not paste real personal data into any tool.",
+  "assets": [
+    "loans.csv",
+    "instalments.csv",
+    "customers.csv",
+    "merchants.csv",
+    "branches.csv",
+    "staff_access.csv",
+    "data-dictionary.md"
+  ],
+  "submission": {
+    "text": true,
+    "file": true,
+    "link": true
+  },
+  "rubric": {
+    "title": "Power BI capstone rubric",
+    "criteria": [
+      {
+        "title": "Data quality and reconciliation",
+        "description": "Problems found, handled and traced.",
+        "levels": [
+          {
+            "title": "Missing or poor",
+            "description": "Raw data used.",
+            "points": 0
+          },
+          {
+            "title": "Developing",
+            "description": "Some problems fixed; totals unexplained.",
+            "points": 8
+          },
+          {
+            "title": "Proficient",
+            "description": "All files profiled, rejects visible, totals reconciled.",
+            "points": 14
+          },
+          {
+            "title": "Excellent",
+            "description": "Each decision's effect is quantified and the process survives a new extract.",
+            "points": 20
+          }
+        ]
+      },
+      {
+        "title": "Model and measures",
+        "description": "Grain, schema and correct risk measures.",
+        "levels": [
+          {
+            "title": "Missing or poor",
+            "description": "Flat table or wrong measures.",
+            "points": 0
+          },
+          {
+            "title": "Developing",
+            "description": "Basic totals right; DPD or buckets wrong.",
+            "points": 12
+          },
+          {
+            "title": "Proficient",
+            "description": "Sound schema; correct DPD, buckets and efficiency with hand checks.",
+            "points": 21
+          },
+          {
+            "title": "Excellent",
+            "description": "Part payments, unpaid and boundary days are tested explicitly.",
+            "points": 30
+          }
+        ]
+      },
+      {
+        "title": "Security and privacy",
+        "description": "Dynamic security and data minimisation.",
+        "levels": [
+          {
+            "title": "Missing or poor",
+            "description": "No security; personal data loaded.",
+            "points": 0
+          },
+          {
+            "title": "Developing",
+            "description": "Static roles or untested.",
+            "points": 8
+          },
+          {
+            "title": "Proficient",
+            "description": "Dynamic security proven for all users; no names or phones in the model.",
+            "points": 14
+          },
+          {
+            "title": "Excellent",
+            "description": "Explains the remaining exposure through workspace roles, exports and source files.",
+            "points": 20
+          }
+        ]
+      },
+      {
+        "title": "Documentation",
+        "description": "A colleague can maintain the model.",
+        "levels": [
+          {
+            "title": "Missing or poor",
+            "description": "Missing.",
+            "points": 0
+          },
+          {
+            "title": "Developing",
+            "description": "A screenshot collection.",
+            "points": 8
+          },
+          {
+            "title": "Proficient",
+            "description": "Diagram, dictionary, measure catalogue, limits and runbook.",
+            "points": 14
+          },
+          {
+            "title": "Excellent",
+            "description": "Matches the model exactly, including the descriptions inside it.",
+            "points": 20
+          }
+        ]
+      },
+      {
+        "title": "Report, memo, lab evidence and disclosure",
+        "description": "Clarity and honesty.",
+        "levels": [
+          {
+            "title": "Missing or poor",
+            "description": "Missing.",
+            "points": 0
+          },
+          {
+            "title": "Developing",
+            "description": "Unclear or overclaims.",
+            "points": 4
+          },
+          {
+            "title": "Proficient",
+            "description": "Readable pages, justified memo, lab results and disclosure.",
+            "points": 7
+          },
+          {
+            "title": "Excellent",
+            "description": "The memo separates facts, estimates and recommendations.",
+            "points": 10
+          }
+        ]
+      }
+    ]
+  }
+}

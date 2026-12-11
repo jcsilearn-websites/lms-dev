@@ -1,0 +1,155 @@
+{
+  "id": "sec-capstone",
+  "course": "AIIRP-CAP",
+  "title": "Security capstone: Lotus Valley Clinic threat model, incident report and remediation plan",
+  "hours": 24,
+  "maxPoints": 100,
+  "brief": "## Situation\n**Lotus Valley Clinic** is a fictional three-site clinic. On 4 November 2026 a staff member found an e-mail forwarding rule, and a patient reported a suspicious call. The clinic has engaged you, with written authorisation to review the supplied records only.\n\n## Your task\n1. Threat model the appointment system as it was: data-flow diagram, trust boundaries, assets, STRIDE threats and an attack path for this incident.\n2. Write the incident report: executive summary, scope, timeline in IST, root and contributing causes, impact (which records, how many files, what kind of data), what is proven, what is likely and what is unknown, evidence handling with how you would hash and preserve each file, and the effect of the actions already taken.\n3. Draft the notifications: to CERT-In, to the clinic's leadership and to affected patients, stating the legal basis and which duties are in force as of your submission date.\n4. Write a remediation plan for 24 hours, 30 days and 6 months with owner, effort, cost assumption, the risk each action reduces and how you will verify it.\n5. Define three detections and one incident playbook (forwarding rule or push fatigue).\n6. Reflect in half a page on what you would do differently as the clinic's engineer and on the ethics of handling health data.\n\n## Deliverables\n- One report document with the six parts, a diagram, a timeline table and a remediation table\n- Maximum 15 pages, excluding appendices\n\n## Starter material\n- `system.md`, `signin-log.csv`, `mail-audit.csv`, `storage-access.csv`, `statements.md`\n- Counting the records inside an export is not possible from these files. Say so and state how the clinic could find out.\n\n## How to submit\nSubmit one PDF (or a ZIP of documents) as the file, and put your AI use section at the end of it. Programs and scripts are refused by the platform: paste any code, rules or queries into the document or the text box. Quote log rows by their time and source so a marker can find them.\n\n## Academic integrity and AI use\n- This is individual work unless your instructor says otherwise. You may discuss ideas; you may not share text, tables or answers.\n- AI tools are allowed with disclosure. Add a section called AI use that names each tool, says what you used it for, and says what you checked yourself and how. If you used none, say so.\n- Never paste real personal data, real credentials or real logs from any organisation into an AI tool. The material here is fictional.\n- You must be able to explain every line of your submission in a viva. Work you cannot explain earns no marks for that part.\n- Security work needs written authorisation. This assignment authorises you to read the supplied files only. Do not scan, probe or log in to any real system. All names, addresses and people here are fictional.",
+  "assets": [
+    "system.md",
+    "signin-log.csv",
+    "mail-audit.csv",
+    "storage-access.csv",
+    "statements.md"
+  ],
+  "submission": {
+    "text": true,
+    "file": true,
+    "link": true
+  },
+  "rubric": {
+    "title": "Security capstone",
+    "criteria": [
+      {
+        "title": "Threat model and attack path",
+        "description": "The model explains how this incident was possible.",
+        "levels": [
+          {
+            "title": "Missing or poor",
+            "description": "Missing or generic.",
+            "points": 0
+          },
+          {
+            "title": "Developing",
+            "description": "Diagram exists; path not connected to evidence.",
+            "points": 6
+          },
+          {
+            "title": "Proficient",
+            "description": "Boundaries, STRIDE threats and the actual path are shown.",
+            "points": 10
+          },
+          {
+            "title": "Excellent",
+            "description": "Also shows other paths with the same weakness and ranks them.",
+            "points": 15
+          }
+        ]
+      },
+      {
+        "title": "Timeline, analysis and evidence",
+        "description": "Facts are right, sourced and separated from inference.",
+        "levels": [
+          {
+            "title": "Missing or poor",
+            "description": "Major events missing or invented.",
+            "points": 0
+          },
+          {
+            "title": "Developing",
+            "description": "Main events listed with errors or no sources.",
+            "points": 10
+          },
+          {
+            "title": "Proficient",
+            "description": "Correct chain from lure to download, with sources and the legitimate vendor traffic excluded.",
+            "points": 18
+          },
+          {
+            "title": "Excellent",
+            "description": "Also flags the later session-token use, the restart and rule deletion as evidence effects, log retention limits and the unproven link to the patient call.",
+            "points": 25
+          }
+        ]
+      },
+      {
+        "title": "Impact and notification",
+        "description": "Impact is bounded honestly and notices are accurate and usable.",
+        "levels": [
+          {
+            "title": "Missing or poor",
+            "description": "No impact estimate or false legal claims.",
+            "points": 0
+          },
+          {
+            "title": "Developing",
+            "description": "Vague impact; notices copy legal words.",
+            "points": 8
+          },
+          {
+            "title": "Proficient",
+            "description": "Files and data categories identified; sound drafts with reporting time limits.",
+            "points": 14
+          },
+          {
+            "title": "Excellent",
+            "description": "Dates volatile law, separates obligations in force from pending ones, and writes a patient notice in plain words with actions to take.",
+            "points": 20
+          }
+        ]
+      },
+      {
+        "title": "Remediation plan",
+        "description": "Actions are ordered by risk, owned and verifiable.",
+        "levels": [
+          {
+            "title": "Missing or poor",
+            "description": "A wish list.",
+            "points": 0
+          },
+          {
+            "title": "Developing",
+            "description": "Sensible actions without order or checks.",
+            "points": 10
+          },
+          {
+            "title": "Proficient",
+            "description": "Containment first, expiring links and private bucket, phishing resistant MFA, owners and checks.",
+            "points": 18
+          },
+          {
+            "title": "Excellent",
+            "description": "Realistic for one part-time IT person, includes cost assumptions, residual risk and what is deliberately not done.",
+            "points": 25
+          }
+        ]
+      },
+      {
+        "title": "Detection, playbook, ethics and writing",
+        "description": "Detections are testable and the report reads well.",
+        "levels": [
+          {
+            "title": "Missing or poor",
+            "description": "Absent.",
+            "points": 0
+          },
+          {
+            "title": "Developing",
+            "description": "Detections vague; report hard to follow.",
+            "points": 6
+          },
+          {
+            "title": "Proficient",
+            "description": "Three testable detections, a usable playbook and a clear report.",
+            "points": 10
+          },
+          {
+            "title": "Excellent",
+            "description": "Concise, blameless towards staff, thoughtful on health data and understandable to leadership.",
+            "points": 15
+          }
+        ]
+      }
+    ]
+  }
+}

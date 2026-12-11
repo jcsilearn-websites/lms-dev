@@ -1,0 +1,17 @@
+{
+  "note": "Invented model and server for the exercise.",
+  "parameters": 8000000000,
+  "bytes_per_parameter_options": {
+    "fp16": 2,
+    "int8": 1,
+    "int4": 0.5
+  },
+  "layers": 32,
+  "key_value_heads": 8,
+  "head_dimension": 128,
+  "kv_bytes_per_value": 2,
+  "context_tokens_per_request": 8000,
+  "gpu_memory_GB": 24,
+  "runtime_overhead_GB": 2,
+  "GB_means": "1,000,000,000 bytes"
+}

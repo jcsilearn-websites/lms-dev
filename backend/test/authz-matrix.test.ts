@@ -442,6 +442,8 @@ const ROWS: Row[] = [
   tenantPerm('POST', '/ailab/manage/security/challenges', 400, {}),
   tenantRead('GET', '/ailab/progress', 403),
   tenantPerm('GET', '/ailab/manage/summary', 403),
+  tenantRead('GET', '/curriculum/path', 200),
+  tenantPerm('GET', '/curriculum/manage', 200),
   tenantPerm('PATCH', `/ailab/manage/security/challenges/${U}`, 400, {}),
   tenantPerm('GET', `/ailab/manage/security/challenges/${U}/members/${U}/answer-key`, 403),
   tenantPerm('PUT', `/training-programs/${U}/placement`, 400, {}),

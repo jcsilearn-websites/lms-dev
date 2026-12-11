@@ -1,0 +1,9 @@
+time,principal,source_ip,action,result,detail
+2026-11-25T01:02:11+05:30,ci-runner,198.51.100.200,ListSecrets,success,namespace default
+2026-11-25T01:02:40+05:30,cluster-admin-sa,10.40.0.8,GetSecret,success,db-credentials
+2026-11-25T01:03:05+05:30,cluster-admin-sa,203.0.113.99,CreateAccessKey,success,user backup-svc
+2026-11-25T01:09:44+05:30,backup-svc,203.0.113.99,ListBuckets,success,
+2026-11-25T01:12:03+05:30,backup-svc,203.0.113.99,GetObject,success,claims-exports/2026-10.csv
+2026-11-25T01:13:20+05:30,backup-svc,203.0.113.99,DisableLogging,denied,audit trail
+2026-11-25T09:15:00+05:30,priya.dev,10.40.5.21,GetSecret,success,staging-db
+2026-11-25T10:00:00+05:30,rotation-job,10.40.0.9,CreateAccessKey,success,user report-svc

@@ -1,0 +1,12 @@
+{
+  "note": "Invented units for this exercise. Not any vendor's price.",
+  "input_units_per_1000_tokens": 2,
+  "output_units_per_1000_tokens": 8,
+  "tickets_per_day": 1200,
+  "days_per_month": 30,
+  "system_prompt_tokens": 350,
+  "faq_context_tokens": 600,
+  "reply_tokens_average": 120,
+  "retry_rate": 0.03,
+  "monthly_budget_units": 100000
+}

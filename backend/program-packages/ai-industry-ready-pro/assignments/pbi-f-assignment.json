@@ -1,0 +1,149 @@
+{
+  "id": "pbi-f-assignment",
+  "course": "AIIRP-PBI-F",
+  "title": "Clean, model and report a grocery chain's year of sales",
+  "hours": 8,
+  "maxPoints": 100,
+  "brief": "## Situation\n\nKaveri Mart is a fictional grocery chain. The store operations manager wants one trustworthy report of 2025 sales and margin by store, category and month. The billing export is messy.\n\n## Your task\n\n1. **Profile the data.** List every problem you find in the three files with a count and an example.\n2. **Clean in Power Query.** Fix types, dates, text prices, text case, duplicates, test lines and returns by the rules in `data-dictionary.md`. For cases the dictionary leaves open, decide and record the decision. Keep excluded rows in a separate query so that counts reconcile: rows in = rows used + rows excluded.\n3. **Model.** Build a star schema: sales as the fact table; product, store and date as dimensions; one-to-many, single-direction relationships.\n4. **Measures.** Write measures for net sales, gross margin, margin %, returns value and sales change on the previous month. Use DIVIDE, CALCULATE and a time-intelligence function.\n5. **Report.** At least 2 pages, 5 visuals of at least 3 types, a card and a slicer. Titles state the point, colours stay readable in greyscale, and visuals have alt text.\n6. **Story and publishing.** Write three findings with the action each suggests, and say how you would publish and share the report (workspace, access, refresh) without claiming to have done what you did not.\n7. **Lab evidence.** In the AI Skills Lab, Power BI and Data Analytics, complete the Retail Sales Analysis challenge and run Project check on its zipped `.pbip` project. Submit screenshots of the result and the checklist score. Your lab files are made for you, so your numbers differ from other students'. Project check reads the project structure; it does not judge whether your findings are right.\n\n## Deliverables\n\n- The Power BI Project folder for Kaveri Mart.\n- A report PDF of 4 to 6 pages: data problems, decisions, row reconciliation, model diagram, measures, report pages and findings.\n- The lab screenshots.\n\n## Starter material\n\n- `sales.csv`, `products.csv`, `stores.csv`: the extract.\n- `data-dictionary.md`: business rules and the open questions.\n\n## How to submit\n\nUpload one ZIP holding your report PDF and your whole Power BI Project folder (the `.pbip` file, the `.SemanticModel` folder and the `.Report` folder). Delete any `.pbi/cache.abf` file inside it first, so that the data cache is not uploaded. Put your name and register number on the first page of the PDF. Use the link field only for an optional read-only repository.\n\n## Academic integrity and AI use\n\n- You may use AI tools. Disclose each one in a short section headed AI use: which tool, for which part, what you asked, and how you checked the result.\n- You must be able to explain every part at a viva of 10 to 15 minutes. Work you cannot explain earns no marks. An invented output, measurement or screenshot is treated as misconduct.\n- Work alone unless your faculty member says otherwise. You may discuss ideas, but not share text, prompts, files or results.\n- All organisations and people here are fictional. Do not paste real personal data into any tool.",
+  "assets": ["sales.csv", "products.csv", "stores.csv", "data-dictionary.md"],
+  "submission": {
+    "text": true,
+    "file": true,
+    "link": true
+  },
+  "rubric": {
+    "title": "Power BI foundation rubric",
+    "criteria": [
+      {
+        "title": "Cleaning and reconciliation",
+        "description": "Problems found, fixed and counted.",
+        "levels": [
+          {
+            "title": "Missing or poor",
+            "description": "Data loaded as it is.",
+            "points": 0
+          },
+          {
+            "title": "Developing",
+            "description": "Some problems fixed; rows disappear without explanation.",
+            "points": 12
+          },
+          {
+            "title": "Proficient",
+            "description": "All main problems fixed with Power Query steps, decisions recorded, counts reconcile.",
+            "points": 21
+          },
+          {
+            "title": "Excellent",
+            "description": "Steps are named and survive new files, and each decision's effect on the total is shown.",
+            "points": 30
+          }
+        ]
+      },
+      {
+        "title": "Data model",
+        "description": "Grain, keys and star schema.",
+        "levels": [
+          {
+            "title": "Missing or poor",
+            "description": "One flat table.",
+            "points": 0
+          },
+          {
+            "title": "Developing",
+            "description": "Several tables with wrong or many-to-many relationships.",
+            "points": 8
+          },
+          {
+            "title": "Proficient",
+            "description": "Correct star schema with a date table.",
+            "points": 14
+          },
+          {
+            "title": "Excellent",
+            "description": "Grain is stated and unmatched keys are handled visibly.",
+            "points": 20
+          }
+        ]
+      },
+      {
+        "title": "Measures",
+        "description": "Correct DAX.",
+        "levels": [
+          {
+            "title": "Missing or poor",
+            "description": "No measures.",
+            "points": 0
+          },
+          {
+            "title": "Developing",
+            "description": "Implicit aggregation or wrong results.",
+            "points": 8
+          },
+          {
+            "title": "Proficient",
+            "description": "All measures correct, using CALCULATE, DIVIDE and time intelligence.",
+            "points": 14
+          },
+          {
+            "title": "Excellent",
+            "description": "Each is checked against a hand calculation on a filtered subset.",
+            "points": 20
+          }
+        ]
+      },
+      {
+        "title": "Report and story",
+        "description": "Clear, accessible, actionable.",
+        "levels": [
+          {
+            "title": "Missing or poor",
+            "description": "Unreadable or missing.",
+            "points": 0
+          },
+          {
+            "title": "Developing",
+            "description": "Visuals without a message.",
+            "points": 8
+          },
+          {
+            "title": "Proficient",
+            "description": "Page, visual, card and slicer needs met, clear titles and three findings.",
+            "points": 14
+          },
+          {
+            "title": "Excellent",
+            "description": "Findings are quantified, qualified by data limits and lead to a decision.",
+            "points": 20
+          }
+        ]
+      },
+      {
+        "title": "Lab evidence and integrity",
+        "description": "Lab results, publishing note, AI use.",
+        "levels": [
+          {
+            "title": "Missing or poor",
+            "description": "Missing.",
+            "points": 0
+          },
+          {
+            "title": "Developing",
+            "description": "Partial.",
+            "points": 4
+          },
+          {
+            "title": "Proficient",
+            "description": "Both lab results and disclosure included.",
+            "points": 7
+          },
+          {
+            "title": "Excellent",
+            "description": "Reflects on what the checklist cannot verify.",
+            "points": 10
+          }
+        ]
+      }
+    ]
+  }
+}

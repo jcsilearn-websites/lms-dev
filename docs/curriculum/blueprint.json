@@ -1,0 +1,2152 @@
+{
+  "programCode": "AIIR-PRO",
+  "version": 1,
+  "title": "AI Industry Ready: Professional Track",
+  "domains": [
+    {
+      "key": "llm",
+      "code": "LLM",
+      "title": "LLM and PaLM",
+      "skill": "pro_llm",
+      "levels": [
+        {
+          "key": "f",
+          "title": "Foundation",
+          "courseCode": "AIIRP-LLM-F",
+          "minQuestions": 32,
+          "exitPaper": 30,
+          "assignment": "llm-f-assignment",
+          "modules": [
+            {
+              "id": "llm-f-m1",
+              "title": "Module 1: Tokens, tokenisation and cost and more",
+              "quizSize": 9,
+              "lessons": [
+                {
+                  "id": "llm-f-01",
+                  "title": "Tokens, tokenisation and cost",
+                  "minutes": 60,
+                  "topics": [
+                    {
+                      "id": "llm-f-01.t1",
+                      "title": "What an LLM is and how it generates text"
+                    },
+                    {
+                      "id": "llm-f-01.t2",
+                      "title": "Tokens and BPE tokenisation with a worked count"
+                    },
+                    {
+                      "id": "llm-f-01.t3",
+                      "title": "Why API cost is charged per token"
+                    }
+                  ]
+                },
+                {
+                  "id": "llm-f-02",
+                  "title": "Embeddings and similarity",
+                  "minutes": 60,
+                  "topics": [
+                    {
+                      "id": "llm-f-02.t4",
+                      "title": "Embeddings"
+                    },
+                    {
+                      "id": "llm-f-02.t5",
+                      "title": "Cosine similarity, dot product and nearest neighbours"
+                    }
+                  ]
+                },
+                {
+                  "id": "llm-f-03",
+                  "title": "Transformers and attention",
+                  "minutes": 60,
+                  "topics": [
+                    {
+                      "id": "llm-f-03.t6",
+                      "title": "Self-attention and scaled dot-product attention with a worked example"
+                    },
+                    {
+                      "id": "llm-f-03.t7",
+                      "title": "Multi-head attention, positions and the transformer block"
+                    },
+                    {
+                      "id": "llm-f-03.t8",
+                      "title": "The context window"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "llm-f-m2",
+              "title": "Module 2: How models are trained: pre-training to alignment and more",
+              "quizSize": 9,
+              "lessons": [
+                {
+                  "id": "llm-f-04",
+                  "title": "How models are trained: pre-training to alignment",
+                  "minutes": 60,
+                  "topics": [
+                    {
+                      "id": "llm-f-04.t9",
+                      "title": "Pre-training"
+                    },
+                    {
+                      "id": "llm-f-04.t10",
+                      "title": "Instruction tuning (SFT)"
+                    },
+                    {
+                      "id": "llm-f-04.t11",
+                      "title": "Preference tuning: RLHF and DPO"
+                    }
+                  ]
+                },
+                {
+                  "id": "llm-f-05",
+                  "title": "The model landscape and lineage, including PaLM",
+                  "minutes": 60,
+                  "topics": [
+                    {
+                      "id": "llm-f-05.t12",
+                      "title": "PaLM and PaLM 2, how they led to Gemini"
+                    },
+                    {
+                      "id": "llm-f-05.t13",
+                      "title": "The PaLM API retirement and what students use today"
+                    },
+                    {
+                      "id": "llm-f-05.t14",
+                      "title": "GPT, Claude, Llama, Mistral and Gemini families"
+                    },
+                    {
+                      "id": "llm-f-05.t15",
+                      "title": "Open-weights versus closed models and how to choose"
+                    }
+                  ]
+                },
+                {
+                  "id": "llm-f-06",
+                  "title": "Sampling and determinism",
+                  "minutes": 60,
+                  "topics": [
+                    {
+                      "id": "llm-f-06.t16",
+                      "title": "Temperature, top-p and top-k"
+                    },
+                    {
+                      "id": "llm-f-06.t17",
+                      "title": "Greedy decoding, seeds and why output is not perfectly deterministic"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "llm-f-m3",
+              "title": "Module 3: Hallucination, limitations and basic evaluation and more",
+              "quizSize": 8,
+              "lessons": [
+                {
+                  "id": "llm-f-07",
+                  "title": "Hallucination, limitations and basic evaluation",
+                  "minutes": 60,
+                  "topics": [
+                    {
+                      "id": "llm-f-07.t18",
+                      "title": "Hallucination and its causes"
+                    },
+                    {
+                      "id": "llm-f-07.t19",
+                      "title": "Limitations of LLMs"
+                    },
+                    {
+                      "id": "llm-f-07.t20",
+                      "title": "Basic evaluation of answers"
+                    }
+                  ]
+                },
+                {
+                  "id": "llm-f-08",
+                  "title": "Calling an LLM API properly",
+                  "minutes": 60,
+                  "topics": [
+                    {
+                      "id": "llm-f-08.t21",
+                      "title": "Authentication and API key hygiene"
+                    },
+                    {
+                      "id": "llm-f-08.t22",
+                      "title": "Rate limits and retries with backoff"
+                    },
+                    {
+                      "id": "llm-f-08.t23",
+                      "title": "Streaming"
+                    },
+                    {
+                      "id": "llm-f-08.t24",
+                      "title": "Error handling"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "p",
+          "title": "Practitioner",
+          "courseCode": "AIIRP-LLM-P",
+          "minQuestions": 45,
+          "exitPaper": 30,
+          "assignment": "llm-p-assignment",
+          "modules": [
+            {
+              "id": "llm-p-m1",
+              "title": "Module 1: RAG end to end: ingestion and chunking and more",
+              "quizSize": 9,
+              "lessons": [
+                {
+                  "id": "llm-p-01",
+                  "title": "RAG end to end: ingestion and chunking",
+                  "minutes": 75,
+                  "topics": [
+                    {
+                      "id": "llm-p-01.t1",
+                      "title": "RAG architecture end to end"
+                    },
+                    {
+                      "id": "llm-p-01.t2",
+                      "title": "Document ingestion"
+                    },
+                    {
+                      "id": "llm-p-01.t3",
+                      "title": "Chunking strategies and metadata"
+                    }
+                  ]
+                },
+                {
+                  "id": "llm-p-02",
+                  "title": "Retrieval: BM25, dense, hybrid and reranking",
+                  "minutes": 75,
+                  "topics": [
+                    {
+                      "id": "llm-p-02.t4",
+                      "title": "BM25 and dense retrieval"
+                    },
+                    {
+                      "id": "llm-p-02.t5",
+                      "title": "Hybrid retrieval and reciprocal rank fusion"
+                    },
+                    {
+                      "id": "llm-p-02.t6",
+                      "title": "Reranking"
+                    },
+                    {
+                      "id": "llm-p-02.t7",
+                      "title": "hit@k, MRR and nDCG"
+                    }
+                  ]
+                },
+                {
+                  "id": "llm-p-03",
+                  "title": "RAG, fine-tuning, prompting or long context",
+                  "minutes": 75,
+                  "topics": [
+                    {
+                      "id": "llm-p-03.t8",
+                      "title": "A decision framework for RAG vs fine-tuning vs prompting vs long context"
+                    },
+                    {
+                      "id": "llm-p-03.t9",
+                      "title": "Comparing the cost of each option"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "llm-p-m2",
+              "title": "Module 2: Fine-tuning: data, LoRA, QLoRA and evaluation and more",
+              "quizSize": 9,
+              "lessons": [
+                {
+                  "id": "llm-p-04",
+                  "title": "Fine-tuning: data, LoRA, QLoRA and evaluation",
+                  "minutes": 75,
+                  "topics": [
+                    {
+                      "id": "llm-p-04.t10",
+                      "title": "SFT data preparation"
+                    },
+                    {
+                      "id": "llm-p-04.t11",
+                      "title": "LoRA, QLoRA and PEFT"
+                    },
+                    {
+                      "id": "llm-p-04.t12",
+                      "title": "When fine-tuning pays off"
+                    },
+                    {
+                      "id": "llm-p-04.t13",
+                      "title": "Catastrophic forgetting and evaluation after fine-tuning"
+                    }
+                  ]
+                },
+                {
+                  "id": "llm-p-05",
+                  "title": "Structured outputs and tool calling",
+                  "minutes": 75,
+                  "topics": [
+                    {
+                      "id": "llm-p-05.t14",
+                      "title": "JSON schema constrained output"
+                    },
+                    {
+                      "id": "llm-p-05.t15",
+                      "title": "Function and tool calling"
+                    },
+                    {
+                      "id": "llm-p-05.t16",
+                      "title": "Validation, repair and retries"
+                    }
+                  ]
+                },
+                {
+                  "id": "llm-p-06",
+                  "title": "Evaluating LLM systems",
+                  "minutes": 75,
+                  "topics": [
+                    {
+                      "id": "llm-p-06.t17",
+                      "title": "Golden sets"
+                    },
+                    {
+                      "id": "llm-p-06.t18",
+                      "title": "LLM-as-judge and its biases"
+                    },
+                    {
+                      "id": "llm-p-06.t19",
+                      "title": "Regression testing, offline and online evaluation"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "llm-p-m3",
+              "title": "Module 3: Cost, latency and caching engineering and more",
+              "quizSize": 9,
+              "lessons": [
+                {
+                  "id": "llm-p-07",
+                  "title": "Cost, latency and caching engineering",
+                  "minutes": 75,
+                  "topics": [
+                    {
+                      "id": "llm-p-07.t20",
+                      "title": "Token budgets"
+                    },
+                    {
+                      "id": "llm-p-07.t21",
+                      "title": "Prompt caching and response caching"
+                    },
+                    {
+                      "id": "llm-p-07.t22",
+                      "title": "Batching and model routing"
+                    }
+                  ]
+                },
+                {
+                  "id": "llm-p-08",
+                  "title": "Vector databases and indexing",
+                  "minutes": 75,
+                  "topics": [
+                    {
+                      "id": "llm-p-08.t23",
+                      "title": "HNSW and IVF indexes"
+                    },
+                    {
+                      "id": "llm-p-08.t24",
+                      "title": "pgvector and metadata filters"
+                    },
+                    {
+                      "id": "llm-p-08.t25",
+                      "title": "When PostgreSQL is enough"
+                    }
+                  ]
+                },
+                {
+                  "id": "llm-p-09",
+                  "title": "Multimodal basics",
+                  "minutes": 75,
+                  "topics": [
+                    {
+                      "id": "llm-p-09.t26",
+                      "title": "Vision-language and audio models"
+                    },
+                    {
+                      "id": "llm-p-09.t27",
+                      "title": "Multimodal inputs, token cost and limitations"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "a",
+          "title": "Advanced",
+          "courseCode": "AIIRP-LLM-A",
+          "minQuestions": 55,
+          "exitPaper": 30,
+          "assignment": "llm-a-assignment",
+          "modules": [
+            {
+              "id": "llm-a-m1",
+              "title": "Module 1: Agents: loops, tools, memory and protocols and more",
+              "quizSize": 10,
+              "lessons": [
+                {
+                  "id": "llm-a-01",
+                  "title": "Agents: loops, tools, memory and protocols",
+                  "minutes": 90,
+                  "topics": [
+                    {
+                      "id": "llm-a-01.t1",
+                      "title": "Agent loops and planning"
+                    },
+                    {
+                      "id": "llm-a-01.t2",
+                      "title": "Tool use and memory"
+                    },
+                    {
+                      "id": "llm-a-01.t3",
+                      "title": "Agent failure modes"
+                    },
+                    {
+                      "id": "llm-a-01.t4",
+                      "title": "Tool protocols such as the Model Context Protocol"
+                    }
+                  ]
+                },
+                {
+                  "id": "llm-a-02",
+                  "title": "Reasoning models and test-time compute",
+                  "minutes": 90,
+                  "topics": [
+                    {
+                      "id": "llm-a-02.t5",
+                      "title": "Reasoning models"
+                    },
+                    {
+                      "id": "llm-a-02.t6",
+                      "title": "Test-time compute trade-offs"
+                    }
+                  ]
+                },
+                {
+                  "id": "llm-a-03",
+                  "title": "Distillation, quantisation, pruning and small models",
+                  "minutes": 90,
+                  "topics": [
+                    {
+                      "id": "llm-a-03.t7",
+                      "title": "Knowledge distillation"
+                    },
+                    {
+                      "id": "llm-a-03.t8",
+                      "title": "Quantisation and pruning"
+                    },
+                    {
+                      "id": "llm-a-03.t9",
+                      "title": "Small and on-device models"
+                    }
+                  ]
+                },
+                {
+                  "id": "llm-a-04",
+                  "title": "Serving and scaling LLMs",
+                  "minutes": 90,
+                  "topics": [
+                    {
+                      "id": "llm-a-04.t10",
+                      "title": "Batching and continuous batching"
+                    },
+                    {
+                      "id": "llm-a-04.t11",
+                      "title": "KV cache and speculative decoding"
+                    },
+                    {
+                      "id": "llm-a-04.t12",
+                      "title": "GPU memory arithmetic"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "llm-a-m2",
+              "title": "Module 2: Advanced RAG and more",
+              "quizSize": 10,
+              "lessons": [
+                {
+                  "id": "llm-a-05",
+                  "title": "Advanced RAG",
+                  "minutes": 90,
+                  "topics": [
+                    {
+                      "id": "llm-a-05.t13",
+                      "title": "Query rewriting and multi-hop retrieval"
+                    },
+                    {
+                      "id": "llm-a-05.t14",
+                      "title": "GraphRAG and agentic RAG"
+                    },
+                    {
+                      "id": "llm-a-05.t15",
+                      "title": "RAG evaluation metrics: faithfulness, answer relevance, context precision and recall"
+                    }
+                  ]
+                },
+                {
+                  "id": "llm-a-06",
+                  "title": "LLM security and red teaming",
+                  "minutes": 90,
+                  "topics": [
+                    {
+                      "id": "llm-a-06.t16",
+                      "title": "LLM threat model and prompt injection"
+                    },
+                    {
+                      "id": "llm-a-06.t17",
+                      "title": "Red teaming an LLM application"
+                    }
+                  ]
+                },
+                {
+                  "id": "llm-a-07",
+                  "title": "Governance and compliance for AI",
+                  "minutes": 90,
+                  "topics": [
+                    {
+                      "id": "llm-a-07.t18",
+                      "title": "India's DPDP Act 2023"
+                    },
+                    {
+                      "id": "llm-a-07.t19",
+                      "title": "The EU AI Act"
+                    },
+                    {
+                      "id": "llm-a-07.t20",
+                      "title": "Model cards, bias and fairness"
+                    },
+                    {
+                      "id": "llm-a-07.t21",
+                      "title": "Copyright and enterprise AI policy"
+                    }
+                  ]
+                },
+                {
+                  "id": "llm-a-08",
+                  "title": "LLMOps in production",
+                  "minutes": 90,
+                  "topics": [
+                    {
+                      "id": "llm-a-08.t22",
+                      "title": "Tracing and observability"
+                    },
+                    {
+                      "id": "llm-a-08.t23",
+                      "title": "Prompt and model registry, canary releases"
+                    },
+                    {
+                      "id": "llm-a-08.t24",
+                      "title": "Drift and incident handling"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "llm-a-m3",
+              "title": "Module 3: AGI seminar 1: what the term means and more",
+              "quizSize": 9,
+              "lessons": [
+                {
+                  "id": "llm-a-09",
+                  "title": "AGI seminar 1: what the term means",
+                  "minutes": 90,
+                  "topics": [
+                    {
+                      "id": "llm-a-09.t25",
+                      "title": "AGI definitions and why they are disputed"
+                    }
+                  ]
+                },
+                {
+                  "id": "llm-a-10",
+                  "title": "AGI seminar 2: measuring capability claims",
+                  "minutes": 90,
+                  "topics": [
+                    {
+                      "id": "llm-a-10.t26",
+                      "title": "How capability claims are measured and where benchmarks mislead: contamination, saturation, narrow tasks"
+                    }
+                  ]
+                },
+                {
+                  "id": "llm-a-11",
+                  "title": "AGI seminar 3: safety, work and the engineer",
+                  "minutes": 90,
+                  "topics": [
+                    {
+                      "id": "llm-a-11.t27",
+                      "title": "The safety, alignment and governance debate"
+                    },
+                    {
+                      "id": "llm-a-11.t28",
+                      "title": "Labour-market effects and what an engineer should do"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "gen",
+      "code": "GEN",
+      "title": "Generative AI and Prompt Engineering",
+      "skill": "pro_genai",
+      "levels": [
+        {
+          "key": "f",
+          "title": "Foundation",
+          "courseCode": "AIIRP-GEN-F",
+          "minQuestions": 30,
+          "exitPaper": 30,
+          "assignment": "gen-f-assignment",
+          "modules": [
+            {
+              "id": "gen-f-m1",
+              "title": "Module 1: What generative AI is and how it produces content and more",
+              "quizSize": 9,
+              "lessons": [
+                {
+                  "id": "gen-f-01",
+                  "title": "What generative AI is and how it produces content",
+                  "minutes": 60,
+                  "topics": [
+                    {
+                      "id": "gen-f-01.t1",
+                      "title": "Generative versus discriminative models"
+                    },
+                    {
+                      "id": "gen-f-01.t2",
+                      "title": "How text and image generators produce output"
+                    }
+                  ]
+                },
+                {
+                  "id": "gen-f-02",
+                  "title": "Prompt anatomy",
+                  "minutes": 60,
+                  "topics": [
+                    {
+                      "id": "gen-f-02.t3",
+                      "title": "Role, context, task, format and constraints"
+                    }
+                  ]
+                },
+                {
+                  "id": "gen-f-03",
+                  "title": "Zero-shot, few-shot and iteration",
+                  "minutes": 60,
+                  "topics": [
+                    {
+                      "id": "gen-f-03.t4",
+                      "title": "Zero-shot and few-shot prompting"
+                    },
+                    {
+                      "id": "gen-f-03.t5",
+                      "title": "Iterating on a prompt against examples"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "gen-f-m2",
+              "title": "Module 2: Generative AI beyond text and more",
+              "quizSize": 9,
+              "lessons": [
+                {
+                  "id": "gen-f-04",
+                  "title": "Generative AI beyond text",
+                  "minutes": 60,
+                  "topics": [
+                    {
+                      "id": "gen-f-04.t6",
+                      "title": "Image, audio, video and code generation"
+                    },
+                    {
+                      "id": "gen-f-04.t7",
+                      "title": "Diffusion model intuition"
+                    }
+                  ]
+                },
+                {
+                  "id": "gen-f-05",
+                  "title": "Responsible use and academic integrity",
+                  "minutes": 60,
+                  "topics": [
+                    {
+                      "id": "gen-f-05.t8",
+                      "title": "Bias and hallucination checks"
+                    },
+                    {
+                      "id": "gen-f-05.t9",
+                      "title": "Copyright and disclosure"
+                    },
+                    {
+                      "id": "gen-f-05.t10",
+                      "title": "Academic integrity and a student AI-use policy"
+                    }
+                  ]
+                },
+                {
+                  "id": "gen-f-06",
+                  "title": "AI for productivity, with verification",
+                  "minutes": 60,
+                  "topics": [
+                    {
+                      "id": "gen-f-06.t11",
+                      "title": "Writing and summarising with verification"
+                    },
+                    {
+                      "id": "gen-f-06.t12",
+                      "title": "Research and study with verification"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "p",
+          "title": "Practitioner",
+          "courseCode": "AIIRP-GEN-P",
+          "minQuestions": 45,
+          "exitPaper": 30,
+          "assignment": "gen-p-assignment",
+          "modules": [
+            {
+              "id": "gen-p-m1",
+              "title": "Module 1: Reasoning prompts and more",
+              "quizSize": 9,
+              "lessons": [
+                {
+                  "id": "gen-p-01",
+                  "title": "Reasoning prompts",
+                  "minutes": 75,
+                  "topics": [
+                    {
+                      "id": "gen-p-01.t1",
+                      "title": "Chain-of-thought and self-consistency"
+                    },
+                    {
+                      "id": "gen-p-01.t2",
+                      "title": "Step-back prompting and decomposition"
+                    }
+                  ]
+                },
+                {
+                  "id": "gen-p-02",
+                  "title": "System prompts and role design",
+                  "minutes": 75,
+                  "topics": [
+                    {
+                      "id": "gen-p-02.t3",
+                      "title": "System prompts"
+                    },
+                    {
+                      "id": "gen-p-02.t4",
+                      "title": "Role design and instruction precedence"
+                    }
+                  ]
+                },
+                {
+                  "id": "gen-p-03",
+                  "title": "Templates, variables and structured output",
+                  "minutes": 75,
+                  "topics": [
+                    {
+                      "id": "gen-p-03.t5",
+                      "title": "Prompt templates and variables"
+                    },
+                    {
+                      "id": "gen-p-03.t6",
+                      "title": "Schema-constrained generation"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "gen-p-m2",
+              "title": "Module 2: Prompt evaluation and versioning and more",
+              "quizSize": 9,
+              "lessons": [
+                {
+                  "id": "gen-p-04",
+                  "title": "Prompt evaluation and versioning",
+                  "minutes": 75,
+                  "topics": [
+                    {
+                      "id": "gen-p-04.t7",
+                      "title": "Test sets and A/B comparison"
+                    },
+                    {
+                      "id": "gen-p-04.t8",
+                      "title": "Versioning and regression testing of prompts"
+                    }
+                  ]
+                },
+                {
+                  "id": "gen-p-05",
+                  "title": "Prompt injection and defences",
+                  "minutes": 75,
+                  "topics": [
+                    {
+                      "id": "gen-p-05.t9",
+                      "title": "Direct and indirect prompt injection"
+                    },
+                    {
+                      "id": "gen-p-05.t10",
+                      "title": "Delimiting, least privilege and output validation"
+                    }
+                  ]
+                },
+                {
+                  "id": "gen-p-06",
+                  "title": "AI-assisted software work",
+                  "minutes": 75,
+                  "topics": [
+                    {
+                      "id": "gen-p-06.t11",
+                      "title": "AI pair programming and code review"
+                    },
+                    {
+                      "id": "gen-p-06.t12",
+                      "title": "Test generation"
+                    },
+                    {
+                      "id": "gen-p-06.t13",
+                      "title": "Risks of AI-assisted code"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "gen-p-m3",
+              "title": "Module 3: Extraction, classification and summarisation pipelines and more",
+              "quizSize": 9,
+              "lessons": [
+                {
+                  "id": "gen-p-07",
+                  "title": "Extraction, classification and summarisation pipelines",
+                  "minutes": 75,
+                  "topics": [
+                    {
+                      "id": "gen-p-07.t14",
+                      "title": "Document extraction and classification pipelines"
+                    },
+                    {
+                      "id": "gen-p-07.t15",
+                      "title": "Summarisation pipelines for documents and data"
+                    }
+                  ]
+                },
+                {
+                  "id": "gen-p-08",
+                  "title": "Multimodal and image-generation prompting",
+                  "minutes": 75,
+                  "topics": [
+                    {
+                      "id": "gen-p-08.t16",
+                      "title": "Multimodal prompting"
+                    },
+                    {
+                      "id": "gen-p-08.t17",
+                      "title": "Image-generation prompting and control"
+                    }
+                  ]
+                },
+                {
+                  "id": "gen-p-09",
+                  "title": "Workflow automation with generative AI",
+                  "minutes": 75,
+                  "topics": [
+                    {
+                      "id": "gen-p-09.t18",
+                      "title": "Tool-agnostic workflow automation: triggers, steps, review and failure handling"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "a",
+          "title": "Advanced",
+          "courseCode": "AIIRP-GEN-A",
+          "minQuestions": 45,
+          "exitPaper": 30,
+          "assignment": "gen-a-assignment",
+          "modules": [
+            {
+              "id": "gen-a-m1",
+              "title": "Module 1: Agentic design patterns and more",
+              "quizSize": 9,
+              "lessons": [
+                {
+                  "id": "gen-a-01",
+                  "title": "Agentic design patterns",
+                  "minutes": 90,
+                  "topics": [
+                    {
+                      "id": "gen-a-01.t1",
+                      "title": "ReAct, plan-and-execute and reflection"
+                    },
+                    {
+                      "id": "gen-a-01.t2",
+                      "title": "Routing, multi-agent and human-in-the-loop"
+                    }
+                  ]
+                },
+                {
+                  "id": "gen-a-02",
+                  "title": "Context engineering",
+                  "minutes": 90,
+                  "topics": [
+                    {
+                      "id": "gen-a-02.t3",
+                      "title": "Memory and retrieval in context"
+                    },
+                    {
+                      "id": "gen-a-02.t4",
+                      "title": "Compaction and long-context management"
+                    }
+                  ]
+                },
+                {
+                  "id": "gen-a-03",
+                  "title": "Evaluation harnesses and CI for prompts",
+                  "minutes": 90,
+                  "topics": [
+                    {
+                      "id": "gen-a-03.t5",
+                      "title": "Prompt evaluation harnesses"
+                    },
+                    {
+                      "id": "gen-a-03.t6",
+                      "title": "Running prompt tests in CI"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "gen-a-m2",
+              "title": "Module 2: Guardrails and policy enforcement and more",
+              "quizSize": 9,
+              "lessons": [
+                {
+                  "id": "gen-a-04",
+                  "title": "Guardrails and policy enforcement",
+                  "minutes": 90,
+                  "topics": [
+                    {
+                      "id": "gen-a-04.t7",
+                      "title": "Input and output guardrails"
+                    },
+                    {
+                      "id": "gen-a-04.t8",
+                      "title": "Policy enforcement outside the model"
+                    }
+                  ]
+                },
+                {
+                  "id": "gen-a-05",
+                  "title": "Synthetic data generation",
+                  "minutes": 90,
+                  "topics": [
+                    {
+                      "id": "gen-a-05.t9",
+                      "title": "Synthetic data generation"
+                    },
+                    {
+                      "id": "gen-a-05.t10",
+                      "title": "Pitfalls of synthetic data"
+                    }
+                  ]
+                },
+                {
+                  "id": "gen-a-06",
+                  "title": "Safety evaluation and red-team methodology",
+                  "minutes": 90,
+                  "topics": [
+                    {
+                      "id": "gen-a-06.t11",
+                      "title": "Safety evaluation"
+                    },
+                    {
+                      "id": "gen-a-06.t12",
+                      "title": "Red-team methodology and reporting"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "gen-a-m3",
+              "title": "Module 3: Productising generative AI and more",
+              "quizSize": 9,
+              "lessons": [
+                {
+                  "id": "gen-a-07",
+                  "title": "Productising generative AI",
+                  "minutes": 90,
+                  "topics": [
+                    {
+                      "id": "gen-a-07.t13",
+                      "title": "Cost, latency and caching engineering"
+                    },
+                    {
+                      "id": "gen-a-07.t14",
+                      "title": "Fallbacks, UX and failure design"
+                    }
+                  ]
+                },
+                {
+                  "id": "gen-a-08",
+                  "title": "GenAI product thinking and ROI",
+                  "minutes": 90,
+                  "topics": [
+                    {
+                      "id": "gen-a-08.t15",
+                      "title": "Choosing use cases"
+                    },
+                    {
+                      "id": "gen-a-08.t16",
+                      "title": "Measuring return on investment"
+                    }
+                  ]
+                },
+                {
+                  "id": "gen-a-09",
+                  "title": "Deploying open models",
+                  "minutes": 90,
+                  "topics": [
+                    {
+                      "id": "gen-a-09.t17",
+                      "title": "Open-model deployment overview"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "pbi",
+      "code": "PBI",
+      "title": "Data Analytics with Power BI",
+      "skill": "pro_powerbi",
+      "levels": [
+        {
+          "key": "f",
+          "title": "Foundation",
+          "courseCode": "AIIRP-PBI-F",
+          "minQuestions": 30,
+          "exitPaper": 30,
+          "assignment": "pbi-f-assignment",
+          "modules": [
+            {
+              "id": "pbi-f-m1",
+              "title": "Module 1: The BI lifecycle and the analyst and more",
+              "quizSize": 10,
+              "lessons": [
+                {
+                  "id": "pbi-f-01",
+                  "title": "The BI lifecycle and the analyst",
+                  "minutes": 60,
+                  "topics": [
+                    {
+                      "id": "pbi-f-01.t1",
+                      "title": "BI lifecycle"
+                    },
+                    {
+                      "id": "pbi-f-01.t2",
+                      "title": "The analyst's role"
+                    }
+                  ]
+                },
+                {
+                  "id": "pbi-f-02",
+                  "title": "Data types and sources",
+                  "minutes": 60,
+                  "topics": [
+                    {
+                      "id": "pbi-f-02.t3",
+                      "title": "Data types"
+                    },
+                    {
+                      "id": "pbi-f-02.t4",
+                      "title": "Data sources and connectors"
+                    }
+                  ]
+                },
+                {
+                  "id": "pbi-f-03",
+                  "title": "Cleaning and shaping data with Power Query and M",
+                  "minutes": 60,
+                  "topics": [
+                    {
+                      "id": "pbi-f-03.t5",
+                      "title": "Power Query steps and the M language"
+                    },
+                    {
+                      "id": "pbi-f-03.t6",
+                      "title": "Cleaning and shaping data"
+                    }
+                  ]
+                },
+                {
+                  "id": "pbi-f-04",
+                  "title": "Data modelling basics and the star schema",
+                  "minutes": 60,
+                  "topics": [
+                    {
+                      "id": "pbi-f-04.t7",
+                      "title": "Grain and keys"
+                    },
+                    {
+                      "id": "pbi-f-04.t8",
+                      "title": "Star schema and relationships"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "pbi-f-m2",
+              "title": "Module 2: DAX basics and more",
+              "quizSize": 9,
+              "lessons": [
+                {
+                  "id": "pbi-f-05",
+                  "title": "DAX basics",
+                  "minutes": 60,
+                  "topics": [
+                    {
+                      "id": "pbi-f-05.t9",
+                      "title": "Measures versus calculated columns"
+                    },
+                    {
+                      "id": "pbi-f-05.t10",
+                      "title": "Basic DAX functions"
+                    }
+                  ]
+                },
+                {
+                  "id": "pbi-f-06",
+                  "title": "Visual design and data storytelling",
+                  "minutes": 60,
+                  "topics": [
+                    {
+                      "id": "pbi-f-06.t11",
+                      "title": "Choosing charts"
+                    },
+                    {
+                      "id": "pbi-f-06.t12",
+                      "title": "Accessibility and colour"
+                    },
+                    {
+                      "id": "pbi-f-06.t13",
+                      "title": "Data storytelling"
+                    }
+                  ]
+                },
+                {
+                  "id": "pbi-f-07",
+                  "title": "Publishing basics",
+                  "minutes": 60,
+                  "topics": [
+                    {
+                      "id": "pbi-f-07.t14",
+                      "title": "Publishing, workspaces and sharing basics"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "p",
+          "title": "Practitioner",
+          "courseCode": "AIIRP-PBI-P",
+          "minQuestions": 50,
+          "exitPaper": 30,
+          "assignment": "pbi-p-assignment",
+          "modules": [
+            {
+              "id": "pbi-p-m1",
+              "title": "Module 1: DAX evaluation context and more",
+              "quizSize": 10,
+              "lessons": [
+                {
+                  "id": "pbi-p-01",
+                  "title": "DAX evaluation context",
+                  "minutes": 75,
+                  "topics": [
+                    {
+                      "id": "pbi-p-01.t1",
+                      "title": "Row context and filter context"
+                    },
+                    {
+                      "id": "pbi-p-01.t2",
+                      "title": "Context transition"
+                    }
+                  ]
+                },
+                {
+                  "id": "pbi-p-02",
+                  "title": "CALCULATE and filter modifiers",
+                  "minutes": 75,
+                  "topics": [
+                    {
+                      "id": "pbi-p-02.t3",
+                      "title": "CALCULATE, ALL, ALLEXCEPT, REMOVEFILTERS, KEEPFILTERS"
+                    },
+                    {
+                      "id": "pbi-p-02.t4",
+                      "title": "Iterators and variables"
+                    }
+                  ]
+                },
+                {
+                  "id": "pbi-p-03",
+                  "title": "Time intelligence and the date table",
+                  "minutes": 75,
+                  "topics": [
+                    {
+                      "id": "pbi-p-03.t5",
+                      "title": "A proper date table"
+                    },
+                    {
+                      "id": "pbi-p-03.t6",
+                      "title": "Time intelligence functions"
+                    }
+                  ]
+                },
+                {
+                  "id": "pbi-p-04",
+                  "title": "Relationships in depth",
+                  "minutes": 75,
+                  "topics": [
+                    {
+                      "id": "pbi-p-04.t7",
+                      "title": "Cardinality and filter direction"
+                    },
+                    {
+                      "id": "pbi-p-04.t8",
+                      "title": "Role-playing dimensions and many-to-many"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "pbi-p-m2",
+              "title": "Module 2: Row-level security and more",
+              "quizSize": 9,
+              "lessons": [
+                {
+                  "id": "pbi-p-05",
+                  "title": "Row-level security",
+                  "minutes": 75,
+                  "topics": [
+                    {
+                      "id": "pbi-p-05.t9",
+                      "title": "Static and dynamic row-level security"
+                    },
+                    {
+                      "id": "pbi-p-05.t10",
+                      "title": "Testing row-level security"
+                    }
+                  ]
+                },
+                {
+                  "id": "pbi-p-06",
+                  "title": "Performance tuning",
+                  "minutes": 75,
+                  "topics": [
+                    {
+                      "id": "pbi-p-06.t11",
+                      "title": "Performance Analyzer and DAX Studio"
+                    },
+                    {
+                      "id": "pbi-p-06.t12",
+                      "title": "VertiPaq, cardinality and aggregations"
+                    }
+                  ]
+                },
+                {
+                  "id": "pbi-p-07",
+                  "title": "The Power BI Service",
+                  "minutes": 75,
+                  "topics": [
+                    {
+                      "id": "pbi-p-07.t13",
+                      "title": "Workspaces, apps and gateways"
+                    },
+                    {
+                      "id": "pbi-p-07.t14",
+                      "title": "Scheduled refresh and deployment pipelines"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "pbi-p-m3",
+              "title": "Module 3: DAX patterns and more",
+              "quizSize": 9,
+              "lessons": [
+                {
+                  "id": "pbi-p-08",
+                  "title": "DAX patterns",
+                  "minutes": 75,
+                  "topics": [
+                    {
+                      "id": "pbi-p-08.t15",
+                      "title": "Ranking, ABC/Pareto and running totals"
+                    },
+                    {
+                      "id": "pbi-p-08.t16",
+                      "title": "Cohort, RFM and basket analysis"
+                    }
+                  ]
+                },
+                {
+                  "id": "pbi-p-09",
+                  "title": "SQL for BI",
+                  "minutes": 75,
+                  "topics": [
+                    {
+                      "id": "pbi-p-09.t17",
+                      "title": "SQL for analysts: joins, grouping, window functions"
+                    }
+                  ]
+                },
+                {
+                  "id": "pbi-p-10",
+                  "title": "PL-300 alignment and exam practice",
+                  "minutes": 75,
+                  "topics": [
+                    {
+                      "id": "pbi-p-10.t18",
+                      "title": "PL-300 skills alignment"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "a",
+          "title": "Advanced",
+          "courseCode": "AIIRP-PBI-A",
+          "minQuestions": 55,
+          "exitPaper": 30,
+          "assignment": "pbi-a-assignment",
+          "modules": [
+            {
+              "id": "pbi-a-m1",
+              "title": "Module 1: Storage modes and composite models and more",
+              "quizSize": 10,
+              "lessons": [
+                {
+                  "id": "pbi-a-01",
+                  "title": "Storage modes and composite models",
+                  "minutes": 90,
+                  "topics": [
+                    {
+                      "id": "pbi-a-01.t1",
+                      "title": "Import, DirectQuery and Direct Lake"
+                    },
+                    {
+                      "id": "pbi-a-01.t2",
+                      "title": "Composite models and aggregations"
+                    }
+                  ]
+                },
+                {
+                  "id": "pbi-a-02",
+                  "title": "Incremental refresh and hybrid tables",
+                  "minutes": 90,
+                  "topics": [
+                    {
+                      "id": "pbi-a-02.t3",
+                      "title": "Incremental refresh"
+                    },
+                    {
+                      "id": "pbi-a-02.t4",
+                      "title": "Hybrid tables"
+                    }
+                  ]
+                },
+                {
+                  "id": "pbi-a-03",
+                  "title": "Microsoft Fabric overview",
+                  "minutes": 90,
+                  "topics": [
+                    {
+                      "id": "pbi-a-03.t5",
+                      "title": "Lakehouse, warehouse and OneLake"
+                    },
+                    {
+                      "id": "pbi-a-03.t6",
+                      "title": "Semantic models and dataflows gen2"
+                    }
+                  ]
+                },
+                {
+                  "id": "pbi-a-04",
+                  "title": "Git, PBIP, TMDL, PBIR and CI/CD for BI",
+                  "minutes": 90,
+                  "topics": [
+                    {
+                      "id": "pbi-a-04.t7",
+                      "title": "Git integration and the PBIP project format"
+                    },
+                    {
+                      "id": "pbi-a-04.t8",
+                      "title": "TMDL and PBIR"
+                    },
+                    {
+                      "id": "pbi-a-04.t9",
+                      "title": "CI/CD for BI"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "pbi-a-m2",
+              "title": "Module 2: Tabular Editor and advanced modelling tools and more",
+              "quizSize": 10,
+              "lessons": [
+                {
+                  "id": "pbi-a-05",
+                  "title": "Tabular Editor and advanced modelling tools",
+                  "minutes": 90,
+                  "topics": [
+                    {
+                      "id": "pbi-a-05.t10",
+                      "title": "Tabular Editor and the best-practice analyser"
+                    },
+                    {
+                      "id": "pbi-a-05.t11",
+                      "title": "Calculation groups and field parameters"
+                    },
+                    {
+                      "id": "pbi-a-05.t12",
+                      "title": "DAX query view"
+                    }
+                  ]
+                },
+                {
+                  "id": "pbi-a-06",
+                  "title": "Governance for BI",
+                  "minutes": 90,
+                  "topics": [
+                    {
+                      "id": "pbi-a-06.t13",
+                      "title": "Sensitivity labels, endorsement and lineage"
+                    },
+                    {
+                      "id": "pbi-a-06.t14",
+                      "title": "Capacity and cost"
+                    }
+                  ]
+                },
+                {
+                  "id": "pbi-a-07",
+                  "title": "Copilot and LLM-assisted DAX and SQL",
+                  "minutes": 90,
+                  "topics": [
+                    {
+                      "id": "pbi-a-07.t15",
+                      "title": "Copilot and LLM-assisted DAX/SQL"
+                    },
+                    {
+                      "id": "pbi-a-07.t16",
+                      "title": "A verification discipline for generated queries"
+                    }
+                  ]
+                },
+                {
+                  "id": "pbi-a-08",
+                  "title": "Analytics beyond reporting",
+                  "minutes": 90,
+                  "topics": [
+                    {
+                      "id": "pbi-a-08.t17",
+                      "title": "Forecasting and anomaly detection"
+                    },
+                    {
+                      "id": "pbi-a-08.t18",
+                      "title": "Clustering and what-if analysis"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "pbi-a-m3",
+              "title": "Module 3: A/B testing statistics for analysts and more",
+              "quizSize": 9,
+              "lessons": [
+                {
+                  "id": "pbi-a-09",
+                  "title": "A/B testing statistics for analysts",
+                  "minutes": 90,
+                  "topics": [
+                    {
+                      "id": "pbi-a-09.t19",
+                      "title": "Hypothesis tests, confidence intervals and sample size"
+                    }
+                  ]
+                },
+                {
+                  "id": "pbi-a-10",
+                  "title": "Embedded analytics and the REST and XMLA interfaces",
+                  "minutes": 90,
+                  "topics": [
+                    {
+                      "id": "pbi-a-10.t20",
+                      "title": "Embedded analytics"
+                    },
+                    {
+                      "id": "pbi-a-10.t21",
+                      "title": "REST and XMLA overview"
+                    }
+                  ]
+                },
+                {
+                  "id": "pbi-a-11",
+                  "title": "Executive storytelling",
+                  "minutes": 90,
+                  "topics": [
+                    {
+                      "id": "pbi-a-11.t22",
+                      "title": "Executive storytelling and decision memos"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "sec",
+      "code": "SEC",
+      "title": "Cyber Security and Ethical Hacking",
+      "skill": "pro_security",
+      "levels": [
+        {
+          "key": "f",
+          "title": "Foundation",
+          "courseCode": "AIIRP-SEC-F",
+          "minQuestions": 32,
+          "exitPaper": 30,
+          "assignment": "sec-f-assignment",
+          "modules": [
+            {
+              "id": "sec-f-m1",
+              "title": "Module 1: Security principles, threats and risk and more",
+              "quizSize": 9,
+              "lessons": [
+                {
+                  "id": "sec-f-01",
+                  "title": "Security principles, threats and risk",
+                  "minutes": 60,
+                  "topics": [
+                    {
+                      "id": "sec-f-01.t1",
+                      "title": "The CIA triad"
+                    },
+                    {
+                      "id": "sec-f-01.t2",
+                      "title": "Threat landscape"
+                    },
+                    {
+                      "id": "sec-f-01.t3",
+                      "title": "Risk vocabulary"
+                    }
+                  ]
+                },
+                {
+                  "id": "sec-f-02",
+                  "title": "Networking for security",
+                  "minutes": 60,
+                  "topics": [
+                    {
+                      "id": "sec-f-02.t4",
+                      "title": "OSI and TCP/IP"
+                    },
+                    {
+                      "id": "sec-f-02.t5",
+                      "title": "DNS, HTTP and TLS with traffic reading"
+                    }
+                  ]
+                },
+                {
+                  "id": "sec-f-03",
+                  "title": "Operating system fundamentals",
+                  "minutes": 60,
+                  "topics": [
+                    {
+                      "id": "sec-f-03.t6",
+                      "title": "Linux and Windows permissions"
+                    },
+                    {
+                      "id": "sec-f-03.t7",
+                      "title": "Processes and logs"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "sec-f-m2",
+              "title": "Module 2: Cryptography basics and more",
+              "quizSize": 9,
+              "lessons": [
+                {
+                  "id": "sec-f-04",
+                  "title": "Cryptography basics",
+                  "minutes": 60,
+                  "topics": [
+                    {
+                      "id": "sec-f-04.t8",
+                      "title": "Hashing and password storage"
+                    },
+                    {
+                      "id": "sec-f-04.t9",
+                      "title": "Symmetric and asymmetric encryption"
+                    },
+                    {
+                      "id": "sec-f-04.t10",
+                      "title": "Signatures and PKI"
+                    }
+                  ]
+                },
+                {
+                  "id": "sec-f-05",
+                  "title": "Authentication and sessions",
+                  "minutes": 60,
+                  "topics": [
+                    {
+                      "id": "sec-f-05.t11",
+                      "title": "MFA"
+                    },
+                    {
+                      "id": "sec-f-05.t12",
+                      "title": "OAuth and OpenID Connect basics"
+                    },
+                    {
+                      "id": "sec-f-05.t13",
+                      "title": "Sessions and JWT pitfalls"
+                    }
+                  ]
+                },
+                {
+                  "id": "sec-f-06",
+                  "title": "The OWASP Top 10",
+                  "minutes": 60,
+                  "topics": [
+                    {
+                      "id": "sec-f-06.t14",
+                      "title": "The current OWASP Top 10"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "sec-f-m3",
+              "title": "Module 3: Phishing and social engineering and more",
+              "quizSize": 8,
+              "lessons": [
+                {
+                  "id": "sec-f-07",
+                  "title": "Phishing and social engineering",
+                  "minutes": 60,
+                  "topics": [
+                    {
+                      "id": "sec-f-07.t15",
+                      "title": "Phishing"
+                    },
+                    {
+                      "id": "sec-f-07.t16",
+                      "title": "Social engineering"
+                    }
+                  ]
+                },
+                {
+                  "id": "sec-f-08",
+                  "title": "Ethics, law and responsible disclosure",
+                  "minutes": 60,
+                  "topics": [
+                    {
+                      "id": "sec-f-08.t17",
+                      "title": "India's IT Act 2000"
+                    },
+                    {
+                      "id": "sec-f-08.t18",
+                      "title": "DPDP Act and CERT-In"
+                    },
+                    {
+                      "id": "sec-f-08.t19",
+                      "title": "Responsible disclosure, rules of engagement and scoping"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "p",
+          "title": "Practitioner",
+          "courseCode": "AIIRP-SEC-P",
+          "minQuestions": 55,
+          "exitPaper": 30,
+          "assignment": "sec-p-assignment",
+          "modules": [
+            {
+              "id": "sec-p-m1",
+              "title": "Module 1: SOC operations and log analysis and more",
+              "quizSize": 10,
+              "lessons": [
+                {
+                  "id": "sec-p-01",
+                  "title": "SOC operations and log analysis",
+                  "minutes": 75,
+                  "topics": [
+                    {
+                      "id": "sec-p-01.t1",
+                      "title": "SOC operations"
+                    },
+                    {
+                      "id": "sec-p-01.t2",
+                      "title": "Log analysis"
+                    }
+                  ]
+                },
+                {
+                  "id": "sec-p-02",
+                  "title": "MITRE ATT&CK",
+                  "minutes": 75,
+                  "topics": [
+                    {
+                      "id": "sec-p-02.t3",
+                      "title": "Tactics and techniques"
+                    },
+                    {
+                      "id": "sec-p-02.t4",
+                      "title": "Mapping incidents to ATT&CK"
+                    }
+                  ]
+                },
+                {
+                  "id": "sec-p-03",
+                  "title": "Threat modelling with STRIDE",
+                  "minutes": 75,
+                  "topics": [
+                    {
+                      "id": "sec-p-03.t5",
+                      "title": "STRIDE"
+                    },
+                    {
+                      "id": "sec-p-03.t6",
+                      "title": "Data-flow diagrams"
+                    }
+                  ]
+                },
+                {
+                  "id": "sec-p-04",
+                  "title": "Web application testing: methodology and injection",
+                  "minutes": 75,
+                  "topics": [
+                    {
+                      "id": "sec-p-04.t7",
+                      "title": "A web testing methodology in an isolated lab"
+                    },
+                    {
+                      "id": "sec-p-04.t8",
+                      "title": "Injection and XSS: detection and fix"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "sec-p-m2",
+              "title": "Module 2: Web application testing: access control and server-side flaws and more",
+              "quizSize": 10,
+              "lessons": [
+                {
+                  "id": "sec-p-05",
+                  "title": "Web application testing: access control and server-side flaws",
+                  "minutes": 75,
+                  "topics": [
+                    {
+                      "id": "sec-p-05.t9",
+                      "title": "IDOR, broken authentication and access control"
+                    },
+                    {
+                      "id": "sec-p-05.t10",
+                      "title": "SSRF: detection and fix"
+                    },
+                    {
+                      "id": "sec-p-05.t11",
+                      "title": "Intentionally vulnerable training applications"
+                    }
+                  ]
+                },
+                {
+                  "id": "sec-p-06",
+                  "title": "Vulnerability management",
+                  "minutes": 75,
+                  "topics": [
+                    {
+                      "id": "sec-p-06.t12",
+                      "title": "CVE, CVSS and EPSS"
+                    },
+                    {
+                      "id": "sec-p-06.t13",
+                      "title": "Prioritisation and SBOM"
+                    }
+                  ]
+                },
+                {
+                  "id": "sec-p-07",
+                  "title": "Cloud IAM and misconfiguration",
+                  "minutes": 75,
+                  "topics": [
+                    {
+                      "id": "sec-p-07.t14",
+                      "title": "Cloud IAM"
+                    },
+                    {
+                      "id": "sec-p-07.t15",
+                      "title": "Cloud misconfiguration"
+                    }
+                  ]
+                },
+                {
+                  "id": "sec-p-08",
+                  "title": "Network security and detection",
+                  "minutes": 75,
+                  "topics": [
+                    {
+                      "id": "sec-p-08.t16",
+                      "title": "Firewalls, IDS and IPS"
+                    },
+                    {
+                      "id": "sec-p-08.t17",
+                      "title": "Reading packet captures"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "sec-p-m3",
+              "title": "Module 3: Secure coding and code review and more",
+              "quizSize": 9,
+              "lessons": [
+                {
+                  "id": "sec-p-09",
+                  "title": "Secure coding and code review",
+                  "minutes": 75,
+                  "topics": [
+                    {
+                      "id": "sec-p-09.t18",
+                      "title": "Secure coding"
+                    },
+                    {
+                      "id": "sec-p-09.t19",
+                      "title": "Security code review"
+                    }
+                  ]
+                },
+                {
+                  "id": "sec-p-10",
+                  "title": "Incident response and digital forensics basics",
+                  "minutes": 75,
+                  "topics": [
+                    {
+                      "id": "sec-p-10.t20",
+                      "title": "Incident response basics"
+                    },
+                    {
+                      "id": "sec-p-10.t21",
+                      "title": "Digital forensics basics"
+                    }
+                  ]
+                },
+                {
+                  "id": "sec-p-11",
+                  "title": "Linux hardening",
+                  "minutes": 75,
+                  "topics": [
+                    {
+                      "id": "sec-p-11.t22",
+                      "title": "Linux hardening"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "a",
+          "title": "Advanced",
+          "courseCode": "AIIRP-SEC-A",
+          "minQuestions": 55,
+          "exitPaper": 30,
+          "assignment": "sec-a-assignment",
+          "modules": [
+            {
+              "id": "sec-a-m1",
+              "title": "Module 1: Red, blue and purple teaming and more",
+              "quizSize": 10,
+              "lessons": [
+                {
+                  "id": "sec-a-01",
+                  "title": "Red, blue and purple teaming",
+                  "minutes": 90,
+                  "topics": [
+                    {
+                      "id": "sec-a-01.t1",
+                      "title": "Red, blue and purple teams"
+                    },
+                    {
+                      "id": "sec-a-01.t2",
+                      "title": "Adversary emulation concepts"
+                    }
+                  ]
+                },
+                {
+                  "id": "sec-a-02",
+                  "title": "Incident response lifecycle and playbooks",
+                  "minutes": 90,
+                  "topics": [
+                    {
+                      "id": "sec-a-02.t3",
+                      "title": "NIST SP 800-61"
+                    },
+                    {
+                      "id": "sec-a-02.t4",
+                      "title": "Incident playbooks"
+                    }
+                  ]
+                },
+                {
+                  "id": "sec-a-03",
+                  "title": "Malware analysis concepts",
+                  "minutes": 90,
+                  "topics": [
+                    {
+                      "id": "sec-a-03.t5",
+                      "title": "Static and dynamic analysis concepts"
+                    },
+                    {
+                      "id": "sec-a-03.t6",
+                      "title": "Safe handling"
+                    }
+                  ]
+                },
+                {
+                  "id": "sec-a-04",
+                  "title": "Container and Kubernetes security",
+                  "minutes": 90,
+                  "topics": [
+                    {
+                      "id": "sec-a-04.t7",
+                      "title": "Container security"
+                    },
+                    {
+                      "id": "sec-a-04.t8",
+                      "title": "Kubernetes security"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "sec-a-m2",
+              "title": "Module 2: Cloud security architecture and more",
+              "quizSize": 10,
+              "lessons": [
+                {
+                  "id": "sec-a-05",
+                  "title": "Cloud security architecture",
+                  "minutes": 90,
+                  "topics": [
+                    {
+                      "id": "sec-a-05.t9",
+                      "title": "Shared responsibility and least privilege"
+                    },
+                    {
+                      "id": "sec-a-05.t10",
+                      "title": "Cloud security posture management"
+                    }
+                  ]
+                },
+                {
+                  "id": "sec-a-06",
+                  "title": "DevSecOps and the software supply chain",
+                  "minutes": 90,
+                  "topics": [
+                    {
+                      "id": "sec-a-06.t11",
+                      "title": "SAST, DAST, SCA and secrets scanning"
+                    },
+                    {
+                      "id": "sec-a-06.t12",
+                      "title": "CI gates, supply-chain security and SLSA"
+                    }
+                  ]
+                },
+                {
+                  "id": "sec-a-07",
+                  "title": "AI security",
+                  "minutes": 90,
+                  "topics": [
+                    {
+                      "id": "sec-a-07.t13",
+                      "title": "OWASP Top 10 for LLM Applications 2025"
+                    },
+                    {
+                      "id": "sec-a-07.t14",
+                      "title": "MITRE ATLAS"
+                    },
+                    {
+                      "id": "sec-a-07.t15",
+                      "title": "Agent and tool security, indirect prompt injection"
+                    },
+                    {
+                      "id": "sec-a-07.t16",
+                      "title": "Data poisoning and model theft"
+                    }
+                  ]
+                },
+                {
+                  "id": "sec-a-08",
+                  "title": "Detection engineering",
+                  "minutes": 90,
+                  "topics": [
+                    {
+                      "id": "sec-a-08.t17",
+                      "title": "Sigma-style rules and SIEM queries"
+                    },
+                    {
+                      "id": "sec-a-08.t18",
+                      "title": "Tuning false positives"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "sec-a-m3",
+              "title": "Module 3: Zero trust and more",
+              "quizSize": 9,
+              "lessons": [
+                {
+                  "id": "sec-a-09",
+                  "title": "Zero trust",
+                  "minutes": 90,
+                  "topics": [
+                    {
+                      "id": "sec-a-09.t19",
+                      "title": "Zero trust architecture"
+                    }
+                  ]
+                },
+                {
+                  "id": "sec-a-10",
+                  "title": "Governance, risk and compliance",
+                  "minutes": 90,
+                  "topics": [
+                    {
+                      "id": "sec-a-10.t20",
+                      "title": "ISO 27001, SOC 2 and NIST CSF 2.0"
+                    },
+                    {
+                      "id": "sec-a-10.t21",
+                      "title": "Risk quantification"
+                    }
+                  ]
+                },
+                {
+                  "id": "sec-a-11",
+                  "title": "Security careers and certification mapping",
+                  "minutes": 90,
+                  "topics": [
+                    {
+                      "id": "sec-a-11.t22",
+                      "title": "Career paths and certifications"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "capstone": {
+    "courseCode": "AIIRP-CAP",
+    "title": "Capstone and Final",
+    "finalBankMin": 60,
+    "finalPaper": 40,
+    "assignments": [
+      "llm-capstone",
+      "gen-capstone",
+      "pbi-capstone",
+      "sec-capstone",
+      "industry-capstone"
+    ]
+  }
+}

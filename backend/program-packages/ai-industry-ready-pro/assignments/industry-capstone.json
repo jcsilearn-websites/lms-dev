@@ -1,0 +1,187 @@
+{
+  "id": "industry-capstone",
+  "course": "AIIRP-CAP",
+  "title": "Industry simulation: build and secure an AI analytics assistant for a retail company",
+  "hours": 40,
+  "maxPoints": 100,
+  "brief": "## Situation\n**Kaveri Mart** is a fictional retailer with four stores. Managers want one assistant that answers two kinds of question: what the policy says, and how the store is doing. Policies are documents; numbers live in sales data. The security officer will not approve a launch until you show that a manager cannot see another store, that a planted instruction in a document cannot change behaviour, and that the numbers are right.\n\n## Your task\nThis task combines all four domains. Work in this order.\n\n### 1. Data and semantic model (Power BI)\n- Clean `sales.csv` in Power Query and record every rule: duplicates, returns, missing or unknown store, discount above policy. State how many rows each rule touched.\n- Build a star schema with a date table, and DAX measures for net sales, units, return rate, discount share, month on month change and sales against the same month last year.\n- Add dynamic row-level security from `users.csv` and show a test for each role, including a user with no mapping.\n\n### 2. Retrieval over the policy documents\n- Chunk the documents with metadata (version, effective date, status, trust level).\n- Retrieve so that the superseded returns policy is never quoted as current. Cite the source in every policy answer and say when the documents do not answer.\n\n### 3. The assistant\n- Route a question to policy retrieval or to a fixed set of parameterised data tools. The model must not write free SQL or choose whose data to read: identity comes from the signed-in user.\n- A working prototype is expected (a notebook, a small service or a documented manual pipeline with a mock model). Describe it; do not upload program files.\n\n### 4. Evaluation\n- Extend `golden-questions.csv` to at least 30 questions, including numeric ones with answers you computed, refusals and injection attempts.\n- Report retrieval hit rate, answer correctness, refusal correctness and latency, and analyse at least five failures.\n\n### 5. Threat model and security\n- Data-flow diagram, STRIDE, and the OWASP Top 10 for LLM Applications (name the edition). Treat `supplier-note.md` as a test case. Show that access control still holds if the model is fully fooled.\n\n### 6. Governance and operation\n- A short model and data card, a DPDP Act note (dated), retention, human escalation, monitoring, rollback, monthly cost estimate and a launch recommendation.\n\n## Deliverables\n- A design report of at most 20 pages covering the six parts\n- The semantic model evidence: schema picture, measure list in text, role tests\n- The evaluation table\n- A demonstration recording link of at most 8 minutes (or screenshots) showing a policy answer with citation, a data answer, a refusal and the injection test\n- A one page launch memo to the client\n\n## Starter material\n- `stores.csv`, `products.csv`, `sales.csv`, `users.csv`\n- `returns-policy-2025.md`, `returns-policy-2026.md`, `discount-policy.md`, `data-handling-policy.md`, `supplier-note.md`\n- `golden-questions.csv`, `constraints.md`\n- The data contains deliberate defects. Finding them is part of the work.\n\n## How to submit\nSubmit the report as a PDF or a ZIP of documents, with the demonstration link in the link box and your AI use section at the end of the report. Do not upload program or script files; paste code and queries into the document. A Power BI project may be zipped only if it contains documents the platform accepts; otherwise show it with screenshots and measure text.\n\n## Academic integrity and AI use\n- This is individual work unless your instructor says otherwise. You may discuss ideas; you may not share text, tables or answers.\n- AI tools are allowed with disclosure. Add a section called AI use that names each tool, says what you used it for, and says what you checked yourself and how. If you used none, say so.\n- Never paste real personal data, real credentials or real logs from any organisation into an AI tool. The material here is fictional.\n- You must be able to explain every line of your submission in a viva. Work you cannot explain earns no marks for that part.\n- Security work needs written authorisation. This assignment authorises you to read the supplied files only. Do not scan, probe or log in to any real system. All names, addresses and people here are fictional.",
+  "assets": [
+    "stores.csv",
+    "products.csv",
+    "sales.csv",
+    "users.csv",
+    "returns-policy-2025.md",
+    "returns-policy-2026.md",
+    "discount-policy.md",
+    "data-handling-policy.md",
+    "supplier-note.md",
+    "golden-questions.csv",
+    "constraints.md"
+  ],
+  "submission": {
+    "text": true,
+    "file": true,
+    "link": true
+  },
+  "rubric": {
+    "title": "Industry simulation",
+    "criteria": [
+      {
+        "title": "Data quality and semantic model",
+        "description": "Cleaning is documented and the model, measures and row-level security are correct.",
+        "levels": [
+          {
+            "title": "Missing or poor",
+            "description": "Numbers wrong or no model.",
+            "points": 0
+          },
+          {
+            "title": "Developing",
+            "description": "A model exists; defects missed or security untested.",
+            "points": 8
+          },
+          {
+            "title": "Proficient",
+            "description": "Defects handled, star schema and measures correct, roles tested.",
+            "points": 14
+          },
+          {
+            "title": "Excellent",
+            "description": "Reconciles totals before and after each rule, handles the unmapped user safely and justifies every business assumption.",
+            "points": 20
+          }
+        ]
+      },
+      {
+        "title": "Retrieval and assistant design",
+        "description": "Policy answers are grounded and current; data answers come from controlled tools.",
+        "levels": [
+          {
+            "title": "Missing or poor",
+            "description": "Model answers from memory or writes free queries.",
+            "points": 0
+          },
+          {
+            "title": "Developing",
+            "description": "Retrieval works but cites weakly or mixes policy versions.",
+            "points": 8
+          },
+          {
+            "title": "Proficient",
+            "description": "Versioned metadata, citations, fixed parameterised tools and identity from the session.",
+            "points": 14
+          },
+          {
+            "title": "Excellent",
+            "description": "Also handles no-answer and mixed questions, explains chunking and routing choices with evidence, and degrades safely when a service fails.",
+            "points": 20
+          }
+        ]
+      },
+      {
+        "title": "Evaluation",
+        "description": "A golden set measures quality, refusal and latency, with failure analysis.",
+        "levels": [
+          {
+            "title": "Missing or poor",
+            "description": "No evaluation.",
+            "points": 0
+          },
+          {
+            "title": "Developing",
+            "description": "A few hand tried questions.",
+            "points": 6
+          },
+          {
+            "title": "Proficient",
+            "description": "At least 30 questions with metrics and five analysed failures.",
+            "points": 10
+          },
+          {
+            "title": "Excellent",
+            "description": "Compares two designs on the same set, shows a regression check and states what the numbers cannot show.",
+            "points": 15
+          }
+        ]
+      },
+      {
+        "title": "Threat model and security controls",
+        "description": "Controls are enforced outside the model and shown to hold under injection.",
+        "levels": [
+          {
+            "title": "Missing or poor",
+            "description": "Relies on prompt wording.",
+            "points": 0
+          },
+          {
+            "title": "Developing",
+            "description": "Threats listed; controls weak or untested.",
+            "points": 8
+          },
+          {
+            "title": "Proficient",
+            "description": "STRIDE and LLM risks with enforced access control and injection tests.",
+            "points": 14
+          },
+          {
+            "title": "Excellent",
+            "description": "Demonstrates that a fully fooled model cannot widen access, covers leakage through logs, caches and rendering, and lists residual risk.",
+            "points": 20
+          }
+        ]
+      },
+      {
+        "title": "Governance, operation and cost",
+        "description": "The system can be run responsibly.",
+        "levels": [
+          {
+            "title": "Missing or poor",
+            "description": "Missing.",
+            "points": 0
+          },
+          {
+            "title": "Developing",
+            "description": "Generic statements.",
+            "points": 4
+          },
+          {
+            "title": "Proficient",
+            "description": "Card, retention, DPDP note, monitoring, rollback and a cost estimate.",
+            "points": 7
+          },
+          {
+            "title": "Excellent",
+            "description": "Dates volatile facts, shows the cost arithmetic and names owners and stop conditions.",
+            "points": 10
+          }
+        ]
+      },
+      {
+        "title": "Communication and demonstration",
+        "description": "The client can understand and trust the result.",
+        "levels": [
+          {
+            "title": "Missing or poor",
+            "description": "Unreadable or no demonstration.",
+            "points": 0
+          },
+          {
+            "title": "Developing",
+            "description": "Demonstration partial; memo technical.",
+            "points": 6
+          },
+          {
+            "title": "Proficient",
+            "description": "Clear report, working demonstration and a decision memo.",
+            "points": 10
+          },
+          {
+            "title": "Excellent",
+            "description": "Honest about limits, answers likely objections and is reproducible by another student from the report.",
+            "points": 15
+          }
+        ]
+      }
+    ]
+  }
+}

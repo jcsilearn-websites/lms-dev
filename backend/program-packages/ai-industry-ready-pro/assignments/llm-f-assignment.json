@@ -1,0 +1,181 @@
+{
+  "id": "llm-f-assignment",
+  "course": "AIIRP-LLM-F",
+  "title": "Support assistant feasibility study: tokens, cost, behaviour and safe calls",
+  "hours": 8,
+  "maxPoints": 100,
+  "brief": "## Situation\n\nSahyadri Broadband, a fictional internet provider in western India, receives about 1,200 support tickets a day. The support head wants a first-line assistant that drafts a reply from the help pages. Before any code is written she asks you, as the engineer, for a study: what it would cost, how the model behaves, how often it makes things up, and how the service should call the model safely.\n\n## Your task\n\n1. **Tokenisation by hand.** Using `word-counts.csv`, run the byte-pair merge procedure for six merges. Show the pair counts at each step and how ties are broken (state your rule). Then tokenise the words `lowed` and `newest` with your merges.\n2. **Cost.** Using `price-parameters.json`, calculate tokens and cost per ticket and per month, including retries (assume a retried call is billed in full). Compare with the budget. Then name two changes that lower cost and calculate the saving of each.\n3. **Model choice.** In half a page, choose between a closed hosted model and an open-weights model for this company. Give at least four criteria (data handling, cost, operations effort, quality, licence) and say what you would test before deciding.\n4. **Sampling study.** In the AI Skills Lab, open the LLM Lab and the Sampling Lab. Write one prompt that answers a ticket from the help text. Run it three times at temperature 0, at 0.7 and at 1.2. Record the outputs and the token counts the provider reports. Explain the differences and recommend a temperature. If the lab is switched off in your college, say so and do the same study with any model you may use, naming it.\n5. **Hallucination audit.** For the 20 answers in `model-answers.csv`, label each against `faq.md` as supported, contradicted, unsupported or correctly declined. Give the counts and the share of answers a customer could be harmed by. Propose three changes to the system that would reduce these errors and say how you would check each.\n6. **Calling the API.** Write pseudo-code (or Python inside your document) for one request: where the key lives, the timeout, which errors are retried, exponential backoff with jitter, a retry limit, streaming, and what the user sees when everything fails.\n\n## Deliverables\n\n- A report of 6 to 10 pages with a section for each task.\n- Screenshots or copied outputs from your Sampling Lab runs, with the settings visible.\n- The label table for all 20 answers.\n- The AI use section.\n\n## Starter material\n\n- `word-counts.csv`: the word list for task 1.\n- `tickets.csv`: twelve sample tickets.\n- `faq.md`: the only source of truth for the audit.\n- `model-answers.csv`: answers drafted by an assistant, some of them wrong.\n- `price-parameters.json`: invented price units and traffic.\n\n## How to submit\n\nSubmit one PDF (or a ZIP of documents) as a file, with your name and register number on the first page. Put code or pseudo-code inside the document or in the text box: program files are refused by the platform. Use the link field only for an optional read-only repository. Number your sections like the tasks above.\n\n## Academic integrity and AI use\n\n- You may use AI tools. You must disclose each one in a short section headed AI use: which tool, for which part, what you asked, and how you checked the result.\n- Every number must be one you can recompute at the viva. Output that you cannot explain earns no marks, and an invented citation, measurement or screenshot is treated as misconduct.\n- Work alone unless your faculty member says otherwise. You may discuss ideas, but not share text, prompts or results.\n- You can be called to a viva of 10 to 15 minutes on any part of your submission.\n- All organisations and people in this assignment are fictional. Do not paste real personal data into any tool.",
+  "assets": [
+    "word-counts.csv",
+    "tickets.csv",
+    "faq.md",
+    "model-answers.csv",
+    "price-parameters.json"
+  ],
+  "submission": {
+    "text": true,
+    "file": true,
+    "link": true
+  },
+  "rubric": {
+    "title": "LLM Foundation rubric",
+    "criteria": [
+      {
+        "title": "Tokenisation by hand",
+        "description": "Correct merges, counts and tokenisation of new words.",
+        "levels": [
+          {
+            "title": "Missing or poor",
+            "description": "No procedure, or merges with no counts.",
+            "points": 0
+          },
+          {
+            "title": "Developing",
+            "description": "Some merges shown but counts or tie rule wrong or missing.",
+            "points": 6
+          },
+          {
+            "title": "Proficient",
+            "description": "Six correct merges with counts; new words tokenised with at most one slip.",
+            "points": 11
+          },
+          {
+            "title": "Excellent",
+            "description": "All counts correct and checkable, tie rule stated, and the tokenisation of an unseen word is explained in terms of the merge order.",
+            "points": 15
+          }
+        ]
+      },
+      {
+        "title": "Cost calculation",
+        "description": "Per-ticket and monthly cost from the stated parameters, with savings.",
+        "levels": [
+          {
+            "title": "Missing or poor",
+            "description": "No calculation, or figures without working.",
+            "points": 0
+          },
+          {
+            "title": "Developing",
+            "description": "Working shown but input and output mixed up, or retries ignored.",
+            "points": 8
+          },
+          {
+            "title": "Proficient",
+            "description": "Correct monthly figure including retries, compared with the budget, with two costed savings.",
+            "points": 14
+          },
+          {
+            "title": "Excellent",
+            "description": "Also states assumptions, tests sensitivity to ticket volume or reply length, and says which saving risks quality.",
+            "points": 20
+          }
+        ]
+      },
+      {
+        "title": "Sampling study",
+        "description": "A controlled comparison with recorded outputs and a reasoned recommendation.",
+        "levels": [
+          {
+            "title": "Missing or poor",
+            "description": "No runs, or outputs not shown.",
+            "points": 0
+          },
+          {
+            "title": "Developing",
+            "description": "Runs shown but settings change together or conclusions are not tied to outputs.",
+            "points": 6
+          },
+          {
+            "title": "Proficient",
+            "description": "Controlled runs at three temperatures, token counts recorded, recommendation justified from them.",
+            "points": 11
+          },
+          {
+            "title": "Excellent",
+            "description": "Also explains why temperature 0 need not give identical output and states what three runs cannot show.",
+            "points": 15
+          }
+        ]
+      },
+      {
+        "title": "Hallucination audit",
+        "description": "Accurate labelling against the help pages and useful fixes.",
+        "levels": [
+          {
+            "title": "Missing or poor",
+            "description": "Few answers labelled, or labels from general knowledge.",
+            "points": 0
+          },
+          {
+            "title": "Developing",
+            "description": "Most labelled but several wrong, or fixes are generic.",
+            "points": 10
+          },
+          {
+            "title": "Proficient",
+            "description": "All 20 labelled with the supporting line, counts and harm share given, three fixes each with a check.",
+            "points": 18
+          },
+          {
+            "title": "Excellent",
+            "description": "Also separates retrieval failures from generation failures, discusses partly supported answers and gives a pass threshold for release.",
+            "points": 25
+          }
+        ]
+      },
+      {
+        "title": "Safe API calling",
+        "description": "Key hygiene, timeouts, retries, streaming and failure behaviour.",
+        "levels": [
+          {
+            "title": "Missing or poor",
+            "description": "Key in the code, or no error handling.",
+            "points": 0
+          },
+          {
+            "title": "Developing",
+            "description": "Retries every error or retries without limit or jitter.",
+            "points": 6
+          },
+          {
+            "title": "Proficient",
+            "description": "Key from the environment, bounded retries with backoff and jitter for the right errors, timeout and fallback message.",
+            "points": 11
+          },
+          {
+            "title": "Excellent",
+            "description": "Also covers Retry-After, duplicate side effects, a stream that breaks midway, and what is safe to log.",
+            "points": 15
+          }
+        ]
+      },
+      {
+        "title": "Model choice and clarity",
+        "description": "A defensible choice, honest limits, readable report and disclosure.",
+        "levels": [
+          {
+            "title": "Missing or poor",
+            "description": "No choice or no disclosure.",
+            "points": 0
+          },
+          {
+            "title": "Developing",
+            "description": "A choice with one reason; report hard to follow.",
+            "points": 4
+          },
+          {
+            "title": "Proficient",
+            "description": "Four criteria weighed, tests named, clear report, disclosure complete.",
+            "points": 7
+          },
+          {
+            "title": "Excellent",
+            "description": "States what evidence would reverse the choice and what remains unverified.",
+            "points": 10
+          }
+        ]
+      }
+    ]
+  }
+}

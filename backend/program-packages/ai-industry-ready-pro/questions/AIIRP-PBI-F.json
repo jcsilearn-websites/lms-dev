@@ -1,0 +1,1913 @@
+[
+  {
+    "id": "pbi-f-q001",
+    "lesson": "pbi-f-01",
+    "outcomes": [1],
+    "type": "ordering",
+    "difficulty": "easy",
+    "bloom": "remember",
+    "scenario": false,
+    "stem": "Put these business intelligence lifecycle stages in the order they are first carried out.",
+    "sequence": [
+      "Frame the question",
+      "Acquire data",
+      "Prepare data",
+      "Model data",
+      "Share findings"
+    ],
+    "explanation": "The question comes first, then data is found, cleaned, modelled and finally shared. Starting from data without a question produces charts nobody needs. See the lesson The BI lifecycle and the analyst."
+  },
+  {
+    "id": "pbi-f-q002",
+    "lesson": "pbi-f-01",
+    "outcomes": [1],
+    "type": "single_choice",
+    "difficulty": "easy",
+    "bloom": "understand",
+    "scenario": false,
+    "stem": "Which output belongs to the Prepare stage of the BI lifecycle?",
+    "options": [
+      {
+        "text": "Cleaned, typed and reshaped tables that can be trusted",
+        "correct": true
+      },
+      {
+        "text": "A written statement of the decision that the figures must support"
+      },
+      {
+        "text": "A published app that managers open every morning"
+      },
+      {
+        "text": "A list of the actions taken after a review meeting"
+      }
+    ],
+    "explanation": "Prepare turns raw data into reliable tables. The written decision belongs to Frame, the app to Share and the actions to Act and monitor. See the lesson The BI lifecycle and the analyst."
+  },
+  {
+    "id": "pbi-f-q003",
+    "lesson": "pbi-f-01",
+    "outcomes": [2],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "A nightly feed into the sales warehouse failed and yesterday's rows are missing. The analyst notices at 9 a.m. What is the most appropriate response?",
+    "options": [
+      {
+        "text": "Type yesterday's totals into the report by hand so the numbers look current"
+      },
+      {
+        "text": "Tell users the data is stale and ask the owner of the pipeline to fix the load",
+        "correct": true
+      },
+      {
+        "text": "Copy the previous day's rows into the model so that the daily chart shows no visible gap"
+      },
+      {
+        "text": "Remove the date axis from the report until the next successful load"
+      }
+    ],
+    "explanation": "The data engineer or pipeline owner repairs the load; the analyst flags the stale data. Hand-edited or copied figures cannot be traced and mislead readers. See the lesson The BI lifecycle and the analyst."
+  },
+  {
+    "id": "pbi-f-q004",
+    "lesson": "pbi-f-01",
+    "outcomes": [3],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "A manager asks, \"How are we doing?\" Which rewrite is a measurable business question?",
+    "options": [
+      {
+        "text": "Is the business performing well across all of our stores this year?"
+      },
+      {
+        "text": "Which of our stores do customers like the most and why is that so?"
+      },
+      {
+        "text": "What was net revenue by store in October 2026, excluding cancelled orders?",
+        "correct": true
+      },
+      {
+        "text": "Can you make a dashboard that shows absolutely everything about our recent sales activity?"
+      }
+    ],
+    "explanation": "It names a metric, a dimension, a period and a filter. The others have no defined metric or time window and cannot be computed. See the lesson The BI lifecycle and the analyst."
+  },
+  {
+    "id": "pbi-f-q005",
+    "lesson": "pbi-f-01",
+    "outcomes": [3],
+    "type": "numeric",
+    "difficulty": "medium",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "Net revenue is quantity times unit price minus discount, excluding cancelled orders. Rows (quantity, unit price, discount, status): (5, 120, 0, Done), (2, 900, 100, Done), (1, 600, 0, Cancelled). What is net revenue in rupees?",
+    "numeric": {
+      "value": 2300,
+      "tolerance": 0
+    },
+    "explanation": "The first row gives 600 and the second 1,700, so the total is 2,300. The cancelled 600 is excluded by definition. See the lesson The BI lifecycle and the analyst."
+  },
+  {
+    "id": "pbi-f-q006",
+    "lesson": "pbi-f-01",
+    "outcomes": [4],
+    "type": "multiple_choice",
+    "difficulty": "hard",
+    "bloom": "analyze",
+    "scenario": true,
+    "stem": "A request reads: \"Report how often customers return items by store, last quarter.\" Which items must be settled before you build?",
+    "options": [
+      {
+        "text": "What counts as a return, such as a refunded line or a whole refunded order",
+        "correct": true
+      },
+      {
+        "text": "Which calendar dates make up the last quarter for this business",
+        "correct": true
+      },
+      {
+        "text": "The colour theme that the report will use on its pages"
+      },
+      {
+        "text": "Whether the rate is returned lines divided by all lines, or by orders",
+        "correct": true
+      },
+      {
+        "text": "The brand of the laptop that will display the report"
+      }
+    ],
+    "partialCredit": true,
+    "explanation": "The definition of a return, the period and the denominator each change the number. Colours and hardware do not affect what is computed. See the lesson The BI lifecycle and the analyst."
+  },
+  {
+    "id": "pbi-f-q007",
+    "lesson": "pbi-f-02",
+    "outcomes": [1],
+    "type": "single_choice",
+    "difficulty": "easy",
+    "bloom": "understand",
+    "scenario": true,
+    "stem": "A column holds six-digit pin codes, some beginning with zero. Which data type should you choose?",
+    "options": [
+      {
+        "text": "Whole number"
+      },
+      {
+        "text": "Decimal number"
+      },
+      {
+        "text": "Fixed decimal number"
+      },
+      {
+        "text": "Text",
+        "correct": true
+      }
+    ],
+    "explanation": "A pin code is an identifier, so no arithmetic applies and leading zeros must survive. Any number type drops the leading zero. See the lesson Data types and sources."
+  },
+  {
+    "id": "pbi-f-q008",
+    "lesson": "pbi-f-02",
+    "outcomes": [1],
+    "type": "single_choice",
+    "difficulty": "easy",
+    "bloom": "understand",
+    "scenario": false,
+    "stem": "Why can an equality test between two Decimal number results fail even though they look equal?",
+    "options": [
+      {
+        "text": "Decimal number is a floating point approximation of many fractions",
+        "correct": true
+      },
+      {
+        "text": "Decimal number keeps only four digits after the separator and truncates all the rest"
+      },
+      {
+        "text": "Decimal number is stored as text until a visual converts it"
+      },
+      {
+        "text": "Decimal number is rounded to the nearest whole number on refresh"
+      }
+    ],
+    "explanation": "Floating point cannot represent many fractions exactly. Four fixed places is the behaviour of Fixed decimal number, which is the safer choice for money. See the lesson Data types and sources."
+  },
+  {
+    "id": "pbi-f-q009",
+    "lesson": "pbi-f-02",
+    "outcomes": [2],
+    "type": "matching",
+    "difficulty": "easy",
+    "bloom": "remember",
+    "scenario": false,
+    "stem": "Match each data source with the care it most needs.",
+    "pairs": [
+      ["CSV file", "Layout changes can break the load"],
+      ["Database server", "Filter early and manage credentials"],
+      ["Online service", "Sign-in and request limits"],
+      ["On-premises server reached from the cloud", "A data gateway"]
+    ],
+    "explanation": "Files are fragile to layout changes, databases support filtering at the source, online services need sign-in, and a private server needs a gateway. See the lesson Data types and sources."
+  },
+  {
+    "id": "pbi-f-q010",
+    "lesson": "pbi-f-02",
+    "outcomes": [3],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "A CSV from an Indian system holds the text 07/11/2026. You convert it to a date with culture en-US. What do you get?",
+    "options": [
+      {
+        "text": "7 November 2026, read as day then month"
+      },
+      {
+        "text": "11 July 2026, read as month then day",
+        "correct": true
+      },
+      {
+        "text": "An error, because 11 cannot be a month"
+      },
+      {
+        "text": "7 November 2026, since the file is Indian"
+      }
+    ],
+    "explanation": "The en-US culture reads month first, so 07 is July. It succeeds silently, which is why the culture must be stated as en-IN. The file's origin is not detected. See the lesson Data types and sources."
+  },
+  {
+    "id": "pbi-f-q011",
+    "lesson": "pbi-f-02",
+    "outcomes": [4],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "evaluate",
+    "scenario": true,
+    "stem": "A warehouse screen must show stock changes within a few minutes, and the stock table is large and lives in SQL Server. Which choice fits best?",
+    "options": [
+      {
+        "text": "Import with a daily refresh, because Import models are always faster"
+      },
+      {
+        "text": "A CSV export that a staff member uploads to the report each morning"
+      },
+      {
+        "text": "DirectQuery for the stock table, accepting that speed depends on the source",
+        "correct": true
+      },
+      {
+        "text": "Import with a scheduled refresh set to run once every minute on ordinary shared capacity"
+      }
+    ],
+    "explanation": "DirectQuery queries the source when a visual is used. Shared capacity allows 8 scheduled refreshes a day, so a refresh every minute is not possible. See the lesson Data types and sources."
+  },
+  {
+    "id": "pbi-f-q012",
+    "lesson": "pbi-f-02",
+    "outcomes": [3],
+    "type": "fill_blank",
+    "difficulty": "medium",
+    "bloom": "apply",
+    "scenario": false,
+    "stem": "In M, the optional third argument of `Table.TransformColumnTypes` that controls how dates and numbers are read is called the ___.",
+    "blanks": [["culture", "locale"]],
+    "explanation": "The culture, such as en-IN, tells Power Query how to read separators and date order. Without it, the system setting is used. See the lesson Data types and sources."
+  },
+  {
+    "id": "pbi-f-q013",
+    "lesson": "pbi-f-03",
+    "outcomes": [1],
+    "type": "single_choice",
+    "difficulty": "easy",
+    "bloom": "remember",
+    "scenario": false,
+    "stem": "Where does Power Query record the actions you take with its buttons?",
+    "options": [
+      {
+        "text": "In a DAX measure attached to each cleaned table"
+      },
+      {
+        "text": "In the visual's Format pane of the report page"
+      },
+      {
+        "text": "In the source file, which is edited in place"
+      },
+      {
+        "text": "In the Applied steps list, written as M code",
+        "correct": true
+      }
+    ],
+    "explanation": "Each action becomes a step in M that is replayed on refresh. The source file is not changed. See the lesson Cleaning and shaping data with Power Query and M."
+  },
+  {
+    "id": "pbi-f-q014",
+    "lesson": "pbi-f-03",
+    "outcomes": [1],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "understand",
+    "scenario": false,
+    "stem": "Which statement about the M language is correct?",
+    "options": [
+      {
+        "text": "It is case-sensitive, so a function name must be typed exactly",
+        "correct": true
+      },
+      {
+        "text": "It ignores case, like the engine that stores the loaded data"
+      },
+      {
+        "text": "It runs every step in the order written, even when the final result never uses that step"
+      },
+      {
+        "text": "It can only be edited by the buttons in the editor ribbon"
+      }
+    ],
+    "explanation": "M is case-sensitive and evaluated lazily. Code can be edited in the Advanced Editor. See the lesson Cleaning and shaping data with Power Query and M."
+  },
+  {
+    "id": "pbi-f-q015",
+    "lesson": "pbi-f-03",
+    "outcomes": [2],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "A region column contains `south `, `SOUTH` and `South`. Which M expression gives the same value for all three?",
+    "options": [
+      {
+        "text": "`Text.Upper([region])`"
+      },
+      {
+        "text": "`Text.Proper(Text.Trim([region]))`",
+        "correct": true
+      },
+      {
+        "text": "`Table.Distinct([region])`"
+      },
+      {
+        "text": "`Text.Trim([region])`"
+      }
+    ],
+    "explanation": "Trim removes the trailing space and Proper makes capitals consistent. Upper alone keeps the space, and Trim alone keeps the mixed case. See the lesson Cleaning and shaping data with Power Query and M."
+  },
+  {
+    "id": "pbi-f-q016",
+    "lesson": "pbi-f-03",
+    "outcomes": [3],
+    "type": "single_choice",
+    "difficulty": "easy",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "Twelve monthly sales files have identical columns. How should you combine them into one table?",
+    "options": [
+      {
+        "text": "Merge the queries on the order number column"
+      },
+      {
+        "text": "Unpivot every query so that the column headers become values in a single new column"
+      },
+      {
+        "text": "Append the queries so that the rows are stacked",
+        "correct": true
+      },
+      {
+        "text": "Group the queries by month and sum them"
+      }
+    ],
+    "explanation": "Append stacks rows of the same shape. Merge is a join that adds columns, and unpivot turns headers into values. See the lesson Cleaning and shaping data with Power Query and M."
+  },
+  {
+    "id": "pbi-f-q017",
+    "lesson": "pbi-f-03",
+    "outcomes": [2],
+    "type": "numeric",
+    "difficulty": "medium",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "A table has these order_id and amount rows: (A1, 400), (A2, 250), (A1, 400), (A3, 150), (A2, 250). After removing duplicates on order_id, what is the total amount?",
+    "numeric": {
+      "value": 800,
+      "tolerance": 0
+    },
+    "explanation": "The unique orders are A1, A2 and A3 with 400 + 250 + 150 = 800. Summing all five rows gives 1,450, which counts two orders twice. See the lesson Cleaning and shaping data with Power Query and M."
+  },
+  {
+    "id": "pbi-f-q018",
+    "lesson": "pbi-f-03",
+    "outcomes": [4],
+    "type": "single_choice",
+    "difficulty": "hard",
+    "bloom": "analyze",
+    "scenario": true,
+    "stem": "Column quality shows 0 errors for an amount column of 50,000 rows, yet the refresh fails on a text value. What is the most likely reason?",
+    "options": [
+      {
+        "text": "Column quality only checks text columns, not numbers"
+      },
+      {
+        "text": "Power Query hides errors once a type has been set"
+      },
+      {
+        "text": "Refresh ignores every step that follows profiling"
+      },
+      {
+        "text": "Profiling covered only the first 1,000 rows by default",
+        "correct": true
+      }
+    ],
+    "explanation": "By default the profile looks at the first 1,000 rows. Switch to the entire data set before drawing conclusions. See the lesson Cleaning and shaping data with Power Query and M."
+  },
+  {
+    "id": "pbi-f-q019",
+    "lesson": "pbi-f-04",
+    "outcomes": [1],
+    "type": "single_choice",
+    "difficulty": "easy",
+    "bloom": "remember",
+    "scenario": false,
+    "stem": "What is the grain of a table?",
+    "options": [
+      {
+        "text": "What a single row of the table represents",
+        "correct": true
+      },
+      {
+        "text": "The number of columns in the table"
+      },
+      {
+        "text": "The largest value held in any column"
+      },
+      {
+        "text": "The direction filters travel between tables"
+      }
+    ],
+    "explanation": "Grain says what one row means, such as one order line. Everything in the table must be true at that level. See the lesson Data modelling basics and the star schema."
+  },
+  {
+    "id": "pbi-f-q020",
+    "lesson": "pbi-f-04",
+    "outcomes": [1],
+    "type": "multiple_choice",
+    "difficulty": "medium",
+    "bloom": "understand",
+    "scenario": false,
+    "stem": "Which of these belong in a fact table of order lines?",
+    "options": [
+      {
+        "text": "Quantity sold on the line",
+        "correct": true
+      },
+      {
+        "text": "The product key pointing to the product table",
+        "correct": true
+      },
+      {
+        "text": "The long description of the product"
+      },
+      {
+        "text": "The amount charged on the line",
+        "correct": true
+      },
+      {
+        "text": "The home city of the product's supplier"
+      }
+    ],
+    "partialCredit": true,
+    "explanation": "Facts hold events, numbers and keys. Descriptive attributes belong in dimension tables. See the lesson Data modelling basics and the star schema."
+  },
+  {
+    "id": "pbi-f-q021",
+    "lesson": "pbi-f-04",
+    "outcomes": [2],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "A flat export has the columns date, store name, store region, product name, category and amount. Which split gives a star schema?",
+    "options": [
+      {
+        "text": "One table for each column, all related to one another in a chain"
+      },
+      {
+        "text": "A fact table of keys and amount, with date, store and product dimensions",
+        "correct": true
+      },
+      {
+        "text": "A fact table that holds the store names and categories as text, with no dimension tables at all"
+      },
+      {
+        "text": "Two fact tables, one for stores and one for products, related together"
+      }
+    ],
+    "explanation": "Descriptions move to dimensions and the fact table keeps keys and numbers. Chains and fact-to-fact relationships are not a star. See the lesson Data modelling basics and the star schema."
+  },
+  {
+    "id": "pbi-f-q022",
+    "lesson": "pbi-f-04",
+    "outcomes": [3],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "understand",
+    "scenario": false,
+    "stem": "In a one-to-many relationship from Store to Sales with a Single cross filter direction, what happens when a user selects one store?",
+    "options": [
+      {
+        "text": "The filter travels from Sales to Store"
+      },
+      {
+        "text": "No filtering happens until a measure asks"
+      },
+      {
+        "text": "The filter travels from Store to Sales",
+        "correct": true
+      },
+      {
+        "text": "Both tables filter each other equally"
+      }
+    ],
+    "explanation": "Single direction filters from the one side to the many side. Filtering both ways needs the Both setting. See the lesson Data modelling basics and the star schema."
+  },
+  {
+    "id": "pbi-f-q023",
+    "lesson": "pbi-f-04",
+    "outcomes": [4],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "analyze",
+    "scenario": true,
+    "stem": "A sales by category chart shows a bar labelled (Blank) worth 200. What is the best first step?",
+    "options": [
+      {
+        "text": "Set the relationship direction to Both so that the blank bar is pushed out of the chart"
+      },
+      {
+        "text": "Delete the blank bar by filtering it out of the visual"
+      },
+      {
+        "text": "Change the amount column to a Text data type"
+      },
+      {
+        "text": "Find sales rows whose product key is missing from the product table",
+        "correct": true
+      }
+    ],
+    "explanation": "The blank row stands for fact rows with no matching dimension row. Hiding it leaves the totals wrong. See the lesson Data modelling basics and the star schema."
+  },
+  {
+    "id": "pbi-f-q024",
+    "lesson": "pbi-f-04",
+    "outcomes": [3],
+    "type": "single_choice",
+    "difficulty": "hard",
+    "bloom": "evaluate",
+    "scenario": true,
+    "stem": "Sales has an order date and a ship date, both related to one date table. What is true of these relationships?",
+    "options": [
+      {
+        "text": "One is active and the other is inactive until a calculation uses it",
+        "correct": true
+      },
+      {
+        "text": "Both are active and the date slicer applies to both at once"
+      },
+      {
+        "text": "The second relationship cannot be created at all, so a copy of the sales table is required"
+      },
+      {
+        "text": "Both become many-to-many as soon as the second one is added"
+      }
+    ],
+    "explanation": "Only one active path can exist between two tables. An inactive one is engaged with USERELATIONSHIP. See the lesson Data modelling basics and the star schema."
+  },
+  {
+    "id": "pbi-f-q025",
+    "lesson": "pbi-f-05",
+    "outcomes": [1],
+    "type": "single_choice",
+    "difficulty": "easy",
+    "bloom": "understand",
+    "scenario": false,
+    "stem": "You want users to filter products by a price band such as Low or High. What should you create?",
+    "options": [
+      {
+        "text": "A measure, because measures can be placed on slicers"
+      },
+      {
+        "text": "A column, because the value is needed to group and filter",
+        "correct": true
+      },
+      {
+        "text": "A card visual that shows the highest price in the data"
+      },
+      {
+        "text": "A relationship between the price band and the sales table"
+      }
+    ],
+    "explanation": "Slicers need a column. Measures cannot be placed on a slicer's field to group rows. See the lesson DAX basics."
+  },
+  {
+    "id": "pbi-f-q026",
+    "lesson": "pbi-f-05",
+    "outcomes": [2],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "apply",
+    "scenario": false,
+    "stem": "Which measure gives revenue when each row has a quantity and a unit price?",
+    "options": [
+      {
+        "text": "`SUM ( Sales[Qty] ) * SUM ( Sales[Price] )`"
+      },
+      {
+        "text": "`SUM ( Sales[Qty] * Sales[Price] )`"
+      },
+      {
+        "text": "`SUMX ( Sales, Sales[Qty] * Sales[Price] )`",
+        "correct": true
+      },
+      {
+        "text": "`COUNTROWS ( Sales ) * SUM ( Sales[Price] )`"
+      }
+    ],
+    "explanation": "SUMX multiplies row by row and then adds. SUM accepts only a single column, and the other options multiply totals. See the lesson DAX basics."
+  },
+  {
+    "id": "pbi-f-q027",
+    "lesson": "pbi-f-05",
+    "outcomes": [2],
+    "type": "numeric",
+    "difficulty": "easy",
+    "bloom": "apply",
+    "scenario": false,
+    "stem": "A Sales table has rows with products P, Q, P, R, Q, P. What does `DISTINCTCOUNT ( Sales[Product] )` return?",
+    "numeric": {
+      "value": 3,
+      "tolerance": 0
+    },
+    "explanation": "The distinct values are P, Q and R, so the result is 3. COUNTROWS would return 6. See the lesson DAX basics."
+  },
+  {
+    "id": "pbi-f-q028",
+    "lesson": "pbi-f-05",
+    "outcomes": [3],
+    "type": "single_choice",
+    "difficulty": "hard",
+    "bloom": "analyze",
+    "scenario": true,
+    "stem": "A matrix has Store on rows (North, South). South revenue is 2,820. The measure is `CALCULATE ( [Revenue], Sales[Store] = \"South\" )`. What appears in the North row?",
+    "options": [
+      {
+        "text": "Blank, because a row cannot be filtered to North and to South at the same time"
+      },
+      {
+        "text": "The North revenue, since the row filter wins"
+      },
+      {
+        "text": "The sum of North and South revenue"
+      },
+      {
+        "text": "2,820, because the filter replaces the row's store filter",
+        "correct": true
+      }
+    ],
+    "explanation": "A filter on a column in CALCULATE overwrites an existing filter on that column. KEEPFILTERS would give a blank for North instead. See the lesson DAX basics."
+  },
+  {
+    "id": "pbi-f-q029",
+    "lesson": "pbi-f-05",
+    "outcomes": [4],
+    "type": "numeric",
+    "difficulty": "hard",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "Two lines: revenue 100 with cost 50, and revenue 900 with cost 810. Margin % is total profit divided by total revenue. Give the overall margin percent.",
+    "numeric": {
+      "value": 14.0,
+      "tolerance": 0.01
+    },
+    "explanation": "Total revenue is 1,000 and cost 860, so margin is 14 percent. Averaging the line margins (50 and 10) would wrongly give 30. See the lesson DAX basics."
+  },
+  {
+    "id": "pbi-f-q030",
+    "lesson": "pbi-f-05",
+    "outcomes": [2],
+    "type": "fill_blank",
+    "difficulty": "easy",
+    "bloom": "remember",
+    "scenario": false,
+    "stem": "The DAX function ___ divides two values and returns a blank, or a value you choose, when the denominator is zero.",
+    "blanks": [["DIVIDE"]],
+    "explanation": "DIVIDE avoids errors from a zero denominator. The / operator does not. See the lesson DAX basics."
+  },
+  {
+    "id": "pbi-f-q031",
+    "lesson": "pbi-f-06",
+    "outcomes": [1],
+    "type": "single_choice",
+    "difficulty": "easy",
+    "bloom": "understand",
+    "scenario": false,
+    "stem": "Which visual is the usual default for showing monthly revenue across two years?",
+    "options": [
+      {
+        "text": "A line chart",
+        "correct": true
+      },
+      {
+        "text": "A pie chart"
+      },
+      {
+        "text": "A card"
+      },
+      {
+        "text": "A scatter chart"
+      }
+    ],
+    "explanation": "A line emphasises change over continuous time. A pie shows parts of a whole and a card a single number. See the lesson Visual design and data storytelling."
+  },
+  {
+    "id": "pbi-f-q032",
+    "lesson": "pbi-f-06",
+    "outcomes": [1],
+    "type": "matching",
+    "difficulty": "easy",
+    "bloom": "understand",
+    "scenario": false,
+    "stem": "Match each question to a suitable visual.",
+    "pairs": [
+      ["Which store sells the most?", "Sorted bar chart"],
+      ["How are two numeric measures related?", "Scatter chart"],
+      ["What is the one headline total?", "Card"],
+      ["What are the exact figures by product?", "Table"]
+    ],
+    "explanation": "Bars compare, scatter shows relationships, cards show a headline and tables give exact values. See the lesson Visual design and data storytelling."
+  },
+  {
+    "id": "pbi-f-q033",
+    "lesson": "pbi-f-06",
+    "outcomes": [2],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "Label text is #999999 on white, a contrast ratio of 2.85 to 1. What should you do?",
+    "options": [
+      {
+        "text": "Keep it, as anything above 2 to 1 is acceptable"
+      },
+      {
+        "text": "Darken the text until the ratio is at least 4.5 to 1",
+        "correct": true
+      },
+      {
+        "text": "Increase the number of colours used on the page"
+      },
+      {
+        "text": "Move the label text into a tooltip so that readers only see it when they hover"
+      }
+    ],
+    "explanation": "WCAG 2.1 asks for 4.5 to 1 for text. A tooltip is hard to reach for many users and should not hold essential information. See the lesson Visual design and data storytelling."
+  },
+  {
+    "id": "pbi-f-q034",
+    "lesson": "pbi-f-06",
+    "outcomes": [2],
+    "type": "multiple_choice",
+    "difficulty": "medium",
+    "bloom": "evaluate",
+    "scenario": true,
+    "stem": "A report marks stores as on or below target with only green and red dots. Which changes improve it?",
+    "options": [
+      {
+        "text": "Add the words On target and Below target beside each dot",
+        "correct": true
+      },
+      {
+        "text": "Use different marker shapes as well as different colours",
+        "correct": true
+      },
+      {
+        "text": "Make both dots larger but keep only the two colours"
+      },
+      {
+        "text": "Add alt text that states what the visual shows",
+        "correct": true
+      },
+      {
+        "text": "Remove the legend so the page looks less busy"
+      }
+    ],
+    "partialCredit": true,
+    "explanation": "Words and shapes carry meaning without colour, and alt text helps screen reader users. Size alone does not help someone who cannot tell the colours apart. See the lesson Visual design and data storytelling."
+  },
+  {
+    "id": "pbi-f-q035",
+    "lesson": "pbi-f-06",
+    "outcomes": [3],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "create",
+    "scenario": true,
+    "stem": "A page shows that South sells 69 percent of October revenue. Which title tells the story best for a fixed monthly export?",
+    "options": [
+      {
+        "text": "Sales by store"
+      },
+      {
+        "text": "Dashboard for the sales team"
+      },
+      {
+        "text": "South store delivered 69 percent of October revenue",
+        "correct": true
+      },
+      {
+        "text": "South succeeded in October because its staff are better than the staff elsewhere"
+      }
+    ],
+    "explanation": "A finding title states what happened. The causal claim is not supported by the data, and the other two only label the page. See the lesson Visual design and data storytelling."
+  },
+  {
+    "id": "pbi-f-q036",
+    "lesson": "pbi-f-06",
+    "outcomes": [4],
+    "type": "single_choice",
+    "difficulty": "hard",
+    "bloom": "analyze",
+    "scenario": true,
+    "stem": "A column chart of four stores shows values 96, 98, 99 and 100 with the axis starting at 95. What is the problem?",
+    "options": [
+      {
+        "text": "A column chart can never be used to compare four items"
+      },
+      {
+        "text": "Values below 100 cannot be plotted as columns"
+      },
+      {
+        "text": "The columns must be sorted by name for accuracy"
+      },
+      {
+        "text": "The cut axis makes small differences look very large",
+        "correct": true
+      }
+    ],
+    "explanation": "The height of a column encodes its value, so the axis should start at zero. Here the first column looks a fifth as tall as the last, although it is 96 percent of it. See the lesson Visual design and data storytelling."
+  },
+  {
+    "id": "pbi-f-q037",
+    "lesson": "pbi-f-07",
+    "outcomes": [1],
+    "type": "single_choice",
+    "difficulty": "easy",
+    "bloom": "remember",
+    "scenario": false,
+    "stem": "What does publishing a report from Power BI Desktop create in the workspace?",
+    "options": [
+      {
+        "text": "A semantic model and a report",
+        "correct": true
+      },
+      {
+        "text": "A dashboard only"
+      },
+      {
+        "text": "A copy of the source database"
+      },
+      {
+        "text": "A Power Query Online dataflow"
+      }
+    ],
+    "explanation": "Publishing uploads the model, with its data, and the report pages. A dashboard is a separate item made in the service. See the lesson Publishing basics."
+  },
+  {
+    "id": "pbi-f-q038",
+    "lesson": "pbi-f-07",
+    "outcomes": [2],
+    "type": "single_choice",
+    "difficulty": "easy",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "Priya must create and edit reports in a team workspace but must not add or remove people. Which role is the least privilege that fits?",
+    "options": [
+      {
+        "text": "Admin"
+      },
+      {
+        "text": "Contributor",
+        "correct": true
+      },
+      {
+        "text": "Member"
+      },
+      {
+        "text": "Viewer"
+      }
+    ],
+    "explanation": "Contributors create, edit and delete content. Members can also add people at lower levels, and Viewers cannot edit. See the lesson Publishing basics."
+  },
+  {
+    "id": "pbi-f-q039",
+    "lesson": "pbi-f-07",
+    "outcomes": [3],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "evaluate",
+    "scenario": true,
+    "stem": "A company wants to give 300 staff a read-only set of reports without letting them edit. Which method suits best?",
+    "options": [
+      {
+        "text": "Give all 300 the Member role"
+      },
+      {
+        "text": "Use Publish to web"
+      },
+      {
+        "text": "Publish an app from the workspace",
+        "correct": true
+      },
+      {
+        "text": "Email each person the Desktop file"
+      }
+    ],
+    "explanation": "An app packages content for a wide audience as read-only. Publish to web makes data public, and the Member role allows editing. See the lesson Publishing basics."
+  },
+  {
+    "id": "pbi-f-q040",
+    "lesson": "pbi-f-07",
+    "outcomes": [4],
+    "type": "single_choice",
+    "difficulty": "hard",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "A model must refresh at 12 chosen times a day on shared capacity. What is the correct statement?",
+    "options": [
+      {
+        "text": "Shared capacity permits up to 48 scheduled refreshes a day, so the plan works as written"
+      },
+      {
+        "text": "Scheduled refresh runs only once a day on shared capacity"
+      },
+      {
+        "text": "Refresh times are unlimited when the model is under 1 GB"
+      },
+      {
+        "text": "This exceeds the shared capacity limit of 8, so the plan must change",
+        "correct": true
+      }
+    ],
+    "explanation": "Shared capacity allows up to 8 a day and Premium capacity up to 48. Reduce the times or use another storage mode or capacity. See the lesson Publishing basics."
+  },
+  {
+    "id": "pbi-f-q041",
+    "lesson": "pbi-f-07",
+    "outcomes": [1],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "understand",
+    "scenario": false,
+    "stem": "You rename a measure in Desktop and publish over the existing model. What can happen?",
+    "options": [
+      {
+        "text": "Visuals built in the service on the old name may break",
+        "correct": true
+      },
+      {
+        "text": "The service renames the measure back to the old name"
+      },
+      {
+        "text": "The service keeps both measures under both names"
+      },
+      {
+        "text": "Publishing is refused until every visual that uses the measure has been deleted"
+      }
+    ],
+    "explanation": "Republishing replaces the model, so fields that were renamed or removed can break visuals. See the lesson Publishing basics."
+  },
+  {
+    "id": "pbi-f-q042",
+    "lesson": "pbi-f-07",
+    "outcomes": [2, 3],
+    "type": "multiple_choice",
+    "difficulty": "hard",
+    "bloom": "analyze",
+    "scenario": true,
+    "stem": "A report has a hidden salary page and uses a shared link. Which statements are correct?",
+    "options": [
+      {
+        "text": "Hiding the page does not stop access to the underlying data",
+        "correct": true
+      },
+      {
+        "text": "Sharing the report also gives access to its semantic model",
+        "correct": true
+      },
+      {
+        "text": "Hidden pages are encrypted for people without edit rights"
+      },
+      {
+        "text": "Row-level or object-level security can restrict what users see",
+        "correct": true
+      },
+      {
+        "text": "Publish to web is the safest way to protect the salary data"
+      }
+    ],
+    "partialCredit": true,
+    "explanation": "Hiding is only a layout choice. Security belongs in the model and the sharing permissions, and Publish to web makes data public. See the lesson Publishing basics."
+  },
+  {
+    "id": "pbi-f-q043",
+    "lesson": "pbi-f-01",
+    "outcomes": [1],
+    "type": "single_choice",
+    "difficulty": "easy",
+    "bloom": "remember",
+    "scenario": false,
+    "stem": "In the BI lifecycle, which stage relates tables and defines calculations?",
+    "options": [
+      {
+        "text": "Model",
+        "correct": true
+      },
+      {
+        "text": "Acquire"
+      },
+      {
+        "text": "Share"
+      },
+      {
+        "text": "Frame"
+      }
+    ],
+    "explanation": "Modelling relates tables and adds measures. Acquire connects to sources and Share publishes results. See the lesson The BI lifecycle and the analyst.",
+    "pool": "exit"
+  },
+  {
+    "id": "pbi-f-q044",
+    "lesson": "pbi-f-01",
+    "outcomes": [2],
+    "type": "single_choice",
+    "difficulty": "easy",
+    "bloom": "remember",
+    "scenario": false,
+    "stem": "Which role mainly owns the pipelines and storage that deliver data to reports?",
+    "options": [
+      {
+        "text": "Data analyst"
+      },
+      {
+        "text": "Data engineer",
+        "correct": true
+      },
+      {
+        "text": "Data scientist"
+      },
+      {
+        "text": "Business user"
+      }
+    ],
+    "explanation": "The data engineer owns pipelines. The analyst uses the data to answer questions. See the lesson The BI lifecycle and the analyst.",
+    "pool": "exit"
+  },
+  {
+    "id": "pbi-f-q045",
+    "lesson": "pbi-f-01",
+    "outcomes": [4],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "analyze",
+    "scenario": true,
+    "stem": "A store target of 50,000 is stored once per store per month. An analyst joins it onto every order line and sums it. What happens?",
+    "options": [
+      {
+        "text": "The target is divided evenly between the order lines, so the sum stays at the right value"
+      },
+      {
+        "text": "The sum stays 50,000 because targets are unique"
+      },
+      {
+        "text": "The target is repeated per order line and the total is inflated",
+        "correct": true
+      },
+      {
+        "text": "The lines with no target are removed from the result"
+      }
+    ],
+    "explanation": "Mixing grains repeats the coarse value on every fine row. Targets belong in their own table at store and month grain. See the lesson The BI lifecycle and the analyst.",
+    "pool": "exit"
+  },
+  {
+    "id": "pbi-f-q046",
+    "lesson": "pbi-f-01",
+    "outcomes": [1],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "evaluate",
+    "scenario": true,
+    "stem": "A dashboard was correct at launch but nobody has checked it for a year. Which practice best guards against silent errors?",
+    "options": [
+      {
+        "text": "More visuals on the page so that errors are easier to spot"
+      },
+      {
+        "text": "Switching the refresh off after launch so that the published numbers can never change"
+      },
+      {
+        "text": "A new colour theme applied to every page each quarter"
+      },
+      {
+        "text": "A named owner, row count and total checks, and a data as of date",
+        "correct": true
+      }
+    ],
+    "explanation": "Ownership and automatic checks detect changes in sources. More visuals and themes do not test the data. See the lesson The BI lifecycle and the analyst.",
+    "pool": "exit"
+  },
+  {
+    "id": "pbi-f-q047",
+    "lesson": "pbi-f-02",
+    "outcomes": [1],
+    "type": "single_choice",
+    "difficulty": "easy",
+    "bloom": "understand",
+    "scenario": false,
+    "stem": "Which statement about case in Power BI is correct?",
+    "options": [
+      {
+        "text": "Power Query is case-sensitive, but the engine that stores loaded data is not",
+        "correct": true
+      },
+      {
+        "text": "Both Power Query and the engine are case-sensitive at all times"
+      },
+      {
+        "text": "Neither Power Query nor the engine treats case as significant"
+      },
+      {
+        "text": "Power Query ignores case when comparing text, but the engine that stores loaded data does not"
+      }
+    ],
+    "explanation": "Names that differ only in capitals can look distinct in the editor and then merge into one spelling after loading. See the lesson Data types and sources.",
+    "pool": "exit"
+  },
+  {
+    "id": "pbi-f-q048",
+    "lesson": "pbi-f-02",
+    "outcomes": [1],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "analyze",
+    "scenario": true,
+    "stem": "A relationship between Sales and Customer shows many sales under blank. One key column holds ` C101` and the other `C101`. What is the cause?",
+    "options": [
+      {
+        "text": "A trailing space makes the two keys different"
+      },
+      {
+        "text": "A leading space makes the two keys different",
+        "correct": true
+      },
+      {
+        "text": "The engine treats the letter C as lowercase"
+      },
+      {
+        "text": "A text column cannot be used as a relationship key"
+      }
+    ],
+    "explanation": "The engine trims trailing spaces but keeps leading ones, so ` C101` does not match. Trim in Power Query. See the lesson Data types and sources.",
+    "pool": "exit"
+  },
+  {
+    "id": "pbi-f-q049",
+    "lesson": "pbi-f-02",
+    "outcomes": [2],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "understand",
+    "scenario": false,
+    "stem": "Which of these sources cannot perform query folding?",
+    "options": [
+      {
+        "text": "A SQL Server database"
+      },
+      {
+        "text": "An OData feed"
+      },
+      {
+        "text": "A CSV file in a folder",
+        "correct": true
+      },
+      {
+        "text": "A PostgreSQL database"
+      }
+    ],
+    "explanation": "Files have no query engine, so all steps run in Power Query. Databases and OData feeds can accept folded work. See the lesson Data types and sources.",
+    "pool": "exit"
+  },
+  {
+    "id": "pbi-f-q050",
+    "lesson": "pbi-f-02",
+    "outcomes": [4],
+    "type": "single_choice",
+    "difficulty": "easy",
+    "bloom": "understand",
+    "scenario": false,
+    "stem": "What does Import mode do with the data?",
+    "options": [
+      {
+        "text": "Leaves it in the source system and sends a query there each time a visual needs it"
+      },
+      {
+        "text": "Sends it to the user's browser as a CSV file"
+      },
+      {
+        "text": "Keeps a link to the source with no stored copy at all"
+      },
+      {
+        "text": "Copies it into the model, current as of the last refresh",
+        "correct": true
+      }
+    ],
+    "explanation": "Import stores a copy that is fast to query. Leaving data at the source is DirectQuery. See the lesson Data types and sources.",
+    "pool": "exit"
+  },
+  {
+    "id": "pbi-f-q051",
+    "lesson": "pbi-f-03",
+    "outcomes": [1],
+    "type": "fill_blank",
+    "difficulty": "medium",
+    "bloom": "remember",
+    "scenario": false,
+    "stem": "An M query is usually written as a `let ... ___` expression.",
+    "blanks": [["in"]],
+    "explanation": "The let part names the steps and the in part states the result. See the lesson Cleaning and shaping data with Power Query and M.",
+    "pool": "exit"
+  },
+  {
+    "id": "pbi-f-q052",
+    "lesson": "pbi-f-03",
+    "outcomes": [3],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "A table has columns store, Q1, Q2, Q3, Q4 with sales in the quarter columns. You want one row per store and quarter. Which operation fits?",
+    "options": [
+      {
+        "text": "Unpivot the columns other than store",
+        "correct": true
+      },
+      {
+        "text": "Merge the table with a copy of itself"
+      },
+      {
+        "text": "Append the four quarter columns"
+      },
+      {
+        "text": "Group by store and count the rows"
+      }
+    ],
+    "explanation": "Unpivot turns the headers into values in a quarter column. Selecting the other columns means a new quarter column is picked up too. See the lesson Cleaning and shaping data with Power Query and M.",
+    "pool": "exit"
+  },
+  {
+    "id": "pbi-f-q053",
+    "lesson": "pbi-f-03",
+    "outcomes": [2],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "An amount column has an empty cell for an order whose price was not recorded. What is the best treatment?",
+    "options": [
+      {
+        "text": "Replace it with zero so that totals can be computed"
+      },
+      {
+        "text": "Keep it as null and report how many are missing",
+        "correct": true
+      },
+      {
+        "text": "Fill it with the average of the other amounts"
+      },
+      {
+        "text": "Delete every order from the same day"
+      }
+    ],
+    "explanation": "An unknown amount is not a zero sale. Zero or an average would change the results without saying so. See the lesson Cleaning and shaping data with Power Query and M.",
+    "pool": "exit"
+  },
+  {
+    "id": "pbi-f-q054",
+    "lesson": "pbi-f-03",
+    "outcomes": [3],
+    "type": "single_choice",
+    "difficulty": "hard",
+    "bloom": "analyze",
+    "scenario": true,
+    "stem": "After merging orders to a customer lookup, the order count rose from 1,000 to 1,040. What is the most likely cause?",
+    "options": [
+      {
+        "text": "Some orders carry a customer key that has no matching row anywhere in the lookup table"
+      },
+      {
+        "text": "The merge converted all text keys to uppercase"
+      },
+      {
+        "text": "Some customer keys appear more than once in the lookup table",
+        "correct": true
+      },
+      {
+        "text": "The lookup table was sorted before the merge ran"
+      }
+    ],
+    "explanation": "A non-unique lookup key multiplies the matching rows. Missing keys would not add rows in a left join. Check uniqueness first. See the lesson Cleaning and shaping data with Power Query and M.",
+    "pool": "exit"
+  },
+  {
+    "id": "pbi-f-q055",
+    "lesson": "pbi-f-03",
+    "outcomes": [2],
+    "type": "ordering",
+    "difficulty": "hard",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "Order these cleaning steps so that duplicate orders with differently spelled regions are removed correctly.",
+    "sequence": [
+      "Load the raw rows",
+      "Trim and standardise the region text",
+      "Set the amount column to a number type",
+      "Remove duplicate rows by order_id"
+    ],
+    "explanation": "Standardising and typing before de-duplicating makes repeated rows comparable. Load comes first. See the lesson Cleaning and shaping data with Power Query and M.",
+    "pool": "exit"
+  },
+  {
+    "id": "pbi-f-q056",
+    "lesson": "pbi-f-04",
+    "outcomes": [2],
+    "type": "single_choice",
+    "difficulty": "easy",
+    "bloom": "understand",
+    "scenario": false,
+    "stem": "Which table in a star schema usually has one row for every day, with year, month and quarter columns?",
+    "options": [
+      {
+        "text": "A sales fact table"
+      },
+      {
+        "text": "A snowflake bridge table"
+      },
+      {
+        "text": "A many-to-many fact table"
+      },
+      {
+        "text": "A date dimension table",
+        "correct": true
+      }
+    ],
+    "explanation": "A date table is a dimension used to group and compare by time. Fact tables hold events. See the lesson Data modelling basics and the star schema.",
+    "pool": "exit"
+  },
+  {
+    "id": "pbi-f-q057",
+    "lesson": "pbi-f-04",
+    "outcomes": [4],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "analyze",
+    "scenario": true,
+    "stem": "A bank report sums each account's daily closing balance over all 30 days of a month and shows a figure about 30 times too large. What is wrong?",
+    "options": [
+      {
+        "text": "Balances can be added across accounts but not across days",
+        "correct": true
+      },
+      {
+        "text": "Balances must be stored as Text before they can be summed"
+      },
+      {
+        "text": "The relationship from account to balance must filter both ways"
+      },
+      {
+        "text": "Every account needs a second date table to be summed"
+      }
+    ],
+    "explanation": "A balance is a snapshot, so adding days counts the same money repeatedly. Take the closing value for the period instead. See the lesson Data modelling basics and the star schema.",
+    "pool": "exit"
+  },
+  {
+    "id": "pbi-f-q058",
+    "lesson": "pbi-f-04",
+    "outcomes": [1],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "apply",
+    "scenario": false,
+    "stem": "Which column in a product dimension can serve as the one side of a relationship?",
+    "options": [
+      {
+        "text": "A category name that repeats across many products"
+      },
+      {
+        "text": "A product key with a different value on every row",
+        "correct": true
+      },
+      {
+        "text": "A list price that several products share"
+      },
+      {
+        "text": "A supplier city that appears many times"
+      }
+    ],
+    "explanation": "The one side needs unique values. Repeating columns cannot identify a single row. See the lesson Data modelling basics and the star schema.",
+    "pool": "exit"
+  },
+  {
+    "id": "pbi-f-q059",
+    "lesson": "pbi-f-04",
+    "outcomes": [3],
+    "type": "single_choice",
+    "difficulty": "hard",
+    "bloom": "evaluate",
+    "scenario": true,
+    "stem": "A designer sets every relationship to Both to make slicers filter each other. What is the main risk?",
+    "options": [
+      {
+        "text": "Data is deleted from the source tables on each refresh"
+      },
+      {
+        "text": "Measures lose the ability to use any aggregation function over the related tables"
+      },
+      {
+        "text": "Ambiguous filter paths and slower, hard to explain results",
+        "correct": true
+      },
+      {
+        "text": "Dimension tables must be merged into the fact table"
+      }
+    ],
+    "explanation": "Bidirectional filtering can create ambiguity and performance cost. Use it only when needed. See the lesson Data modelling basics and the star schema.",
+    "pool": "exit"
+  },
+  {
+    "id": "pbi-f-q060",
+    "lesson": "pbi-f-04",
+    "outcomes": [1],
+    "type": "numeric",
+    "difficulty": "easy",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "An order has 3 lines, each stored as one fact row at order line grain. How many rows does the fact table hold for 40 such orders?",
+    "numeric": {
+      "value": 120,
+      "tolerance": 0
+    },
+    "explanation": "Each line is a row, so 40 times 3 gives 120 rows. See the lesson Data modelling basics and the star schema.",
+    "pool": "exit"
+  },
+  {
+    "id": "pbi-f-q061",
+    "lesson": "pbi-f-05",
+    "outcomes": [1],
+    "type": "single_choice",
+    "difficulty": "easy",
+    "bloom": "remember",
+    "scenario": false,
+    "stem": "When is a measure's value computed?",
+    "options": [
+      {
+        "text": "When data is refreshed"
+      },
+      {
+        "text": "When the file is first saved"
+      },
+      {
+        "text": "When a column type is set"
+      },
+      {
+        "text": "When a visual asks for it",
+        "correct": true
+      }
+    ],
+    "explanation": "Measures are evaluated on demand in the current filter context. Calculated columns are computed at refresh. See the lesson DAX basics.",
+    "pool": "exit"
+  },
+  {
+    "id": "pbi-f-q062",
+    "lesson": "pbi-f-05",
+    "outcomes": [1],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "understand",
+    "scenario": true,
+    "stem": "A model grows large after an analyst adds a calculated column on 20 million rows. Why?",
+    "options": [
+      {
+        "text": "The column's values are computed at refresh and stored in the model",
+        "correct": true
+      },
+      {
+        "text": "The column is evaluated again for every visual and the result is cached on disk each time"
+      },
+      {
+        "text": "The column forces the whole model to switch to DirectQuery"
+      },
+      {
+        "text": "The column creates a second fact table for the same events"
+      }
+    ],
+    "explanation": "Calculated columns are stored, so they add to size and refresh time. Measures are not stored. See the lesson DAX basics.",
+    "pool": "exit"
+  },
+  {
+    "id": "pbi-f-q063",
+    "lesson": "pbi-f-05",
+    "outcomes": [2],
+    "type": "numeric",
+    "difficulty": "medium",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "Rows (quantity, price): (3, 200), (5, 40), (2, 150). What does `SUMX ( Sales, Sales[Qty] * Sales[Price] )` return?",
+    "numeric": {
+      "value": 1100,
+      "tolerance": 0
+    },
+    "explanation": "The line values are 600, 200 and 300, giving 1,100. See the lesson DAX basics.",
+    "pool": "exit"
+  },
+  {
+    "id": "pbi-f-q064",
+    "lesson": "pbi-f-05",
+    "outcomes": [3],
+    "type": "numeric",
+    "difficulty": "hard",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "Store revenue is North 1,500, South 2,500. `Share = DIVIDE ( [Revenue], CALCULATE ( [Revenue], REMOVEFILTERS ( Sales[Store] ) ) )`. What is the share, in percent, in the North row of a matrix by store?",
+    "numeric": {
+      "value": 37.5,
+      "tolerance": 0.01
+    },
+    "explanation": "The denominator ignores the store filter, so it is 4,000, and 1,500 divided by 4,000 is 37.5 percent. See the lesson DAX basics.",
+    "pool": "exit"
+  },
+  {
+    "id": "pbi-f-q065",
+    "lesson": "pbi-f-05",
+    "outcomes": [4],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "analyze",
+    "scenario": true,
+    "stem": "Three stores have return rates of 10, 20 and 60 percent. A measure averages these three and reports 30 percent, though the third store sold very few items. What should the company rate be built from?",
+    "options": [
+      {
+        "text": "The middle of the three store rates, ignoring the others"
+      },
+      {
+        "text": "Total returned items divided by total sold items",
+        "correct": true
+      },
+      {
+        "text": "The highest store rate, since it shows the biggest risk"
+      },
+      {
+        "text": "The three store rates added and divided by the item count"
+      }
+    ],
+    "explanation": "Aggregate the numerator and denominator first, then divide. Averaging rates lets a tiny store weigh as much as a large one. See the lesson DAX basics.",
+    "pool": "exit"
+  },
+  {
+    "id": "pbi-f-q066",
+    "lesson": "pbi-f-05",
+    "outcomes": [2],
+    "type": "single_choice",
+    "difficulty": "easy",
+    "bloom": "remember",
+    "scenario": false,
+    "stem": "Which function counts the rows of a table?",
+    "options": [
+      {
+        "text": "SUMX"
+      },
+      {
+        "text": "DIVIDE"
+      },
+      {
+        "text": "COUNTROWS",
+        "correct": true
+      },
+      {
+        "text": "RELATED"
+      }
+    ],
+    "explanation": "COUNTROWS returns the number of rows in a table. See the lesson DAX basics.",
+    "pool": "exit"
+  },
+  {
+    "id": "pbi-f-q067",
+    "lesson": "pbi-f-05",
+    "outcomes": [4],
+    "type": "single_choice",
+    "difficulty": "hard",
+    "bloom": "evaluate",
+    "scenario": true,
+    "stem": "A matrix of distinct customers per month shows a total smaller than the sum of the months. How should you respond?",
+    "options": [
+      {
+        "text": "Replace the measure with a sum so that the total matches the rows"
+      },
+      {
+        "text": "Hide the total row because DAX has computed it wrongly"
+      },
+      {
+        "text": "Remove the month axis so that no month can be compared"
+      },
+      {
+        "text": "Explain it is correct: customers buying in two months count once",
+        "correct": true
+      }
+    ],
+    "explanation": "The total counts distinct customers over the whole period. Forcing a sum would double count. See the lesson DAX basics.",
+    "pool": "exit"
+  },
+  {
+    "id": "pbi-f-q068",
+    "lesson": "pbi-f-06",
+    "outcomes": [1],
+    "type": "single_choice",
+    "difficulty": "easy",
+    "bloom": "understand",
+    "scenario": false,
+    "stem": "A bar chart shows sales by month. In which order should the bars be?",
+    "options": [
+      {
+        "text": "Calendar order, since months have a natural sequence",
+        "correct": true
+      },
+      {
+        "text": "Largest to smallest value, whatever the month names"
+      },
+      {
+        "text": "Alphabetical order of the month names"
+      },
+      {
+        "text": "A random order so that readers compare each bar"
+      }
+    ],
+    "explanation": "Sort by value for categories without an order. Months, like age bands, keep their natural sequence. See the lesson Visual design and data storytelling.",
+    "pool": "exit"
+  },
+  {
+    "id": "pbi-f-q069",
+    "lesson": "pbi-f-06",
+    "outcomes": [1],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "evaluate",
+    "scenario": true,
+    "stem": "A page uses a pie chart with 14 product slices of similar size. What would you use instead?",
+    "options": [
+      {
+        "text": "A larger pie chart with brighter colours"
+      },
+      {
+        "text": "A sorted bar chart with values labelled",
+        "correct": true
+      },
+      {
+        "text": "A card for each product on the same page"
+      },
+      {
+        "text": "A line chart joining the products in turn"
+      }
+    ],
+    "explanation": "Many similar angles are hard to compare, while sorted bars compare lengths. A line implies an order between products that does not exist. See the lesson Visual design and data storytelling.",
+    "pool": "exit"
+  },
+  {
+    "id": "pbi-f-q070",
+    "lesson": "pbi-f-06",
+    "outcomes": [2],
+    "type": "single_choice",
+    "difficulty": "hard",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "An amber bar (#E6A100) on a white background has a contrast ratio of 2.22 to 1, and the values are not labelled. Which statement is right?",
+    "options": [
+      {
+        "text": "It passes, because the contrast rules measure only text and never any graphical parts"
+      },
+      {
+        "text": "It passes, because amber is a bright warm colour"
+      },
+      {
+        "text": "It misses 3 to 1 for graphics: darken it or add labels",
+        "correct": true
+      },
+      {
+        "text": "It fails only if a screen reader is switched on"
+      }
+    ],
+    "explanation": "WCAG 2.1 1.4.11 asks 3 to 1 for graphical parts needed to understand a chart. Labels or a darker colour fix it. See the lesson Visual design and data storytelling.",
+    "pool": "exit"
+  },
+  {
+    "id": "pbi-f-q071",
+    "lesson": "pbi-f-06",
+    "outcomes": [2],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "understand",
+    "scenario": false,
+    "stem": "What should alt text on a visual mainly convey?",
+    "options": [
+      {
+        "text": "The name of the author and the date it was made"
+      },
+      {
+        "text": "The exact hex codes of the colours that are used"
+      },
+      {
+        "text": "The file path of the data source behind it"
+      },
+      {
+        "text": "The point the reader should take from it",
+        "correct": true
+      }
+    ],
+    "explanation": "The screen reader already reads title and type, so alt text should give the insight, within 250 characters. See the lesson Visual design and data storytelling.",
+    "pool": "exit"
+  },
+  {
+    "id": "pbi-f-q072",
+    "lesson": "pbi-f-06",
+    "outcomes": [3],
+    "type": "ordering",
+    "difficulty": "medium",
+    "bloom": "create",
+    "scenario": true,
+    "stem": "Arrange the parts of a data story page in the recommended reading order.",
+    "sequence": [
+      "Context: measure, period and comparison",
+      "Finding stated as a title",
+      "Evidence in one or two visuals",
+      "Suggested action and open questions"
+    ],
+    "explanation": "Readers need the context, then the finding, its evidence and what to do next. See the lesson Visual design and data storytelling.",
+    "pool": "exit"
+  },
+  {
+    "id": "pbi-f-q073",
+    "lesson": "pbi-f-06",
+    "outcomes": [4],
+    "type": "single_choice",
+    "difficulty": "hard",
+    "bloom": "analyze",
+    "scenario": true,
+    "stem": "A chart shows revenue for only the three best weeks of a quarter, under the title Sales are surging. What is wrong?",
+    "options": [
+      {
+        "text": "The chosen date range hides the other weeks and misleads",
+        "correct": true
+      },
+      {
+        "text": "A title is never allowed to state a finding, only to name the measure and the axis"
+      },
+      {
+        "text": "Weekly values cannot be shown on a chart"
+      },
+      {
+        "text": "Three points are too many for a line chart"
+      }
+    ],
+    "explanation": "Cherry-picking periods changes the story. Show the full quarter and state the baseline. See the lesson Visual design and data storytelling.",
+    "pool": "exit"
+  },
+  {
+    "id": "pbi-f-q074",
+    "lesson": "pbi-f-07",
+    "outcomes": [1],
+    "type": "single_choice",
+    "difficulty": "easy",
+    "bloom": "understand",
+    "scenario": false,
+    "stem": "Can changes made to a published report in the service update your Power BI Desktop file?",
+    "options": [
+      {
+        "text": "Yes, the file is synchronised at every refresh"
+      },
+      {
+        "text": "No, edits in the service are not saved back to the file",
+        "correct": true
+      },
+      {
+        "text": "Yes, provided you have the Viewer role on the workspace that holds the published report"
+      },
+      {
+        "text": "Only for reports that use Import mode"
+      }
+    ],
+    "explanation": "The Desktop file and the published copy are separate. Republishing overwrites the service version. See the lesson Publishing basics.",
+    "pool": "exit"
+  },
+  {
+    "id": "pbi-f-q075",
+    "lesson": "pbi-f-07",
+    "outcomes": [2],
+    "type": "fill_blank",
+    "difficulty": "easy",
+    "bloom": "remember",
+    "scenario": false,
+    "stem": "The workspace role that allows only viewing and interacting with content is ___.",
+    "blanks": [["Viewer"]],
+    "explanation": "Viewers can view and interact but not create or edit. See the lesson Publishing basics.",
+    "pool": "exit"
+  },
+  {
+    "id": "pbi-f-q076",
+    "lesson": "pbi-f-07",
+    "outcomes": [3],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "A free licence user wants to share a report with a colleague from a shared capacity workspace. What applies?",
+    "options": [
+      {
+        "text": "Free users can share anything as long as the link is private"
+      },
+      {
+        "text": "Only the recipient needs a paid licence, while the person who shares can stay on a free one"
+      },
+      {
+        "text": "Sharing there needs Pro or PPU for the sharer and usually the recipient",
+        "correct": true
+      },
+      {
+        "text": "Sharing works for free users if the report has one page"
+      }
+    ],
+    "explanation": "Free licences are for personal use. Sharing from shared capacity needs paid per-user licences, unless content sits in qualifying capacity. See the lesson Publishing basics.",
+    "pool": "exit"
+  },
+  {
+    "id": "pbi-f-q077",
+    "lesson": "pbi-f-07",
+    "outcomes": [4],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "A model reads from a SQL Server inside the college network and is published to the cloud. What is needed for scheduled refresh?",
+    "options": [
+      {
+        "text": "A public IP address typed into the report title"
+      },
+      {
+        "text": "Publish to web turned on for the workspace"
+      },
+      {
+        "text": "A copy of the report saved on each user's laptop"
+      },
+      {
+        "text": "An on-premises data gateway and stored credentials",
+        "correct": true
+      }
+    ],
+    "explanation": "The service reaches private sources through a gateway with valid credentials. See the lesson Publishing basics.",
+    "pool": "exit"
+  },
+  {
+    "id": "pbi-f-q078",
+    "lesson": "pbi-f-07",
+    "outcomes": [3],
+    "type": "single_choice",
+    "difficulty": "hard",
+    "bloom": "evaluate",
+    "scenario": true,
+    "stem": "A confidential report is sent as a share link to three named directors using the default settings. A director forwards it, and more people gain access. Which change prevents this?",
+    "options": [
+      {
+        "text": "Turn off the reshare permission on the link",
+        "correct": true
+      },
+      {
+        "text": "Turn on the Build permission on the link"
+      },
+      {
+        "text": "Rename the report so that it is harder to find"
+      },
+      {
+        "text": "Hide the page that holds the confidential figures"
+      }
+    ],
+    "explanation": "Reshare is included by default, so recipients can pass access on. Build is off by default and would widen access, and hiding is not security. See the lesson Publishing basics.",
+    "pool": "exit"
+  }
+]

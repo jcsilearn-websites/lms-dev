@@ -1,0 +1,184 @@
+{
+  "id": "llm-p-assignment",
+  "course": "AIIRP-LLM-P",
+  "title": "Policy assistant for a bank: retrieval design, evaluation and cost",
+  "hours": 14,
+  "maxPoints": 100,
+  "brief": "## Situation\n\nNarmada Co-operative Bank is a fictional bank with rural and urban branches. It wants an assistant that answers customer and staff questions from its policy documents, with citations. A wrong charge amount causes complaints, an out-of-date document is a real risk, and one circular must never reach a customer. You are to design the system, test the retrieval, and present the evidence.\n\n## Your task\n\n1. **Ingestion and chunking.** Define the metadata each chunk carries (document ID, version, effective date, audience, section). Chunk the four documents and list your chunk IDs. Say how a superseded version and the staff circular are handled, and where the access check is enforced (it must not depend on the model obeying an instruction).\n2. **Retrieval evidence.** From `ranked-lists.csv`, which stands for the output of a keyword and a dense retriever, apply reciprocal rank fusion (k = 60) and compute hit@3, MRR and nDCG@3 before and after, using `relevance.csv`. Then apply your metadata filters first and recompute. Explain what changed and why.\n3. **Approach selection.** Compare long context, RAG and fine-tuning on quality, cost, latency and maintenance, using `usage.json` for monthly cost, with and without input caching for the long context option. Recommend one.\n4. **Output contract.** Write a JSON schema for the answer (answer, citations, a not_found flag). Give validation, repair and retry logic with a fixed maximum number of attempts, and show three failing replies and what happens to each.\n5. **Golden set and evaluation.** Write at least 20 items, including three unanswerable questions, two where the old and new rules differ and two where a customer asks for staff-only content. Give pass criteria for retrieval and for answers separately. If you use a model as a judge, say which biases you control and how you check the judge against your own labels.\n6. **Fine-tuning data rules.** Say what you would fine-tune for, if anything. Give the record format, the split method that avoids leakage and three evaluation sets, including one that detects forgetting.\n7. **Storage, budget and operation.** Design the table and index in PostgreSQL with pgvector (or argue for something else), the filter columns, how recall is measured, a per-request token budget table, and which caches are safe. Add a short note on whether images or audio are needed and what consent or safeguards they would bring.\n8. **Lab evidence.** In the LLM Lab, RAG Lab, evaluate at least three combinations of chunk size, overlap and top-k and record the hit scores. In the Prompt Arena, attempt one transform challenge and report how your pass rate changed between two versions of your prompt. Say what these results do and do not tell you about the bank system (the RAG Lab uses its own documents and keyword retrieval).\n\n## Deliverables\n\n- A design report of 8 to 14 pages with a section for each task.\n- The golden set as a table.\n- Metric calculations that a marker can recompute.\n- Lab evidence and the AI use section.\n\n## Starter material\n\n- `policy-savings.md`, `policy-savings-old.md`, `policy-upi.md`, `staff-circular.md`: the corpus.\n- `queries.csv`: sample queries with the kind of user.\n- `ranked-lists.csv` and `relevance.csv`: retrieval results and relevance grades for task 2 (chunk IDs there are DOC-section; map your chunks to them).\n- `usage.json`: invented traffic and price units.\n\n## How to submit\n\nSubmit one PDF (or a ZIP of documents) as a file, with your name and register number on the first page. Put code or pseudo-code inside the document or in the text box: program files are refused by the platform. Use the link field only for an optional read-only repository. Number your sections like the tasks above.\n\n## Academic integrity and AI use\n\n- You may use AI tools. You must disclose each one in a short section headed AI use: which tool, for which part, what you asked, and how you checked the result.\n- Every number must be one you can recompute at the viva. Output that you cannot explain earns no marks, and an invented citation, measurement or screenshot is treated as misconduct.\n- Work alone unless your faculty member says otherwise. You may discuss ideas, but not share text, prompts or results.\n- You can be called to a viva of 10 to 15 minutes on any part of your submission.\n- All organisations and people in this assignment are fictional. Do not paste real personal data into any tool.",
+  "assets": [
+    "policy-savings.md",
+    "policy-savings-old.md",
+    "policy-upi.md",
+    "staff-circular.md",
+    "queries.csv",
+    "ranked-lists.csv",
+    "relevance.csv",
+    "usage.json"
+  ],
+  "submission": {
+    "text": true,
+    "file": true,
+    "link": true
+  },
+  "rubric": {
+    "title": "LLM Practitioner rubric",
+    "criteria": [
+      {
+        "title": "Ingestion, versions and access",
+        "description": "Chunking, metadata, superseded documents and enforced access.",
+        "levels": [
+          {
+            "title": "Missing or poor",
+            "description": "Documents dumped into a prompt; no metadata or access rule.",
+            "points": 0
+          },
+          {
+            "title": "Developing",
+            "description": "Chunks and some metadata, but old or staff content can still reach a customer.",
+            "points": 8
+          },
+          {
+            "title": "Proficient",
+            "description": "Sound chunks with full metadata; filters applied before retrieval returns results, driven by the signed-in user.",
+            "points": 14
+          },
+          {
+            "title": "Excellent",
+            "description": "Also handles re-ingestion and deletion, effective dates in the future, and tests that prove the filter holds.",
+            "points": 20
+          }
+        ]
+      },
+      {
+        "title": "Retrieval evidence",
+        "description": "Correct fusion and ranking metrics, and interpretation.",
+        "levels": [
+          {
+            "title": "Missing or poor",
+            "description": "No calculation or wrong definitions.",
+            "points": 0
+          },
+          {
+            "title": "Developing",
+            "description": "Some metrics computed with errors, or no effect of filtering shown.",
+            "points": 8
+          },
+          {
+            "title": "Proficient",
+            "description": "RRF, hit@3, MRR and nDCG correct before and after filtering, with a stated reading.",
+            "points": 14
+          },
+          {
+            "title": "Excellent",
+            "description": "Also names what three queries cannot establish and designs a larger test.",
+            "points": 20
+          }
+        ]
+      },
+      {
+        "title": "Approach selection and cost",
+        "description": "A decision supported by quality, cost, latency and maintenance.",
+        "levels": [
+          {
+            "title": "Missing or poor",
+            "description": "No comparison or arithmetic.",
+            "points": 0
+          },
+          {
+            "title": "Developing",
+            "description": "Comparison without correct monthly figures.",
+            "points": 6
+          },
+          {
+            "title": "Proficient",
+            "description": "Correct monthly cost for the options including caching, and a reasoned choice.",
+            "points": 11
+          },
+          {
+            "title": "Excellent",
+            "description": "Also gives the traffic or corpus size at which the choice changes.",
+            "points": 15
+          }
+        ]
+      },
+      {
+        "title": "Output contract and evaluation",
+        "description": "Schema, bounded repair, golden set and judge control.",
+        "levels": [
+          {
+            "title": "Missing or poor",
+            "description": "No schema or no test set.",
+            "points": 0
+          },
+          {
+            "title": "Developing",
+            "description": "Schema or golden set present but thin; unlimited retries or no unanswerable items.",
+            "points": 10
+          },
+          {
+            "title": "Proficient",
+            "description": "Closed schema, bounded retries, 20 or more varied items, separate retrieval and answer criteria.",
+            "points": 18
+          },
+          {
+            "title": "Excellent",
+            "description": "Also checks citations against retrieved chunks in code, validates the judge on a human-labelled sample and sets a regression gate.",
+            "points": 25
+          }
+        ]
+      },
+      {
+        "title": "Operation: data, storage, caching",
+        "description": "Fine-tuning rules, index design, budget and safe caching.",
+        "levels": [
+          {
+            "title": "Missing or poor",
+            "description": "Missing.",
+            "points": 0
+          },
+          {
+            "title": "Developing",
+            "description": "Generic statements without design.",
+            "points": 4
+          },
+          {
+            "title": "Proficient",
+            "description": "Leakage-free split, table and index with filters, token budget, safe cache keys.",
+            "points": 7
+          },
+          {
+            "title": "Excellent",
+            "description": "Also explains filtered approximate search failure and cache invalidation on a policy change.",
+            "points": 10
+          }
+        ]
+      },
+      {
+        "title": "Lab evidence, honesty and clarity",
+        "description": "Recorded experiments, limits stated, readable report, disclosure.",
+        "levels": [
+          {
+            "title": "Missing or poor",
+            "description": "No evidence or no disclosure.",
+            "points": 0
+          },
+          {
+            "title": "Developing",
+            "description": "Screens without analysis.",
+            "points": 4
+          },
+          {
+            "title": "Proficient",
+            "description": "Three RAG Lab settings and two prompt versions analysed, disclosure complete.",
+            "points": 7
+          },
+          {
+            "title": "Excellent",
+            "description": "Draws careful conclusions and separates what was measured from what is assumed.",
+            "points": 10
+          }
+        ]
+      }
+    ]
+  }
+}

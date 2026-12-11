@@ -1,0 +1,22 @@
+{
+  "role": "deploy-bot",
+  "trustedPrincipals": ["*"],
+  "statements": [
+    {
+      "effect": "Allow",
+      "actions": ["storage:*"],
+      "resources": ["*"]
+    },
+    {
+      "effect": "Allow",
+      "actions": ["iam:PassRole", "iam:CreatePolicyVersion"],
+      "resources": ["*"]
+    },
+    {
+      "effect": "Allow",
+      "actions": ["compute:UpdateService"],
+      "resources": ["service/saffron-api"]
+    }
+  ],
+  "note": "Simplified, cloud-neutral policy notation. The robot only needs to upload build files to bucket saffron-builds and update the saffron-api service."
+}

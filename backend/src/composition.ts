@@ -151,6 +151,11 @@ import {
   createCoursesService,
 } from './modules/courses';
 import {
+  createCurriculumController,
+  createCurriculumRepository,
+  createCurriculumService,
+} from './modules/curriculum';
+import {
   createEmailController,
   createEmailHandlers,
   createEmailRepository,
@@ -1397,6 +1402,10 @@ export function createModules(db: Database, config: ModulesConfig) {
     'ailab.progress',
     createAilabProgressService({ db, ailabProgressRepo: createAilabProgressRepository() }),
   );
+  const curriculumService = traced(
+    'curriculum',
+    createCurriculumService({ db, curriculumRepo: createCurriculumRepository() }),
+  );
   const projectService = traced(
     'ailab.project',
     createProjectService({
@@ -1615,6 +1624,10 @@ export function createModules(db: Database, config: ModulesConfig) {
       securityController: createSecurityController({ securityService }),
       ailabProgressService,
       ailabProgressController: createAilabProgressController({ ailabProgressService }),
+    },
+    curriculum: {
+      service: curriculumService,
+      controller: createCurriculumController({ curriculumService }),
     },
     rewards: {
       service: rewardsService,

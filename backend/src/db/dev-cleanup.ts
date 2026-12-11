@@ -77,6 +77,8 @@ export async function deleteTenantCascade(client: pg.Client, tenantId: string): 
       'stage_offerings',
       'training_stages',
       'program_skills',
+      'curriculum_installs',
+      'curriculum_keys',
       'training_programs',
       'skill_tags',
       'skills',

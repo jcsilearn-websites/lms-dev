@@ -1,0 +1,184 @@
+{
+  "id": "llm-capstone",
+  "course": "AIIRP-CAP",
+  "title": "Capstone: a consumer assistant with retrieval for an electricity distributor, design and evaluation report",
+  "hours": 24,
+  "maxPoints": 100,
+  "brief": "## Situation\n\nKonkan Power Distribution is a fictional electricity distributor. It wants an assistant for consumers and staff that answers from its circulars with citations, calculates nothing in free text, never shows staff material to consumers and handles danger first. A first prototype exists: the starter material has its retrieval results under two configurations and a set of its answers judged by a human. You design the production system and write the evaluation report that decides whether it may be released.\n\n## Your task\n\n1. **Requirements.** State users, functional and non-functional requirements, what is out of scope and the release criteria, with numbers, before you look at results.\n2. **Architecture.** Draw (as a table or text diagram) the ingestion and query paths: parsing, chunking, metadata, versions and effective dates, access filtering, retrieval, reranking, prompt, tool calls for bills, output schema, safety routing, logging. Say what happens when each component fails.\n3. **Evaluation of the prototype.** From `retrieval-runs.csv` and `queries.csv`, compute hit@1, hit@3 and MRR for both configurations over the queries that have a relevant document, then say what metadata filtering (audience and status) would change, and recompute. Treat queries marked `none` separately. From `answers-judged.csv`, classify each failure by stage and cause.\n4. **Evaluation plan.** Design a golden set (at least 40 items described by category, 15 written in full, including Hindi or Marathi items and refusals), metrics for retrieval and answers, judge use with its checks, regression gates, online metrics and the human review sample.\n5. **Cost and latency.** From `constraints.md`, write a per-request token budget, monthly cost at the average load, and the effect of caching and model routing. State every assumption. Give a latency budget for the 2 second first token.\n6. **Safety, privacy and governance.** Threats including injection through documents and cross-consumer data access, with controls; what India's DPDP Act and Rules mean for the logs and data here (verify and cite dates); retention; human escalation.\n7. **Release decision.** One page: release, release with conditions, or do not release, based on your criteria and the evidence, with the plan for the next four weeks.\n8. **Lab evidence.** Use the LLM Lab (RAG Lab settings and the Sampling Lab at two temperatures) and one Prompt Arena run to support one design choice each. Say how far the lab results transfer to this system.\n\n## Deliverables\n\n- A design document of 12 to 18 pages and an evaluation report of 5 to 8 pages (one PDF is fine).\n- Metric and cost calculations a marker can recompute.\n- The golden set items and the release decision.\n- Lab evidence and the AI use section.\n\n## Starter material\n\n- `circular-tariff-2025.md`, `circular-tariff-2026.md`, `circular-service.md`, `circular-internal.md`: the corpus.\n- `constraints.md`: load, latency, budget and rules.\n- `queries.csv`: test queries with the relevant documents.\n- `retrieval-runs.csv`: top three results of two prototype configurations.\n- `answers-judged.csv`: prototype answers with human labels.\n\n## How to submit\n\nSubmit one PDF (or a ZIP of documents) as a file, with your name and register number on the first page. Put code or pseudo-code inside the document or in the text box: program files are refused by the platform. Use the link field only for an optional read-only repository. Number your sections like the tasks above.\n\n## Academic integrity and AI use\n\n- You may use AI tools. You must disclose each one in a short section headed AI use: which tool, for which part, what you asked, and how you checked the result.\n- Every number must be one you can recompute at the viva. Output that you cannot explain earns no marks, and an invented citation, measurement or screenshot is treated as misconduct.\n- Work alone unless your faculty member says otherwise. You may discuss ideas, but not share text, prompts or results.\n- You can be called to a viva of 10 to 15 minutes on any part of your submission.\n- All organisations and people in this assignment are fictional. Do not paste real personal data into any tool.",
+  "assets": [
+    "circular-tariff-2025.md",
+    "circular-tariff-2026.md",
+    "circular-service.md",
+    "circular-internal.md",
+    "constraints.md",
+    "queries.csv",
+    "retrieval-runs.csv",
+    "answers-judged.csv"
+  ],
+  "submission": {
+    "text": true,
+    "file": true,
+    "link": true
+  },
+  "rubric": {
+    "title": "LLM capstone rubric",
+    "criteria": [
+      {
+        "title": "Requirements and release criteria",
+        "description": "Measurable requirements set before the evidence is read.",
+        "levels": [
+          {
+            "title": "Missing or poor",
+            "description": "No requirements or criteria.",
+            "points": 0
+          },
+          {
+            "title": "Developing",
+            "description": "Vague goals without numbers.",
+            "points": 4
+          },
+          {
+            "title": "Proficient",
+            "description": "Clear users, scope, non-functional needs and numeric criteria.",
+            "points": 7
+          },
+          {
+            "title": "Excellent",
+            "description": "Criteria are weighted by harm, with zero tolerance items named and justified.",
+            "points": 10
+          }
+        ]
+      },
+      {
+        "title": "Architecture and failure behaviour",
+        "description": "A complete design with versions, access, tools and degraded modes.",
+        "levels": [
+          {
+            "title": "Missing or poor",
+            "description": "A box diagram without data flow or controls.",
+            "points": 0
+          },
+          {
+            "title": "Developing",
+            "description": "Main path only; access or versions rely on the prompt.",
+            "points": 8
+          },
+          {
+            "title": "Proficient",
+            "description": "Both paths complete, filtering before retrieval, billing by tool, safety routing, failure behaviour.",
+            "points": 14
+          },
+          {
+            "title": "Excellent",
+            "description": "Justifies each choice against an alternative and shows how a new circular goes live and is rolled back.",
+            "points": 20
+          }
+        ]
+      },
+      {
+        "title": "Prototype evaluation",
+        "description": "Correct metrics, filtering effect and diagnosis of failures.",
+        "levels": [
+          {
+            "title": "Missing or poor",
+            "description": "No or wrong numbers.",
+            "points": 0
+          },
+          {
+            "title": "Developing",
+            "description": "Some metrics right; failures not attributed to a stage.",
+            "points": 10
+          },
+          {
+            "title": "Proficient",
+            "description": "All metrics right before and after filtering, none-queries handled, each failure attributed.",
+            "points": 18
+          },
+          {
+            "title": "Excellent",
+            "description": "Shows which failures filtering cannot fix, and the limits of ten queries.",
+            "points": 25
+          }
+        ]
+      },
+      {
+        "title": "Evaluation plan",
+        "description": "Golden set, metrics, judge controls and gates.",
+        "levels": [
+          {
+            "title": "Missing or poor",
+            "description": "Missing or a few easy questions.",
+            "points": 0
+          },
+          {
+            "title": "Developing",
+            "description": "Items lack categories, refusals or pass rules.",
+            "points": 8
+          },
+          {
+            "title": "Proficient",
+            "description": "40 item plan with 15 written, separate metrics, judge validated, regression gate and online review.",
+            "points": 14
+          },
+          {
+            "title": "Excellent",
+            "description": "Includes sampling by risk, label agreement between two people and a rule for stale items.",
+            "points": 20
+          }
+        ]
+      },
+      {
+        "title": "Cost, latency, safety and law",
+        "description": "Defensible budget and controls with verified dates.",
+        "levels": [
+          {
+            "title": "Missing or poor",
+            "description": "Missing or invented.",
+            "points": 0
+          },
+          {
+            "title": "Developing",
+            "description": "Arithmetic errors or generic threats.",
+            "points": 6
+          },
+          {
+            "title": "Proficient",
+            "description": "Correct budget with assumptions, latency budget, concrete controls, cited legal points.",
+            "points": 11
+          },
+          {
+            "title": "Excellent",
+            "description": "Also covers peak load, budget exhaustion behaviour and what must be asked of counsel.",
+            "points": 15
+          }
+        ]
+      },
+      {
+        "title": "Decision, evidence and communication",
+        "description": "A decision that follows from the evidence, lab use, clarity, disclosure.",
+        "levels": [
+          {
+            "title": "Missing or poor",
+            "description": "No decision or no disclosure.",
+            "points": 0
+          },
+          {
+            "title": "Developing",
+            "description": "A decision that ignores failed criteria.",
+            "points": 4
+          },
+          {
+            "title": "Proficient",
+            "description": "Decision follows the criteria with a plan; lab evidence and disclosure complete.",
+            "points": 7
+          },
+          {
+            "title": "Excellent",
+            "description": "A non-technical manager can follow the one page, and the engineer can act on it.",
+            "points": 10
+          }
+        ]
+      }
+    ]
+  }
+}

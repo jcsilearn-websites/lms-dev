@@ -2,6 +2,7 @@ import Blockquote from '@tiptap/extension-blockquote';
 import Bold from '@tiptap/extension-bold';
 import BulletList from '@tiptap/extension-bullet-list';
 import Code from '@tiptap/extension-code';
+import CodeBlock from '@tiptap/extension-code-block';
 import Document from '@tiptap/extension-document';
 import Heading from '@tiptap/extension-heading';
 import History from '@tiptap/extension-history';
@@ -10,6 +11,7 @@ import Link from '@tiptap/extension-link';
 import ListItem from '@tiptap/extension-list-item';
 import OrderedList from '@tiptap/extension-ordered-list';
 import Paragraph from '@tiptap/extension-paragraph';
+import { Table, TableCell, TableHeader, TableRow } from '@tiptap/extension-table';
 import Text from '@tiptap/extension-text';
 import { type Editor, EditorContent, useEditor, useEditorState } from '@tiptap/react';
 import { useState } from 'react';
@@ -29,6 +31,12 @@ const EXTENSIONS = [
   Bold,
   Italic,
   Code,
+  CodeBlock,
+  // kept so that editing a lesson with a table never drops it; there is no toolbar for building one
+  Table.configure({ resizable: false }),
+  TableRow,
+  TableHeader,
+  TableCell,
   Blockquote,
   BulletList,
   OrderedList,
@@ -67,7 +75,7 @@ export default function RichTextEditor({ value, onChange, label }: RichTextEdito
         'aria-multiline': 'true',
         'aria-label': label,
         class:
-          'min-h-40 max-w-none rounded-b-md border border-input bg-surface px-3 py-2 focus:outline-2 focus:outline-offset-2 focus:outline-primary',
+          'min-h-40 max-w-none rounded-b-md border border-input bg-surface px-3 py-2 focus:outline-2 focus:outline-offset-2 focus:outline-primary [&_pre]:rounded-md [&_pre]:bg-muted [&_pre]:p-2 [&_pre]:font-mono [&_pre]:text-sm [&_table]:w-full [&_table]:border-collapse [&_td]:border [&_td]:border-border [&_td]:px-2 [&_th]:border [&_th]:border-border [&_th]:bg-muted [&_th]:px-2 [&_th]:text-left',
       },
     },
     onUpdate: ({ editor: e }) => onChange(e.getJSON()),

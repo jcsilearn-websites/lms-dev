@@ -1,0 +1,41 @@
+merchant_id,merchant_name,category,branch_code
+M001,Merchant 001,Electronics,B06
+M002,Merchant 002,Two-wheeler,B01
+M003,Merchant 003,Furniture,B08
+M004,Merchant 004,Two-wheeler,B03
+M005,Merchant 005,Furniture,B09
+M006,Merchant 006,Furniture,B01
+M007,Merchant 007,Two-wheeler,B06
+M008,Merchant 008,two-wheeler,B01
+M009,Merchant 009,Furniture,B02
+M010,Merchant 010,Electronics,B01
+M011,Merchant 011,Furniture,B05
+M012,Merchant 012,Furniture,B03
+M013,Merchant 013,Furniture,B01
+M014,Merchant 014,Electronics,B03
+M015,Merchant 015,Furniture,B07
+M016,Merchant 016,Furniture,B07
+M017,Merchant 017,Appliances,B09
+M018,Merchant 018,Furniture,B02
+M019,Merchant 019,Furniture,B07
+M020,Merchant 020,Furniture,B06
+M021,Merchant 021,Furniture,B01
+M022,Merchant 022,Furniture,B05
+M023,Merchant 023,Furniture,B03
+M024,Merchant 024,Appliances,B01
+M025,Merchant 025,Appliances,B04
+M026,Merchant 026,Two-wheeler,B08
+M027,Merchant 027,Two-wheeler,B06
+M028,Merchant 028,Electronics,B03
+M029,Merchant 029,Furniture,B07
+M030,Merchant 030,ELECTRONICS,B02
+M031,Merchant 031,Furniture,B03
+M032,Merchant 032, Two-wheeler,B08
+M033,Merchant 033,Two-wheeler,B03
+M034,Merchant 034, Two-wheeler,B07
+M035,Merchant 035,Electronics,B02
+M036,Merchant 036,Two-wheeler,B01
+M037,Merchant 037,Electronics,B07
+M038,Merchant 038,Furniture,B04
+M039,Merchant 039,Two-wheeler,B06
+M040,Merchant 040,Appliances,B08

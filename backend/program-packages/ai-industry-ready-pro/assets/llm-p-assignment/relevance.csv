@@ -1,0 +1,5 @@
+qid,user,relevant_chunk_id,grade
+Q1,customer,SAV26-1,2
+Q2,customer,DIS-1,2
+Q2,customer,DIS-2,1
+Q3,customer,SAV26-2,2

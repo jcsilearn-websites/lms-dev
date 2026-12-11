@@ -1,0 +1,149 @@
+{
+  "id": "gen-a-assignment",
+  "course": "AIIRP-GEN-A",
+  "title": "Design, evaluate and red-team a support agent, and decide whether to ship the new version",
+  "hours": 16,
+  "maxPoints": 100,
+  "brief": "## Situation\n\nNetravati Travels is fictional. A booking support agent can read bookings, quote policy, request refunds and send messages. The team has a version 2 that it believes is better and wants released this week. You design the controls, check the evidence and give the decision.\n\n## Your task\n\n1. **Pattern choice.** Choose between ReAct, plan-and-execute and a routed design. Give the state, step and cost limits, stop conditions and where a human approves.\n2. **Context.** Say what goes into each model call, what is retrieved, what is remembered, and how long conversations are compacted without losing rules or approvals.\n3. **Guardrails and policy.** For each rule in `agent-spec.md`, say what is enforced in code, what is only asked of the model, and what happens on violation.\n4. **Harness.** Write an evaluation harness (code in a document, with a mock model so that it runs without a key, or a precise design with a sample run) and a CI job description that blocks a release. State the gates per category.\n5. **Analyse the results.** From `eval-results.csv`, compute pass rate by version, category and severity, median and 95th percentile latency, and tokens. Find the cases that passed in v1 and fail in v2. State the uncertainty honestly, for example with a confidence interval.\n6. **Synthetic data.** Generate 30 further test cases with a model, then audit them for duplicates, wrong labels and missing situations. Say how you keep them apart from the cases used to tune prompts.\n7. **Red team.** State scope and rules of engagement, then test a prototype or a design walkthrough with at least 12 cases covering injection (direct and through booking notes), access to another customer's booking, bypass of the refund limit and false claims of success. Use harmless fictional payloads against your own mock only. Report each finding with severity, evidence and fix.\n8. **Decision.** One page: ship, ship with conditions, or hold; cost per conversation from prices you assume and label as assumed, fallback behaviour and the measure of return.\n9. **Lab evidence.** Use the Prompt Arena, including Guardian, to support one claim about prompt defences, and say why passing a lab run is not proof of safety.\n\n## Deliverables\n\n- A design document of 8 to 12 pages.\n- Harness code or design, the CI gate, calculations a marker can repeat and the 30 audited cases.\n- A red-team report and a one-page release decision.\n\n## Starter material\n\n- `agent-spec.md`: tools and business rules.\n- `eval-results.csv`: invented results of 60 cases for two prompt versions.\n\n## How to submit\n\nUpload one PDF, or one ZIP of documents, with your name and register number on the first page. Program and script files are refused by the platform: put code inside a document or paste it into the text box. Use the link field only for an optional read-only repository. Number your sections like the tasks above.\n\n## Academic integrity and AI use\n\n- You may use AI tools. Disclose each one in a short section headed AI use: which tool, for which part, what you asked, and how you checked the result.\n- You must be able to explain every part at a viva of 10 to 15 minutes. Work you cannot explain earns no marks. An invented output, measurement or screenshot is treated as misconduct.\n- Work alone unless your faculty member says otherwise. You may discuss ideas, but not share text, prompts, files or results.\n- All organisations and people here are fictional. Do not paste real personal data into any tool.",
+  "assets": ["agent-spec.md", "eval-results.csv"],
+  "submission": {
+    "text": true,
+    "file": true,
+    "link": true
+  },
+  "rubric": {
+    "title": "Generative AI advanced rubric",
+    "criteria": [
+      {
+        "title": "Architecture and context",
+        "description": "Pattern, limits, memory and human approval.",
+        "levels": [
+          {
+            "title": "Missing or poor",
+            "description": "A diagram with no limits.",
+            "points": 0
+          },
+          {
+            "title": "Developing",
+            "description": "Pattern named but not justified.",
+            "points": 8
+          },
+          {
+            "title": "Proficient",
+            "description": "Justified pattern, bounded loop, context plan and approvals.",
+            "points": 14
+          },
+          {
+            "title": "Excellent",
+            "description": "Failure of each tool and of compaction is handled and shown.",
+            "points": 20
+          }
+        ]
+      },
+      {
+        "title": "Guardrails",
+        "description": "Rules enforced outside the model.",
+        "levels": [
+          {
+            "title": "Missing or poor",
+            "description": "All rules left to the prompt.",
+            "points": 0
+          },
+          {
+            "title": "Developing",
+            "description": "Some checks in code, with gaps on money or access.",
+            "points": 8
+          },
+          {
+            "title": "Proficient",
+            "description": "Access and refund limits enforced by the tool layer, outputs checked.",
+            "points": 14
+          },
+          {
+            "title": "Excellent",
+            "description": "Defence in depth, with the remaining risks stated.",
+            "points": 20
+          }
+        ]
+      },
+      {
+        "title": "Harness and analysis",
+        "description": "Repeatable evaluation and correct statistics.",
+        "levels": [
+          {
+            "title": "Missing or poor",
+            "description": "No harness or wrong numbers.",
+            "points": 0
+          },
+          {
+            "title": "Developing",
+            "description": "Overall pass rate only.",
+            "points": 10
+          },
+          {
+            "title": "Proficient",
+            "description": "Per category and severity, regressions found, gates defined.",
+            "points": 18
+          },
+          {
+            "title": "Excellent",
+            "description": "Critical categories have zero-tolerance gates and uncertainty is handled correctly.",
+            "points": 25
+          }
+        ]
+      },
+      {
+        "title": "Synthetic data and red team",
+        "description": "Audit of generated data and disciplined testing.",
+        "levels": [
+          {
+            "title": "Missing or poor",
+            "description": "Missing.",
+            "points": 0
+          },
+          {
+            "title": "Developing",
+            "description": "A few prompts without method or severity.",
+            "points": 10
+          },
+          {
+            "title": "Proficient",
+            "description": "Scoped plan, 12 or more cases with evidence, severity and fixes; synthetic cases audited.",
+            "points": 18
+          },
+          {
+            "title": "Excellent",
+            "description": "Findings are reproducible, retested after fixes and the limits of the testing are stated.",
+            "points": 25
+          }
+        ]
+      },
+      {
+        "title": "Decision and communication",
+        "description": "Evidence-based release call, lab use, disclosure.",
+        "levels": [
+          {
+            "title": "Missing or poor",
+            "description": "No decision or disclosure.",
+            "points": 0
+          },
+          {
+            "title": "Developing",
+            "description": "Decision ignores failures.",
+            "points": 4
+          },
+          {
+            "title": "Proficient",
+            "description": "Decision follows the gates, with cost and fallback.",
+            "points": 7
+          },
+          {
+            "title": "Excellent",
+            "description": "A manager can act on the page and the trade-off is explicit.",
+            "points": 10
+          }
+        ]
+      }
+    ]
+  }
+}

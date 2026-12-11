@@ -251,6 +251,8 @@ Every route declares exactly one of `config.permission`, `config.authenticated` 
 | GET | `/api/courses/:id` | `course.read` |
 | PATCH | `/api/courses/:id` | `course.manage` |
 | POST | `/api/csp-report` | public |
+| GET | `/api/curriculum/manage` | `training.manage` |
+| GET | `/api/curriculum/path` | `ailab.use` |
 | GET | `/api/departments` | `academic.read` |
 | POST | `/api/departments` | `academic.manage` |
 | DELETE | `/api/departments/:id` | `academic.manage` |

@@ -1,0 +1,6 @@
+user_email,role,store_id,region
+asha.manager@kaverimart.example.com,store_manager,S01,
+vikram.manager@kaverimart.example.com,store_manager,S03,
+neha.regional@kaverimart.example.com,regional_manager,,South
+ravi.finance@kaverimart.example.com,finance,,
+temp.intern@kaverimart.example.com,intern,,

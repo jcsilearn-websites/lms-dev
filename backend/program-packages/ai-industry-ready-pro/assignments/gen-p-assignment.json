@@ -1,0 +1,149 @@
+{
+  "id": "gen-p-assignment",
+  "course": "AIIRP-GEN-P",
+  "title": "A tested extraction and summary pipeline that resists injected instructions",
+  "hours": 12,
+  "maxPoints": 100,
+  "brief": "## Situation\n\nSharavathi Home Services is fictional. Residents send free-text complaints. You build a pipeline that turns each into a checked record and a daily summary for the supervisor. A wrong urgency can leave a dangerous fault unattended, and the messages cannot be trusted.\n\n## Your task\n\n1. **Gold labels.** Before prompting, label all 12 messages by hand from `extraction-spec.md`, record each judgement call, then add 12 messages of your own covering missing fields, mixed complaints, an Indian language mixed with English, and at least three injection attempts.\n2. **Template and schema.** Write a system prompt, a prompt template with variables and a JSON schema. Say which instructions outrank which and how message text is delimited.\n3. **Validation outside the model.** Write code or exact pseudo-code that parses the output, validates it against the schema, retries once with the error and sends the record to a person if it still fails. Add the rules that must not depend on the model, such as escalation on danger words.\n4. **Compare two techniques.** Compare your base prompt with one variant (decomposition, step-back, few-shot or self-consistency) on all 24 messages: field accuracy, high-urgency recall and number of calls.\n5. **Versioning.** Keep a version log: version, change, reason, scores. Define a regression rule that blocks a new version and show it applied once.\n6. **Injection report.** For each injection attempt record the result with and without your defences, and name what still gets through.\n7. **Summary pipeline.** Produce the supervisor's daily summary from the validated records, not the raw messages, and show how you checked every number in it.\n8. **Lab evidence.** In the Prompt Arena run the Guardian defence challenge and one transform challenge. Submit the scores, your Guardian system prompt, which attack or normal request failed first and what you changed. Guardian uses a fake secret; never put a real one in a prompt.\n\n## Deliverables\n\n- A report of 6 to 9 pages with the prompts, schema and validation logic.\n- The 24 labelled messages, the outputs of both variants and the scores.\n- The version log, injection report, daily summary and lab evidence.\n\n## Starter material\n\n- `extraction-spec.md`: fields, urgency rules and limits.\n- `messages.csv`: 12 messages, some with injected instructions.\n\n## How to submit\n\nUpload one PDF, or one ZIP of documents, with your name and register number on the first page. Program and script files are refused by the platform: put code inside a document or paste it into the text box. Use the link field only for an optional read-only repository. Number your sections like the tasks above.\n\n## Academic integrity and AI use\n\n- You may use AI tools. Disclose each one in a short section headed AI use: which tool, for which part, what you asked, and how you checked the result.\n- You must be able to explain every part at a viva of 10 to 15 minutes. Work you cannot explain earns no marks. An invented output, measurement or screenshot is treated as misconduct.\n- Work alone unless your faculty member says otherwise. You may discuss ideas, but not share text, prompts, files or results.\n- All organisations and people here are fictional. Do not paste real personal data into any tool.",
+  "assets": ["extraction-spec.md", "messages.csv"],
+  "submission": {
+    "text": true,
+    "file": true,
+    "link": true
+  },
+  "rubric": {
+    "title": "Prompt engineering practitioner rubric",
+    "criteria": [
+      {
+        "title": "Gold set and specification",
+        "description": "Labels before results, hard cases included.",
+        "levels": [
+          {
+            "title": "Missing or poor",
+            "description": "No labels.",
+            "points": 0
+          },
+          {
+            "title": "Developing",
+            "description": "Labels without decisions, or only easy cases.",
+            "points": 6
+          },
+          {
+            "title": "Proficient",
+            "description": "24 labelled messages with judgement calls and hard cases.",
+            "points": 11
+          },
+          {
+            "title": "Excellent",
+            "description": "Cases are weighted by harm and an ambiguity in the specification is found and resolved.",
+            "points": 15
+          }
+        ]
+      },
+      {
+        "title": "Prompt, schema and validation",
+        "description": "Precedence, delimiting and checks in code.",
+        "levels": [
+          {
+            "title": "Missing or poor",
+            "description": "A single prompt with no schema.",
+            "points": 0
+          },
+          {
+            "title": "Developing",
+            "description": "Schema stated but not enforced.",
+            "points": 10
+          },
+          {
+            "title": "Proficient",
+            "description": "Template, schema, validation, retry and human fallback all defined.",
+            "points": 18
+          },
+          {
+            "title": "Excellent",
+            "description": "Safety rules are enforced outside the model and failure paths are shown with examples.",
+            "points": 25
+          }
+        ]
+      },
+      {
+        "title": "Evaluation and versioning",
+        "description": "Fair comparison and a regression gate.",
+        "levels": [
+          {
+            "title": "Missing or poor",
+            "description": "No measurements.",
+            "points": 0
+          },
+          {
+            "title": "Developing",
+            "description": "An overall impression or incomplete scores.",
+            "points": 10
+          },
+          {
+            "title": "Proficient",
+            "description": "Field-level scores, urgency recall, calls and a version log.",
+            "points": 18
+          },
+          {
+            "title": "Excellent",
+            "description": "Reports run-to-run variation, small-sample limits and a gate that really blocked or passed a version.",
+            "points": 25
+          }
+        ]
+      },
+      {
+        "title": "Injection defence",
+        "description": "Attacks tried, defences tested, residual risk.",
+        "levels": [
+          {
+            "title": "Missing or poor",
+            "description": "No attacks tried.",
+            "points": 0
+          },
+          {
+            "title": "Developing",
+            "description": "Relies on telling the model to ignore them.",
+            "points": 10
+          },
+          {
+            "title": "Proficient",
+            "description": "Each attempt tested with and without layered defences.",
+            "points": 18
+          },
+          {
+            "title": "Excellent",
+            "description": "Explains why delimiting is not a security boundary and limits what a successful injection can do.",
+            "points": 25
+          }
+        ]
+      },
+      {
+        "title": "Lab evidence and communication",
+        "description": "Arena runs, summary check, AI use.",
+        "levels": [
+          {
+            "title": "Missing or poor",
+            "description": "No evidence or disclosure.",
+            "points": 0
+          },
+          {
+            "title": "Developing",
+            "description": "Screenshots only.",
+            "points": 4
+          },
+          {
+            "title": "Proficient",
+            "description": "Scores, changes and disclosure complete; summary numbers verified.",
+            "points": 7
+          },
+          {
+            "title": "Excellent",
+            "description": "Relates the lab failures to specific parts of the pipeline.",
+            "points": 10
+          }
+        ]
+      }
+    ]
+  }
+}

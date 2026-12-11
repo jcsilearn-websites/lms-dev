@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { CodeBlock } from './CodeBlock';
 
 // Renders the server's validated document tree as React elements. No HTML string is ever built or injected:
 // every piece of text is a React text node (escaped by React), and only the nodes and marks of the editor's
@@ -81,10 +82,51 @@ function renderBlock(n: RichNode, key: number): ReactNode {
         </h2>
       );
     case 'blockquote':
+      // a "Note:", "Warning:" or "Key idea:" opening in bold makes it a callout
       return (
-        <blockquote key={key} className="my-3 border-l-4 border-border pl-4 text-muted-foreground">
+        <blockquote
+          key={key}
+          className="my-4 rounded-md border-l-4 border-primary bg-muted px-4 py-1"
+        >
           {children()}
         </blockquote>
+      );
+    case 'codeBlock':
+      return (
+        <CodeBlock
+          key={key}
+          language={typeof n.attrs?.language === 'string' ? n.attrs.language : undefined}
+          code={kids(n)
+            .map((c) => (typeof c.text === 'string' ? c.text : ''))
+            .join('')}
+        />
+      );
+    case 'table':
+      return (
+        // biome-ignore lint/a11y/noNoninteractiveTabindex: a wide table scrolls, so it must take focus
+        <section key={key} className="my-4 overflow-x-auto" aria-label="Table" tabIndex={0}>
+          <table className="w-full border-collapse text-sm">
+            <tbody>{children()}</tbody>
+          </table>
+        </section>
+      );
+    case 'tableRow':
+      return <tr key={key}>{children()}</tr>;
+    case 'tableHeader':
+      return (
+        <th
+          key={key}
+          scope="col"
+          className="border border-border bg-muted px-2 py-1 text-left align-top font-semibold [&>p]:my-1"
+        >
+          {children()}
+        </th>
+      );
+    case 'tableCell':
+      return (
+        <td key={key} className="border border-border px-2 py-1 align-top [&>p]:my-1">
+          {children()}
+        </td>
       );
     case 'bulletList':
       return (

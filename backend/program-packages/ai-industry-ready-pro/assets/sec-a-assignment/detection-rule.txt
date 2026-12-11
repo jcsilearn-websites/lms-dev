@@ -1,0 +1,7 @@
+title: Access key created
+logsource: { product: cloud, service: audit }
+detection:
+  selection:
+    action: CreateAccessKey
+  condition: selection
+level: high

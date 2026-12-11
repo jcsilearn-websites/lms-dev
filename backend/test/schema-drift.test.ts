@@ -101,6 +101,7 @@ import {
   participantStatus,
   participationType,
 } from '../src/modules/courses/courses.model';
+import { curriculumInstalls, curriculumKeys } from '../src/modules/curriculum/curriculum.model';
 import { emailEvents, emailOutbox, emailSuppressions } from '../src/modules/email/email.model';
 import { files } from '../src/modules/files/files.model';
 import {
@@ -318,6 +319,8 @@ const schema = {
   ailabBudgetTenantDays,
   ailabLlmCalls,
   ailabUsageMonths,
+  curriculumInstalls,
+  curriculumKeys,
   ailabInteractions,
   ailabCorpora,
   ailabDocuments,

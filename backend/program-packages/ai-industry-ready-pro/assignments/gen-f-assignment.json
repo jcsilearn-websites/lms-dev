@@ -1,0 +1,149 @@
+{
+  "id": "gen-f-assignment",
+  "course": "AIIRP-GEN-F",
+  "title": "Prompt a library help assistant, check its answers and write a fair-use note",
+  "hours": 6,
+  "maxPoints": 100,
+  "brief": "## Situation\n\nTungabhadra College Library is fictional. The librarian wants to try a generative AI assistant that answers student questions from the library rules only. You write the prompt, test it, check every answer and say whether it is ready.\n\n## Your task\n\n1. **Prompt anatomy.** Write a first one-line prompt, then a structured one with role, context, task, output format and constraints, including what to do when the rules do not answer. Mark each part.\n2. **Zero-shot and few-shot.** Run the structured prompt without examples and with two or three examples on all 12 questions with one AI tool. Name the tool and date. Do not use a question from the file as an example.\n3. **Check the answers.** Before running, write the expected answer for each question from `library-rules.md`. Then mark each output correct, wrong or unsupported, and quote the rule that decides it. Check the fine calculations yourself.\n4. **Iterate.** Make at least two further versions. For each, change one thing, say why, rerun all 12 and report the score, including anything that got worse.\n5. **Beyond text.** Write one image-generation prompt for a library notice, show the result or say that no tool was available, and list what a person must check (text in the image, people shown, rights).\n6. **Responsible use.** In one page: two risks of this assistant (hallucination, and bias or exclusion), the disclosure you would show students, and a five-line AI-use rule for students in your own course.\n7. **Lab evidence.** In the AI Skills Lab, Prompt Arena, run one transform challenge twice with different prompts. Give both scores with screenshots and say what changed. The score covers visible and hidden cases and favours shorter prompts; explain what it does and does not tell you about your library prompt.\n\n## Deliverables\n\n- A report of 4 to 6 pages with every prompt version in full.\n- A results table: question, expected answer and the verdict for each version.\n- The image prompt, the responsible-use page and the Prompt Arena evidence.\n\n## Starter material\n\n- `library-rules.md`: the only source of truth.\n- `student-questions.csv`: 12 test questions, some of which the rules cannot answer.\n\n## How to submit\n\nUpload one PDF, or one ZIP of documents, with your name and register number on the first page. Program and script files are refused by the platform: put code inside a document or paste it into the text box. Use the link field only for an optional read-only repository. Number your sections like the tasks above.\n\n## Academic integrity and AI use\n\n- You may use AI tools. Disclose each one in a short section headed AI use: which tool, for which part, what you asked, and how you checked the result.\n- You must be able to explain every part at a viva of 10 to 15 minutes. Work you cannot explain earns no marks. An invented output, measurement or screenshot is treated as misconduct.\n- Work alone unless your faculty member says otherwise. You may discuss ideas, but not share text, prompts, files or results.\n- All organisations and people here are fictional. Do not paste real personal data into any tool.",
+  "assets": ["library-rules.md", "student-questions.csv"],
+  "submission": {
+    "text": true,
+    "file": true,
+    "link": true
+  },
+  "rubric": {
+    "title": "Generative AI foundation rubric",
+    "criteria": [
+      {
+        "title": "Prompt design",
+        "description": "Anatomy, constraints and examples.",
+        "levels": [
+          {
+            "title": "Missing or poor",
+            "description": "A single vague request.",
+            "points": 0
+          },
+          {
+            "title": "Developing",
+            "description": "Some parts present; no behaviour for unanswerable questions.",
+            "points": 10
+          },
+          {
+            "title": "Proficient",
+            "description": "All five parts, a clear refusal behaviour and sensible examples.",
+            "points": 18
+          },
+          {
+            "title": "Excellent",
+            "description": "Each part is justified by an observed failure and the examples do not leak test answers.",
+            "points": 25
+          }
+        ]
+      },
+      {
+        "title": "Checking and evidence",
+        "description": "Expected answers first, every output judged against a rule.",
+        "levels": [
+          {
+            "title": "Missing or poor",
+            "description": "Outputs pasted without checking.",
+            "points": 0
+          },
+          {
+            "title": "Developing",
+            "description": "Some answers checked, or errors missed.",
+            "points": 10
+          },
+          {
+            "title": "Proficient",
+            "description": "All outputs judged correctly with the rule quoted and arithmetic checked.",
+            "points": 18
+          },
+          {
+            "title": "Excellent",
+            "description": "Also notes variation between repeated runs and any answer that is right for the wrong reason.",
+            "points": 25
+          }
+        ]
+      },
+      {
+        "title": "Iteration",
+        "description": "One change at a time, measured.",
+        "levels": [
+          {
+            "title": "Missing or poor",
+            "description": "No further versions.",
+            "points": 0
+          },
+          {
+            "title": "Developing",
+            "description": "Versions without a reason or without rerunning all questions.",
+            "points": 8
+          },
+          {
+            "title": "Proficient",
+            "description": "Two or more versions, each with a reason and a full score.",
+            "points": 14
+          },
+          {
+            "title": "Excellent",
+            "description": "Reports regressions and states what a score on 12 questions cannot show.",
+            "points": 20
+          }
+        ]
+      },
+      {
+        "title": "Responsible use",
+        "description": "Risks, disclosure, image checks and a student rule.",
+        "levels": [
+          {
+            "title": "Missing or poor",
+            "description": "Missing.",
+            "points": 0
+          },
+          {
+            "title": "Developing",
+            "description": "Generic statements.",
+            "points": 8
+          },
+          {
+            "title": "Proficient",
+            "description": "Specific risks, a usable disclosure and rule, image checks.",
+            "points": 14
+          },
+          {
+            "title": "Excellent",
+            "description": "The rule is practical and covers declaration, verification and rights.",
+            "points": 20
+          }
+        ]
+      },
+      {
+        "title": "Lab evidence and communication",
+        "description": "Prompt Arena runs, clarity, AI use section.",
+        "levels": [
+          {
+            "title": "Missing or poor",
+            "description": "No evidence or no disclosure.",
+            "points": 0
+          },
+          {
+            "title": "Developing",
+            "description": "A screenshot without discussion.",
+            "points": 4
+          },
+          {
+            "title": "Proficient",
+            "description": "Two scored runs compared and disclosure complete.",
+            "points": 7
+          },
+          {
+            "title": "Excellent",
+            "description": "Says clearly how far the lab score transfers to the real task.",
+            "points": 10
+          }
+        ]
+      }
+    ]
+  }
+}

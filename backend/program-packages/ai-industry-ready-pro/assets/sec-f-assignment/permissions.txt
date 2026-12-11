@@ -1,0 +1,13 @@
+$ ls -l /srv/portal
+-rw-rw-rw- 1 www-data www-data   412 Nov 02 10:11 config.env
+-rw-r--r-- 1 www-data www-data 88213 Nov 17 23:00 members.csv
+drwxrwxrwx 2 root     root      4096 Nov 17 23:00 backups
+-rwsr-xr-x 1 root     root     16840 Aug 03 12:40 backup-tool
+drwxr-x--- 5 www-data www-data  4096 Oct 20 09:00 app
+
+$ cat /srv/portal/config.env
+DB_PASSWORD=FAKE-KEY-000
+SESSION_SECRET=FAKE-KEY-001
+
+$ getent group sudo
+sudo:x:27:admin,volunteer1,olduser

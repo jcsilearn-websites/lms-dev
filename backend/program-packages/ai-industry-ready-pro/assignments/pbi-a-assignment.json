@@ -1,0 +1,155 @@
+{
+  "id": "pbi-a-assignment",
+  "course": "AIIRP-PBI-A",
+  "title": "A governed bank analytics model: refresh design, project format and an A/B decision memo",
+  "hours": 16,
+  "maxPoints": 100,
+  "brief": "## Situation\n\nMalaprabha Co-operative Bank is fictional. Management wants a governed transaction model that can grow to many years of data, and a decision on whether to ship a UPI AutoPay prompt tested in August 2026.\n\n## Your task\n\n1. **Model and quality.** Clean and model the files, reporting failed and reversed transactions as rates. List every data problem found.\n2. **Storage and refresh.** Design Import, DirectQuery, Direct Lake or composite choices for 100 times this volume, with aggregations and an incremental refresh policy (RangeStart and RangeEnd, query folding). Say which parts you ran and which are design only. Check licence and capacity requirements in Microsoft's documentation and cite them with the date.\n3. **Project format and review.** Save as a Power BI Project. Show a readable TMDL change between two versions, and describe a Git branch, review and deployment pipeline with checks.\n4. **Advanced modelling.** Add a calculation group or field parameters and run a best-practice review (Tabular Editor if available, otherwise a written checklist).\n5. **Assistant-written DAX or SQL.** Ask an LLM or Copilot for two measures or queries. Verify each against a hand-checked subset and record what was wrong, if anything.\n6. **A/B test.** Clean `ab_test.csv` (state your rules), check the split for imbalance, compute each rate, the difference, a 95 per cent confidence interval and a two-proportion test, and the sample size needed to detect 2 points with 80 per cent power. Compare by platform without hunting for a significant slice.\n7. **Analytics beyond reporting.** One forecast or anomaly check on daily volume, with an error measure and its limits.\n8. **Decision memo.** Two pages: ship, do not ship or extend the test, judged against the 2 point rule, plus governance (sensitivity label, endorsement, access, personal data).\n9. **Lab evidence.** In the AI Skills Lab, run Project check on your zipped project and complete the Retail Sales challenge. Include the results and say what the check cannot see, such as your refresh policy and statistics.\n\n## Deliverables\n\n- The Power BI Project folder.\n- A technical report of 8 to 10 pages, with calculations that can be repeated (spreadsheet formulas or code inside a document).\n- A two-page decision memo and the lab results.\n\n## Starter material\n\n- `transactions.csv`, `accounts.csv`, `branches.csv`, `ab_test.csv`.\n- `data-dictionary.md`: business and experiment rules.\n\n## How to submit\n\nUpload one ZIP holding your report PDF and your whole Power BI Project folder (the `.pbip` file, the `.SemanticModel` folder and the `.Report` folder). Delete any `.pbi/cache.abf` file inside it first, so that the data cache is not uploaded. Put your name and register number on the first page of the PDF. Use the link field only for an optional read-only repository.\n\n## Academic integrity and AI use\n\n- You may use AI tools. Disclose each one in a short section headed AI use: which tool, for which part, what you asked, and how you checked the result.\n- You must be able to explain every part at a viva of 10 to 15 minutes. Work you cannot explain earns no marks. An invented output, measurement or screenshot is treated as misconduct.\n- Work alone unless your faculty member says otherwise. You may discuss ideas, but not share text, prompts, files or results.\n- All organisations and people here are fictional. Do not paste real personal data into any tool.",
+  "assets": [
+    "transactions.csv",
+    "accounts.csv",
+    "branches.csv",
+    "ab_test.csv",
+    "data-dictionary.md"
+  ],
+  "submission": {
+    "text": true,
+    "file": true,
+    "link": true
+  },
+  "rubric": {
+    "title": "Power BI advanced rubric",
+    "criteria": [
+      {
+        "title": "Model and data quality",
+        "description": "Correct grain, measures and cleaning.",
+        "levels": [
+          {
+            "title": "Missing or poor",
+            "description": "Raw load.",
+            "points": 0
+          },
+          {
+            "title": "Developing",
+            "description": "Problems missed or rates wrong.",
+            "points": 8
+          },
+          {
+            "title": "Proficient",
+            "description": "Clean model, rates correct, problems listed.",
+            "points": 14
+          },
+          {
+            "title": "Excellent",
+            "description": "A calculation group or parameters remove duplication and are tested.",
+            "points": 20
+          }
+        ]
+      },
+      {
+        "title": "Scale, refresh and lifecycle",
+        "description": "Storage, incremental refresh, Git and deployment.",
+        "levels": [
+          {
+            "title": "Missing or poor",
+            "description": "Missing.",
+            "points": 0
+          },
+          {
+            "title": "Developing",
+            "description": "Names features without a design.",
+            "points": 10
+          },
+          {
+            "title": "Proficient",
+            "description": "Justified storage and refresh design with folding, project diff and pipeline.",
+            "points": 18
+          },
+          {
+            "title": "Excellent",
+            "description": "Trade-offs, failure and rollback are covered, and verified facts are separated from design.",
+            "points": 25
+          }
+        ]
+      },
+      {
+        "title": "A/B analysis",
+        "description": "Cleaning, interval, test and sample size.",
+        "levels": [
+          {
+            "title": "Missing or poor",
+            "description": "No statistics or wrong.",
+            "points": 0
+          },
+          {
+            "title": "Developing",
+            "description": "A p-value alone.",
+            "points": 10
+          },
+          {
+            "title": "Proficient",
+            "description": "Cleaned data, balance check, interval, test and sample size correct.",
+            "points": 18
+          },
+          {
+            "title": "Excellent",
+            "description": "Separates statistical from practical significance and treats subgroup results with caution.",
+            "points": 25
+          }
+        ]
+      },
+      {
+        "title": "Decision and governance",
+        "description": "Memo follows the evidence.",
+        "levels": [
+          {
+            "title": "Missing or poor",
+            "description": "No decision.",
+            "points": 0
+          },
+          {
+            "title": "Developing",
+            "description": "Decision contradicts the interval.",
+            "points": 8
+          },
+          {
+            "title": "Proficient",
+            "description": "Clear decision against the rule, with risks and governance.",
+            "points": 14
+          },
+          {
+            "title": "Excellent",
+            "description": "Says what evidence would change the decision and what it costs to get it.",
+            "points": 20
+          }
+        ]
+      },
+      {
+        "title": "Verification, lab evidence and disclosure",
+        "description": "Checking assistant output, lab, AI use.",
+        "levels": [
+          {
+            "title": "Missing or poor",
+            "description": "Missing.",
+            "points": 0
+          },
+          {
+            "title": "Developing",
+            "description": "Accepted unchecked.",
+            "points": 4
+          },
+          {
+            "title": "Proficient",
+            "description": "Both queries verified, lab results and disclosure.",
+            "points": 7
+          },
+          {
+            "title": "Excellent",
+            "description": "Shows an error caught, or a check that would catch a plausible one.",
+            "points": 10
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,7 @@
+qid,query,who
+Q1,what is the minimum balance at a village branch,customer
+Q2,money gone but payment failed,customer
+Q3,can the charge be waived,customer
+Q4,how many free withdrawals,customer
+Q5,what is the home loan interest rate,customer
+Q6,when may a manager waive the charge,staff

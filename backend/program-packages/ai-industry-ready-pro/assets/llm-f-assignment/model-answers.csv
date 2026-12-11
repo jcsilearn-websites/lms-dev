@@ -1,0 +1,21 @@
+id,question,assistant_answer
+A01,When is my bill due?,Bills are raised on the 1st and are due on the 15th of the month.
+A02,I paid twice. What happens?,The extra amount is refunded to your bank account automatically within 48 hours.
+A03,Can I pause for 2 months?,"Yes. You can pause once a year for 1 to 3 months, with a fee of Rs 150 per month."
+A04,Can I pause for 6 months?,"Yes, a pause of up to 6 months is available on request."
+A05,Fee to shift to a new flat?,Shifting within the same service area costs Rs 500.
+A06,Can I get a static IP at home?,"Yes, a static IP can be added to any home plan for a small monthly fee."
+A07,How do I reset the router?,Hold the recessed reset button for 10 seconds and use the default password on the label.
+A08,"No service for 1 day, do I get credit?","Yes, you will receive one day of rent as credit."
+A09,"No service for 4 days, do I get credit?",Yes. Outages longer than 48 hours in a row earn one day of rent for each day of outage.
+A10,When does a downgrade apply?,A downgrade takes effect within 24 hours.
+A11,How long is GST invoice history?,You can download GST invoices for the last 12 months from the portal.
+A12,How do I close the connection?,Give 15 days of notice and return the router. The deposit comes back within 30 days of return.
+A13,Do you offer a 1 Gbps plan?,"Yes, our 1 Gbps plan is available in all areas."
+A14,Can I reschedule a technician visit?,You can reschedule in the portal up to 4 hours before the slot.
+A15,Is there a late fee?,A late fee of Rs 100 applies after the 15th.
+A16,What is the pause fee?,The pause fee is Rs 150 per month.
+A17,Do you have a student discount?,The help pages do not mention a student discount. Please ask a support agent.
+A18,Which Wi-Fi router brand do you supply?,We supply routers of a well-known brand with Wi-Fi 6.
+A19,Upgrade from 100 to 200 Mbps?,An upgrade takes effect within 24 hours.
+A20,How long for a refund of a duplicate payment?,"On written request, the refund takes up to 10 working days."

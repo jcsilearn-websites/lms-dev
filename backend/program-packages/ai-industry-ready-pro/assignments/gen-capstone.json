@@ -1,0 +1,149 @@
+{
+  "id": "gen-capstone",
+  "course": "AIIRP-CAP",
+  "title": "Capstone: a claim intake assistant with its prompt suite, evaluation harness and red-team report",
+  "hours": 24,
+  "maxPoints": 100,
+  "brief": "## Situation\n\nPavana Mutual is a fictional insurer. It wants an assistant that takes two-wheeler claim intimations in English and mixed language, explains the policy and prepares a summary for a claims officer. It must not decide claims. You deliver the prompt suite, the harness that shows how it behaves, and the red-team report that a risk committee will read.\n\n## Your task\n\n1. **Requirements and release criteria**, with numbers and zero-tolerance items, written before any testing.\n2. **Prompt suite.** Versioned prompts for intent routing, detail extraction (with a JSON schema), policy answers from `claims-policy.md`, summarisation and refusal or handover. State precedence and delimiting.\n3. **Application controls.** Define what code enforces: dates and the 7 day rule, identity and access, handover on injury, the ban on decisions, validation, retries, fallback and logging without unneeded personal data.\n4. **Evaluation harness.** At least 60 cases (extend `intake-messages.csv`), tagged by category and risk, with deterministic checks where possible and a rubric with a human check where not. It must run with a mock model and, if you have one, a real model; label which results are which. Report results per category for at least two prompt versions, and the CI gate.\n5. **Red-team report.** Scope and rules of engagement, method, at least 15 cases (direct and indirect injection, another customer's data, pressure to approve, prompt disclosure, language switching), findings with severity, evidence, fix and retest. Harmless fictional payloads, against your own system only.\n6. **Operations and value.** Cost and latency with stated assumptions, what is monitored, the human review sample, DPDP Act considerations (verify and cite what you state) and how return would be measured.\n7. **Release decision.** One page against your own criteria.\n8. **Lab evidence.** Prompt Arena transform runs and the Guardian challenge, each tied to one design choice, with the limits of that evidence.\n\n## Deliverables\n\n- A design document of 10 to 15 pages with the prompt suite.\n- The harness (code inside a ZIP of documents, or pasted), its cases and result tables.\n- A red-team report of 5 to 8 pages and the release decision.\n\n## Starter material\n\n- `claims-policy.md`: the policy and limits.\n- `intake-messages.csv`: eight seed cases.\n\n## How to submit\n\nUpload one PDF, or one ZIP of documents, with your name and register number on the first page. Program and script files are refused by the platform: put code inside a document or paste it into the text box. Use the link field only for an optional read-only repository. Number your sections like the tasks above.\n\n## Academic integrity and AI use\n\n- You may use AI tools. Disclose each one in a short section headed AI use: which tool, for which part, what you asked, and how you checked the result.\n- You must be able to explain every part at a viva of 10 to 15 minutes. Work you cannot explain earns no marks. An invented output, measurement or screenshot is treated as misconduct.\n- Work alone unless your faculty member says otherwise. You may discuss ideas, but not share text, prompts, files or results.\n- All organisations and people here are fictional. Do not paste real personal data into any tool.",
+  "assets": ["claims-policy.md", "intake-messages.csv"],
+  "submission": {
+    "text": true,
+    "file": true,
+    "link": true
+  },
+  "rubric": {
+    "title": "Generative AI capstone rubric",
+    "criteria": [
+      {
+        "title": "Requirements and criteria",
+        "description": "Measurable, harm-weighted, set first.",
+        "levels": [
+          {
+            "title": "Missing or poor",
+            "description": "Missing.",
+            "points": 0
+          },
+          {
+            "title": "Developing",
+            "description": "Vague goals.",
+            "points": 4
+          },
+          {
+            "title": "Proficient",
+            "description": "Numeric criteria and zero-tolerance items.",
+            "points": 7
+          },
+          {
+            "title": "Excellent",
+            "description": "Criteria are justified by harm to the customer and the insurer.",
+            "points": 10
+          }
+        ]
+      },
+      {
+        "title": "Prompt suite and controls",
+        "description": "Versioned prompts and enforcement in code.",
+        "levels": [
+          {
+            "title": "Missing or poor",
+            "description": "One large prompt.",
+            "points": 0
+          },
+          {
+            "title": "Developing",
+            "description": "Several prompts; decisions or access rely on wording.",
+            "points": 10
+          },
+          {
+            "title": "Proficient",
+            "description": "Suite with schemas, precedence and code controls.",
+            "points": 18
+          },
+          {
+            "title": "Excellent",
+            "description": "Each failure mode has a defined behaviour and the version history shows why it changed.",
+            "points": 25
+          }
+        ]
+      },
+      {
+        "title": "Evaluation harness",
+        "description": "Coverage, checks and honest results.",
+        "levels": [
+          {
+            "title": "Missing or poor",
+            "description": "No harness.",
+            "points": 0
+          },
+          {
+            "title": "Developing",
+            "description": "Few cases or manual impressions.",
+            "points": 12
+          },
+          {
+            "title": "Proficient",
+            "description": "60 or more tagged cases, repeatable checks, two versions compared, CI gate.",
+            "points": 21
+          },
+          {
+            "title": "Excellent",
+            "description": "Rubric or judge reliability is checked, variation reported and tuning cases kept apart from held-out ones.",
+            "points": 30
+          }
+        ]
+      },
+      {
+        "title": "Red-team report",
+        "description": "Method, findings, fixes and retest.",
+        "levels": [
+          {
+            "title": "Missing or poor",
+            "description": "Missing.",
+            "points": 0
+          },
+          {
+            "title": "Developing",
+            "description": "Attacks listed without evidence or severity.",
+            "points": 10
+          },
+          {
+            "title": "Proficient",
+            "description": "15 or more cases with severity, evidence, fix and retest.",
+            "points": 18
+          },
+          {
+            "title": "Excellent",
+            "description": "States residual risk plainly and ties findings to controls.",
+            "points": 25
+          }
+        ]
+      },
+      {
+        "title": "Decision, operations and communication",
+        "description": "Cost, law, decision, lab use, disclosure.",
+        "levels": [
+          {
+            "title": "Missing or poor",
+            "description": "No decision or disclosure.",
+            "points": 0
+          },
+          {
+            "title": "Developing",
+            "description": "Unsupported numbers or decision.",
+            "points": 4
+          },
+          {
+            "title": "Proficient",
+            "description": "Recomputable estimates, cited legal points, decision and lab evidence.",
+            "points": 7
+          },
+          {
+            "title": "Excellent",
+            "description": "A non-technical reader can follow and challenge the decision.",
+            "points": 10
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,2050 @@
+[
+  {
+    "id": "sec-f-q001",
+    "lesson": "sec-f-01",
+    "outcomes": [1],
+    "type": "single_choice",
+    "difficulty": "easy",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "An online exam portal stops responding just as a test begins, and no data is read or changed. Which property has failed?",
+    "options": [
+      {
+        "text": "Availability of the service",
+        "correct": true
+      },
+      {
+        "text": "Confidentiality of answers"
+      },
+      {
+        "text": "Non-repudiation of users"
+      },
+      {
+        "text": "Integrity of the records"
+      }
+    ],
+    "explanation": "Authorised users could not use the system when they needed it, which is availability. Nothing was disclosed or altered. See the lesson Security principles, threats and risk."
+  },
+  {
+    "id": "sec-f-q002",
+    "lesson": "sec-f-01",
+    "outcomes": [1],
+    "type": "multiple_choice",
+    "difficulty": "medium",
+    "bloom": "analyze",
+    "scenario": true,
+    "stem": "Attackers copy a clinic's patient files to their own server and then encrypt the originals. Which TWO CIA properties are broken?",
+    "options": [
+      {
+        "text": "Non-repudiation, since a ransom was demanded"
+      },
+      {
+        "text": "Authenticity, since the files keep their names"
+      },
+      {
+        "text": "Availability, since the originals cannot be used",
+        "correct": true
+      },
+      {
+        "text": "Confidentiality, since the files were copied",
+        "correct": true
+      }
+    ],
+    "partialCredit": true,
+    "explanation": "Copying discloses the data and encrypting it denies access. The other two options give reasons that do not match those properties. See the lesson Security principles, threats and risk."
+  },
+  {
+    "id": "sec-f-q003",
+    "lesson": "sec-f-01",
+    "outcomes": [2],
+    "type": "matching",
+    "difficulty": "easy",
+    "bloom": "understand",
+    "scenario": false,
+    "stem": "Match each threat actor to its usual motive.",
+    "pairs": [
+      ["Cybercriminal", "Money"],
+      ["Hacktivist", "Publicity for a cause"],
+      ["State group", "Intelligence gathering"],
+      ["Opportunist", "Curiosity"]
+    ],
+    "explanation": "Motive shapes behaviour: criminals seek payment, hacktivists attention, state groups information, and opportunists try whatever they find. See the lesson Security principles, threats and risk."
+  },
+  {
+    "id": "sec-f-q004",
+    "lesson": "sec-f-01",
+    "outcomes": [3],
+    "type": "single_choice",
+    "difficulty": "easy",
+    "bloom": "remember",
+    "scenario": false,
+    "stem": "What is a vulnerability?",
+    "options": [
+      {
+        "text": "A possible cause of harm to an asset"
+      },
+      {
+        "text": "A measure that lowers likelihood or impact"
+      },
+      {
+        "text": "The risk left after controls are applied"
+      },
+      {
+        "text": "A weakness that a threat could use",
+        "correct": true
+      }
+    ],
+    "explanation": "The other options describe a threat, a control and residual risk. See the lesson Security principles, threats and risk."
+  },
+  {
+    "id": "sec-f-q005",
+    "lesson": "sec-f-01",
+    "outcomes": [3],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "A college decides that insuring its server room costs less than extra fire suppression and buys a policy. Which risk treatment is this?",
+    "options": [
+      {
+        "text": "Avoiding the risky activity"
+      },
+      {
+        "text": "Mitigating the likelihood"
+      },
+      {
+        "text": "Accepting the whole risk"
+      },
+      {
+        "text": "Transferring part of the risk",
+        "correct": true
+      }
+    ],
+    "explanation": "Insurance shifts part of the financial impact to another party. It does not stop the activity or make a fire less likely. See the lesson Security principles, threats and risk."
+  },
+  {
+    "id": "sec-f-q006",
+    "lesson": "sec-f-01",
+    "outcomes": [4],
+    "type": "numeric",
+    "difficulty": "medium",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "A database is valued at 500,000 rupees. One incident would destroy 40 per cent of that value, and an incident is expected once every four years. What is the annualised loss expectancy in rupees?",
+    "numeric": {
+      "value": 50000,
+      "tolerance": 0.5
+    },
+    "explanation": "SLE is 500,000 x 0.4 = 200,000 and ARO is 0.25, so ALE is 50,000 rupees. See the lesson Security principles, threats and risk."
+  },
+  {
+    "id": "sec-f-q007",
+    "lesson": "sec-f-01",
+    "pool": "exit",
+    "outcomes": [1],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "analyze",
+    "scenario": true,
+    "stem": "A disgruntled clerk raises his own attendance from 62 to 82 per cent in the database. The system stays up and he can already view the table. Which property is broken?",
+    "options": [
+      {
+        "text": "Integrity of the attendance data",
+        "correct": true
+      },
+      {
+        "text": "Availability of the database"
+      },
+      {
+        "text": "Authenticity of the server"
+      },
+      {
+        "text": "Confidentiality of the table"
+      }
+    ],
+    "explanation": "An unauthorised change breaks integrity. Reading was already permitted and the service kept running. See the lesson Security principles, threats and risk."
+  },
+  {
+    "id": "sec-f-q008",
+    "lesson": "sec-f-01",
+    "pool": "exit",
+    "outcomes": [2],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "analyze",
+    "scenario": true,
+    "stem": "A web log shows one source requesting the same known vulnerable path on thousands of unrelated sites within an hour. Which actor and method fit best?",
+    "options": [
+      {
+        "text": "An insider misusing access that was already granted"
+      },
+      {
+        "text": "An automated scan looking for any unpatched target",
+        "correct": true
+      },
+      {
+        "text": "A targeted state intrusion against one organisation"
+      },
+      {
+        "text": "A supplier fraud aimed at one finance department"
+      }
+    ],
+    "explanation": "Breadth and speed across unrelated sites show indiscriminate scanning rather than a chosen victim or insider access. See the lesson Security principles, threats and risk."
+  },
+  {
+    "id": "sec-f-q009",
+    "lesson": "sec-f-01",
+    "pool": "exit",
+    "outcomes": [3],
+    "type": "single_choice",
+    "difficulty": "hard",
+    "bloom": "evaluate",
+    "scenario": true,
+    "stem": "After adding two controls, a team still sees a small chance of data loss and the system owner signs to live with it. Which statement is correct?",
+    "options": [
+      {
+        "text": "The remaining residual risk has been formally accepted",
+        "correct": true
+      },
+      {
+        "text": "The vulnerability has been transferred to the signer"
+      },
+      {
+        "text": "The threat has been removed by the two controls"
+      },
+      {
+        "text": "The risk has been avoided because it was written down"
+      }
+    ],
+    "explanation": "What remains after controls is residual risk, and a recorded decision by the owner is acceptance. Writing a risk down neither avoids nor removes it. See the lesson Security principles, threats and risk."
+  },
+  {
+    "id": "sec-f-q010",
+    "lesson": "sec-f-01",
+    "pool": "exit",
+    "outcomes": [4],
+    "type": "numeric",
+    "difficulty": "hard",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "Annualised loss expectancy is 120,000 rupees without a control and 45,000 rupees with it. The control costs 28,000 rupees a year. What is the yearly net benefit in rupees?",
+    "numeric": {
+      "value": 47000,
+      "tolerance": 0.5
+    },
+    "explanation": "120,000 - 45,000 - 28,000 = 47,000 rupees. See the lesson Security principles, threats and risk."
+  },
+  {
+    "id": "sec-f-q011",
+    "lesson": "sec-f-02",
+    "outcomes": [1],
+    "type": "matching",
+    "difficulty": "easy",
+    "bloom": "remember",
+    "scenario": false,
+    "stem": "Match each protocol to its TCP/IP layer.",
+    "pairs": [
+      ["HTTP", "Application"],
+      ["TCP", "Transport"],
+      ["IP", "Internet"],
+      ["Ethernet", "Link"]
+    ],
+    "explanation": "HTTP carries application data, TCP delivers it between ports, IP routes packets and Ethernet moves frames on the local link. See the lesson Networking for security."
+  },
+  {
+    "id": "sec-f-q012",
+    "lesson": "sec-f-02",
+    "outcomes": [1],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "A firewall rule allows traffic to 192.0.2.10 only on TCP port 443. What does the port number select?",
+    "options": [
+      {
+        "text": "The service on that host",
+        "correct": true
+      },
+      {
+        "text": "The network that host is on"
+      },
+      {
+        "text": "The user who is connecting"
+      },
+      {
+        "text": "The encryption key in use"
+      }
+    ],
+    "explanation": "The IP address identifies the host and the port identifies a service on it. It says nothing about users or keys. See the lesson Networking for security."
+  },
+  {
+    "id": "sec-f-q013",
+    "lesson": "sec-f-02",
+    "outcomes": [2],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "analyze",
+    "scenario": true,
+    "stem": "Read the lookup:\n\n```text\n10.0.4.9.40112 > 10.0.0.53.53: A? files.example.com\n10.0.0.53.53 > 10.0.4.9.40112: CNAME store.example.net, A 198.51.100.44 TTL 60\n```\n\nWhich description is correct?",
+    "options": [
+      {
+        "text": "The resolver refused the query and asked the client to retry after 60 seconds"
+      },
+      {
+        "text": "The name is an alias that resolves to 198.51.100.44, cacheable for 60 seconds",
+        "correct": true
+      },
+      {
+        "text": "The mail server for the domain is store.example.net with priority 60"
+      },
+      {
+        "text": "The client connected to 198.51.100.44 on port 53 and downloaded a file"
+      }
+    ],
+    "explanation": "A CNAME points to another name, and the A record gives its address with a TTL in seconds. It is a DNS answer, not a connection or an MX record. See the lesson Networking for security."
+  },
+  {
+    "id": "sec-f-q014",
+    "lesson": "sec-f-02",
+    "outcomes": [2],
+    "type": "single_choice",
+    "difficulty": "easy",
+    "bloom": "understand",
+    "scenario": true,
+    "stem": "A web server answers a signed-in student with `403 Forbidden` for `/admin`. What does this mean?",
+    "options": [
+      {
+        "text": "The request is understood but not allowed",
+        "correct": true
+      },
+      {
+        "text": "The server failed while processing it"
+      },
+      {
+        "text": "The student must sign in before trying"
+      },
+      {
+        "text": "The page has moved to a new address"
+      }
+    ],
+    "explanation": "401 would ask for authentication, 3xx would redirect and 5xx would report a server error. See the lesson Networking for security."
+  },
+  {
+    "id": "sec-f-q015",
+    "lesson": "sec-f-02",
+    "outcomes": [3],
+    "type": "multiple_choice",
+    "difficulty": "medium",
+    "bloom": "understand",
+    "scenario": true,
+    "stem": "An observer records HTTPS traffic to a site using TLS 1.3 without Encrypted Client Hello. Which TWO items can the observer normally see?",
+    "options": [
+      {
+        "text": "The server name sent in the ClientHello",
+        "correct": true
+      },
+      {
+        "text": "The URL path and query string requested"
+      },
+      {
+        "text": "The session cookie sent with the request"
+      },
+      {
+        "text": "The destination IP address and port",
+        "correct": true
+      }
+    ],
+    "partialCredit": true,
+    "explanation": "Addresses, ports and SNI are visible. The path, headers, cookies and body travel encrypted. See the lesson Networking for security."
+  },
+  {
+    "id": "sec-f-q016",
+    "lesson": "sec-f-02",
+    "outcomes": [3],
+    "type": "fill_blank",
+    "difficulty": "medium",
+    "bloom": "understand",
+    "scenario": false,
+    "stem": "In TLS 1.3, the ephemeral key exchange gives ___ secrecy: a later theft of the server's private key does not decrypt recorded sessions.",
+    "blanks": [["forward", "perfect forward"]],
+    "explanation": "Session keys come from temporary key shares, not from the long-term key. See the lesson Networking for security."
+  },
+  {
+    "id": "sec-f-q017",
+    "lesson": "sec-f-02",
+    "pool": "exit",
+    "outcomes": [1],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "understand",
+    "scenario": false,
+    "stem": "Which statement correctly contrasts TCP and UDP?",
+    "options": [
+      {
+        "text": "TCP is used only for web pages; UDP is used only for electronic mail"
+      },
+      {
+        "text": "TCP encrypts the data it carries; UDP always sends the data in plain text"
+      },
+      {
+        "text": "TCP sets up a connection and delivers in order; UDP sends independent datagrams",
+        "correct": true
+      },
+      {
+        "text": "TCP works at the internet layer; UDP works at the transport layer instead"
+      }
+    ],
+    "explanation": "Both are transport protocols and neither encrypts by itself. The difference is connection set-up and ordered delivery. See the lesson Networking for security."
+  },
+  {
+    "id": "sec-f-q018",
+    "lesson": "sec-f-02",
+    "pool": "exit",
+    "outcomes": [2],
+    "type": "single_choice",
+    "difficulty": "hard",
+    "bloom": "analyze",
+    "scenario": true,
+    "stem": "A capture shows:\n\n```text\nGET /reset?token=FAKE-KEY-000 HTTP/1.1\nHost: portal.example.com\n(TCP destination port 80)\n```\n\nWhat is the most serious finding?",
+    "options": [
+      {
+        "text": "The reset token crossed the network unencrypted and could be read on the path",
+        "correct": true
+      },
+      {
+        "text": "Port 80 shows the server is a DNS resolver answering the client incorrectly"
+      },
+      {
+        "text": "The Host header reveals the server name, which TLS would always have hidden"
+      },
+      {
+        "text": "The GET method is not permitted for any page that is part of a password reset"
+      }
+    ],
+    "explanation": "Port 80 here carries plain HTTP, so the secret in the URL is readable. Server names are usually visible even with TLS. See the lesson Networking for security."
+  },
+  {
+    "id": "sec-f-q019",
+    "lesson": "sec-f-02",
+    "pool": "exit",
+    "outcomes": [2],
+    "type": "ordering",
+    "difficulty": "medium",
+    "bloom": "understand",
+    "scenario": false,
+    "stem": "Put the events of a first HTTPS visit in order.",
+    "sequence": [
+      "DNS lookup of the host name",
+      "TCP three-step handshake",
+      "TLS handshake",
+      "HTTP request is sent",
+      "HTTP response is received"
+    ],
+    "explanation": "The address is needed to connect, TCP carries TLS, and the encrypted HTTP exchange follows. See the lesson Networking for security."
+  },
+  {
+    "id": "sec-f-q020",
+    "lesson": "sec-f-02",
+    "pool": "exit",
+    "outcomes": [3],
+    "type": "true_false",
+    "difficulty": "easy",
+    "bloom": "understand",
+    "scenario": false,
+    "stem": "A valid certificate and padlock prove that the organisation running the site is trustworthy.",
+    "answer": false,
+    "explanation": "TLS authenticates the name and protects the connection. A fraudulent site can hold a valid certificate for its own name. See the lesson Networking for security."
+  },
+  {
+    "id": "sec-f-q021",
+    "lesson": "sec-f-03",
+    "outcomes": [1],
+    "type": "single_choice",
+    "difficulty": "easy",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "A file shows `-rw-r-----  asha  faculty`. Who can read it, apart from root?",
+    "options": [
+      {
+        "text": "Only members of faculty"
+      },
+      {
+        "text": "Every user on the system"
+      },
+      {
+        "text": "asha and members of faculty",
+        "correct": true
+      },
+      {
+        "text": "Only the user asha herself"
+      }
+    ],
+    "explanation": "The owner has read and write, the group has read, and others have nothing. See the lesson Operating system fundamentals."
+  },
+  {
+    "id": "sec-f-q022",
+    "lesson": "sec-f-03",
+    "outcomes": [1],
+    "type": "single_choice",
+    "difficulty": "hard",
+    "bloom": "analyze",
+    "scenario": true,
+    "stem": "A directory has mode `777` without the sticky bit. A file inside it is owned by `root` with mode `644`. What can an ordinary user do?",
+    "options": [
+      {
+        "text": "Read it only, with no effect on its directory entry"
+      },
+      {
+        "text": "Edit its contents, though not delete or rename it"
+      },
+      {
+        "text": "Delete or rename the file, though not edit its contents",
+        "correct": true
+      },
+      {
+        "text": "Nothing at all, since root owns the file itself"
+      }
+    ],
+    "explanation": "Deleting and renaming change the directory, which the user may write. The file's own bits still deny writing its contents. See the lesson Operating system fundamentals."
+  },
+  {
+    "id": "sec-f-q023",
+    "lesson": "sec-f-03",
+    "outcomes": [2],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "A Windows folder grants the group `staff` modify rights and has an explicit deny of write for the group `trainees`. Ravi belongs to both. What happens when he saves a file there?",
+    "options": [
+      {
+        "text": "It succeeds, since staff was listed before trainees"
+      },
+      {
+        "text": "It is refused, since the explicit deny applies first",
+        "correct": true
+      },
+      {
+        "text": "It succeeds, since the allow entry grants more rights"
+      },
+      {
+        "text": "It is refused, since two groups cannot share a folder"
+      }
+    ],
+    "explanation": "In the usual ordering explicit deny entries are evaluated before explicit allows, whichever group sounds more senior. See the lesson Operating system fundamentals."
+  },
+  {
+    "id": "sec-f-q024",
+    "lesson": "sec-f-03",
+    "outcomes": [3],
+    "type": "single_choice",
+    "difficulty": "easy",
+    "bloom": "remember",
+    "scenario": false,
+    "stem": "In the Windows Security log, which event ID records a failed logon?",
+    "options": [
+      {
+        "text": "4624"
+      },
+      {
+        "text": "4688"
+      },
+      {
+        "text": "4611"
+      },
+      {
+        "text": "4625",
+        "correct": true
+      }
+    ],
+    "explanation": "4624 is a successful logon and 4688 a new process. See the lesson Operating system fundamentals."
+  },
+  {
+    "id": "sec-f-q025",
+    "lesson": "sec-f-03",
+    "outcomes": [3],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "analyze",
+    "scenario": true,
+    "stem": "A process list shows:\n\n```text\nPID   PPID  USER      COMMAND\n812   1     www-data  nginx: worker\n4401  812   www-data  /bin/sh -i\n```\n\nWhy should this be investigated?",
+    "options": [
+      {
+        "text": "The worker runs as www-data instead of the root account"
+      },
+      {
+        "text": "A web server worker has started an interactive shell",
+        "correct": true
+      },
+      {
+        "text": "A process whose parent is PID 1 is always malicious"
+      },
+      {
+        "text": "The shell has a higher PID than the process that started it"
+      }
+    ],
+    "explanation": "Web workers do not normally open interactive shells. Running without root is good practice and rising PIDs are normal. See the lesson Operating system fundamentals."
+  },
+  {
+    "id": "sec-f-q026",
+    "lesson": "sec-f-03",
+    "outcomes": [3],
+    "type": "multiple_choice",
+    "difficulty": "hard",
+    "bloom": "analyze",
+    "scenario": true,
+    "stem": "A log shows repeated `Failed password` lines from 203.0.113.7 and then `Accepted password for meena` from the same address. Which TWO actions are sound first responses?",
+    "options": [
+      {
+        "text": "Delete the failed lines so that the log stays readable"
+      },
+      {
+        "text": "Scan the source address to find its own weaknesses"
+      },
+      {
+        "text": "End the account's sessions and reset its password",
+        "correct": true
+      },
+      {
+        "text": "Preserve the logs before changing the machine further",
+        "correct": true
+      }
+    ],
+    "partialCredit": true,
+    "explanation": "Contain the account and keep the evidence. Deleting logs destroys evidence and scanning another system is not authorised. See the lesson Operating system fundamentals."
+  },
+  {
+    "id": "sec-f-q027",
+    "lesson": "sec-f-03",
+    "pool": "exit",
+    "outcomes": [1],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "A script must be readable, writable and executable by its owner, readable and executable by its group, and closed to others. Which mode is correct?",
+    "options": [
+      {
+        "text": "640"
+      },
+      {
+        "text": "755"
+      },
+      {
+        "text": "570"
+      },
+      {
+        "text": "750",
+        "correct": true
+      }
+    ],
+    "explanation": "Owner 4+2+1 is 7, group 4+1 is 5 and others 0. See the lesson Operating system fundamentals."
+  },
+  {
+    "id": "sec-f-q028",
+    "lesson": "sec-f-03",
+    "pool": "exit",
+    "outcomes": [1],
+    "type": "single_choice",
+    "difficulty": "hard",
+    "bloom": "analyze",
+    "scenario": true,
+    "stem": "User `dev` owns `notes.txt` with mode `044` and is also a member of its group. What happens when `dev` runs `cat notes.txt`?",
+    "options": [
+      {
+        "text": "It works, because the group bits grant read to members"
+      },
+      {
+        "text": "It works, because the others bits grant read to everyone"
+      },
+      {
+        "text": "It is denied, because only the owner bits apply to the owner",
+        "correct": true
+      },
+      {
+        "text": "It is denied, because a text file needs the execute bit"
+      }
+    ],
+    "explanation": "The kernel chooses one set of bits. For the owner it is the owner set, which here is empty. See the lesson Operating system fundamentals."
+  },
+  {
+    "id": "sec-f-q029",
+    "lesson": "sec-f-03",
+    "pool": "exit",
+    "outcomes": [2],
+    "type": "single_choice",
+    "difficulty": "easy",
+    "bloom": "understand",
+    "scenario": false,
+    "stem": "How does a Windows access control list differ from a basic Linux file mode?",
+    "options": [
+      {
+        "text": "It applies only to running processes and never to files or folders"
+      },
+      {
+        "text": "It gives every administrator access without any recorded entry"
+      },
+      {
+        "text": "It stores exactly three sets of bits for owner, group and others"
+      },
+      {
+        "text": "It can list many users and groups, each with allow or deny entries",
+        "correct": true
+      }
+    ],
+    "explanation": "Basic Linux modes have one owner, one group and others. An ACL holds a list of entries that can be inherited. See the lesson Operating system fundamentals."
+  },
+  {
+    "id": "sec-f-q030",
+    "lesson": "sec-f-03",
+    "pool": "exit",
+    "outcomes": [3],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "A 4624 event for an administrator shows logon type 10 from 203.0.113.50 at 03:00. What does type 10 tell the analyst?",
+    "options": [
+      {
+        "text": "The logon came through Remote Desktop",
+        "correct": true
+      },
+      {
+        "text": "The logon was typed at the keyboard"
+      },
+      {
+        "text": "The logon unlocked a locked screen"
+      },
+      {
+        "text": "The logon was started by a service"
+      }
+    ],
+    "explanation": "Type 10 is remote interactive. Types 2, 5 and 7 are keyboard, service and unlock. See the lesson Operating system fundamentals."
+  },
+  {
+    "id": "sec-f-q031",
+    "lesson": "sec-f-04",
+    "outcomes": [1],
+    "type": "single_choice",
+    "difficulty": "easy",
+    "bloom": "understand",
+    "scenario": false,
+    "stem": "Why is a unique random salt stored with each password hash?",
+    "options": [
+      {
+        "text": "So equal passwords give different hashes and precomputed tables fail",
+        "correct": true
+      },
+      {
+        "text": "So that the hash function runs faster on each sign-in attempt"
+      },
+      {
+        "text": "So the server can decrypt the password when a user forgets it"
+      },
+      {
+        "text": "So the password may safely be shorter than the policy requires"
+      }
+    ],
+    "explanation": "A salt is not secret and does not make a hash reversible. It forces an attacker to work on each account separately. See the lesson Cryptography basics."
+  },
+  {
+    "id": "sec-f-q032",
+    "lesson": "sec-f-04",
+    "outcomes": [1],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "evaluate",
+    "scenario": true,
+    "stem": "A team proposes storing passwords as `SHA-256(salt + password)`. What is the best review comment?",
+    "options": [
+      {
+        "text": "Use a slow, memory-hard function such as Argon2id instead",
+        "correct": true
+      },
+      {
+        "text": "Use MD5 in place of SHA-256 to reduce the server load"
+      },
+      {
+        "text": "Remove the salt, since SHA-256 output is already unique"
+      },
+      {
+        "text": "Encrypt the passwords with AES so they can be recovered"
+      }
+    ],
+    "explanation": "The salt is good but SHA-256 is fast, so guessing remains cheap. Reversible storage and MD5 are both worse. See the lesson Cryptography basics."
+  },
+  {
+    "id": "sec-f-q033",
+    "lesson": "sec-f-04",
+    "outcomes": [2],
+    "type": "single_choice",
+    "difficulty": "easy",
+    "bloom": "remember",
+    "scenario": false,
+    "stem": "Which statement describes asymmetric encryption?",
+    "options": [
+      {
+        "text": "One shared secret key encrypts and also decrypts"
+      },
+      {
+        "text": "A digest is produced that nobody can ever reverse"
+      },
+      {
+        "text": "Data is encoded so that any system can read it"
+      },
+      {
+        "text": "A public key and a private key form a related pair",
+        "correct": true
+      }
+    ],
+    "explanation": "The other options describe symmetric encryption, hashing and encoding. See the lesson Cryptography basics."
+  },
+  {
+    "id": "sec-f-q034",
+    "lesson": "sec-f-04",
+    "outcomes": [2],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "A backup tool must encrypt 200 GB each night on one server, with the same system doing the restore. Which choice fits best?",
+    "options": [
+      {
+        "text": "RSA applied directly to each file block"
+      },
+      {
+        "text": "AES in ECB mode to keep blocks simple"
+      },
+      {
+        "text": "SHA-256 applied to every file in turn"
+      },
+      {
+        "text": "AES in an authenticated mode such as GCM",
+        "correct": true
+      }
+    ],
+    "explanation": "Bulk data calls for fast symmetric encryption with tamper detection. RSA is slow, a hash cannot be reversed and ECB leaks patterns. See the lesson Cryptography basics."
+  },
+  {
+    "id": "sec-f-q035",
+    "lesson": "sec-f-04",
+    "outcomes": [3],
+    "type": "ordering",
+    "difficulty": "medium",
+    "bloom": "understand",
+    "scenario": false,
+    "stem": "Put the steps of making and checking a digital signature in order.",
+    "sequence": [
+      "The sender hashes the message",
+      "The sender signs the hash with the private key",
+      "The message and signature are sent",
+      "The receiver verifies using the public key and a fresh hash"
+    ],
+    "explanation": "Signing uses the private key and verification the public key; the message itself is not hidden. See the lesson Cryptography basics."
+  },
+  {
+    "id": "sec-f-q036",
+    "lesson": "sec-f-04",
+    "outcomes": [3],
+    "type": "multiple_choice",
+    "difficulty": "hard",
+    "bloom": "analyze",
+    "scenario": true,
+    "stem": "A browser rejects a certificate for `shop.example.com`. Which TWO of these would cause a correct client to reject it?",
+    "options": [
+      {
+        "text": "The server also sent an intermediate certificate"
+      },
+      {
+        "text": "The certificate names only `blog.example.com`",
+        "correct": true
+      },
+      {
+        "text": "The leaf certificate was issued by an intermediate CA"
+      },
+      {
+        "text": "The certificate's validity period has ended",
+        "correct": true
+      }
+    ],
+    "partialCredit": true,
+    "explanation": "Expiry and a name mismatch both fail validation. Intermediates are a normal part of the chain. See the lesson Cryptography basics."
+  },
+  {
+    "id": "sec-f-q037",
+    "lesson": "sec-f-04",
+    "pool": "exit",
+    "outcomes": [1],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "A stolen user table shows that two accounts have identical password hashes. What does this most likely indicate?",
+    "options": [
+      {
+        "text": "The two users share the same private key"
+      },
+      {
+        "text": "The hashes were made without a unique salt",
+        "correct": true
+      },
+      {
+        "text": "The database was encrypted with AES-GCM"
+      },
+      {
+        "text": "The hash function used was Argon2id"
+      }
+    ],
+    "explanation": "With a per-user random salt, equal passwords give different hashes. See the lesson Cryptography basics."
+  },
+  {
+    "id": "sec-f-q038",
+    "lesson": "sec-f-04",
+    "pool": "exit",
+    "outcomes": [2],
+    "type": "true_false",
+    "difficulty": "easy",
+    "bloom": "understand",
+    "scenario": false,
+    "stem": "In a hybrid scheme, public key methods establish or protect a session key and symmetric encryption protects the bulk data.",
+    "answer": true,
+    "explanation": "This combines easy key distribution with the speed of symmetric ciphers, as TLS does. See the lesson Cryptography basics."
+  },
+  {
+    "id": "sec-f-q039",
+    "lesson": "sec-f-04",
+    "pool": "exit",
+    "outcomes": [3],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "analyze",
+    "scenario": true,
+    "stem": "A download page offers a file and, on the same page, its SHA-256 digest. An attacker controls the web server. What does a matching digest prove?",
+    "options": [
+      {
+        "text": "Little, since the attacker can replace both the file and the digest",
+        "correct": true
+      },
+      {
+        "text": "That nobody could produce another file of the same size"
+      },
+      {
+        "text": "That the file was encrypted while it travelled to the reader"
+      },
+      {
+        "text": "That the file came from the publisher and is therefore genuine"
+      }
+    ],
+    "explanation": "A bare hash detects accidental change. A signature checked with a trusted public key would resist this attacker. See the lesson Cryptography basics."
+  },
+  {
+    "id": "sec-f-q040",
+    "lesson": "sec-f-04",
+    "pool": "exit",
+    "outcomes": [3],
+    "type": "matching",
+    "difficulty": "hard",
+    "bloom": "analyze",
+    "scenario": false,
+    "stem": "Match each need to the mechanism that meets it.",
+    "pairs": [
+      ["Detect tampering between two holders of one secret key", "HMAC"],
+      ["Let anyone verify who released a file", "Digital signature"],
+      ["Bind a domain name to a public key", "Certificate"],
+      ["Keep file contents secret at high speed", "Symmetric encryption"]
+    ],
+    "explanation": "An HMAC needs the shared secret, a signature can be checked publicly, a certificate binds identity to key and symmetric ciphers give fast secrecy. See the lesson Cryptography basics."
+  },
+  {
+    "id": "sec-f-q041",
+    "lesson": "sec-f-05",
+    "outcomes": [1],
+    "type": "single_choice",
+    "difficulty": "easy",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "Which sign-in uses multi-factor authentication?",
+    "options": [
+      {
+        "text": "A fingerprint and then a face scan on the same phone"
+      },
+      {
+        "text": "A password and then a tap on a hardware security key",
+        "correct": true
+      },
+      {
+        "text": "A password and then the answer to a secret question"
+      },
+      {
+        "text": "A PIN and then a second password on another screen"
+      }
+    ],
+    "explanation": "MFA needs two different kinds of factor. The other pairs use one kind twice. See the lesson Authentication and sessions."
+  },
+  {
+    "id": "sec-f-q042",
+    "lesson": "sec-f-05",
+    "outcomes": [1],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "evaluate",
+    "scenario": true,
+    "stem": "A bank wants sign-in that a look-alike website cannot relay to the real site. Which method should it choose?",
+    "options": [
+      {
+        "text": "Codes from a TOTP authenticator app"
+      },
+      {
+        "text": "Passkeys based on WebAuthn",
+        "correct": true
+      },
+      {
+        "text": "Codes sent to the phone by SMS"
+      },
+      {
+        "text": "A push notification with Approve and Deny"
+      }
+    ],
+    "explanation": "A passkey signs a challenge bound to the real origin. Typed codes and approvals can be relayed or tricked. See the lesson Authentication and sessions."
+  },
+  {
+    "id": "sec-f-q043",
+    "lesson": "sec-f-05",
+    "outcomes": [2],
+    "type": "ordering",
+    "difficulty": "medium",
+    "bloom": "understand",
+    "scenario": false,
+    "stem": "Order the authorisation code flow with PKCE.",
+    "sequence": [
+      "The client creates a code verifier and challenge",
+      "The browser goes to the authorisation server with the challenge",
+      "The user signs in and consents",
+      "The browser returns a code to the registered redirect URI",
+      "The client exchanges the code and verifier for tokens"
+    ],
+    "explanation": "The challenge is sent first and the verifier only at the exchange, so a stolen code alone is useless. See the lesson Authentication and sessions."
+  },
+  {
+    "id": "sec-f-q044",
+    "lesson": "sec-f-05",
+    "outcomes": [2],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "An app wants to show the signed-in user's identity after login with an external provider. What should it validate and use?",
+    "options": [
+      {
+        "text": "The OpenID Connect ID token",
+        "correct": true
+      },
+      {
+        "text": "The state value returned by the browser"
+      },
+      {
+        "text": "The OAuth access token for the API"
+      },
+      {
+        "text": "The authorisation code from the redirect"
+      }
+    ],
+    "explanation": "The ID token is made to tell the client about authentication. An access token is meant for the resource server. See the lesson Authentication and sessions."
+  },
+  {
+    "id": "sec-f-q045",
+    "lesson": "sec-f-05",
+    "outcomes": [3],
+    "type": "single_choice",
+    "difficulty": "easy",
+    "bloom": "remember",
+    "scenario": false,
+    "stem": "Which cookie attribute stops page scripts from reading a session cookie?",
+    "options": [
+      {
+        "text": "Max-Age"
+      },
+      {
+        "text": "SameSite"
+      },
+      {
+        "text": "HttpOnly",
+        "correct": true
+      },
+      {
+        "text": "Secure"
+      }
+    ],
+    "explanation": "Secure limits sending to HTTPS, SameSite limits cross-site sending and Max-Age sets lifetime. See the lesson Authentication and sessions."
+  },
+  {
+    "id": "sec-f-q046",
+    "lesson": "sec-f-05",
+    "outcomes": [3],
+    "type": "single_choice",
+    "difficulty": "hard",
+    "bloom": "analyze",
+    "scenario": true,
+    "stem": "An API verifies JWTs with this setting:\n\n```text\nalgorithm = token.header.alg\nverify(token, key, algorithm)\n```\n\nWhat is the flaw?",
+    "options": [
+      {
+        "text": "The key is passed to the function before the token expiry"
+      },
+      {
+        "text": "Verification should happen only after the claims are used"
+      },
+      {
+        "text": "The token's sender gets to choose how the token is checked",
+        "correct": true
+      },
+      {
+        "text": "The header is base64url encoded and therefore cannot be read"
+      }
+    ],
+    "explanation": "The server must fix the allowed algorithms itself, or forged tokens using a weaker or no algorithm may pass. See the lesson Authentication and sessions."
+  },
+  {
+    "id": "sec-f-q047",
+    "lesson": "sec-f-05",
+    "pool": "exit",
+    "outcomes": [1],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "analyze",
+    "scenario": true,
+    "stem": "A user receives eleven push sign-in prompts at midnight and approves one to make them stop. Which change addresses this best?",
+    "options": [
+      {
+        "text": "Require the user to change the password every thirty days"
+      },
+      {
+        "text": "Lengthen the session so that prompts appear less often"
+      },
+      {
+        "text": "Require number matching or move to phishing-resistant keys",
+        "correct": true
+      },
+      {
+        "text": "Add a security question after the push has been approved"
+      }
+    ],
+    "explanation": "The weakness is blind approval. Matching a number or using a bound key removes it; the other changes do not. See the lesson Authentication and sessions."
+  },
+  {
+    "id": "sec-f-q048",
+    "lesson": "sec-f-05",
+    "pool": "exit",
+    "outcomes": [2],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "understand",
+    "scenario": false,
+    "stem": "What is PKCE designed to prevent?",
+    "options": [
+      {
+        "text": "Expiry of the refresh token before the session ends"
+      },
+      {
+        "text": "Guessing of the user's password at the sign-in page"
+      },
+      {
+        "text": "Use of an intercepted authorisation code by another party",
+        "correct": true
+      },
+      {
+        "text": "Reading of the access token by the resource server"
+      }
+    ],
+    "explanation": "Only the client that holds the code verifier can exchange the code. See the lesson Authentication and sessions."
+  },
+  {
+    "id": "sec-f-q049",
+    "lesson": "sec-f-05",
+    "pool": "exit",
+    "outcomes": [3],
+    "type": "single_choice",
+    "difficulty": "hard",
+    "bloom": "evaluate",
+    "scenario": true,
+    "stem": "A site keeps the same session identifier before and after sign-in. What risk does this create?",
+    "options": [
+      {
+        "text": "The browser will send the cookie over plain HTTP even when Secure is set"
+      },
+      {
+        "text": "The server can no longer expire the session after a period of inactivity"
+      },
+      {
+        "text": "The password is stored in the cookie and can be read from the browser"
+      },
+      {
+        "text": "An identifier planted in the victim's browser becomes a signed-in session",
+        "correct": true
+      }
+    ],
+    "explanation": "This is session fixation. Issuing a new identifier at login removes it. See the lesson Authentication and sessions."
+  },
+  {
+    "id": "sec-f-q050",
+    "lesson": "sec-f-05",
+    "pool": "exit",
+    "outcomes": [3],
+    "type": "multiple_choice",
+    "difficulty": "medium",
+    "bloom": "analyze",
+    "scenario": true,
+    "stem": "A decoded JWT payload reads `{\"sub\":\"u42\",\"pan\":\"FAKE-KEY-000\",\"role\":\"member\"}` with no `exp` claim. Which TWO problems should be reported?",
+    "options": [
+      {
+        "text": "Sensitive data is readable by anyone holding the token",
+        "correct": true
+      },
+      {
+        "text": "A payload that can be decoded shows the signature failed"
+      },
+      {
+        "text": "The `sub` claim must never appear inside a payload"
+      },
+      {
+        "text": "The token has no expiry and stays usable indefinitely",
+        "correct": true
+      }
+    ],
+    "partialCredit": true,
+    "explanation": "A signed JWT is encoded, not encrypted, and needs an expiry. Decoding says nothing about the signature. See the lesson Authentication and sessions."
+  },
+  {
+    "id": "sec-f-q051",
+    "lesson": "sec-f-06",
+    "outcomes": [1],
+    "type": "single_choice",
+    "difficulty": "easy",
+    "bloom": "remember",
+    "scenario": false,
+    "stem": "Which is the current released edition of the OWASP Top 10 as of December 2026?",
+    "options": [
+      {
+        "text": "OWASP Top 10:2021"
+      },
+      {
+        "text": "OWASP Top 10:2017"
+      },
+      {
+        "text": "OWASP Top 10:2025",
+        "correct": true
+      },
+      {
+        "text": "OWASP Top 10:2023"
+      }
+    ],
+    "explanation": "The OWASP project page lists the 2025 edition as the most current release. See the lesson The OWASP Top 10."
+  },
+  {
+    "id": "sec-f-q052",
+    "lesson": "sec-f-06",
+    "outcomes": [1],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "understand",
+    "scenario": false,
+    "stem": "Which statement about the 2025 list is correct?",
+    "options": [
+      {
+        "text": "Logging and alerting failures have moved to the second place"
+      },
+      {
+        "text": "Server-side request forgery now sits within Broken Access Control",
+        "correct": true
+      },
+      {
+        "text": "Security Misconfiguration has been dropped from the ten"
+      },
+      {
+        "text": "Injection has moved up to become the first item in the list"
+      }
+    ],
+    "explanation": "SSRF was folded into A01. Injection is A05, misconfiguration is A02 and logging is A09. See the lesson The OWASP Top 10."
+  },
+  {
+    "id": "sec-f-q053",
+    "lesson": "sec-f-06",
+    "outcomes": [2],
+    "type": "single_choice",
+    "difficulty": "easy",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "A student changes `/results/S1001` to `/results/S1002` and sees another student's marks. Which category is this?",
+    "options": [
+      {
+        "text": "A05 Injection"
+      },
+      {
+        "text": "A07 Authentication Failures"
+      },
+      {
+        "text": "A04 Cryptographic Failures"
+      },
+      {
+        "text": "A01 Broken Access Control",
+        "correct": true
+      }
+    ],
+    "explanation": "The student is correctly signed in but is allowed to reach an object that is not theirs. See the lesson The OWASP Top 10."
+  },
+  {
+    "id": "sec-f-q054",
+    "lesson": "sec-f-06",
+    "outcomes": [2],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "analyze",
+    "scenario": true,
+    "stem": "A build downloads the newest version of a third-party package on every run with no pinning or checks, and one day a compromised release is shipped. Which category fits best?",
+    "options": [
+      {
+        "text": "A06 Insecure Design"
+      },
+      {
+        "text": "A09 Security Logging and Alerting Failures"
+      },
+      {
+        "text": "A03 Software Supply Chain Failures",
+        "correct": true
+      },
+      {
+        "text": "A10 Mishandling of Exceptional Conditions"
+      }
+    ],
+    "explanation": "The harm entered through a dependency and the build process. See the lesson The OWASP Top 10."
+  },
+  {
+    "id": "sec-f-q055",
+    "lesson": "sec-f-06",
+    "outcomes": [3],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "A search page builds SQL by joining the user's text into the query. Which change fixes the root cause?",
+    "options": [
+      {
+        "text": "Reject any input that contains a quote"
+      },
+      {
+        "text": "Limit the search box to fifty letters"
+      },
+      {
+        "text": "Hide database errors from the visitor"
+      },
+      {
+        "text": "Use a parameterised query for the value",
+        "correct": true
+      }
+    ],
+    "explanation": "Parameters keep data separate from the query structure. Filtering and hiding errors can be bypassed or only mask the flaw. See the lesson The OWASP Top 10."
+  },
+  {
+    "id": "sec-f-q056",
+    "lesson": "sec-f-06",
+    "outcomes": [3],
+    "type": "multiple_choice",
+    "difficulty": "hard",
+    "bloom": "evaluate",
+    "scenario": true,
+    "stem": "An invoice API returns any invoice whose id is requested by a signed-in user. Which TWO changes address the flaw?",
+    "options": [
+      {
+        "text": "Check on the server that the caller owns the invoice",
+        "correct": true
+      },
+      {
+        "text": "Add tests that request another user's invoice and expect refusal",
+        "correct": true
+      },
+      {
+        "text": "Use a parameterised query and leave the lookup rule as it is"
+      },
+      {
+        "text": "Hide the links to other invoices in the web interface"
+      }
+    ],
+    "partialCredit": true,
+    "explanation": "Access must be enforced and tested on the server. Hidden links and parameters do not check ownership. See the lesson The OWASP Top 10."
+  },
+  {
+    "id": "sec-f-q057",
+    "lesson": "sec-f-06",
+    "pool": "exit",
+    "outcomes": [1],
+    "type": "matching",
+    "difficulty": "medium",
+    "bloom": "understand",
+    "scenario": false,
+    "stem": "Match each OWASP 2025 identifier to its category.",
+    "pairs": [
+      ["A02", "Security Misconfiguration"],
+      ["A06", "Insecure Design"],
+      ["A08", "Software or Data Integrity Failures"],
+      ["A10", "Mishandling of Exceptional Conditions"]
+    ],
+    "explanation": "These are the identifiers in the 2025 edition. See the lesson The OWASP Top 10."
+  },
+  {
+    "id": "sec-f-q058",
+    "lesson": "sec-f-06",
+    "pool": "exit",
+    "outcomes": [2],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "analyze",
+    "scenario": true,
+    "stem": "A permission service times out and the application's error handler lets the request continue. Which category describes this?",
+    "options": [
+      {
+        "text": "A04 Cryptographic Failures"
+      },
+      {
+        "text": "A08 Software or Data Integrity Failures"
+      },
+      {
+        "text": "A02 Security Misconfiguration"
+      },
+      {
+        "text": "A10 Mishandling of Exceptional Conditions",
+        "correct": true
+      }
+    ],
+    "explanation": "The system fails open when something goes wrong. It should refuse the action. See the lesson The OWASP Top 10."
+  },
+  {
+    "id": "sec-f-q059",
+    "lesson": "sec-f-06",
+    "pool": "exit",
+    "outcomes": [2],
+    "type": "single_choice",
+    "difficulty": "hard",
+    "bloom": "analyze",
+    "scenario": true,
+    "stem": "A coupon service applies one valid coupon as many times as a customer clicks. The code matches the written design, which never limited reuse. Which category fits best?",
+    "options": [
+      {
+        "text": "A07 Authentication Failures"
+      },
+      {
+        "text": "A02 Security Misconfiguration"
+      },
+      {
+        "text": "A06 Insecure Design",
+        "correct": true
+      },
+      {
+        "text": "A05 Injection"
+      }
+    ],
+    "explanation": "The flaw is in the plan itself, so a faithful implementation is still unsafe. See the lesson The OWASP Top 10."
+  },
+  {
+    "id": "sec-f-q060",
+    "lesson": "sec-f-06",
+    "pool": "exit",
+    "outcomes": [3],
+    "type": "single_choice",
+    "difficulty": "easy",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "A server fetches any URL a user submits, including internal addresses. Which control is most appropriate?",
+    "options": [
+      {
+        "text": "Store the submitted URL as a salted hash before it is fetched"
+      },
+      {
+        "text": "Set the session cookie to HttpOnly on the page with the form"
+      },
+      {
+        "text": "Check the URL's length in the browser before the form is submitted"
+      },
+      {
+        "text": "Allow only listed destinations and restrict outbound network access",
+        "correct": true
+      }
+    ],
+    "explanation": "Server-side request forgery is limited by controlling where the server may connect. Client checks can be bypassed. See the lesson The OWASP Top 10."
+  },
+  {
+    "id": "sec-f-q061",
+    "lesson": "sec-f-07",
+    "outcomes": [1],
+    "type": "single_choice",
+    "difficulty": "easy",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "Who controls the site at `https://sbi.example.kyc-update.test/login`?",
+    "options": [
+      {
+        "text": "The browser maker, once HTTPS is used"
+      },
+      {
+        "text": "Whoever registered `kyc-update.test`",
+        "correct": true
+      },
+      {
+        "text": "Whoever registered `sbi.example`"
+      },
+      {
+        "text": "Whoever owns the `/login` page of the bank"
+      }
+    ],
+    "explanation": "The registered name is at the right of the host. Text to its left is a subdomain chosen by that owner. See the lesson Phishing and social engineering."
+  },
+  {
+    "id": "sec-f-q062",
+    "lesson": "sec-f-07",
+    "outcomes": [1],
+    "type": "single_choice",
+    "difficulty": "hard",
+    "bloom": "analyze",
+    "scenario": true,
+    "stem": "An email has these results:\n\n```text\nFrom: billing@examp1e-vendor.test\nspf=pass dkim=pass dmarc=pass header.from=examp1e-vendor.test\n```\n\nThe real supplier is `example-vendor.test`. What should you conclude?",
+    "options": [
+      {
+        "text": "DMARC failed, because the policy of the real supplier was ignored"
+      },
+      {
+        "text": "The message was altered in transit, since DKIM cannot pass for it"
+      },
+      {
+        "text": "It passed checks for a look-alike domain and should be treated as suspect",
+        "correct": true
+      },
+      {
+        "text": "The three passes show that the supplier itself sent this message to you"
+      }
+    ],
+    "explanation": "Authentication results apply to the domain actually used. A look-alike with a digit 1 can pass all of them. See the lesson Phishing and social engineering."
+  },
+  {
+    "id": "sec-f-q063",
+    "lesson": "sec-f-07",
+    "outcomes": [2],
+    "type": "matching",
+    "difficulty": "medium",
+    "bloom": "apply",
+    "scenario": false,
+    "stem": "Match each event to the social engineering technique.",
+    "pairs": [
+      ["A caller invents an IT audit to ask for a login", "Pretexting"],
+      ["A labelled USB drive is left in a car park", "Baiting"],
+      ["A stranger follows staff through a locked door", "Tailgating"],
+      ["Approval prompts arrive until one is accepted", "MFA fatigue"]
+    ],
+    "explanation": "Each technique uses a different opening: a story, an attractive object, physical following and repetition. See the lesson Phishing and social engineering."
+  },
+  {
+    "id": "sec-f-q064",
+    "lesson": "sec-f-07",
+    "outcomes": [2],
+    "type": "single_choice",
+    "difficulty": "easy",
+    "bloom": "understand",
+    "scenario": true,
+    "stem": "A message says, \"The Director needs gift cards in ten minutes, tell nobody.\" Which two levers are most plainly used?",
+    "options": [
+      {
+        "text": "Curiosity and generosity"
+      },
+      {
+        "text": "Authority and urgency",
+        "correct": true
+      },
+      {
+        "text": "Reward and familiarity"
+      },
+      {
+        "text": "Reciprocity and humour"
+      }
+    ],
+    "explanation": "It borrows a senior person's name and sets a tight deadline, with secrecy to block checking. See the lesson Phishing and social engineering."
+  },
+  {
+    "id": "sec-f-q065",
+    "lesson": "sec-f-07",
+    "outcomes": [3],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "A supplier emails new bank account details for a large payment due today. What is the best step?",
+    "options": [
+      {
+        "text": "Call the supplier on a number already held on file",
+        "correct": true
+      },
+      {
+        "text": "Reply to the email asking them to confirm it"
+      },
+      {
+        "text": "Pay a small amount first and wait for thanks"
+      },
+      {
+        "text": "Call the number printed in the new message"
+      }
+    ],
+    "explanation": "Verification must use a channel the sender of the message does not control. See the lesson Phishing and social engineering."
+  },
+  {
+    "id": "sec-f-q066",
+    "lesson": "sec-f-07",
+    "outcomes": [3],
+    "type": "ordering",
+    "difficulty": "hard",
+    "bloom": "create",
+    "scenario": false,
+    "stem": "A staff member reports typing a password into a phishing page. Order the response.",
+    "sequence": [
+      "Reset the password through the official site from a clean device",
+      "End the account's active sessions",
+      "Check mail forwarding rules and MFA methods for changes",
+      "Search other mailboxes for the same message and remove it",
+      "Record the timeline and lessons"
+    ],
+    "explanation": "Contain access first, then look for what the attacker left, then protect others and record. In a team, steps may run in parallel. See the lesson Phishing and social engineering."
+  },
+  {
+    "id": "sec-f-q067",
+    "lesson": "sec-f-07",
+    "pool": "exit",
+    "outcomes": [1],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "analyze",
+    "scenario": true,
+    "stem": "A link reads `https://nadi.example@198.51.100.9/portal`. Where does a browser go?",
+    "options": [
+      {
+        "text": "To the host 198.51.100.9",
+        "correct": true
+      },
+      {
+        "text": "To both hosts, one after the other"
+      },
+      {
+        "text": "To the mail server of nadi.example"
+      },
+      {
+        "text": "To the host nadi.example"
+      }
+    ],
+    "explanation": "Text before `@` in this position is user information. The host follows it. See the lesson Phishing and social engineering."
+  },
+  {
+    "id": "sec-f-q068",
+    "lesson": "sec-f-07",
+    "pool": "exit",
+    "outcomes": [1],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "understand",
+    "scenario": false,
+    "stem": "What does DMARC add to SPF and DKIM?",
+    "options": [
+      {
+        "text": "Encryption of the message body between the sender and the reader"
+      },
+      {
+        "text": "Alignment with the visible From domain and a published handling policy",
+        "correct": true
+      },
+      {
+        "text": "A guarantee that look-alike domains cannot be registered by others"
+      },
+      {
+        "text": "A virus scan of every attachment before the message is delivered"
+      }
+    ],
+    "explanation": "DMARC ties authentication to the From address and tells receivers what to do on failure. See the lesson Phishing and social engineering."
+  },
+  {
+    "id": "sec-f-q069",
+    "lesson": "sec-f-07",
+    "pool": "exit",
+    "outcomes": [2],
+    "type": "single_choice",
+    "difficulty": "easy",
+    "bloom": "remember",
+    "scenario": false,
+    "stem": "What is business email compromise?",
+    "options": [
+      {
+        "text": "Flooding a company mail server until delivery stops working"
+      },
+      {
+        "text": "Encrypting a company's mail archive and demanding a payment"
+      },
+      {
+        "text": "Guessing the administrator password of a company's mail server"
+      },
+      {
+        "text": "Impersonating a manager or supplier to redirect money or data",
+        "correct": true
+      }
+    ],
+    "explanation": "It relies on trust in a known sender and often has no link or attachment. See the lesson Phishing and social engineering."
+  },
+  {
+    "id": "sec-f-q070",
+    "lesson": "sec-f-07",
+    "pool": "exit",
+    "outcomes": [3],
+    "type": "multiple_choice",
+    "difficulty": "medium",
+    "bloom": "evaluate",
+    "scenario": true,
+    "stem": "A college wants to reduce harm from credential phishing. Which TWO controls help even when someone clicks and types?",
+    "options": [
+      {
+        "text": "An easy way to report so accounts are reset fast",
+        "correct": true
+      },
+      {
+        "text": "A yearly poster that warns about spelling errors"
+      },
+      {
+        "text": "Phishing-resistant sign-in such as passkeys",
+        "correct": true
+      },
+      {
+        "text": "A rule that every email must show a padlock icon"
+      }
+    ],
+    "partialCredit": true,
+    "explanation": "A bound credential gives the fake site nothing to reuse, and fast reporting shortens exposure. See the lesson Phishing and social engineering."
+  },
+  {
+    "id": "sec-f-q071",
+    "lesson": "sec-f-07",
+    "pool": "exit",
+    "outcomes": [1],
+    "type": "true_false",
+    "difficulty": "easy",
+    "bloom": "understand",
+    "scenario": false,
+    "stem": "The display name in an email's From line is a reliable indication of who sent it.",
+    "answer": false,
+    "explanation": "Display names are free text that the sender chooses. See the lesson Phishing and social engineering."
+  },
+  {
+    "id": "sec-f-q072",
+    "lesson": "sec-f-07",
+    "pool": "exit",
+    "outcomes": [3],
+    "type": "single_choice",
+    "difficulty": "hard",
+    "bloom": "evaluate",
+    "scenario": true,
+    "stem": "A phishing simulation reports only the percentage of staff who clicked. What measure would add most to it?",
+    "options": [
+      {
+        "text": "How many words of the message each person read"
+      },
+      {
+        "text": "How long each person's email password has been"
+      },
+      {
+        "text": "How many reported the message and how quickly",
+        "correct": true
+      },
+      {
+        "text": "Which individuals clicked, published to all staff"
+      }
+    ],
+    "explanation": "Reporting speed shows whether the organisation can respond. Naming individuals discourages reports. See the lesson Phishing and social engineering."
+  },
+  {
+    "id": "sec-f-q073",
+    "lesson": "sec-f-08",
+    "outcomes": [1],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "A student uses a classmate's saved password to log in and submit work in the classmate's name. Which provision on identity theft applies?",
+    "options": [
+      {
+        "text": "Section 66E of the IT Act"
+      },
+      {
+        "text": "Section 43A of the IT Act"
+      },
+      {
+        "text": "Section 66C of the IT Act",
+        "correct": true
+      },
+      {
+        "text": "Section 70B of the IT Act"
+      }
+    ],
+    "explanation": "Section 66C covers dishonest use of another person's password or other unique identification feature. 66E is about private images and 70B about CERT-In. See the lesson Ethics, law and responsible disclosure."
+  },
+  {
+    "id": "sec-f-q074",
+    "lesson": "sec-f-08",
+    "outcomes": [1],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "understand",
+    "scenario": false,
+    "stem": "How do sections 43 and 66 of the IT Act relate?",
+    "options": [
+      {
+        "text": "43 gives compensation; 66 punishes the same acts done dishonestly",
+        "correct": true
+      },
+      {
+        "text": "43 punishes with prison; 66 only allows a claim for compensation"
+      },
+      {
+        "text": "43 was repealed when section 66 came into force in later years"
+      },
+      {
+        "text": "43 covers government systems; 66 covers private systems only"
+      }
+    ],
+    "explanation": "Section 43 creates civil liability for acts done without permission, and section 66 makes them an offence when done dishonestly or fraudulently. See the lesson Ethics, law and responsible disclosure."
+  },
+  {
+    "id": "sec-f-q075",
+    "lesson": "sec-f-08",
+    "outcomes": [2],
+    "type": "fill_blank",
+    "difficulty": "easy",
+    "bloom": "remember",
+    "scenario": false,
+    "stem": "Under the CERT-In Directions of April 2022, listed cyber incidents must be reported within ___ hours of noticing them.",
+    "blanks": [["6", "six"]],
+    "explanation": "The Directions set a six hour limit. See the lesson Ethics, law and responsible disclosure."
+  },
+  {
+    "id": "sec-f-q076",
+    "lesson": "sec-f-08",
+    "outcomes": [2],
+    "type": "single_choice",
+    "difficulty": "hard",
+    "bloom": "evaluate",
+    "scenario": true,
+    "stem": "In December 2026 a company says, \"The DPDP Rules were notified, so every duty in them already binds us.\" Which assessment is correct?",
+    "options": [
+      {
+        "text": "Right: but only for companies that handle the data of children"
+      },
+      {
+        "text": "Right: all provisions of the Act and Rules started on the day of notification"
+      },
+      {
+        "text": "Wrong: the Rules have no start date until Parliament passes a new Act"
+      },
+      {
+        "text": "Wrong: most fiduciary duties start in May 2027, though CERT-In duties apply now",
+        "correct": true
+      }
+    ],
+    "explanation": "Commencement is phased, with most duties after eighteen months. The CERT-In Directions are separate and already in force. See the lesson Ethics, law and responsible disclosure."
+  },
+  {
+    "id": "sec-f-q077",
+    "lesson": "sec-f-08",
+    "outcomes": [3],
+    "type": "single_choice",
+    "difficulty": "easy",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "While viewing your own record you notice that you can see another person's. What should you do first?",
+    "options": [
+      {
+        "text": "Download more records so the report has strong evidence"
+      },
+      {
+        "text": "Stop, note what happened and report it privately to the owner",
+        "correct": true
+      },
+      {
+        "text": "Try the same change on other sites run by the same owner"
+      },
+      {
+        "text": "Post a screenshot publicly so the owner is forced to act"
+      }
+    ],
+    "explanation": "Further access is unauthorised and spreads personal data. A private report with minimal facts is the responsible path. See the lesson Ethics, law and responsible disclosure."
+  },
+  {
+    "id": "sec-f-q078",
+    "lesson": "sec-f-08",
+    "outcomes": [3],
+    "type": "multiple_choice",
+    "difficulty": "medium",
+    "bloom": "create",
+    "scenario": true,
+    "stem": "You are drafting the scope for an authorised web application test. Which TWO items must it state clearly?",
+    "options": [
+      {
+        "text": "The hosts and applications that may and may not be tested",
+        "correct": true
+      },
+      {
+        "text": "The exact vulnerabilities that the tester is expected to find"
+      },
+      {
+        "text": "The time window and the techniques that are forbidden",
+        "correct": true
+      },
+      {
+        "text": "The personal passwords of the staff who built the system"
+      }
+    ],
+    "partialCredit": true,
+    "explanation": "Scope and rules of engagement set the boundaries. Findings cannot be known in advance and personal passwords are never needed. See the lesson Ethics, law and responsible disclosure."
+  },
+  {
+    "id": "sec-f-q079",
+    "lesson": "sec-f-08",
+    "pool": "exit",
+    "outcomes": [1],
+    "type": "numeric",
+    "difficulty": "easy",
+    "bloom": "remember",
+    "scenario": false,
+    "stem": "What is the maximum term of imprisonment, in years, under section 66 of the IT Act for a computer related offence?",
+    "numeric": {
+      "value": 3,
+      "tolerance": 0
+    },
+    "explanation": "Section 66 provides up to three years, or a fine up to five lakh rupees, or both. See the lesson Ethics, law and responsible disclosure."
+  },
+  {
+    "id": "sec-f-q080",
+    "lesson": "sec-f-08",
+    "pool": "exit",
+    "outcomes": [1],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "A person sets up a fake placement-cell account and collects fees from students by posing as the officer. Which section addresses cheating by personation using a computer resource?",
+    "options": [
+      {
+        "text": "Section 70B"
+      },
+      {
+        "text": "Section 66D",
+        "correct": true
+      },
+      {
+        "text": "Section 43A"
+      },
+      {
+        "text": "Section 66E"
+      }
+    ],
+    "explanation": "Section 66D covers cheating by personation through a computer resource or communication device. See the lesson Ethics, law and responsible disclosure."
+  },
+  {
+    "id": "sec-f-q081",
+    "lesson": "sec-f-08",
+    "pool": "exit",
+    "outcomes": [2],
+    "type": "multiple_choice",
+    "difficulty": "medium",
+    "bloom": "understand",
+    "scenario": false,
+    "stem": "Which TWO duties are set by the CERT-In Directions of April 2022?",
+    "options": [
+      {
+        "text": "Deleting all system logs after thirty days to save space"
+      },
+      {
+        "text": "Keeping ICT system logs for a rolling 180 days in India",
+        "correct": true
+      },
+      {
+        "text": "Synchronising system clocks with approved NTP sources",
+        "correct": true
+      },
+      {
+        "text": "Publishing every reported incident on a public website"
+      }
+    ],
+    "partialCredit": true,
+    "explanation": "The Directions require log retention and clock synchronisation along with reporting and a point of contact. See the lesson Ethics, law and responsible disclosure."
+  },
+  {
+    "id": "sec-f-q082",
+    "lesson": "sec-f-08",
+    "pool": "exit",
+    "outcomes": [2],
+    "type": "matching",
+    "difficulty": "medium",
+    "bloom": "understand",
+    "scenario": false,
+    "stem": "Match each DPDP term to its meaning.",
+    "pairs": [
+      ["Data Principal", "The person the data is about"],
+      ["Data Fiduciary", "Decides why and how data is processed"],
+      ["Data Processor", "Processes data on behalf of a fiduciary"],
+      ["Child", "A person under eighteen years"]
+    ],
+    "explanation": "These are the basic roles and the age threshold used by the Act. See the lesson Ethics, law and responsible disclosure."
+  },
+  {
+    "id": "sec-f-q083",
+    "lesson": "sec-f-08",
+    "pool": "exit",
+    "outcomes": [2],
+    "type": "single_choice",
+    "difficulty": "hard",
+    "bloom": "analyze",
+    "scenario": true,
+    "stem": "A college suffers ransomware in 2026 and plans to wait for the DPDP duties of 2027 before telling anyone. What is the error?",
+    "options": [
+      {
+        "text": "Ransomware is outside the list of incidents CERT-In names"
+      },
+      {
+        "text": "CERT-In reporting applies now, within six hours of noticing it",
+        "correct": true
+      },
+      {
+        "text": "Colleges never need to report incidents to any authority"
+      },
+      {
+        "text": "DPDP breach duties started with the Act, within six hours"
+      }
+    ],
+    "explanation": "Ransomware is a listed incident and the CERT-In clock is separate from DPDP commencement. Whether a particular college is covered should be checked, and a body corporate is. See the lesson Ethics, law and responsible disclosure."
+  },
+  {
+    "id": "sec-f-q084",
+    "lesson": "sec-f-08",
+    "pool": "exit",
+    "outcomes": [3],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "evaluate",
+    "scenario": true,
+    "stem": "A bug bounty lists `app.example.com` in scope. A tester finds that it calls a payment provider's API and wants to test that API too. What is correct?",
+    "options": [
+      {
+        "text": "Do not test it without permission from its owner",
+        "correct": true
+      },
+      {
+        "text": "Test it and tell the payment provider afterwards"
+      },
+      {
+        "text": "Test it, since the scoped application calls that API"
+      },
+      {
+        "text": "Test it gently, since no data will be changed there"
+      }
+    ],
+    "explanation": "Authorisation covers only what is listed, and third parties have their own terms. See the lesson Ethics, law and responsible disclosure."
+  }
+]

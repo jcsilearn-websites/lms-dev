@@ -1,0 +1,26 @@
+product_id,product_name,category,list_price,unit_cost
+SKU101,Mobile model 1,Mobiles,39350,32916
+SKU102,Mobile model 2,Mobiles,35400,27466
+SKU103,Mobile model 3,Mobiles,37100,27024
+SKU104,Mobile model 4,Mobiles,31450,23014
+SKU105,Mobile model 5,Mobiles,18500,14783
+SKU106,Laptop model 1,Laptops,70000,61527
+SKU107,Laptop model 2,Laptops,76750,63396
+SKU108,Laptop model 3,Laptops,39950,35080
+SKU109,Laptop model 4,Laptops,65150,49304
+SKU110,Audio model 1,Audio,2250,1950
+SKU111,Audio model 2,Audio,3600,2821
+SKU112,Audio model 3,Audio,5600,4853
+SKU113,Audio model 4,Audio,3400,2992
+SKU114,Audio model 5,Audio,4600,3960
+SKU115,Appliance model 1,Appliances,2750,2258
+SKU116,Appliance model 2,Appliances,2900,2147
+SKU117,Appliance model 3,Appliances,6200,5381
+SKU118,Appliance model 4,Appliances,8450,7456
+SKU119,Accessorie model 1,Accessories,1350,1088
+SKU120,Accessorie model 2,Accessories,1400,1238
+SKU121,Accessorie model 3,Accessories,350,282
+SKU122,Accessorie model 4,Accessories,850,710
+SKU123,Accessorie model 5,Accessories,850,683
+SKU124,Accessorie model 6,Accessories,400,290
+SKU104,Mobile model 4,Mobile,31450,23014

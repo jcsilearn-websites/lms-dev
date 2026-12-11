@@ -1,0 +1,2238 @@
+[
+  {
+    "id": "pbi-p-q001",
+    "lesson": "pbi-p-01",
+    "outcomes": [1],
+    "type": "single_choice",
+    "difficulty": "easy",
+    "bloom": "understand",
+    "scenario": false,
+    "stem": "Which of these creates a row context?",
+    "options": [
+      {
+        "text": "A column header of a matrix visual"
+      },
+      {
+        "text": "A slicer selection applied on the report page"
+      },
+      {
+        "text": "A filter argument passed to `CALCULATE`"
+      },
+      {
+        "text": "An iterator such as `SUMX` walking a table",
+        "correct": true
+      }
+    ],
+    "explanation": "Row context exists in calculated columns and iterators; the other three add to filter context. See the lesson DAX evaluation context."
+  },
+  {
+    "id": "pbi-p-q002",
+    "lesson": "pbi-p-01",
+    "outcomes": [1, 2],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "A calculated column on `Sales` is defined as `SUM ( Sales[Qty] )`. What does each row show?",
+    "options": [
+      {
+        "text": "The total quantity of all rows that share that row's product"
+      },
+      {
+        "text": "The total quantity of the whole table, the same on every row",
+        "correct": true
+      },
+      {
+        "text": "A blank, because aggregations are not allowed in columns"
+      },
+      {
+        "text": "The quantity of that row only, taken from its row context"
+      }
+    ],
+    "explanation": "A row context does not filter, so SUM sees the whole column. See the lesson DAX evaluation context."
+  },
+  {
+    "id": "pbi-p-q003",
+    "lesson": "pbi-p-01",
+    "outcomes": [2],
+    "type": "numeric",
+    "difficulty": "medium",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "Using this `Sales` table, what does `SUMX ( Sales, Sales[Qty] * Sales[Price] )` return with no filters?\n\n| Product | Qty | Price |\n|---|---|---|\n| Pen | 6 | 10 |\n| Bag | 2 | 400 |\n| Pen | 4 | 12 |\n| Lamp | 1 | 250 |",
+    "numeric": {
+      "value": 1158,
+      "tolerance": 0
+    },
+    "explanation": "60 + 800 + 48 + 250 = 1,158. See the lesson DAX evaluation context."
+  },
+  {
+    "id": "pbi-p-q004",
+    "lesson": "pbi-p-01",
+    "outcomes": [3],
+    "type": "single_choice",
+    "difficulty": "hard",
+    "bloom": "analyze",
+    "scenario": true,
+    "stem": "A column `Check = SUMX ( FILTER ( Sales, Sales[Product] = \"Pen\" ), [Revenue] )` calls the measure `Revenue`. Why can replacing `[Revenue]` with its formula text change a result inside an iterator?",
+    "options": [
+      {
+        "text": "A formula written inline runs with no row context of any kind"
+      },
+      {
+        "text": "A measure reference is wrapped in `CALCULATE`, which causes context transition",
+        "correct": true
+      },
+      {
+        "text": "A measure reference removes every filter on the iterated table"
+      },
+      {
+        "text": "A measure's result is cached at refresh time, so it ignores whatever data is currently selected"
+      }
+    ],
+    "explanation": "Context transition turns the current row into a filter only when CALCULATE, explicit or implicit, is evaluated. See the lesson DAX evaluation context."
+  },
+  {
+    "id": "pbi-p-q005",
+    "lesson": "pbi-p-01",
+    "outcomes": [4],
+    "type": "numeric",
+    "difficulty": "hard",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "`Avg per Product = AVERAGEX ( VALUES ( Sales[Product] ), [Revenue] )`, where `Revenue` is quantity times price summed. What does it return for this table? Give 2 decimal places.\n\n| Product | Qty | Price |\n|---|---|---|\n| Pen | 6 | 10 |\n| Bag | 2 | 400 |\n| Pen | 4 | 12 |\n| Lamp | 1 | 250 |",
+    "numeric": {
+      "value": 386.0,
+      "tolerance": 0.005
+    },
+    "explanation": "Revenue by product is Pen 108, Bag 800 and Lamp 250; their average is 1,158 / 3 = 386.00. See the lesson DAX evaluation context."
+  },
+  {
+    "id": "pbi-p-q006",
+    "lesson": "pbi-p-01",
+    "outcomes": [3],
+    "type": "single_choice",
+    "difficulty": "hard",
+    "bloom": "analyze",
+    "scenario": true,
+    "stem": "A fact table has two completely identical rows with `Amount = 50`. A calculated column is `CALCULATE ( SUM ( Sales[Amount] ) )`. What does it show on each of those two rows?",
+    "options": [
+      {
+        "text": "100, because transition filters by every column and both rows survive",
+        "correct": true
+      },
+      {
+        "text": "An error, because transition requires a primary key to exist"
+      },
+      {
+        "text": "50, because each row is converted into a filter that selects that one row only"
+      },
+      {
+        "text": "0, because identical rows cancel each other during transition"
+      }
+    ],
+    "explanation": "Transition filters on all column values; duplicates are indistinguishable. See the lesson DAX evaluation context.",
+    "pool": "exit"
+  },
+  {
+    "id": "pbi-p-q007",
+    "lesson": "pbi-p-01",
+    "outcomes": [4],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "analyze",
+    "scenario": true,
+    "stem": "A report needs the average sales per store, where a store has many order lines. Which table should `AVERAGEX` iterate?",
+    "options": [
+      {
+        "text": "The date table, calling the sales measure for each day"
+      },
+      {
+        "text": "The product table, calling the sales measure for each item"
+      },
+      {
+        "text": "The sales table, multiplying quantity by price on each line"
+      },
+      {
+        "text": "The distinct stores, calling the sales measure for each one",
+        "correct": true
+      }
+    ],
+    "explanation": "The first argument of an iterator sets the grain of the average. See the lesson DAX evaluation context.",
+    "pool": "exit"
+  },
+  {
+    "id": "pbi-p-q008",
+    "lesson": "pbi-p-01",
+    "outcomes": [3],
+    "type": "single_choice",
+    "difficulty": "hard",
+    "bloom": "evaluate",
+    "scenario": true,
+    "stem": "A bonus measure applies `IF ( [Sales] > 100, 10, 0 )` per salesperson. Each row is right but the grand total is 10 although three people qualify. What is the fix?",
+    "options": [
+      {
+        "text": "Replace `IF` with `DIVIDE` to handle the blank total safely"
+      },
+      {
+        "text": "Iterate salespeople with `SUMX ( VALUES ( ... ), ... )` around the rule",
+        "correct": true
+      },
+      {
+        "text": "Wrap the rule in `ALL` so that the total ignores filters"
+      },
+      {
+        "text": "Store the bonus rule in a calculated column on the date table and add up its values"
+      }
+    ],
+    "explanation": "The total is a separate evaluation over a wider context, so the rule must be iterated at the person grain. See the lesson DAX evaluation context.",
+    "pool": "exit"
+  },
+  {
+    "id": "pbi-p-q009",
+    "lesson": "pbi-p-01",
+    "outcomes": [1, 2],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "In a calculated column on `Sales`, which expression gives the quantity of the current row's order by turning the row into a filter?",
+    "options": [
+      {
+        "text": "`CALCULATE ( SUM ( Sales[Qty] ) )`",
+        "correct": true
+      },
+      {
+        "text": "`COUNTROWS ( ALL ( Sales ) )`"
+      },
+      {
+        "text": "`SUM ( Sales[Qty] )`"
+      },
+      {
+        "text": "`SUMX ( ALL ( Sales ), Sales[Qty] )`"
+      }
+    ],
+    "explanation": "CALCULATE performs context transition. See the lesson DAX evaluation context.",
+    "pool": "exit"
+  },
+  {
+    "id": "pbi-p-q010",
+    "lesson": "pbi-p-02",
+    "outcomes": [1],
+    "type": "single_choice",
+    "difficulty": "easy",
+    "bloom": "understand",
+    "scenario": false,
+    "stem": "A cell is filtered to `Category = \"Food\"`. What does `CALCULATE ( [Total], Sales[Category] = \"Toys\" )` do with the existing filter?",
+    "options": [
+      {
+        "text": "It replaces the Food filter on that column with Toys",
+        "correct": true
+      },
+      {
+        "text": "It intersects Food with Toys and always returns blank"
+      },
+      {
+        "text": "It keeps Food and adds Toys, returning rows of either"
+      },
+      {
+        "text": "It ignores the new condition because Food was set first"
+      }
+    ],
+    "explanation": "A Boolean filter argument replaces filters on the same column. See the lesson CALCULATE and filter modifiers."
+  },
+  {
+    "id": "pbi-p-q011",
+    "lesson": "pbi-p-02",
+    "outcomes": [2],
+    "type": "numeric",
+    "difficulty": "medium",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "For the cell Region East and Category Food, what does `DIVIDE ( [Total], CALCULATE ( [Total], REMOVEFILTERS ( Sales[Category] ) ) )` return, as a percentage?\n\n| Region | Category | Amount |\n|---|---|---|\n| East | Food | 200 |\n| East | Toys | 300 |\n| West | Food | 500 |\n| West | Toys | 100 |",
+    "numeric": {
+      "value": 40,
+      "tolerance": 0.01
+    },
+    "explanation": "The cell is 200 and the East total is 500, so 40 percent. See the lesson CALCULATE and filter modifiers."
+  },
+  {
+    "id": "pbi-p-q012",
+    "lesson": "pbi-p-02",
+    "outcomes": [3],
+    "type": "numeric",
+    "difficulty": "medium",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "A matrix cell shows East on rows and Food on columns. A reviewer writes a measure with two filter arguments: `KEEPFILTERS ( Sales[Region] = \"East\" )` and `Sales[Category] = \"Toys\"`, applied to `[Total]`. Which amount appears in that cell?\n\n| Region | Category | Amount |\n|---|---|---|\n| East | Food | 200 |\n| East | Toys | 300 |\n| West | Food | 500 |\n| West | Toys | 100 |",
+    "numeric": {
+      "value": 300,
+      "tolerance": 0
+    },
+    "explanation": "KEEPFILTERS intersects East with East; the plain Category argument replaces Food with Toys, leaving East Toys = 300. See the lesson CALCULATE and filter modifiers."
+  },
+  {
+    "id": "pbi-p-q013",
+    "lesson": "pbi-p-02",
+    "outcomes": [4],
+    "type": "single_choice",
+    "difficulty": "hard",
+    "bloom": "analyze",
+    "scenario": true,
+    "stem": "In a cell filtered to East, `VAR S = [Total]` is followed by `RETURN CALCULATE ( S, ALL ( Sales ) )`. What is returned?",
+    "options": [
+      {
+        "text": "The grand total, because ALL removes the East filter from S"
+      },
+      {
+        "text": "An error, because CALCULATE accepts only measure names"
+      },
+      {
+        "text": "The East value, because the variable was already evaluated",
+        "correct": true
+      },
+      {
+        "text": "A blank, because ALL cannot be combined with a variable"
+      }
+    ],
+    "explanation": "A variable is evaluated once where it is defined and is then a constant. See the lesson CALCULATE and filter modifiers."
+  },
+  {
+    "id": "pbi-p-q014",
+    "lesson": "pbi-p-02",
+    "outcomes": [1, 2],
+    "type": "multiple_choice",
+    "difficulty": "medium",
+    "bloom": "understand",
+    "scenario": false,
+    "stem": "Which statements about filter modifiers are correct?",
+    "explanation": "ALLEXCEPT keeps the listed columns, and ALL can return a table. See the lesson CALCULATE and filter modifiers.",
+    "options": [
+      {
+        "text": "`ALLEXCEPT` removes only the filters on the columns you list"
+      },
+      {
+        "text": "`REMOVEFILTERS` clears filters and states that intent in its name",
+        "correct": true
+      },
+      {
+        "text": "`KEEPFILTERS` intersects a new filter with the existing one",
+        "correct": true
+      },
+      {
+        "text": "`ALL` cannot be used to return a table of all values"
+      }
+    ],
+    "partialCredit": true
+  },
+  {
+    "id": "pbi-p-q015",
+    "lesson": "pbi-p-02",
+    "outcomes": [2],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "evaluate",
+    "scenario": true,
+    "stem": "A share measure uses `ALL ( Sales )` as denominator. Users add a year slicer and want shares of the selected year's total. What should the denominator use?",
+    "options": [
+      {
+        "text": "The same `ALL ( Sales )`, since a slicer is always respected by ALL"
+      },
+      {
+        "text": "`KEEPFILTERS ( ALL ( Sales ) )`, which restores each cell's own filter"
+      },
+      {
+        "text": "A modifier that removes only the item filter, keeping the year filter",
+        "correct": true
+      },
+      {
+        "text": "A variable holding the cell value, so the share is always 100%"
+      }
+    ],
+    "explanation": "ALL ( Sales ) also removes the year filter. Remove only what the share should ignore. See the lesson CALCULATE and filter modifiers.",
+    "pool": "exit"
+  },
+  {
+    "id": "pbi-p-q016",
+    "lesson": "pbi-p-02",
+    "outcomes": [1],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "What happens with `CALCULATE ( [Total], [Total] > 100 )`?",
+    "options": [
+      {
+        "text": "It returns the sum of the rows whose amount is above 100"
+      },
+      {
+        "text": "It fails, because a Boolean filter argument cannot reference a measure",
+        "correct": true
+      },
+      {
+        "text": "It returns 100 for each cell that has any sales at all"
+      },
+      {
+        "text": "It returns every row, because measures are silently ignored inside filter arguments"
+      }
+    ],
+    "explanation": "Use FILTER over a column or table when the condition needs a measure. See the lesson CALCULATE and filter modifiers.",
+    "pool": "exit"
+  },
+  {
+    "id": "pbi-p-q017",
+    "lesson": "pbi-p-02",
+    "outcomes": [3],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "analyze",
+    "scenario": true,
+    "stem": "In a Toys cell, `CALCULATE ( [Total], KEEPFILTERS ( Sales[Category] = \"Food\" ) )` shows blank. Why?",
+    "options": [
+      {
+        "text": "The Food condition replaces Toys and Food has no sales at all"
+      },
+      {
+        "text": "A blank is returned whenever KEEPFILTERS is used in a matrix"
+      },
+      {
+        "text": "KEEPFILTERS deletes the Toys rows from the model on refresh"
+      },
+      {
+        "text": "No row can be both Toys and Food, so the intersection is empty",
+        "correct": true
+      }
+    ],
+    "explanation": "KEEPFILTERS requires both filters to hold. See the lesson CALCULATE and filter modifiers.",
+    "pool": "exit"
+  },
+  {
+    "id": "pbi-p-q018",
+    "lesson": "pbi-p-02",
+    "outcomes": [2],
+    "type": "numeric",
+    "difficulty": "hard",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "For the cell Region West and Category Toys, `CALCULATE ( [Total], ALLEXCEPT ( Sales, Sales[Region] ) )` returns what value?\n\n| Region | Category | Amount |\n|---|---|---|\n| East | Food | 200 |\n| East | Toys | 300 |\n| West | Food | 500 |\n| West | Toys | 100 |",
+    "numeric": {
+      "value": 600,
+      "tolerance": 0
+    },
+    "explanation": "Only the direct Region filter is kept, so it returns West: 500 + 100 = 600. See the lesson CALCULATE and filter modifiers.",
+    "pool": "exit"
+  },
+  {
+    "id": "pbi-p-q019",
+    "lesson": "pbi-p-03",
+    "outcomes": [1],
+    "type": "single_choice",
+    "difficulty": "easy",
+    "bloom": "remember",
+    "scenario": false,
+    "stem": "Which requirement does a date column need for classic time intelligence?",
+    "options": [
+      {
+        "text": "Duplicate dates, one for every fact table row"
+      },
+      {
+        "text": "Only the dates on which at least one sale happened"
+      },
+      {
+        "text": "One row per month with the month name as text"
+      },
+      {
+        "text": "Unique, contiguous dates with no blanks",
+        "correct": true
+      }
+    ],
+    "explanation": "The date table needs one row per day over complete years. See the lesson Time intelligence and the date table."
+  },
+  {
+    "id": "pbi-p-q020",
+    "lesson": "pbi-p-03",
+    "outcomes": [2],
+    "type": "numeric",
+    "difficulty": "easy",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "Monthly sales for 2025 are Jan 80, Feb 95, Mar 105, Apr 60. What does a `TOTALYTD` measure show for April?",
+    "numeric": {
+      "value": 340,
+      "tolerance": 0
+    },
+    "explanation": "80 + 95 + 105 + 60 = 340. See the lesson Time intelligence and the date table."
+  },
+  {
+    "id": "pbi-p-q021",
+    "lesson": "pbi-p-03",
+    "outcomes": [3],
+    "type": "numeric",
+    "difficulty": "medium",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "Sales were 150 in May 2024 and 168 in May 2025. What is year-on-year growth in May, as a percentage?",
+    "numeric": {
+      "value": 12.0,
+      "tolerance": 0.01
+    },
+    "explanation": "(168 - 150) / 150 = 12 percent. See the lesson Time intelligence and the date table."
+  },
+  {
+    "id": "pbi-p-q022",
+    "lesson": "pbi-p-03",
+    "outcomes": [4],
+    "type": "single_choice",
+    "difficulty": "hard",
+    "bloom": "analyze",
+    "scenario": true,
+    "stem": "Data ends on 10 June 2025 and a card compares June with the same period last year, which shows a sharp fall. What is the likely cause?",
+    "options": [
+      {
+        "text": "The prior period covers all of June 2024, while 2025 has ten days",
+        "correct": true
+      },
+      {
+        "text": "`SAMEPERIODLASTYEAR` returns the whole previous calendar year"
+      },
+      {
+        "text": "The date table has a leap day that shifts every June total"
+      },
+      {
+        "text": "The month names are sorted alphabetically instead of by number, so June moves in the axis"
+      }
+    ],
+    "explanation": "Incomplete periods compared with complete ones cause false alarms; restrict the prior period to comparable days. See the lesson Time intelligence and the date table."
+  },
+  {
+    "id": "pbi-p-q023",
+    "lesson": "pbi-p-03",
+    "outcomes": [2],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "A company's fiscal year runs April to March, in a month-day locale. Which measure gives fiscal year to date?",
+    "options": [
+      {
+        "text": "`TOTALYTD ( [Sales], 'Date'[Date], \"4-1\" )`"
+      },
+      {
+        "text": "`TOTALYTD ( [Sales], 'Date'[Date] )`"
+      },
+      {
+        "text": "`DATEADD ( 'Date'[Date], -3, MONTH )`"
+      },
+      {
+        "text": "`TOTALYTD ( [Sales], 'Date'[Date], \"3-31\" )`",
+        "correct": true
+      }
+    ],
+    "explanation": "The third argument is the year end date, 31 March. See the lesson Time intelligence and the date table."
+  },
+  {
+    "id": "pbi-p-q024",
+    "lesson": "pbi-p-03",
+    "outcomes": [3],
+    "type": "numeric",
+    "difficulty": "hard",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "Sales are Jan 2024 90, Feb 2024 110, Jan 2025 117, Feb 2025 99. What is year-to-date growth through February 2025 over 2024, as a percentage?",
+    "numeric": {
+      "value": 8.0,
+      "tolerance": 0.01
+    },
+    "explanation": "YTD is 216 against 200, which is 8 percent, even though January is +30% and February -10%. See the lesson Time intelligence and the date table.",
+    "pool": "exit"
+  },
+  {
+    "id": "pbi-p-q025",
+    "lesson": "pbi-p-03",
+    "outcomes": [1],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "understand",
+    "scenario": false,
+    "stem": "Month names appear as April, August, December in a visual. What fixes it?",
+    "options": [
+      {
+        "text": "Turn on Auto date/time for the fact table dates"
+      },
+      {
+        "text": "Replace the month column with `FORMAT` at query time"
+      },
+      {
+        "text": "Sort the month name column by the month number column",
+        "correct": true
+      },
+      {
+        "text": "Mark the month name column as the date table key"
+      }
+    ],
+    "explanation": "Sort-by column gives calendar order. See the lesson Time intelligence and the date table.",
+    "pool": "exit"
+  },
+  {
+    "id": "pbi-p-q026",
+    "lesson": "pbi-p-03",
+    "outcomes": [1, 4],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "analyze",
+    "scenario": true,
+    "stem": "A model uses the order date from the fact table for `DATEADD`, and some days have no orders. Why do comparisons go wrong?",
+    "options": [
+      {
+        "text": "The dates have gaps, so shifted periods are incomplete or fail",
+        "correct": true
+      },
+      {
+        "text": "Days without orders are counted twice by the shift"
+      },
+      {
+        "text": "Fact tables can never be filtered by any of the DAX time intelligence functions"
+      },
+      {
+        "text": "`DATEADD` only works on columns that hold text values"
+      }
+    ],
+    "explanation": "Use a contiguous date dimension related to the fact table. See the lesson Time intelligence and the date table.",
+    "pool": "exit"
+  },
+  {
+    "id": "pbi-p-q027",
+    "lesson": "pbi-p-03",
+    "outcomes": [2],
+    "type": "numeric",
+    "difficulty": "medium",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "Monthly sales are Mar 143, Apr 117, May 180. With May selected, what does a rolling three-month measure using `DATESINPERIOD` with -3 MONTH return?",
+    "numeric": {
+      "value": 440,
+      "tolerance": 0
+    },
+    "explanation": "The window is March to May: 440. See the lesson Time intelligence and the date table.",
+    "pool": "exit"
+  },
+  {
+    "id": "pbi-p-q028",
+    "lesson": "pbi-p-04",
+    "outcomes": [1],
+    "type": "single_choice",
+    "difficulty": "easy",
+    "bloom": "understand",
+    "scenario": false,
+    "stem": "With single cross filter direction on a one-to-many relationship, which way do filters travel?",
+    "options": [
+      {
+        "text": "Only between two fact tables"
+      },
+      {
+        "text": "From the one side to the many side",
+        "correct": true
+      },
+      {
+        "text": "From the many side to the one side"
+      },
+      {
+        "text": "In both directions between the two tables"
+      }
+    ],
+    "explanation": "Dimensions filter facts in a star schema. See the lesson Relationships in depth."
+  },
+  {
+    "id": "pbi-p-q029",
+    "lesson": "pbi-p-04",
+    "outcomes": [1],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "analyze",
+    "scenario": true,
+    "stem": "Some sales rows have a product key missing from `Product`. The relationship is regular one-to-many. How do they appear in a report grouped by product name?",
+    "options": [
+      {
+        "text": "Under a blank member, so they stay in the totals",
+        "correct": true
+      },
+      {
+        "text": "They are assigned to the first product alphabetically"
+      },
+      {
+        "text": "They are dropped from totals by an inner join"
+      },
+      {
+        "text": "The model refuses to load while any key is missing"
+      }
+    ],
+    "explanation": "Regular relationships add a blank member; limited relationships drop unmatched rows. See the lesson Relationships in depth."
+  },
+  {
+    "id": "pbi-p-q030",
+    "lesson": "pbi-p-04",
+    "outcomes": [2],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "`Sales` has an active relationship on `OrderDate` and an inactive one on `ShipDate`. Which measure gives sales by ship date?",
+    "options": [
+      {
+        "text": "`CALCULATE ( [Sales], ALL ( Sales[OrderDate] ), ALL ( Sales[ShipDate] ) )`"
+      },
+      {
+        "text": "`CALCULATE ( [Sales], KEEPFILTERS ( Sales[ShipDate] = Sales[OrderDate] ) )`"
+      },
+      {
+        "text": "`CALCULATE ( [Sales], USERELATIONSHIP ( Sales[ShipDate], 'Date'[Date] ) )`",
+        "correct": true
+      },
+      {
+        "text": "`CALCULATE ( [Sales], FILTER ( 'Date', 'Date'[Date] = Sales[ShipDate] ) )`"
+      }
+    ],
+    "explanation": "USERELATIONSHIP activates the existing inactive relationship for the measure. See the lesson Relationships in depth."
+  },
+  {
+    "id": "pbi-p-q031",
+    "lesson": "pbi-p-04",
+    "outcomes": [3],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "Customers and bank accounts are many-to-many because of joint accounts. How should this be modelled?",
+    "options": [
+      {
+        "text": "A bridge table with one row per customer and account pair",
+        "correct": true
+      },
+      {
+        "text": "A second copy of the customer table for joint owners"
+      },
+      {
+        "text": "A calculated column on accounts listing all owner names"
+      },
+      {
+        "text": "A direct relationship between the two fact tables"
+      }
+    ],
+    "explanation": "The bridge gives two one-to-many relationships; one filters both ways to reach the facts. See the lesson Relationships in depth."
+  },
+  {
+    "id": "pbi-p-q032",
+    "lesson": "pbi-p-04",
+    "outcomes": [4],
+    "type": "numeric",
+    "difficulty": "hard",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "Account A holds 700 and account B holds 500. Meera owns A, and Arun owns A and B. What total balance does a correctly bridged table show for all customers?",
+    "numeric": {
+      "value": 1200,
+      "tolerance": 0
+    },
+    "explanation": "Each account is counted once: 700 + 500 = 1,200, although the customer rows add to 1,900. See the lesson Relationships in depth."
+  },
+  {
+    "id": "pbi-p-q033",
+    "lesson": "pbi-p-04",
+    "outcomes": [1],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "understand",
+    "scenario": false,
+    "stem": "Which relationship is classified as limited?",
+    "options": [
+      {
+        "text": "An inactive one-to-many relationship used by one measure"
+      },
+      {
+        "text": "A many-to-many relationship, where no side is surely unique",
+        "correct": true
+      },
+      {
+        "text": "A one-to-many relationship with a single filter direction"
+      },
+      {
+        "text": "A one-to-many relationship from a date table to a fact"
+      }
+    ],
+    "explanation": "Limited means no side is guaranteed unique, or the relationship crosses sources. See the lesson Relationships in depth.",
+    "pool": "exit"
+  },
+  {
+    "id": "pbi-p-q034",
+    "lesson": "pbi-p-04",
+    "outcomes": [2],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "evaluate",
+    "scenario": true,
+    "stem": "Report users want to slice by order month and ship month at the same time. Which design suits them best?",
+    "options": [
+      {
+        "text": "One date table with both relationships set to active together"
+      },
+      {
+        "text": "A many-to-many relationship from the sales table to the single date table on both columns"
+      },
+      {
+        "text": "One date table and a slicer that calls `USERELATIONSHIP` twice"
+      },
+      {
+        "text": "A second date table, such as `Ship Date`, with its own active relationship",
+        "correct": true
+      }
+    ],
+    "explanation": "Only one relationship between two tables can be active; a role copy lets both roles be sliced at once. See the lesson Relationships in depth.",
+    "pool": "exit"
+  },
+  {
+    "id": "pbi-p-q035",
+    "lesson": "pbi-p-04",
+    "outcomes": [1, 4],
+    "type": "multiple_choice",
+    "difficulty": "hard",
+    "bloom": "analyze",
+    "scenario": true,
+    "stem": "A slicer on one dimension unexpectedly changes the values of another after several relationships were set to Both. Which actions are sound?",
+    "explanation": "Bi-directional links create ambiguous paths; keep the extra filtering local to measures. See the lesson Relationships in depth.",
+    "pool": "exit",
+    "options": [
+      {
+        "text": "Use `CROSSFILTER` only in the measures that need two-way filtering",
+        "correct": true
+      },
+      {
+        "text": "Set every remaining relationship to Both for consistency"
+      },
+      {
+        "text": "Relate the fact tables directly with many-to-many links"
+      },
+      {
+        "text": "Return those relationships to single direction",
+        "correct": true
+      }
+    ],
+    "partialCredit": true
+  },
+  {
+    "id": "pbi-p-q036",
+    "lesson": "pbi-p-04",
+    "outcomes": [3],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "Targets are stored per category and the product table is per product. A user filters by colour. What should the target measure do?",
+    "options": [
+      {
+        "text": "Return blank, since targets do not exist below category",
+        "correct": true
+      },
+      {
+        "text": "Take the target of the first product that has that colour"
+      },
+      {
+        "text": "Show the full category target for every colour and add them"
+      },
+      {
+        "text": "Split the target equally over the colours without telling users"
+      }
+    ],
+    "explanation": "A higher-grain fact should not be shown at a grain it does not have. See the lesson Relationships in depth.",
+    "pool": "exit"
+  },
+  {
+    "id": "pbi-p-q037",
+    "lesson": "pbi-p-05",
+    "outcomes": [1],
+    "type": "single_choice",
+    "difficulty": "easy",
+    "bloom": "understand",
+    "scenario": false,
+    "stem": "What makes row-level security dynamic?",
+    "options": [
+      {
+        "text": "Each region has its own role with the value written in"
+      },
+      {
+        "text": "The role filter looks up the signed-in user to decide the rows",
+        "correct": true
+      },
+      {
+        "text": "The report hides pages according to the user's choice"
+      },
+      {
+        "text": "The data is refreshed from the source each time a user opens the report"
+      }
+    ],
+    "explanation": "Static roles hard-code values; dynamic roles use the user identity. See the lesson Row-level security."
+  },
+  {
+    "id": "pbi-p-q038",
+    "lesson": "pbi-p-05",
+    "outcomes": [2],
+    "type": "fill_blank",
+    "difficulty": "easy",
+    "bloom": "remember",
+    "scenario": false,
+    "stem": "The DAX function that returns the signed-in user's user principal name is `___()`.",
+    "blanks": [["USERPRINCIPALNAME"]],
+    "explanation": "USERNAME returns DOMAIN\\user in Desktop, so this function is more predictable. See the lesson Row-level security."
+  },
+  {
+    "id": "pbi-p-q039",
+    "lesson": "pbi-p-05",
+    "outcomes": [3],
+    "type": "numeric",
+    "difficulty": "medium",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "Sales are North 700, South 450, East 300, West 250. A user is in a dynamic role mapped to South and also in a static role `[RegionName] = \"North\"`. What total does the user see?",
+    "numeric": {
+      "value": 1150,
+      "tolerance": 0
+    },
+    "explanation": "Roles are a union: 450 + 700 = 1,150. See the lesson Row-level security."
+  },
+  {
+    "id": "pbi-p-q040",
+    "lesson": "pbi-p-05",
+    "outcomes": [4],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "A manager is a workspace Contributor and sees every region despite the RLS roles. What explains it?",
+    "options": [
+      {
+        "text": "The role filter is removed when a report is published"
+      },
+      {
+        "text": "Contributors are given every role in the model by default"
+      },
+      {
+        "text": "RLS does not apply to Admin, Member or Contributor roles",
+        "correct": true
+      },
+      {
+        "text": "RLS applies only after the next scheduled data refresh"
+      }
+    ],
+    "explanation": "Users who can edit the model are not restricted by RLS. See the lesson Row-level security."
+  },
+  {
+    "id": "pbi-p-q041",
+    "lesson": "pbi-p-05",
+    "outcomes": [4],
+    "type": "multiple_choice",
+    "difficulty": "medium",
+    "bloom": "evaluate",
+    "scenario": true,
+    "stem": "Which checks belong in a good RLS test plan?",
+    "explanation": "Negative and multi-role cases matter, and Admins bypass RLS. See the lesson Row-level security.",
+    "options": [
+      {
+        "text": "A user mapped to two regions sees exactly those two",
+        "correct": true
+      },
+      {
+        "text": "A user with no mapping row sees nothing",
+        "correct": true
+      },
+      {
+        "text": "A workspace Admin confirms that all rows are hidden"
+      },
+      {
+        "text": "A hidden report page is treated as proof of security"
+      },
+      {
+        "text": "A real Viewer test account signs in and is checked",
+        "correct": true
+      }
+    ],
+    "partialCredit": true
+  },
+  {
+    "id": "pbi-p-q042",
+    "lesson": "pbi-p-05",
+    "outcomes": [3],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "analyze",
+    "scenario": true,
+    "stem": "A user is assigned to no role in a model that has RLS defined and is a Viewer. What do they see?",
+    "options": [
+      {
+        "text": "Only the rows of the first role"
+      },
+      {
+        "text": "All data"
+      },
+      {
+        "text": "The rows of every role combined"
+      },
+      {
+        "text": "No data",
+        "correct": true
+      }
+    ],
+    "explanation": "Without a role, a restricted viewer sees no rows. See the lesson Row-level security.",
+    "pool": "exit"
+  },
+  {
+    "id": "pbi-p-q043",
+    "lesson": "pbi-p-05",
+    "outcomes": [1, 2],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "A company has 40 regions and changes managers monthly. Which design needs the least model editing?",
+    "options": [
+      {
+        "text": "A report-level filter that each manager sets by hand whenever the report is opened"
+      },
+      {
+        "text": "Forty static roles, with members changed in the service"
+      },
+      {
+        "text": "One dynamic role filtered through a user-to-region mapping table",
+        "correct": true
+      },
+      {
+        "text": "One report copy per region, shared with each manager"
+      }
+    ],
+    "explanation": "A mapping table updated with the data takes effect without editing roles. See the lesson Row-level security.",
+    "pool": "exit"
+  },
+  {
+    "id": "pbi-p-q044",
+    "lesson": "pbi-p-05",
+    "outcomes": [2],
+    "type": "single_choice",
+    "difficulty": "hard",
+    "bloom": "analyze",
+    "scenario": true,
+    "stem": "Dynamic RLS shows blank for a guest user whose mapping row exists. What should be checked first?",
+    "options": [
+      {
+        "text": "Whether the report has a page filter set on the region field"
+      },
+      {
+        "text": "Whether the guest is a workspace Admin who bypasses every one of the model's security rules"
+      },
+      {
+        "text": "What `USERPRINCIPALNAME()` returns for that user versus the stored value",
+        "correct": true
+      },
+      {
+        "text": "Whether the date table is marked, since RLS depends on it"
+      }
+    ],
+    "explanation": "Guest identities often differ in format from the stored address; show the value on a card. See the lesson Row-level security.",
+    "pool": "exit"
+  },
+  {
+    "id": "pbi-p-q045",
+    "lesson": "pbi-p-05",
+    "outcomes": [4],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "evaluate",
+    "scenario": true,
+    "stem": "A salary column must be hidden from some report users. Why is a role filter not enough?",
+    "options": [
+      {
+        "text": "Column hiding in the report view already secures the data"
+      },
+      {
+        "text": "RLS restricts rows, not columns; object-level security is needed",
+        "correct": true
+      },
+      {
+        "text": "RLS filters apply only to tables that have no relationships"
+      },
+      {
+        "text": "A role filter works on numbers only when the model is DirectQuery"
+      }
+    ],
+    "explanation": "Row filters cannot hide a column. See the lesson Row-level security.",
+    "pool": "exit"
+  },
+  {
+    "id": "pbi-p-q046",
+    "lesson": "pbi-p-06",
+    "outcomes": [1],
+    "type": "single_choice",
+    "difficulty": "easy",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "DAX Studio shows a query with Total 900 ms and SE 150 ms. Where is most time spent?",
+    "options": [
+      {
+        "text": "In the formula engine, 750 ms",
+        "correct": true
+      },
+      {
+        "text": "In the storage engine, 750 ms"
+      },
+      {
+        "text": "In drawing the visual, 150 ms"
+      },
+      {
+        "text": "In the gateway, 900 ms"
+      }
+    ],
+    "explanation": "FE = Total - SE. See the lesson Performance tuning."
+  },
+  {
+    "id": "pbi-p-q047",
+    "lesson": "pbi-p-06",
+    "outcomes": [2],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "understand",
+    "scenario": false,
+    "stem": "Why does a GUID key column often dominate an Import model's size?",
+    "options": [
+      {
+        "text": "A GUID is stored once per visual that uses the table"
+      },
+      {
+        "text": "Key columns are always loaded in DirectQuery mode"
+      },
+      {
+        "text": "Its many distinct values need a large dictionary and wide ids",
+        "correct": true
+      },
+      {
+        "text": "VertiPaq stores every text column row by row without any compression"
+      }
+    ],
+    "explanation": "Cardinality drives dictionary size and id width. See the lesson Performance tuning."
+  },
+  {
+    "id": "pbi-p-q048",
+    "lesson": "pbi-p-06",
+    "outcomes": [3],
+    "type": "multiple_choice",
+    "difficulty": "medium",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "Which steps reduce the size of an Import model?",
+    "explanation": "Fewer and lower-cardinality columns shrink the model. See the lesson Performance tuning.",
+    "options": [
+      {
+        "text": "Add calculated columns that concatenate several keys"
+      },
+      {
+        "text": "Split a date-time column into date and time columns",
+        "correct": true
+      },
+      {
+        "text": "Load all history in case someone asks for it later"
+      },
+      {
+        "text": "Turn off auto date/time",
+        "correct": true
+      },
+      {
+        "text": "Remove columns that no report or measure needs",
+        "correct": true
+      }
+    ],
+    "partialCredit": true
+  },
+  {
+    "id": "pbi-p-q049",
+    "lesson": "pbi-p-06",
+    "outcomes": [4],
+    "type": "single_choice",
+    "difficulty": "hard",
+    "bloom": "analyze",
+    "scenario": true,
+    "stem": "An Import aggregation is grouped by date, store and category over a DirectQuery detail table. Which query is answered by the aggregation?",
+    "options": [
+      {
+        "text": "A list of order ids for one store"
+      },
+      {
+        "text": "Sales by individual product and month"
+      },
+      {
+        "text": "Sales by customer for one date"
+      },
+      {
+        "text": "Sales by category and month",
+        "correct": true
+      }
+    ],
+    "explanation": "Every grouping and filter column must be covered by the aggregation. See the lesson Performance tuning."
+  },
+  {
+    "id": "pbi-p-q050",
+    "lesson": "pbi-p-06",
+    "outcomes": [2],
+    "type": "numeric",
+    "difficulty": "medium",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "An `OrderedAt` timestamp is split into a date covering 365 days and a time rounded to the minute. At most how many distinct values do the two columns hold together?",
+    "numeric": {
+      "value": 1805,
+      "tolerance": 0
+    },
+    "explanation": "365 dates plus 1,440 minutes = 1,805. See the lesson Performance tuning."
+  },
+  {
+    "id": "pbi-p-q051",
+    "lesson": "pbi-p-06",
+    "outcomes": [1],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "analyze",
+    "scenario": true,
+    "stem": "Performance Analyzer shows a visual with a short DAX query but a very large Other duration on a page with 40 visuals. What is the likely remedy?",
+    "options": [
+      {
+        "text": "Put fewer visuals on the page, as they wait for each other",
+        "correct": true
+      },
+      {
+        "text": "Add an aggregation table to speed up the storage engine"
+      },
+      {
+        "text": "Rewrite the measure, since Other is formula engine time"
+      },
+      {
+        "text": "Move the model to DirectQuery to reduce drawing time"
+      }
+    ],
+    "explanation": "Other includes waiting for other visuals on the shared thread. See the lesson Performance tuning.",
+    "pool": "exit"
+  },
+  {
+    "id": "pbi-p-q052",
+    "lesson": "pbi-p-06",
+    "outcomes": [4],
+    "type": "numeric",
+    "difficulty": "hard",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "A detail table has 36,000,000 rows. An aggregation by 360 dates, 50 stores and 20 categories is built, all combinations present. How many times fewer rows does it have?",
+    "numeric": {
+      "value": 100.0,
+      "tolerance": 0
+    },
+    "explanation": "360 x 50 x 20 = 360,000 rows, and 36,000,000 / 360,000 = 100. See the lesson Performance tuning.",
+    "pool": "exit"
+  },
+  {
+    "id": "pbi-p-q053",
+    "lesson": "pbi-p-06",
+    "outcomes": [1, 2],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "evaluate",
+    "scenario": true,
+    "stem": "Before comparing two versions of a measure in DAX Studio, what makes the timings comparable?",
+    "options": [
+      {
+        "text": "Clear the cache first and run each version several times",
+        "correct": true
+      },
+      {
+        "text": "Compare only the number of rows that each of the two versions returns"
+      },
+      {
+        "text": "Run each once, the second right after the first"
+      },
+      {
+        "text": "Time one in Desktop and the other in a browser"
+      }
+    ],
+    "explanation": "A warm cache favours whichever runs later. See the lesson Performance tuning.",
+    "pool": "exit"
+  },
+  {
+    "id": "pbi-p-q054",
+    "lesson": "pbi-p-06",
+    "outcomes": [4],
+    "type": "single_choice",
+    "difficulty": "hard",
+    "bloom": "analyze",
+    "scenario": true,
+    "stem": "Row-level security is defined on a detail table that has a user-defined aggregation. What else is required?",
+    "options": [
+      {
+        "text": "The security filters must also cover the aggregation table",
+        "correct": true
+      },
+      {
+        "text": "The detail table must be switched to Import storage"
+      },
+      {
+        "text": "Nothing, since aggregation tables inherit security from columns of the same name"
+      },
+      {
+        "text": "The aggregation table must be shown to report users"
+      }
+    ],
+    "explanation": "Otherwise totals from the aggregation could leak restricted rows. See the lesson Performance tuning.",
+    "pool": "exit"
+  },
+  {
+    "id": "pbi-p-q055",
+    "lesson": "pbi-p-07",
+    "outcomes": [1],
+    "type": "single_choice",
+    "difficulty": "easy",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "Many staff need read-only access to a chosen set of reports with navigation. What fits best?",
+    "options": [
+      {
+        "text": "Publish a workspace app to them",
+        "correct": true
+      },
+      {
+        "text": "Add them all as workspace Admins"
+      },
+      {
+        "text": "Add them all as Contributors"
+      },
+      {
+        "text": "Give each a copy of the .pbix file"
+      }
+    ],
+    "explanation": "An app is a packaged read-only view of selected content. See the lesson The Power BI Service."
+  },
+  {
+    "id": "pbi-p-q056",
+    "lesson": "pbi-p-07",
+    "outcomes": [2],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "A shared team model reads a database inside the company network and refreshes on schedule. Which gateway should be used?",
+    "options": [
+      {
+        "text": "A personal mode gateway on the report author's laptop"
+      },
+      {
+        "text": "A virtual network gateway installed on a user's phone"
+      },
+      {
+        "text": "No gateway, since the service connects inwards by itself"
+      },
+      {
+        "text": "The standard on-premises data gateway on an always-on server",
+        "correct": true
+      }
+    ],
+    "explanation": "The standard gateway serves many users and sources; personal mode is for one person. See the lesson The Power BI Service."
+  },
+  {
+    "id": "pbi-p-q057",
+    "lesson": "pbi-p-07",
+    "outcomes": [3],
+    "type": "numeric",
+    "difficulty": "medium",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "A report must refresh every three hours from 06:00 to 21:00 inclusive. How many scheduled refresh slots is that?",
+    "numeric": {
+      "value": 6,
+      "tolerance": 0
+    },
+    "explanation": "06:00, 09:00, 12:00, 15:00, 18:00 and 21:00: six slots, within the Pro limit of 8. See the lesson The Power BI Service."
+  },
+  {
+    "id": "pbi-p-q058",
+    "lesson": "pbi-p-07",
+    "outcomes": [4],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "understand",
+    "scenario": false,
+    "stem": "What does deploying through a deployment pipeline copy to the next stage?",
+    "options": [
+      {
+        "text": "Only the visuals, leaving the semantic model behind"
+      },
+      {
+        "text": "The published app and its audience permissions"
+      },
+      {
+        "text": "All data together with the stored credentials and the full refresh history"
+      },
+      {
+        "text": "Item metadata, but not data, role members or refresh schedules",
+        "correct": true
+      }
+    ],
+    "explanation": "Refresh and configure the target stage after deploying. See the lesson The Power BI Service."
+  },
+  {
+    "id": "pbi-p-q059",
+    "lesson": "pbi-p-07",
+    "outcomes": [3, 4],
+    "type": "multiple_choice",
+    "difficulty": "hard",
+    "bloom": "evaluate",
+    "scenario": true,
+    "stem": "After a first deployment to Production, which actions are needed?",
+    "explanation": "Sources, data, memberships and the app are per stage. See the lesson The Power BI Service.",
+    "options": [
+      {
+        "text": "Nothing, because the Test stage settings are carried over"
+      },
+      {
+        "text": "Set the data source with a deployment rule or parameter",
+        "correct": true
+      },
+      {
+        "text": "Delete the Development workspace to avoid confusion"
+      },
+      {
+        "text": "Refresh the model and check totals",
+        "correct": true
+      },
+      {
+        "text": "Add role members and update the app",
+        "correct": true
+      }
+    ],
+    "partialCredit": true
+  },
+  {
+    "id": "pbi-p-q060",
+    "lesson": "pbi-p-07",
+    "outcomes": [3],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "analyze",
+    "scenario": true,
+    "stem": "A dashboard has silently shown old numbers for weeks after a database password changed. What most likely happened?",
+    "options": [
+      {
+        "text": "The service switched the model to DirectQuery by itself"
+      },
+      {
+        "text": "The app removed the dataset when the password expired"
+      },
+      {
+        "text": "The schedule was deactivated after four consecutive failures",
+        "correct": true
+      },
+      {
+        "text": "Refresh continued but wrote its results to Development"
+      }
+    ],
+    "explanation": "Failure emails and a visible last-refreshed time guard against this. See the lesson The Power BI Service.",
+    "pool": "exit"
+  },
+  {
+    "id": "pbi-p-q061",
+    "lesson": "pbi-p-07",
+    "outcomes": [1],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "A report was edited in the workspace, but app users still see the old version. Why?",
+    "options": [
+      {
+        "text": "Edits are applied after four scheduled refreshes"
+      },
+      {
+        "text": "App users must be made Members to see new versions"
+      },
+      {
+        "text": "Changes reach app users only when the app is updated",
+        "correct": true
+      },
+      {
+        "text": "The app refreshes only when the gateway restarts"
+      }
+    ],
+    "explanation": "The workspace acts as a staging area for the app. See the lesson The Power BI Service.",
+    "pool": "exit"
+  },
+  {
+    "id": "pbi-p-q062",
+    "lesson": "pbi-p-07",
+    "outcomes": [2, 3],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "evaluate",
+    "scenario": true,
+    "stem": "All sources of a model are cloud services that the Power BI service can reach, and the team needs 20 refreshes a day on a Pro licence. What is true?",
+    "options": [
+      {
+        "text": "No gateway is needed and Pro allows any number of refreshes"
+      },
+      {
+        "text": "No gateway is needed, but 20 exceeds the Pro scheduled limit of 8",
+        "correct": true
+      },
+      {
+        "text": "A personal gateway is needed and 20 refreshes fit within Pro"
+      },
+      {
+        "text": "A standard gateway is needed and Pro allows 48 refreshes"
+      }
+    ],
+    "explanation": "As of December 2026, Pro allows 8 and Premium capacity or PPU up to 48. See the lesson The Power BI Service.",
+    "pool": "exit"
+  },
+  {
+    "id": "pbi-p-q063",
+    "lesson": "pbi-p-07",
+    "outcomes": [4],
+    "type": "single_choice",
+    "difficulty": "easy",
+    "bloom": "evaluate",
+    "scenario": false,
+    "stem": "Why use separate Development, Test and Production stages?",
+    "options": [
+      {
+        "text": "To remove the need for row-level security tests"
+      },
+      {
+        "text": "To check changes before report users are affected",
+        "correct": true
+      },
+      {
+        "text": "To let viewers edit the production model safely"
+      },
+      {
+        "text": "To make every scheduled refresh finish faster"
+      }
+    ],
+    "explanation": "A pipeline reduces accidental changes to production. See the lesson The Power BI Service.",
+    "pool": "exit"
+  },
+  {
+    "id": "pbi-p-q064",
+    "lesson": "pbi-p-08",
+    "outcomes": [1],
+    "type": "single_choice",
+    "difficulty": "easy",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "Two products tie at rank 2 and `RANKX` uses `Dense`. What rank does the next product get?",
+    "options": [
+      {
+        "text": "2"
+      },
+      {
+        "text": "3",
+        "correct": true
+      },
+      {
+        "text": "4"
+      },
+      {
+        "text": "5"
+      }
+    ],
+    "explanation": "Dense does not skip; the default Skip would give 4. See the lesson DAX patterns."
+  },
+  {
+    "id": "pbi-p-q065",
+    "lesson": "pbi-p-08",
+    "outcomes": [1],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "analyze",
+    "scenario": true,
+    "stem": "A `Product Rank` measure shows 1 on every row of a product table. What is the cause?",
+    "options": [
+      {
+        "text": "The sales measure happens to return the same value for every single product"
+      },
+      {
+        "text": "`Dense` ties make every product share the first place"
+      },
+      {
+        "text": "The ranked table is the current filtered one, holding one product",
+        "correct": true
+      },
+      {
+        "text": "`RANKX` sorts ascending by default, so all values equal 1"
+      }
+    ],
+    "explanation": "Remove the item filter with ALL or ALLSELECTED. See the lesson DAX patterns."
+  },
+  {
+    "id": "pbi-p-q066",
+    "lesson": "pbi-p-08",
+    "outcomes": [2],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "Using A for cumulative share <= 80% and B for <= 95%, product sales are 600, 250, 100 and 50 (total 1,000). What class is the 250 product?",
+    "options": [
+      {
+        "text": "A and B"
+      },
+      {
+        "text": "C"
+      },
+      {
+        "text": "B",
+        "correct": true
+      },
+      {
+        "text": "A"
+      }
+    ],
+    "explanation": "Its cumulative share is 85 percent, above 80 and within 95. See the lesson DAX patterns."
+  },
+  {
+    "id": "pbi-p-q067",
+    "lesson": "pbi-p-08",
+    "outcomes": [4],
+    "type": "numeric",
+    "difficulty": "medium",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "There are 200 orders: 50 contain tea, 40 contain biscuits and 20 contain both. What is the lift of tea to biscuits? Give 1 decimal place.",
+    "numeric": {
+      "value": 2.0,
+      "tolerance": 0.05
+    },
+    "explanation": "Confidence is 20/50 = 0.4 and biscuits' share is 0.2, so lift is 2.0. See the lesson DAX patterns."
+  },
+  {
+    "id": "pbi-p-q068",
+    "lesson": "pbi-p-08",
+    "outcomes": [3],
+    "type": "numeric",
+    "difficulty": "hard",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "January's cohort has 40 customers. In February 14 of them buy again, along with 5 customers from other cohorts. What is January's month 1 retention, as a percentage?",
+    "numeric": {
+      "value": 35.0,
+      "tolerance": 0.01
+    },
+    "explanation": "Only cohort members count: 14 / 40 = 35 percent. See the lesson DAX patterns."
+  },
+  {
+    "id": "pbi-p-q069",
+    "lesson": "pbi-p-08",
+    "outcomes": [3],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "understand",
+    "scenario": false,
+    "stem": "In RFM scoring, which customer scores best on recency?",
+    "options": [
+      {
+        "text": "The one with the largest number of orders placed"
+      },
+      {
+        "text": "The one with the fewest days since the last purchase",
+        "correct": true
+      },
+      {
+        "text": "The one with the highest total amount of spending"
+      },
+      {
+        "text": "The one with the most days since the first purchase"
+      }
+    ],
+    "explanation": "Lower recency is better; the other measures are frequency and monetary. See the lesson DAX patterns.",
+    "pool": "exit"
+  },
+  {
+    "id": "pbi-p-q070",
+    "lesson": "pbi-p-08",
+    "outcomes": [4],
+    "type": "numeric",
+    "difficulty": "hard",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "In 80 orders, milk is in 32, eggs in 20 and both in 12. What is the confidence of eggs to milk, as a percentage?",
+    "numeric": {
+      "value": 60.0,
+      "tolerance": 0.01
+    },
+    "explanation": "Confidence = orders with both / orders with eggs = 12/20 = 60 percent. See the lesson DAX patterns.",
+    "pool": "exit"
+  },
+  {
+    "id": "pbi-p-q071",
+    "lesson": "pbi-p-08",
+    "outcomes": [4],
+    "type": "single_choice",
+    "difficulty": "hard",
+    "bloom": "evaluate",
+    "scenario": true,
+    "stem": "A rule has lift 3 but appears in only 2 of 50,000 baskets. What should the team conclude?",
+    "options": [
+      {
+        "text": "Lift cannot exceed 1, so the calculation must be wrong"
+      },
+      {
+        "text": "The high lift proves one item causes the other purchase"
+      },
+      {
+        "text": "It is the strongest rule and should drive shelf layout"
+      },
+      {
+        "text": "It is likely noise; require a minimum support and test it",
+        "correct": true
+      }
+    ],
+    "explanation": "Lift on tiny counts is unstable and shows no causation. See the lesson DAX patterns.",
+    "pool": "exit"
+  },
+  {
+    "id": "pbi-p-q072",
+    "lesson": "pbi-p-08",
+    "outcomes": [1, 2],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "A running total uses `FILTER ( ALL ( 'Date' ), 'Date'[Date] <= LastDay )`. Why is `ALL` needed?",
+    "options": [
+      {
+        "text": "It sorts the dates into calendar order before they are summed"
+      },
+      {
+        "text": "Without it only dates already in the current context could be added",
+        "correct": true
+      },
+      {
+        "text": "It prevents ties from being counted twice in the total"
+      },
+      {
+        "text": "It turns the date column into a text column for comparison"
+      }
+    ],
+    "explanation": "The earlier dates are outside the cell's filter, so it must be removed first. See the lesson DAX patterns.",
+    "pool": "exit"
+  },
+  {
+    "id": "pbi-p-q073",
+    "lesson": "pbi-p-08",
+    "outcomes": [3],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "analyze",
+    "scenario": true,
+    "stem": "A cohort is defined as the first order within the selected year. A long-standing customer appears as new. What is the fix?",
+    "options": [
+      {
+        "text": "Remove customers who ordered in the previous year"
+      },
+      {
+        "text": "Use the last order date as the cohort date instead"
+      },
+      {
+        "text": "Define the cohort by the customer's first order ever",
+        "correct": true
+      },
+      {
+        "text": "Divide retention by all customers in the model"
+      }
+    ],
+    "explanation": "Cohorts must not depend on the report's period filter. See the lesson DAX patterns.",
+    "pool": "exit"
+  },
+  {
+    "id": "pbi-p-q074",
+    "lesson": "pbi-p-09",
+    "outcomes": [1],
+    "type": "single_choice",
+    "difficulty": "easy",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "You need every product listed, including those with no sales. Which join from `product` to `sale` is right?",
+    "options": [
+      {
+        "text": "`LEFT JOIN`",
+        "correct": true
+      },
+      {
+        "text": "`INNER JOIN`"
+      },
+      {
+        "text": "`JOIN` with `WHERE amount > 0`"
+      },
+      {
+        "text": "`CROSS JOIN`"
+      }
+    ],
+    "explanation": "A left join keeps every row of the left table. See the lesson SQL for BI."
+  },
+  {
+    "id": "pbi-p-q075",
+    "lesson": "pbi-p-09",
+    "outcomes": [1],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "analyze",
+    "scenario": true,
+    "stem": "A query does `product p LEFT JOIN sale s ON ... WHERE s.store = 'Chennai'` and products with no Chennai sales vanish. What is the fix?",
+    "options": [
+      {
+        "text": "Add `ORDER BY s.store` to the query"
+      },
+      {
+        "text": "Move the store condition into the `ON` clause",
+        "correct": true
+      },
+      {
+        "text": "Move the store condition into a `HAVING` clause"
+      },
+      {
+        "text": "Replace `LEFT JOIN` with `INNER JOIN`"
+      }
+    ],
+    "explanation": "A WHERE condition on the right table removes the NULL rows. See the lesson SQL for BI."
+  },
+  {
+    "id": "pbi-p-q076",
+    "lesson": "pbi-p-09",
+    "outcomes": [2],
+    "type": "numeric",
+    "difficulty": "medium",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "Rows in order are (day 1, 100), (day 2, 200), (day 2, 300). What does `SUM(amt) OVER (ORDER BY day)` show on the first of the two day 2 rows?",
+    "numeric": {
+      "value": 600,
+      "tolerance": 0
+    },
+    "explanation": "The default frame includes ties, so both day 2 rows show 600. See the lesson SQL for BI."
+  },
+  {
+    "id": "pbi-p-q077",
+    "lesson": "pbi-p-09",
+    "outcomes": [3],
+    "type": "numeric",
+    "difficulty": "hard",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "A category target of 500 is joined to its 6 sales rows and the target column is summed. What total target is reported?",
+    "numeric": {
+      "value": 3000,
+      "tolerance": 0
+    },
+    "explanation": "The coarse value repeats on every detail row: 6 x 500 = 3,000. See the lesson SQL for BI."
+  },
+  {
+    "id": "pbi-p-q078",
+    "lesson": "pbi-p-09",
+    "outcomes": [4],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "understand",
+    "scenario": false,
+    "stem": "What is lost if a model source query already does `GROUP BY category`?",
+    "options": [
+      {
+        "text": "The use of measures that add up the amounts"
+      },
+      {
+        "text": "Slicing by columns that the grouping removed",
+        "correct": true
+      },
+      {
+        "text": "The ability to build any relationship in the model"
+      },
+      {
+        "text": "The ability to refresh the model on a schedule"
+      }
+    ],
+    "explanation": "Detail removed in the query cannot be recovered at report time. See the lesson SQL for BI."
+  },
+  {
+    "id": "pbi-p-q079",
+    "lesson": "pbi-p-09",
+    "outcomes": [2],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "Which clause restarts a `ROW_NUMBER` ranking for each store?",
+    "options": [
+      {
+        "text": "`ORDER BY store` at the end of the query"
+      },
+      {
+        "text": "`PARTITION BY store` inside `OVER`",
+        "correct": true
+      },
+      {
+        "text": "`GROUP BY store` after the `OVER` clause"
+      },
+      {
+        "text": "`HAVING store` before the `OVER` clause"
+      }
+    ],
+    "explanation": "PARTITION BY defines separate windows without collapsing rows. See the lesson SQL for BI.",
+    "pool": "exit"
+  },
+  {
+    "id": "pbi-p-q080",
+    "lesson": "pbi-p-09",
+    "outcomes": [1],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "understand",
+    "scenario": false,
+    "stem": "What is the difference between `WHERE` and `HAVING`?",
+    "options": [
+      {
+        "text": "`WHERE` filters rows before grouping; `HAVING` filters groups after",
+        "correct": true
+      },
+      {
+        "text": "`WHERE` works only on text; `HAVING` works only on numbers"
+      },
+      {
+        "text": "`WHERE` filters the groups; `HAVING` filters the individual rows before any grouping"
+      },
+      {
+        "text": "`WHERE` sorts rows; `HAVING` removes duplicate rows"
+      }
+    ],
+    "explanation": "The order of evaluation differs. See the lesson SQL for BI.",
+    "pool": "exit"
+  },
+  {
+    "id": "pbi-p-q081",
+    "lesson": "pbi-p-09",
+    "outcomes": [3],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "evaluate",
+    "scenario": true,
+    "stem": "Revenue rose by 40% the day a new table with several rows per order was joined into a trusted query. Which check would catch this?",
+    "options": [
+      {
+        "text": "Confirm that every column name has an alias"
+      },
+      {
+        "text": "Compare the number of columns with the old query"
+      },
+      {
+        "text": "Check that the query still returns rows in date order"
+      },
+      {
+        "text": "Reconcile the query total with the source table total",
+        "correct": true
+      }
+    ],
+    "explanation": "Fan-out inflates sums; reconcile totals and aggregate to a common grain. See the lesson SQL for BI.",
+    "pool": "exit"
+  },
+  {
+    "id": "pbi-p-q082",
+    "lesson": "pbi-p-09",
+    "outcomes": [3],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "Targets are per category and sales per line. How should they be combined without inflating targets?",
+    "options": [
+      {
+        "text": "Join the two on category and remove the `GROUP BY` clause entirely"
+      },
+      {
+        "text": "Join first, then sum both columns over the lines"
+      },
+      {
+        "text": "Aggregate sales to category first, then join the targets",
+        "correct": true
+      },
+      {
+        "text": "Use `SUM(DISTINCT target)` for any set of values"
+      }
+    ],
+    "explanation": "Bring both sides to the same grain before joining. DISTINCT would merge equal targets. See the lesson SQL for BI.",
+    "pool": "exit"
+  },
+  {
+    "id": "pbi-p-q083",
+    "lesson": "pbi-p-10",
+    "outcomes": [1],
+    "type": "single_choice",
+    "difficulty": "easy",
+    "bloom": "remember",
+    "scenario": false,
+    "stem": "As of April 2026, which PL-300 skill area has the smallest weight?",
+    "options": [
+      {
+        "text": "Manage and secure Power BI",
+        "correct": true
+      },
+      {
+        "text": "Prepare the data"
+      },
+      {
+        "text": "Model the data"
+      },
+      {
+        "text": "Visualize and analyze the data"
+      }
+    ],
+    "explanation": "It is 15 to 20 percent; the other three are 25 to 30 percent each. See the lesson PL-300 alignment and exam practice."
+  },
+  {
+    "id": "pbi-p-q084",
+    "lesson": "pbi-p-10",
+    "outcomes": [2],
+    "type": "numeric",
+    "difficulty": "medium",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "With weights Prepare 27.5, Model 27.5, Visualize 27.5 and Manage 17.5, and scores 60, 80, 40 and 80, what is the weighted readiness score? Give 1 decimal place.",
+    "numeric": {
+      "value": 63.5,
+      "tolerance": 0.05
+    },
+    "explanation": "16.5 + 22 + 11 + 14 = 63.5. See the lesson PL-300 alignment and exam practice."
+  },
+  {
+    "id": "pbi-p-q085",
+    "lesson": "pbi-p-10",
+    "outcomes": [3],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "evaluate",
+    "scenario": true,
+    "stem": "\"Managers must see only their region and must not be able to edit.\" Which option meets both constraints?",
+    "options": [
+      {
+        "text": "A region slicer that each manager is asked to set"
+      },
+      {
+        "text": "Dynamic RLS with users given Viewer access through an app",
+        "correct": true
+      },
+      {
+        "text": "Dynamic RLS with managers added as workspace Contributors"
+      },
+      {
+        "text": "One copy of the report per region with edit rights"
+      }
+    ],
+    "explanation": "RLS does not restrict Contributors, and slicers are not security. See the lesson PL-300 alignment and exam practice."
+  },
+  {
+    "id": "pbi-p-q086",
+    "lesson": "pbi-p-10",
+    "outcomes": [3],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "analyze",
+    "scenario": true,
+    "stem": "A closing stock measure must show stock on the last day of each month. Which approach is right?",
+    "options": [
+      {
+        "text": "Sum the daily stock values across the month"
+      },
+      {
+        "text": "Take the maximum stock value of any day"
+      },
+      {
+        "text": "Average the daily stock values across the month"
+      },
+      {
+        "text": "A semi-additive pattern taking the last date with data",
+        "correct": true
+      }
+    ],
+    "explanation": "Stock adds across products but not across time. See the lesson PL-300 alignment and exam practice."
+  },
+  {
+    "id": "pbi-p-q087",
+    "lesson": "pbi-p-10",
+    "outcomes": [4],
+    "type": "single_choice",
+    "difficulty": "hard",
+    "bloom": "evaluate",
+    "scenario": true,
+    "stem": "A student's weighted gaps are Visualize 16.5, Prepare 13.8, Model 5.5 and Manage 5.3. Which plan is best?",
+    "options": [
+      {
+        "text": "Study only Manage, since it has the lowest weight"
+      },
+      {
+        "text": "Split time equally so that no area is ever left out"
+      },
+      {
+        "text": "Start with visualisation, then data preparation, with dates",
+        "correct": true
+      },
+      {
+        "text": "Start with modelling, because it is the most interesting"
+      }
+    ],
+    "explanation": "Close the largest weighted gaps first. See the lesson PL-300 alignment and exam practice."
+  },
+  {
+    "id": "pbi-p-q088",
+    "lesson": "pbi-p-10",
+    "outcomes": [1],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "understand",
+    "scenario": false,
+    "stem": "A student scores 700 on PL-300. What does that mean?",
+    "options": [
+      {
+        "text": "A rank placing the student above 700 other candidates"
+      },
+      {
+        "text": "Exactly 70 percent of the questions were answered right"
+      },
+      {
+        "text": "A fail, since the pass mark is 800 on the scaled score"
+      },
+      {
+        "text": "A pass on a scaled score, which is not 70% of questions",
+        "correct": true
+      }
+    ],
+    "explanation": "The score is scaled; 700 or higher passes. See the lesson PL-300 alignment and exam practice.",
+    "pool": "exit"
+  },
+  {
+    "id": "pbi-p-q089",
+    "lesson": "pbi-p-10",
+    "outcomes": [2],
+    "type": "numeric",
+    "difficulty": "hard",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "With weights 27.5, 27.5, 27.5 and 17.5 for Prepare, Model, Visualize and Manage, and scores 80, 90, 50 and 40, what is the largest weighted gap value? Give 2 decimal places.",
+    "numeric": {
+      "value": 13.75,
+      "tolerance": 0.005
+    },
+    "explanation": "Gaps are 5.50, 2.75, 13.75 and 10.50, so the largest is 13.75. See the lesson PL-300 alignment and exam practice.",
+    "pool": "exit"
+  },
+  {
+    "id": "pbi-p-q090",
+    "lesson": "pbi-p-10",
+    "outcomes": [3],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "evaluate",
+    "scenario": true,
+    "stem": "A scenario says data must be current within a few minutes and the source is a large database. Which words decide the answer?",
+    "options": [
+      {
+        "text": "The freshness requirement, which rules out a few daily Import refreshes",
+        "correct": true
+      },
+      {
+        "text": "The phrase large database, which always requires Import"
+      },
+      {
+        "text": "The report's colour theme, which limits the storage mode"
+      },
+      {
+        "text": "The size of the database, which means that a dashboard cannot be used at all for it"
+      }
+    ],
+    "explanation": "Find the deciding constraint and drop options that fail it. See the lesson PL-300 alignment and exam practice.",
+    "pool": "exit"
+  },
+  {
+    "id": "pbi-p-q091",
+    "lesson": "pbi-p-10",
+    "outcomes": [4],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "evaluate",
+    "scenario": true,
+    "stem": "This course barely covers report building and Power Query. What should an exam study plan do?",
+    "options": [
+      {
+        "text": "Rely on strength in modelling to make up the marks for the other weighted areas"
+      },
+      {
+        "text": "Use question dumps to learn the missing areas quickly"
+      },
+      {
+        "text": "Skip both, since the course follows the whole exam"
+      },
+      {
+        "text": "Add separate practice for both, checked against the study guide",
+        "correct": true
+      }
+    ],
+    "explanation": "Be honest about gaps and use the current skills outline. See the lesson PL-300 alignment and exam practice.",
+    "pool": "exit"
+  },
+  {
+    "id": "pbi-p-q092",
+    "lesson": "pbi-p-07",
+    "outcomes": [4],
+    "type": "ordering",
+    "difficulty": "medium",
+    "bloom": "understand",
+    "scenario": false,
+    "stem": "Order these steps for releasing a report change through a deployment pipeline.",
+    "sequence": [
+      "Publish the change to the Development workspace",
+      "Deploy to Test and point it at the test data",
+      "Refresh and check totals and security roles",
+      "Deploy to Production, refresh and update the app"
+    ],
+    "explanation": "Each stage is configured and checked before users see the change through the app. See the lesson The Power BI Service."
+  },
+  {
+    "id": "pbi-p-q093",
+    "lesson": "pbi-p-02",
+    "outcomes": [1, 3],
+    "type": "matching",
+    "difficulty": "medium",
+    "bloom": "understand",
+    "scenario": false,
+    "stem": "Match each DAX modifier with its effect.",
+    "pairs": [
+      ["`REMOVEFILTERS`", "Clears filters from a table or columns"],
+      ["`ALLEXCEPT`", "Clears a table's filters except on the listed columns"],
+      ["`KEEPFILTERS`", "Intersects a new filter with the existing one"],
+      ["`USERELATIONSHIP`", "Activates an inactive relationship"]
+    ],
+    "explanation": "Naming the modifier that matches the intent makes a measure easier to review. See the lesson CALCULATE and filter modifiers."
+  },
+  {
+    "id": "pbi-p-q094",
+    "lesson": "pbi-p-09",
+    "outcomes": [2, 4],
+    "type": "matching",
+    "difficulty": "medium",
+    "bloom": "understand",
+    "scenario": false,
+    "stem": "Match each SQL feature with what it does.",
+    "pairs": [
+      ["`GROUP BY`", "Returns one row for each group"],
+      ["`HAVING`", "Filters groups after they are formed"],
+      ["`OVER ( PARTITION BY )`", "Computes over related rows without collapsing them"],
+      ["`COALESCE`", "Replaces a missing value with a fallback"]
+    ],
+    "explanation": "Grouping collapses rows, while window functions keep them. See the lesson SQL for BI.",
+    "pool": "exit"
+  }
+]

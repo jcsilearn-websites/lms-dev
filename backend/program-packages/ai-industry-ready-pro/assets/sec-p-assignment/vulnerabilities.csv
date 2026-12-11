@@ -1,0 +1,7 @@
+id,component,cvss_base,epss,known_exploited,exposure,component_in_use
+FAKE-CVE-0001,web framework in the API,9.8,0.02,no,internet,yes
+FAKE-CVE-0002,image library used by product-image,7.5,0.91,yes,internet,yes
+FAKE-CVE-0003,PostgreSQL extension not installed,9.1,0.4,no,private,no
+FAKE-CVE-0004,logging agent on build server,8.8,0.05,no,private,yes
+FAKE-CVE-0005,TLS library on load balancer,5.9,0.64,yes,internet,yes
+FAKE-CVE-0006,admin UI template engine,6.1,0.01,no,private,yes

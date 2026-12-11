@@ -239,6 +239,7 @@ function SettingsCard({
             onChange={(e) => set('answers', e.target.value as typeof f.answers)}
           >
             <option value="never">Never</option>
+            <option value="immediate">As soon as they hand in</option>
             <option value="after_close">After the assessment closes</option>
             <option value="after_release">After I release the results</option>
           </Select>

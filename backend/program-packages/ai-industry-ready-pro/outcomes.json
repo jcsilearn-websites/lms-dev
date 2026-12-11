@@ -1,0 +1,306 @@
+{
+  "status": "Draft for the institution's Board of Studies to adjust. The programme outcome (PO) list below follows the twelve graduate attributes used by many Indian institutions; the NBA's current accreditation format may number them differently and was not verified.",
+  "programOutcomes": [
+    { "id": "PO1", "title": "Engineering knowledge" },
+    { "id": "PO2", "title": "Problem analysis" },
+    { "id": "PO3", "title": "Design and development of solutions" },
+    { "id": "PO4", "title": "Investigation of complex problems" },
+    { "id": "PO5", "title": "Modern tool usage" },
+    { "id": "PO6", "title": "The engineer and society" },
+    { "id": "PO7", "title": "Environment and sustainability" },
+    { "id": "PO8", "title": "Ethics" },
+    { "id": "PO9", "title": "Individual and team work" },
+    { "id": "PO10", "title": "Communication" },
+    { "id": "PO11", "title": "Project management and finance" },
+    { "id": "PO12", "title": "Life-long learning" }
+  ],
+  "programSpecificOutcomes": [
+    { "id": "PSO1", "title": "Build, evaluate and operate AI-enabled software systems" },
+    { "id": "PSO2", "title": "Turn organisational data into trustworthy decisions" },
+    { "id": "PSO3", "title": "Secure systems and data and act within law and professional ethics" }
+  ],
+  "courseOutcomes": {
+    "AIIRP-LLM-F": [
+      {
+        "id": "CO1",
+        "bloom": "understand",
+        "text": "Explain how large language models represent text, attend to context and generate output",
+        "po": { "PO1": 3, "PO2": 2, "PSO1": 2 }
+      },
+      {
+        "id": "CO2",
+        "bloom": "apply",
+        "text": "Calculate token usage, similarity and sampling effects for a given request",
+        "po": { "PO1": 3, "PO5": 2, "PSO1": 2 }
+      },
+      {
+        "id": "CO3",
+        "bloom": "analyze",
+        "text": "Compare model families and diagnose hallucination and other limitations",
+        "po": { "PO2": 3, "PO12": 2, "PSO1": 2 }
+      },
+      {
+        "id": "CO4",
+        "bloom": "apply",
+        "text": "Call a model API with safe key handling, retries and error handling",
+        "po": { "PO5": 3, "PO8": 1, "PSO1": 3 }
+      }
+    ],
+    "AIIRP-LLM-P": [
+      {
+        "id": "CO1",
+        "bloom": "create",
+        "text": "Design a retrieval-augmented generation pipeline with justified chunking and retrieval choices",
+        "po": { "PO3": 3, "PO5": 3, "PSO1": 3 }
+      },
+      {
+        "id": "CO2",
+        "bloom": "evaluate",
+        "text": "Choose between prompting, retrieval, fine-tuning and long context on quality, cost and risk",
+        "po": { "PO2": 3, "PO11": 2, "PSO1": 3 }
+      },
+      {
+        "id": "CO3",
+        "bloom": "evaluate",
+        "text": "Evaluate an LLM system with golden sets, retrieval metrics and regression tests",
+        "po": { "PO4": 3, "PO5": 2, "PSO1": 3 }
+      },
+      {
+        "id": "CO4",
+        "bloom": "apply",
+        "text": "Implement structured output, tool calling, caching and vector search",
+        "po": { "PO3": 2, "PO5": 3, "PSO1": 3 }
+      }
+    ],
+    "AIIRP-LLM-A": [
+      {
+        "id": "CO1",
+        "bloom": "create",
+        "text": "Design agentic and advanced retrieval systems with explicit failure handling",
+        "po": { "PO3": 3, "PO4": 2, "PSO1": 3 }
+      },
+      {
+        "id": "CO2",
+        "bloom": "analyze",
+        "text": "Analyse serving, compression and test-time compute trade-offs with memory and latency arithmetic",
+        "po": { "PO1": 3, "PO2": 3, "PSO1": 2 }
+      },
+      {
+        "id": "CO3",
+        "bloom": "evaluate",
+        "text": "Assess an LLM application for security, legal and ethical risk and plan its operation",
+        "po": { "PO6": 3, "PO8": 3, "PSO3": 3 }
+      },
+      {
+        "id": "CO4",
+        "bloom": "evaluate",
+        "text": "Evaluate claims about general intelligence and capability against the evidence offered",
+        "po": { "PO6": 2, "PO10": 2, "PO12": 3 }
+      }
+    ],
+    "AIIRP-GEN-F": [
+      {
+        "id": "CO1",
+        "bloom": "understand",
+        "text": "Explain what generative models produce and where they fail",
+        "po": { "PO1": 2, "PO12": 2, "PSO1": 2 }
+      },
+      {
+        "id": "CO2",
+        "bloom": "apply",
+        "text": "Write and iterate prompts with role, context, task, format and constraints",
+        "po": { "PO5": 3, "PO10": 2, "PSO1": 2 }
+      },
+      {
+        "id": "CO3",
+        "bloom": "evaluate",
+        "text": "Verify generated work and apply responsible-use and academic-integrity rules",
+        "po": { "PO8": 3, "PO6": 2, "PSO3": 2 }
+      }
+    ],
+    "AIIRP-GEN-P": [
+      {
+        "id": "CO1",
+        "bloom": "create",
+        "text": "Design prompt templates and structured outputs for a software pipeline",
+        "po": { "PO3": 3, "PO5": 3, "PSO1": 3 }
+      },
+      {
+        "id": "CO2",
+        "bloom": "evaluate",
+        "text": "Evaluate and version prompts against test sets",
+        "po": { "PO4": 3, "PO5": 2, "PSO1": 2 }
+      },
+      {
+        "id": "CO3",
+        "bloom": "analyze",
+        "text": "Analyse prompt injection risks and apply layered defences",
+        "po": { "PO2": 2, "PO8": 2, "PSO3": 3 }
+      },
+      {
+        "id": "CO4",
+        "bloom": "apply",
+        "text": "Use generative AI in software and document work with review and testing",
+        "po": { "PO5": 3, "PO9": 2, "PSO1": 2 }
+      }
+    ],
+    "AIIRP-GEN-A": [
+      {
+        "id": "CO1",
+        "bloom": "create",
+        "text": "Design agentic workflows and context management for a stated problem",
+        "po": { "PO3": 3, "PO2": 2, "PSO1": 3 }
+      },
+      {
+        "id": "CO2",
+        "bloom": "create",
+        "text": "Build evaluation harnesses, guardrails and red-team plans",
+        "po": { "PO4": 3, "PO5": 3, "PSO3": 2 }
+      },
+      {
+        "id": "CO3",
+        "bloom": "evaluate",
+        "text": "Evaluate a generative AI product for cost, failure design and return on investment",
+        "po": { "PO11": 3, "PO6": 2, "PSO2": 2 }
+      }
+    ],
+    "AIIRP-PBI-F": [
+      {
+        "id": "CO1",
+        "bloom": "apply",
+        "text": "Clean and shape data with Power Query and model it as a star schema",
+        "po": { "PO2": 2, "PO5": 3, "PSO2": 3 }
+      },
+      {
+        "id": "CO2",
+        "bloom": "apply",
+        "text": "Write basic DAX measures and choose between measures and calculated columns",
+        "po": { "PO1": 2, "PO5": 3, "PSO2": 2 }
+      },
+      {
+        "id": "CO3",
+        "bloom": "create",
+        "text": "Design an accessible report that answers a business question",
+        "po": { "PO3": 2, "PO10": 3, "PSO2": 3 }
+      }
+    ],
+    "AIIRP-PBI-P": [
+      {
+        "id": "CO1",
+        "bloom": "analyze",
+        "text": "Predict DAX results by reasoning about filter and row context",
+        "po": { "PO1": 2, "PO2": 3, "PSO2": 3 }
+      },
+      {
+        "id": "CO2",
+        "bloom": "create",
+        "text": "Build semantic models with time intelligence, row-level security and DAX patterns",
+        "po": { "PO3": 3, "PO5": 3, "PSO2": 3 }
+      },
+      {
+        "id": "CO3",
+        "bloom": "evaluate",
+        "text": "Diagnose and tune a slow model and publish it with controlled access",
+        "po": { "PO4": 3, "PO5": 2, "PSO3": 1 }
+      },
+      {
+        "id": "CO4",
+        "bloom": "apply",
+        "text": "Query relational data with SQL for analytical questions",
+        "po": { "PO1": 2, "PO5": 3, "PSO2": 2 }
+      }
+    ],
+    "AIIRP-PBI-A": [
+      {
+        "id": "CO1",
+        "bloom": "evaluate",
+        "text": "Select storage modes, refresh strategy and platform components for a given scale",
+        "po": { "PO2": 3, "PO11": 2, "PSO2": 3 }
+      },
+      {
+        "id": "CO2",
+        "bloom": "create",
+        "text": "Apply version control, CI/CD and governance to BI assets",
+        "po": { "PO5": 3, "PO9": 2, "PSO3": 2 }
+      },
+      {
+        "id": "CO3",
+        "bloom": "evaluate",
+        "text": "Verify machine-generated queries and statistical conclusions before they inform decisions",
+        "po": { "PO4": 3, "PO8": 2, "PSO2": 3 }
+      },
+      {
+        "id": "CO4",
+        "bloom": "create",
+        "text": "Present analysis to decision makers with its uncertainty",
+        "po": { "PO10": 3, "PO6": 1, "PSO2": 2 }
+      }
+    ],
+    "AIIRP-SEC-F": [
+      {
+        "id": "CO1",
+        "bloom": "understand",
+        "text": "Explain security principles, networks, operating systems and cryptography as they affect risk",
+        "po": { "PO1": 3, "PO2": 2, "PSO3": 3 }
+      },
+      {
+        "id": "CO2",
+        "bloom": "analyze",
+        "text": "Read traffic and log excerpts and identify common weaknesses and phishing",
+        "po": { "PO2": 3, "PO5": 2, "PSO3": 3 }
+      },
+      {
+        "id": "CO3",
+        "bloom": "apply",
+        "text": "Apply the law, ethics, authorisation and disclosure rules that govern security work",
+        "po": { "PO6": 3, "PO8": 3, "PSO3": 2 }
+      }
+    ],
+    "AIIRP-SEC-P": [
+      {
+        "id": "CO1",
+        "bloom": "analyze",
+        "text": "Analyse logs and incidents and map them to adversary techniques",
+        "po": { "PO2": 3, "PO4": 3, "PSO3": 3 }
+      },
+      {
+        "id": "CO2",
+        "bloom": "create",
+        "text": "Produce a threat model and a prioritised remediation plan",
+        "po": { "PO3": 3, "PO11": 2, "PSO3": 3 }
+      },
+      {
+        "id": "CO3",
+        "bloom": "apply",
+        "text": "Test in an isolated lab for common web flaws and fix them in code",
+        "po": { "PO5": 3, "PO8": 2, "PSO3": 3 }
+      },
+      {
+        "id": "CO4",
+        "bloom": "apply",
+        "text": "Harden hosts, cloud access and networks and collect evidence correctly",
+        "po": { "PO3": 2, "PO5": 2, "PSO3": 3 }
+      }
+    ],
+    "AIIRP-SEC-A": [
+      {
+        "id": "CO1",
+        "bloom": "create",
+        "text": "Design incident response, detection and DevSecOps controls for an organisation",
+        "po": { "PO3": 3, "PO9": 2, "PSO3": 3 }
+      },
+      {
+        "id": "CO2",
+        "bloom": "evaluate",
+        "text": "Evaluate cloud, container and AI-system architectures against known threats",
+        "po": { "PO4": 3, "PO5": 2, "PSO3": 3 }
+      },
+      {
+        "id": "CO3",
+        "bloom": "evaluate",
+        "text": "Relate technical risk to governance frameworks and communicate it in business terms",
+        "po": { "PO6": 3, "PO10": 2, "PO11": 3 }
+      }
+    ]
+  }
+}

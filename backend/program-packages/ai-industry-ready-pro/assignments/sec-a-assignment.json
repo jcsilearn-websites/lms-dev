@@ -1,0 +1,157 @@
+{
+  "id": "sec-a-assignment",
+  "course": "AIIRP-SEC-A",
+  "title": "Tamarind Mutual: secure an AI assistant, its cluster and its pipeline",
+  "hours": 18,
+  "maxPoints": 100,
+  "brief": "## Situation\n**Tamarind Mutual**, a fictional insurer, is about to launch a claim assistant that can read policies and send e-mail. A reviewer found a message from a customer that carried hidden instructions (`retrieved-email.txt`), and the audit log of 25 November 2026 looks wrong. You are asked for a launch decision.\n\n## Your task\n1. Threat model the assistant, covering direct and indirect prompt injection, excessive agency, sensitive information disclosure, improper output handling, supply chain and data poisoning. Map the main threats to the OWASP Top 10 for LLM Applications and MITRE ATLAS, and name the edition you used.\n2. Redesign the tool layer so that a fooled model cannot read another customer's data or send data out. Show the authorisation check, the allow lists and where a human approves.\n3. Rewrite `deployment.txt` as a hardened manifest and add a network policy. Explain each change.\n4. Rewrite the pipeline with least privilege, pinned dependencies, SAST, SCA, secret scanning, signing or provenance (relate it to SLSA) and a gated deploy.\n5. Reconstruct the incident from `audit-events.csv`, state which credentials must be revoked and in what order, and write a one page playbook.\n6. Improve the detection rule. Using `alert-history.csv`, calculate its precision now and after your change, and say what your change would miss.\n7. Give a launch decision (go, go with conditions, or no go) to the chief risk officer in one page, mapped to NIST CSF 2.0 functions or ISO/IEC 27001 control themes.\n\n## Deliverables\n- LLM and system threat model\n- Tool-layer design\n- Hardened manifest and pipeline\n- Incident reconstruction and playbook\n- Tuned rule with precision figures\n- Executive decision memo\n\n## Starter material\n- `architecture.md`, `retrieved-email.txt`, `deployment.txt`, `ci-pipeline.txt`, `audit-events.csv`, `detection-rule.txt`, `alert-history.csv`\n- Do not send the sample message to any real model with real tools. A written walkthrough is enough.\n\n## How to submit\nSubmit one PDF (or a ZIP of documents) as the file, and put your AI use section at the end of it. Programs and scripts are refused by the platform: paste any code, rules or queries into the document or the text box. Quote log rows by their time and source so a marker can find them.\n\n## Academic integrity and AI use\n- This is individual work unless your instructor says otherwise. You may discuss ideas; you may not share text, tables or answers.\n- AI tools are allowed with disclosure. Add a section called AI use that names each tool, says what you used it for, and says what you checked yourself and how. If you used none, say so.\n- Never paste real personal data, real credentials or real logs from any organisation into an AI tool. The material here is fictional.\n- You must be able to explain every line of your submission in a viva. Work you cannot explain earns no marks for that part.\n- Security work needs written authorisation. This assignment authorises you to read the supplied files only. Do not scan, probe or log in to any real system. All names, addresses and people here are fictional.",
+  "assets": [
+    "architecture.md",
+    "retrieved-email.txt",
+    "deployment.txt",
+    "ci-pipeline.txt",
+    "audit-events.csv",
+    "detection-rule.txt",
+    "alert-history.csv"
+  ],
+  "submission": {
+    "text": true,
+    "file": true,
+    "link": true
+  },
+  "rubric": {
+    "title": "Advanced security assessment",
+    "criteria": [
+      {
+        "title": "AI threat model and tool-layer design",
+        "description": "Threats are specific to this assistant and controls sit outside the model.",
+        "levels": [
+          {
+            "title": "Missing or poor",
+            "description": "Relies on a system prompt or keyword filter only.",
+            "points": 0
+          },
+          {
+            "title": "Developing",
+            "description": "Names injection but the service account and rendering stay unchanged.",
+            "points": 10
+          },
+          {
+            "title": "Proficient",
+            "description": "Per-user authorisation in code, restricted e-mail tool, safe rendering and approval for risky actions.",
+            "points": 18
+          },
+          {
+            "title": "Excellent",
+            "description": "Also shows that the design holds when the model is fully attacker controlled, and lists residual risk and tests.",
+            "points": 25
+          }
+        ]
+      },
+      {
+        "title": "Container and pipeline hardening",
+        "description": "The rewritten manifest and pipeline are correct and justified.",
+        "levels": [
+          {
+            "title": "Missing or poor",
+            "description": "Mostly unchanged.",
+            "points": 0
+          },
+          {
+            "title": "Developing",
+            "description": "Removes obvious flags; secrets or latest tag remain.",
+            "points": 8
+          },
+          {
+            "title": "Proficient",
+            "description": "Non-root, no host access, dedicated service account, secrets from a manager, pinned and gated pipeline.",
+            "points": 14
+          },
+          {
+            "title": "Excellent",
+            "description": "Adds network policy, admission control and signed provenance, and explains what each control stops and does not stop.",
+            "points": 20
+          }
+        ]
+      },
+      {
+        "title": "Incident reconstruction and playbook",
+        "description": "The chain of events and response order are right.",
+        "levels": [
+          {
+            "title": "Missing or poor",
+            "description": "Wrong sequence or no credentials revoked.",
+            "points": 0
+          },
+          {
+            "title": "Developing",
+            "description": "Partial chain; misses the new access key.",
+            "points": 8
+          },
+          {
+            "title": "Proficient",
+            "description": "Full chain with revocation of every affected credential and evidence preserved.",
+            "points": 14
+          },
+          {
+            "title": "Excellent",
+            "description": "Distinguishes proven from assumed, covers reporting duties and gives measurable exit criteria.",
+            "points": 20
+          }
+        ]
+      },
+      {
+        "title": "Detection engineering",
+        "description": "The rule is improved and the numbers are right.",
+        "levels": [
+          {
+            "title": "Missing or poor",
+            "description": "No change or wrong arithmetic.",
+            "points": 0
+          },
+          {
+            "title": "Developing",
+            "description": "Suppresses noise blindly.",
+            "points": 8
+          },
+          {
+            "title": "Proficient",
+            "description": "Correct precision before and after with a defensible rule.",
+            "points": 14
+          },
+          {
+            "title": "Excellent",
+            "description": "States blind spots, adds a second signal such as secret read followed by key creation, and proposes tests for the rule.",
+            "points": 20
+          }
+        ]
+      },
+      {
+        "title": "Risk communication",
+        "description": "The memo gives a clear decision a non-engineer can act on.",
+        "levels": [
+          {
+            "title": "Missing or poor",
+            "description": "No decision.",
+            "points": 0
+          },
+          {
+            "title": "Developing",
+            "description": "Technical list with no priorities.",
+            "points": 6
+          },
+          {
+            "title": "Proficient",
+            "description": "Clear decision with conditions, owners and dates.",
+            "points": 10
+          },
+          {
+            "title": "Excellent",
+            "description": "Quantifies what can be quantified, states assumptions and cost, and maps to a framework without overclaiming compliance.",
+            "points": 15
+          }
+        ]
+      }
+    ]
+  }
+}

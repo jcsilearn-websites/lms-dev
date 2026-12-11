@@ -1,0 +1,17 @@
+product_id,product_name,category,unit_cost
+P01,Rice 5 kg,Staples,271.93
+P02,Atta 5 kg,Staples,196.08
+P03,Toor Dal 1 kg,staples,117.71
+P04,Sugar 1 kg,Staples,37.20
+P05,Paneer 200 g,Dairy,71.37
+P06,Curd 400 g,Dairy,33.77
+P07,Ghee 500 ml,Dairy,271.24
+P08,Banana Chips,Snacks,43.40
+P09,Murukku,Snacks,47.85
+P10,Biscuits,snacks,24.88
+P11,Detergent 1 kg,Household,109.32
+P12,Floor Cleaner,Household,83.05
+P13,Dish Bar,Household,17.76
+P14,Filter Coffee 500 g,Beverages,224.01
+P15,Tea 250 g,Beverages,113.89
+P16,Fruit Juice 1 l,Beverages,78.25

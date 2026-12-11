@@ -94,6 +94,8 @@ GET /api/courses/:courseId/questions/:questionId/versions  ->  default
 GET /api/courses/:courseId/rubrics  ->  default
 GET /api/courses/:courseId/rubrics/:rubricId  ->  default
 GET /api/courses/:id  ->  default
+GET /api/curriculum/manage  ->  default
+GET /api/curriculum/path  ->  default
 GET /api/departments  ->  default
 GET /api/departments/:id  ->  default
 GET /api/email/suppressions  ->  default

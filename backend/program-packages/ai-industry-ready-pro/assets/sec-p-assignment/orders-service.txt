@@ -1,0 +1,29 @@
+# Excerpt for review (Python, Flask). Read it; do not deploy or run it.
+ 1  PAYMENT_KEY = "FAKE-KEY-000"
+ 2
+ 3  @app.get("/api/orders/<int:order_id>")
+ 4  @login_required
+ 5  def get_order(order_id):
+ 6      row = db.one("SELECT * FROM orders WHERE id = %s", (order_id,))
+ 7      return jsonify(row)
+ 8
+ 9  @app.get("/api/products")
+10  def search():
+11      term = request.args.get("search", "")
+12      sql = "SELECT id, name, price FROM products WHERE name LIKE '%" + term + "%'"
+13      try:
+14          return jsonify(db.all(sql))
+15      except Exception as e:
+16          return jsonify(error=str(e), query=sql), 500
+17
+18  @app.post("/api/admin/product-image")
+19  @login_required
+20  def product_image():
+21      url = request.args["url"]
+22      body = requests.get(url).content
+23      return store(body)
+24
+25  @app.get("/review/<int:product_id>")
+26  def review_page(product_id):
+27      text = latest_review(product_id)
+28      return "<div class='review'>" + text + "</div>"

@@ -1,0 +1,175 @@
+{
+  "id": "sec-f-assignment",
+  "course": "AIIRP-SEC-F",
+  "title": "Secure the Neem Tree Books member portal: risk, evidence and fixes",
+  "hours": 8,
+  "maxPoints": 100,
+  "brief": "## Situation\nYou are a student volunteer asked by the committee of **Neem Tree Books**, a fictional campus book co-operative, to look at its member portal. Something odd happened on the night of 18 November 2026 and the committee wants to know what, what it should fix first, and what the law expects.\n\n## Your task\n1. Build a risk register of at least eight risks: asset, threat, vulnerability, the CIA property affected, likelihood and impact (each 1 to 5, with a one line reason), control and owner. Calculate the annualised loss expectancy for account takeover from the treasurer's figures and say whether a control costing 9,000 rupees a year that halves the frequency is worth it.\n2. Analyse `auth-log.csv`. Say what happened, which rows prove it, which activity is ordinary, and what you cannot tell from this log.\n3. Explain the permission problems in `permissions.txt` and give the exact mode and ownership you would set, with the reason.\n4. Judge each of the six messages: phishing, suspicious or genuine, with the header or link evidence. Say why a passing SPF and DKIM result does not make a message safe.\n5. Recommend password storage, MFA and session cookie changes.\n6. Write a half page note to the committee on authorisation, the IT Act 2000, the DPDP Act and CERT-In reporting as of December 2026: what you may do, whom to inform and what you are not sure of.\n\n## Deliverables\n- Risk register as a table, with the loss calculation\n- Incident finding of at most one page\n- Permission fixes\n- Email judgement table\n- Top five fixes in order, with effort (low, medium, high)\n- The note to the committee\n\n## Starter material\n- `portal-notes.md`: how the portal is built, and the treasurer's figures\n- `auth-log.csv`: sign-in events of 17 and 18 November\n- `permissions.txt`: a directory listing and group membership\n- `emails.md`: six messages with their authentication results\n\n## How to submit\nSubmit one PDF (or a ZIP of documents) as the file, and put your AI use section at the end of it. Programs and scripts are refused by the platform: paste any code, rules or queries into the document or the text box. Quote log rows by their time and source so a marker can find them.\n\n## Academic integrity and AI use\n- This is individual work unless your instructor says otherwise. You may discuss ideas; you may not share text, tables or answers.\n- AI tools are allowed with disclosure. Add a section called AI use that names each tool, says what you used it for, and says what you checked yourself and how. If you used none, say so.\n- Never paste real personal data, real credentials or real logs from any organisation into an AI tool. The material here is fictional.\n- You must be able to explain every line of your submission in a viva. Work you cannot explain earns no marks for that part.\n- Security work needs written authorisation. This assignment authorises you to read the supplied files only. Do not scan, probe or log in to any real system. All names, addresses and people here are fictional.",
+  "assets": ["portal-notes.md", "auth-log.csv", "permissions.txt", "emails.md"],
+  "submission": {
+    "text": true,
+    "file": true,
+    "link": true
+  },
+  "rubric": {
+    "title": "Foundation security assessment",
+    "criteria": [
+      {
+        "title": "Risk register and loss calculation",
+        "description": "Risks are real for this portal, scored with reasons, linked to CIA, and the ALE arithmetic supports a decision.",
+        "levels": [
+          {
+            "title": "Missing or poor",
+            "description": "No register, or a generic list not tied to the portal.",
+            "points": 0
+          },
+          {
+            "title": "Developing",
+            "description": "Some risks, with asset, threat and vulnerability mixed up; calculation missing or wrong.",
+            "points": 8
+          },
+          {
+            "title": "Proficient",
+            "description": "At least eight sound risks with owners and a correct calculation; a few scores unexplained.",
+            "points": 14
+          },
+          {
+            "title": "Excellent",
+            "description": "Every score is justified from the notes, priorities follow from the scores, and the cost decision states its assumptions.",
+            "points": 20
+          }
+        ]
+      },
+      {
+        "title": "Log analysis",
+        "description": "The attack pattern is identified with evidence and separated from ordinary behaviour.",
+        "levels": [
+          {
+            "title": "Missing or poor",
+            "description": "Wrong or no finding.",
+            "points": 0
+          },
+          {
+            "title": "Developing",
+            "description": "Notices failures but cannot say what the pattern is or which account was affected.",
+            "points": 8
+          },
+          {
+            "title": "Proficient",
+            "description": "Identifies password spraying, the compromised account and the export with the supporting rows.",
+            "points": 14
+          },
+          {
+            "title": "Excellent",
+            "description": "Also separates the ordinary mistyped passwords, states the limits of the log and says what to preserve next.",
+            "points": 20
+          }
+        ]
+      },
+      {
+        "title": "Permissions and hardening",
+        "description": "Permission findings are correct and the fixes follow least privilege.",
+        "levels": [
+          {
+            "title": "Missing or poor",
+            "description": "Modes misread or no fixes.",
+            "points": 0
+          },
+          {
+            "title": "Developing",
+            "description": "Some problems found; fixes vague or too broad.",
+            "points": 6
+          },
+          {
+            "title": "Proficient",
+            "description": "All main problems found with correct modes and owners.",
+            "points": 10
+          },
+          {
+            "title": "Excellent",
+            "description": "Also explains the setuid binary, the stale account in sudo and the secret that must now be rotated.",
+            "points": 15
+          }
+        ]
+      },
+      {
+        "title": "Phishing judgement",
+        "description": "Each message is judged on evidence from headers, domains and links.",
+        "levels": [
+          {
+            "title": "Missing or poor",
+            "description": "Guesses with no evidence.",
+            "points": 0
+          },
+          {
+            "title": "Developing",
+            "description": "Most obvious cases right; evidence thin; trusts authentication results blindly.",
+            "points": 6
+          },
+          {
+            "title": "Proficient",
+            "description": "All six judged correctly with specific evidence.",
+            "points": 10
+          },
+          {
+            "title": "Excellent",
+            "description": "Also explains lookalike domains, reply-to mismatch and the limits of SPF, DKIM and DMARC.",
+            "points": 15
+          }
+        ]
+      },
+      {
+        "title": "Fix plan for passwords, sessions and access",
+        "description": "Recommendations are correct, ordered and achievable by volunteers.",
+        "levels": [
+          {
+            "title": "Missing or poor",
+            "description": "Missing or incorrect, for example proposing plain hashing.",
+            "points": 0
+          },
+          {
+            "title": "Developing",
+            "description": "Correct ideas, no order or effort.",
+            "points": 6
+          },
+          {
+            "title": "Proficient",
+            "description": "Salted slow hashing, MFA, cookie attributes, individual accounts and a restore test, in a sensible order.",
+            "points": 10
+          },
+          {
+            "title": "Excellent",
+            "description": "Order is justified by risk, includes migration of old hashes and removal of the HTTP page, and says how to check each fix.",
+            "points": 15
+          }
+        ]
+      },
+      {
+        "title": "Law, authorisation and communication",
+        "description": "The note is accurate, honest about uncertainty and readable by a non-technical committee.",
+        "levels": [
+          {
+            "title": "Missing or poor",
+            "description": "Missing or invented legal claims.",
+            "points": 0
+          },
+          {
+            "title": "Developing",
+            "description": "Names laws without saying what they mean here.",
+            "points": 6
+          },
+          {
+            "title": "Proficient",
+            "description": "Correct and practical: authorisation, reporting route and personal data duties.",
+            "points": 10
+          },
+          {
+            "title": "Excellent",
+            "description": "Also dates volatile facts, separates what is in force from what is pending and says who must decide.",
+            "points": 15
+          }
+        ]
+      }
+    ]
+  }
+}

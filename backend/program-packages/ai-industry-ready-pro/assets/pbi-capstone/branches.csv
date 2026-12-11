@@ -1,0 +1,11 @@
+branch_code,city,state,zone
+B01,Indore,Madhya Pradesh,Central
+B02,Bhopal,Madhya Pradesh,Central
+B03,Jabalpur,Madhya Pradesh,Central
+B04,Nagpur,Maharashtra,West
+B05,Nashik,Maharashtra,West
+B06,Vadodara,Gujarat,West
+B07,Rajkot,Gujarat,West
+B08,Raipur,Chhattisgarh,East
+B09,Bilaspur,Chhattisgarh,East
+B04,Nagpur ,MH,west

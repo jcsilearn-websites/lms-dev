@@ -1,6 +1,6 @@
 // Rich text is stored and served as a document TREE, never as HTML. This is the allowlist: exactly the nodes
 // and marks of the editor's extension set (Document, Paragraph, Text, Heading 2-3, Bold, Italic, Code,
-// Blockquote, BulletList, OrderedList, ListItem, Link). Anything else is refused, and what is accepted is
+// Blockquote, BulletList, OrderedList, ListItem, Link, CodeBlock, Table, TableRow, TableHeader, TableCell). Anything else is refused, and what is accepted is
 // REBUILT here (unknown attributes dropped), so what is stored is exactly what we understand.
 
 export type RichNode = {
@@ -17,7 +17,17 @@ export interface RichTextProblem {
 }
 
 const LIMITS = { depth: 8, nodes: 5000, text: 20_000, href: 2000 } as const;
-const BLOCKS = new Set(['paragraph', 'heading', 'blockquote', 'bulletList', 'orderedList']);
+const BLOCKS = new Set([
+  'paragraph',
+  'heading',
+  'blockquote',
+  'bulletList',
+  'orderedList',
+  'codeBlock',
+  'table',
+]);
+const LANGUAGE = /^[a-z0-9+#-]{1,20}$/;
+const TABLE_LIMITS = { rows: 100, cells: 12 } as const;
 const LINK_PROTOCOLS = new Set(['http:', 'https:', 'mailto:']);
 
 /** A link target: an absolute http(s) or mailto URL, nothing else (no javascript:, data:, relative paths). */
@@ -148,6 +158,10 @@ export function normalizeRichText(
       }
       case 'blockquote':
         return withContent('blockquote', children(content, `${path}.content`, depth + 1, 'block'));
+      case 'codeBlock':
+        return code(raw, path);
+      case 'table':
+        return table(raw, path, depth);
       case 'bulletList':
         return withContent('bulletList', children(content, `${path}.content`, depth + 1, 'li'));
       default: {
@@ -164,6 +178,62 @@ export function normalizeRichText(
         };
       }
     }
+  }
+
+  /** Preformatted text: plain text nodes only (no marks), line breaks kept. */
+  function code(raw: Record<string, unknown>, path: string): RichNode {
+    const language = isObject(raw.attrs) ? raw.attrs.language : undefined;
+    const parts = Array.isArray(raw.content) ? raw.content : [];
+    let body = '';
+    for (const [i, c] of parts.entries()) {
+      if (!isObject(c) || c.type !== 'text' || typeof c.text !== 'string')
+        bad(`${path}.content[${i}]`, 'only text is allowed inside a code block');
+      else body += c.text;
+    }
+    if (body.length > LIMITS.text) bad(path, 'a code block must be at most 20000 characters');
+    return {
+      type: 'codeBlock',
+      ...(typeof language === 'string' && LANGUAGE.test(language) ? { attrs: { language } } : {}),
+      ...(body ? { content: [{ type: 'text', text: body }] } : {}),
+    };
+  }
+
+  function table(raw: Record<string, unknown>, path: string, depth: number): RichNode | null {
+    const rows = Array.isArray(raw.content) ? raw.content : [];
+    if (rows.length === 0 || rows.length > TABLE_LIMITS.rows) {
+      bad(path, 'a table has 1 to 100 rows');
+      return null;
+    }
+    const out: RichNode[] = [];
+    for (const [r, row] of rows.entries()) {
+      const rp = `${path}.content[${r}]`;
+      const cells = isObject(row) && Array.isArray(row.content) ? row.content : [];
+      if (!isObject(row) || row.type !== 'tableRow' || cells.length === 0) {
+        bad(rp, 'a table holds rows of cells');
+        continue;
+      }
+      if (cells.length > TABLE_LIMITS.cells) {
+        bad(rp, 'a table row has at most 12 cells');
+        continue;
+      }
+      const kept: RichNode[] = [];
+      for (const [i, cell] of cells.entries()) {
+        const cp = `${rp}.content[${i}]`;
+        if (!isObject(cell) || (cell.type !== 'tableCell' && cell.type !== 'tableHeader')) {
+          bad(cp, 'a table row holds cells');
+          continue;
+        }
+        if (++nodes > LIMITS.nodes) {
+          bad(cp, 'the document is too large');
+          return null;
+        }
+        kept.push(
+          withContent(cell.type, children(cell.content, `${cp}.content`, depth + 3, 'block')),
+        );
+      }
+      out.push({ type: 'tableRow', content: kept });
+    }
+    return { type: 'table', content: out };
   }
 
   const asContent = (c: RichNode[]) => (c.length > 0 ? { content: c } : {});

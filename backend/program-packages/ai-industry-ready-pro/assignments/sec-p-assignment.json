@@ -1,0 +1,156 @@
+{
+  "id": "sec-p-assignment",
+  "course": "AIIRP-SEC-P",
+  "title": "Saffron Cart: investigate, model the threats and fix",
+  "hours": 14,
+  "maxPoints": 100,
+  "brief": "## Situation\nYou are the new analyst at **Saffron Cart**, a fictional online grocery. On the evening of 22 November 2026 the application firewall (monitor only) raised alerts. You have logs, a code excerpt, a cloud policy, a vulnerability list and the architecture. You may analyse these files only.\n\n## Your task\n1. Triage: build a timeline, classify each suspicious activity, say what data may have been exposed and how sure you are, and map each step to a MITRE ATT&CK technique with the evidence. Write a triage note of at most one page.\n2. Threat model: draw a data-flow diagram with trust boundaries and give at least ten STRIDE threats with mitigation or accepted risk.\n3. Code review: for every defect in `orders-service.txt` give the line, the risk, the evidence and the fixed code (parameterised queries, output encoding, server-side ownership check, an allow list for fetches). Write at least one test per fix as text.\n4. Cloud access: rewrite the policy for least privilege and explain each removed permission.\n5. Prioritise the six vulnerabilities using severity, exploitation evidence, exposure and whether the component is in use. Give deadlines.\n6. Write two detection rules in Sigma-style pseudo-rules, with expected false positives.\n7. Incident response: list containment steps in order and the evidence to preserve before each.\n\n## Deliverables\n- Triage note and timeline with ATT&CK mapping\n- Data-flow diagram and STRIDE table\n- Code review with fixes and tests\n- Rewritten policy\n- Prioritised patch table\n- Two detection rules\n- Containment and evidence plan\n\n## Starter material\n- `architecture.md`, `access-log.csv`, `auth-log.csv`, `orders-service.txt`, `iam-policy.json`, `vulnerabilities.csv`\n- Vulnerability ids are made up; do not look them up. The policy uses a simplified notation.\n\n## How to submit\nSubmit one PDF (or a ZIP of documents) as the file, and put your AI use section at the end of it. Programs and scripts are refused by the platform: paste any code, rules or queries into the document or the text box. Quote log rows by their time and source so a marker can find them.\n\n## Academic integrity and AI use\n- This is individual work unless your instructor says otherwise. You may discuss ideas; you may not share text, tables or answers.\n- AI tools are allowed with disclosure. Add a section called AI use that names each tool, says what you used it for, and says what you checked yourself and how. If you used none, say so.\n- Never paste real personal data, real credentials or real logs from any organisation into an AI tool. The material here is fictional.\n- You must be able to explain every line of your submission in a viva. Work you cannot explain earns no marks for that part.\n- Security work needs written authorisation. This assignment authorises you to read the supplied files only. Do not scan, probe or log in to any real system. All names, addresses and people here are fictional.",
+  "assets": [
+    "architecture.md",
+    "access-log.csv",
+    "auth-log.csv",
+    "orders-service.txt",
+    "iam-policy.json",
+    "vulnerabilities.csv"
+  ],
+  "submission": {
+    "text": true,
+    "file": true,
+    "link": true
+  },
+  "rubric": {
+    "title": "Practitioner security assessment",
+    "criteria": [
+      {
+        "title": "Triage and ATT&CK mapping",
+        "description": "Timeline, classification and mappings are supported by specific log rows.",
+        "levels": [
+          {
+            "title": "Missing or poor",
+            "description": "Misses the main events.",
+            "points": 0
+          },
+          {
+            "title": "Developing",
+            "description": "Finds one or two events; mappings are guesses.",
+            "points": 8
+          },
+          {
+            "title": "Proficient",
+            "description": "Finds order enumeration, injection probing and the internal fetch with rows and sound mappings.",
+            "points": 14
+          },
+          {
+            "title": "Excellent",
+            "description": "Also states confidence and gaps, for example that database queries are not logged, and what would settle each open point.",
+            "points": 20
+          }
+        ]
+      },
+      {
+        "title": "Threat model",
+        "description": "The diagram has real trust boundaries and the STRIDE threats are specific.",
+        "levels": [
+          {
+            "title": "Missing or poor",
+            "description": "No diagram or generic threats.",
+            "points": 0
+          },
+          {
+            "title": "Developing",
+            "description": "Diagram without boundaries; threats not tied to elements.",
+            "points": 6
+          },
+          {
+            "title": "Proficient",
+            "description": "Boundaries correct and ten specific threats with mitigations.",
+            "points": 10
+          },
+          {
+            "title": "Excellent",
+            "description": "Threats are prioritised and residual risks have named owners.",
+            "points": 15
+          }
+        ]
+      },
+      {
+        "title": "Code review and fixes",
+        "description": "Defects are found, explained and correctly fixed.",
+        "levels": [
+          {
+            "title": "Missing or poor",
+            "description": "Few defects or wrong fixes such as filtering quotes.",
+            "points": 0
+          },
+          {
+            "title": "Developing",
+            "description": "Finds injection but misses the ownership check or fetch control.",
+            "points": 10
+          },
+          {
+            "title": "Proficient",
+            "description": "Injection, access control, fetch, output encoding, error leakage and secret all fixed correctly.",
+            "points": 18
+          },
+          {
+            "title": "Excellent",
+            "description": "Fixes are deny by default, handle redirects and name resolution for the fetch, include tests, and say the exposed secret must be rotated.",
+            "points": 25
+          }
+        ]
+      },
+      {
+        "title": "Cloud access and vulnerability priority",
+        "description": "Least privilege rewrite and a reasoned patch order.",
+        "levels": [
+          {
+            "title": "Missing or poor",
+            "description": "Policy unchanged or ordering by CVSS alone without reasons.",
+            "points": 0
+          },
+          {
+            "title": "Developing",
+            "description": "Removes some wildcards; ordering partly reasoned.",
+            "points": 8
+          },
+          {
+            "title": "Proficient",
+            "description": "Narrow policy including the trust list, and an order that uses exploitation and exposure.",
+            "points": 14
+          },
+          {
+            "title": "Excellent",
+            "description": "Explains the privilege escalation path of the removed permissions and handles the unused component with a recorded justification.",
+            "points": 20
+          }
+        ]
+      },
+      {
+        "title": "Detection and response",
+        "description": "Rules are testable and containment preserves evidence.",
+        "levels": [
+          {
+            "title": "Missing or poor",
+            "description": "No usable rule or plan.",
+            "points": 0
+          },
+          {
+            "title": "Developing",
+            "description": "Rules too broad; containment destroys evidence.",
+            "points": 8
+          },
+          {
+            "title": "Proficient",
+            "description": "Two workable rules with false positives and an ordered plan.",
+            "points": 14
+          },
+          {
+            "title": "Excellent",
+            "description": "Rules state the data source and threshold with reasons, and the plan covers hashing of evidence, who decides and reporting duties.",
+            "points": 20
+          }
+        ]
+      }
+    ]
+  }
+}

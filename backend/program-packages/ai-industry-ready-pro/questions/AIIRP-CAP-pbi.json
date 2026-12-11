@@ -1,0 +1,412 @@
+[
+  {
+    "id": "pbi-x-q001",
+    "lesson": "pbi-p-05",
+    "outcomes": [2, 4],
+    "type": "single_choice",
+    "difficulty": "hard",
+    "bloom": "analyze",
+    "scenario": true,
+    "stem": "A copilot answers questions by running DAX against a model with this role filter on Faculty:\n\n```dax docs\n[Email] = USERPRINCIPALNAME ()\n```\n\nThe app queries with one service account that is a workspace Admin. Users see every faculty row. Why?",
+    "options": [
+      {
+        "text": "USERPRINCIPALNAME returns blank for every language model, which opens the whole table"
+      },
+      {
+        "text": "Row-level security only filters visuals, and any DAX query ignores the roles by design"
+      },
+      {
+        "text": "The filter compares an email column, and security filters accept only numeric key columns"
+      },
+      {
+        "text": "Workspace admins bypass row-level security, so queries must run under a restricted user identity",
+        "correct": true
+      }
+    ],
+    "explanation": "Roles restrict viewers, not people with edit rights. An assistant must query as the end user or an equivalent restricted identity, never as an administrator. See the lesson Row-level security."
+  },
+  {
+    "id": "pbi-x-q002",
+    "lesson": "pbi-a-07",
+    "outcomes": [3, 4],
+    "type": "single_choice",
+    "difficulty": "hard",
+    "bloom": "analyze",
+    "scenario": true,
+    "stem": "Copilot wrote this query to total fee demand and payments by department. A student can have several payments:\n\n```sql docs\nSELECT s.dept, SUM(d.amount) AS demand, SUM(p.amount) AS paid\nFROM students s\nJOIN demands d ON d.student_id = s.id\nJOIN payments p ON p.student_id = s.id\nGROUP BY s.dept;\n```\n\nWhat is wrong with the result?",
+    "options": [
+      {
+        "text": "GROUP BY on a column of students prevents SUM from reading the other two tables"
+      },
+      {
+        "text": "Joining two many-side tables multiplies rows, so both totals can be inflated",
+        "correct": true
+      },
+      {
+        "text": "Inner joins can only return students who have paid, but all totals remain exact"
+      },
+      {
+        "text": "The two SUM calls must be nested, otherwise PostgreSQL adds each amount just once"
+      }
+    ],
+    "explanation": "This is fan-out. Aggregate demands and payments separately at student grain before joining, and reconcile with an independent total. See the lesson Copilot and LLM-assisted DAX and SQL."
+  },
+  {
+    "id": "pbi-x-q003",
+    "lesson": "pbi-p-02",
+    "outcomes": [1, 3],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "analyze",
+    "scenario": true,
+    "stem": "A card sits under a slicer set to Branch = \"ECE\".\n\n```dax docs\nCSE Fees = CALCULATE ( [Fees], Student[Branch] = \"CSE\" )\n```\n\nWhat does it show?",
+    "options": [
+      {
+        "text": "Blank, because the slicer and the argument are intersected and nothing remains"
+      },
+      {
+        "text": "The CSE fees, because the filter argument replaces the filter on the same column",
+        "correct": true
+      },
+      {
+        "text": "The ECE fees, because a slicer always takes priority over a CALCULATE argument"
+      },
+      {
+        "text": "The total for both branches, because the two filters on the column are combined"
+      }
+    ],
+    "explanation": "A Boolean filter argument overwrites filters on that column. KEEPFILTERS would intersect instead and give blank here. See the lesson CALCULATE and filter modifiers."
+  },
+  {
+    "id": "pbi-x-q004",
+    "lesson": "pbi-p-01",
+    "outcomes": [1, 3],
+    "type": "single_choice",
+    "difficulty": "hard",
+    "bloom": "analyze",
+    "scenario": true,
+    "stem": "A calculated column on the Student table is written as:\n\n```dax docs\nTotal Paid = SUM ( Payment[Amount] )\n```\n\nEvery row shows the same grand total. Which explanation and fix are right?",
+    "options": [
+      {
+        "text": "The relationship is missing, since SUM follows row context across any related table"
+      },
+      {
+        "text": "SUM works only in measures, so replace it with MAX to get the payment of each student"
+      },
+      {
+        "text": "The column is computed per visual, so adding a slicer will produce the per-student values"
+      },
+      {
+        "text": "Row context does not filter related tables, so wrap the SUM in CALCULATE",
+        "correct": true
+      }
+    ],
+    "explanation": "CALCULATE performs context transition, turning the current student row into a filter that reaches Payment. See the lesson DAX evaluation context."
+  },
+  {
+    "id": "pbi-x-q005",
+    "lesson": "pbi-a-01",
+    "outcomes": [2, 3],
+    "type": "single_choice",
+    "difficulty": "hard",
+    "bloom": "analyze",
+    "scenario": true,
+    "stem": "A composite model has a DirectQuery Sales fact, an Import aggregation by date and store, and dimensions Date and Store. Visuals by month still send SQL to the source, although the aggregation mappings are correct. What is the most likely cause?",
+    "options": [
+      {
+        "text": "The shared dimensions are not in Dual mode, so the query cannot use the Import aggregation",
+        "correct": true
+      },
+      {
+        "text": "Aggregations are used only when the report refers to the aggregation table by its name"
+      },
+      {
+        "text": "A month is coarser than a date, so an aggregation by date can never answer such a visual"
+      },
+      {
+        "text": "Import aggregations require that the detail fact is imported as well before they work"
+      }
+    ],
+    "explanation": "Dual dimensions can join in Import mode with the aggregation. The report keeps referring to the detail table and the engine redirects the query. See the lesson Storage modes and composite models."
+  },
+  {
+    "id": "pbi-x-q006",
+    "lesson": "pbi-a-02",
+    "outcomes": [1, 4],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "analyze",
+    "scenario": true,
+    "stem": "After incremental refresh is set up, totals for some days are slightly higher than the source. The filter step is:\n\n```m docs\nTable.SelectRows(Source, each [ts] >= RangeStart and [ts] <= RangeEnd)\n```\n\nWhat is the cause?",
+    "options": [
+      {
+        "text": "RangeStart and RangeEnd must be text parameters, otherwise rows are counted twice"
+      },
+      {
+        "text": "Incremental refresh keeps every earlier copy of a changed row inside the same partition"
+      },
+      {
+        "text": "Rows exactly on a boundary satisfy two partitions, so one side must use a strict comparison",
+        "correct": true
+      },
+      {
+        "text": "The comparison on ts breaks the relationship to the date table and doubles the measures"
+      }
+    ],
+    "explanation": "Use greater-than-or-equal on one bound and strictly-less-than on the other so each row lands in one partition. See the lesson Incremental refresh and hybrid tables."
+  },
+  {
+    "id": "pbi-x-q007",
+    "lesson": "pbi-p-03",
+    "outcomes": [4],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "evaluate",
+    "scenario": true,
+    "stem": "Sales data ends on 10 December 2026. A card compares December 2026 sales with `SAMEPERIODLASTYEAR` and shows a fall of 65%, which alarms a manager. What should the analyst do first?",
+    "options": [
+      {
+        "text": "Switch to PARALLELPERIOD, which compares the ten days with exactly ten earlier days"
+      },
+      {
+        "text": "Delete the dates after 10 December from the date table so that it ends on the last sale"
+      },
+      {
+        "text": "Compare 1 to 10 December in both years, since the current month is incomplete",
+        "correct": true
+      },
+      {
+        "text": "Report the fall as correct, because time functions already adjust for partial months"
+      }
+    ],
+    "explanation": "A partial month is being set against a full one. PARALLELPERIOD returns complete periods, which makes the comparison no fairer. See the lesson Time intelligence and the date table."
+  },
+  {
+    "id": "pbi-x-q008",
+    "lesson": "pbi-p-06",
+    "outcomes": [2, 3],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "An Import model is 900 MB. The largest column is a payment timestamp to the millisecond, and reports only ever group by day or by hour. Which change is most effective?",
+    "options": [
+      {
+        "text": "Split it into a date column and an hour column and drop the millisecond value",
+        "correct": true
+      },
+      {
+        "text": "Convert the timestamp to text so that the dictionary can compress it more tightly"
+      },
+      {
+        "text": "Add an index on the timestamp so that VertiPaq stores fewer of its distinct values"
+      },
+      {
+        "text": "Hide the column from the report view so that it no longer takes space in memory"
+      }
+    ],
+    "explanation": "Memory is driven by the number of distinct values. A date and an hour have far fewer, while hiding a column or turning it into text saves nothing. See the lesson Performance tuning."
+  },
+  {
+    "id": "pbi-x-q009",
+    "lesson": "pbi-p-05",
+    "outcomes": [3, 4],
+    "type": "multiple_choice",
+    "difficulty": "hard",
+    "bloom": "analyze",
+    "scenario": true,
+    "stem": "A teacher belongs to two roles: `CSE` filters `Student[Dept] = \"CSE\"` and `FinalYear` filters `Student[Year] = 4`. She has the Viewer role in the workspace. Which statements are correct? Select all that apply.",
+    "options": [
+      {
+        "text": "Making her a workspace Contributor would keep the same restrictions on her queries"
+      },
+      {
+        "text": "She sees every CSE student of any year and every final-year student of any department",
+        "correct": true
+      },
+      {
+        "text": "A measure using ALL on Student cannot reveal rows that the security filters remove",
+        "correct": true
+      },
+      {
+        "text": "She sees only the final-year students of CSE, because the two filters are intersected"
+      }
+    ],
+    "partialCredit": true,
+    "explanation": "Roles combine as a union. Security filters cannot be removed by DAX, and edit rights bypass them. See the lesson Row-level security."
+  },
+  {
+    "id": "pbi-x-q010",
+    "lesson": "pbi-a-06",
+    "outcomes": [1],
+    "type": "multiple_choice",
+    "difficulty": "medium",
+    "bloom": "evaluate",
+    "scenario": true,
+    "stem": "A semantic model with student fee data is labelled Confidential. Which statements are correct? Select all that apply.",
+    "options": [
+      {
+        "text": "The label does not decide who may open the model inside the service",
+        "correct": true
+      },
+      {
+        "text": "Access still has to be set through permissions, app audience and row-level security",
+        "correct": true
+      },
+      {
+        "text": "Protection tied to the label applies when data leaves by supported paths such as export",
+        "correct": true
+      },
+      {
+        "text": "The label removes sensitive columns for anyone holding only the Viewer role"
+      },
+      {
+        "text": "A Confidential label stops answers from this model being typed into other tools"
+      }
+    ],
+    "partialCredit": true,
+    "explanation": "A sensitivity label classifies and protects on supported exits. It is not access control and cannot stop a person retyping what they see. See the lesson Governance for BI."
+  },
+  {
+    "id": "pbi-x-q011",
+    "lesson": "pbi-a-04",
+    "outcomes": [1, 4],
+    "type": "multiple_choice",
+    "difficulty": "medium",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "A team moves a report to a Power BI project in Git. Which practices are sound? Select all that apply.",
+    "options": [
+      {
+        "text": "Promote to production the same commit that was tested, changing only stage settings",
+        "correct": true
+      },
+      {
+        "text": "Commit the cache so that reviewers can see the rows behind each visual"
+      },
+      {
+        "text": "Assume that role members and credentials travel with the commit to each stage"
+      },
+      {
+        "text": "Keep the local data cache file out of the repository",
+        "correct": true
+      },
+      {
+        "text": "Review PBIR changes for filter values that may contain personal data",
+        "correct": true
+      }
+    ],
+    "partialCredit": true,
+    "explanation": "The repository holds definitions, not data, credentials or role membership. Filter values can still leak into visual files. See the lesson Git, PBIP, TMDL, PBIR and CI/CD for BI."
+  },
+  {
+    "id": "pbi-x-q012",
+    "lesson": "pbi-a-07",
+    "outcomes": [2, 3],
+    "type": "multiple_choice",
+    "difficulty": "medium",
+    "bloom": "create",
+    "scenario": true,
+    "stem": "You ask an LLM for a measure \"retention rate\" for a college. Which details in the prompt reduce the chance of a wrong but plausible result? Select all that apply.",
+    "options": [
+      {
+        "text": "Rows of real student records with names, so that the model sees every edge case"
+      },
+      {
+        "text": "The definition, including who counts in the numerator and the denominator",
+        "correct": true
+      },
+      {
+        "text": "The grain and the tables and columns involved, with their relationships",
+        "correct": true
+      },
+      {
+        "text": "The expected value for a small case that you computed by hand",
+        "correct": true
+      },
+      {
+        "text": "A request to return only code that runs without errors, as proof of correctness"
+      }
+    ],
+    "partialCredit": true,
+    "explanation": "The model does not know local definitions. A hand-computed case gives a test, while running without error proves little and real records should not be pasted. See the lesson Copilot and LLM-assisted DAX and SQL."
+  },
+  {
+    "id": "pbi-x-q013",
+    "lesson": "pbi-a-09",
+    "outcomes": [3, 4],
+    "type": "multiple_choice",
+    "difficulty": "hard",
+    "bloom": "evaluate",
+    "scenario": true,
+    "stem": "A 50/50 test of an LLM study helper planned 10,000 students per arm. It was stopped on day 3 when p reached 0.04, with 6,100 in A and 4,900 in B. Which concerns are valid? Select all that apply.",
+    "options": [
+      {
+        "text": "Unequal arms are harmless because the p-value already corrects for assignment faults"
+      },
+      {
+        "text": "The split is far from 50/50, which suggests a fault in assignment or logging",
+        "correct": true
+      },
+      {
+        "text": "Stopping at the first significant look raises the chance of a false alarm",
+        "correct": true
+      },
+      {
+        "text": "A p-value of 0.04 means that B has a 96% chance of being the better version"
+      }
+    ],
+    "partialCredit": true,
+    "explanation": "Check sample ratio mismatch and follow the planned stopping rule. A p-value is not the probability that B is better. See the lesson A/B testing statistics for analysts."
+  },
+  {
+    "id": "pbi-x-q014",
+    "lesson": "pbi-a-01",
+    "outcomes": [1],
+    "type": "matching",
+    "difficulty": "medium",
+    "bloom": "understand",
+    "scenario": false,
+    "stem": "Match each storage mode to where a query gets its rows.",
+    "pairs": [
+      ["Import", "A compressed in-memory copy loaded at the last refresh"],
+      ["DirectQuery", "The source system, queried when each visual asks"],
+      ["Direct Lake", "Columns loaded on demand from Delta tables in OneLake"],
+      ["Dual", "Either memory or the source, matching the rest of the query"]
+    ],
+    "explanation": "Storage mode decides freshness, source load and which features are available. See the lesson Storage modes and composite models."
+  },
+  {
+    "id": "pbi-x-q015",
+    "lesson": "pbi-a-07",
+    "outcomes": [3],
+    "type": "ordering",
+    "difficulty": "medium",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "Before a generated measure goes into a shared model, put these checks in order.",
+    "sequence": [
+      "Write down the expected answer for a small case",
+      "Read the code for tables, filters, joins and the total row",
+      "Run it on the small known data and compare with the expectation",
+      "Reconcile the full figure with an independent source such as SQL",
+      "Add a description, an owner and a test query, then publish"
+    ],
+    "explanation": "The expectation comes first so that the output cannot shape it, and publication comes only after reconciliation. See the lesson Copilot and LLM-assisted DAX and SQL."
+  },
+  {
+    "id": "pbi-x-q016",
+    "lesson": "pbi-p-04",
+    "outcomes": [4],
+    "type": "numeric",
+    "difficulty": "hard",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "Students and clubs are many-to-many through a bridge table. Asha pays a 600 rupee activity fee and belongs to 2 clubs. Ravi pays 900 and belongs to 3 clubs. Meena pays 500 and belongs to 1 club. A visual shows the fees of members per club and then a correct total of distinct students. By how many rupees does the sum of the club rows exceed that total?",
+    "numeric": {
+      "value": 2400,
+      "tolerance": 0
+    },
+    "explanation": "The rows count 600 twice, 900 three times and 500 once, giving 4,400. The total counts each student once, 2,000, so the difference is 2,400. See the lesson Relationships in depth."
+  }
+]

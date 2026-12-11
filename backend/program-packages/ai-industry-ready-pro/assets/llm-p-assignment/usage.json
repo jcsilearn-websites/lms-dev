@@ -1,0 +1,13 @@
+{
+  "note": "Invented figures for the exercise.",
+  "queries_per_month": 90000,
+  "system_prompt_tokens": 600,
+  "chunk_tokens": 220,
+  "chunks_sent": 4,
+  "question_tokens": 40,
+  "answer_tokens": 180,
+  "full_policy_corpus_tokens": 60000,
+  "input_units_per_1000_tokens": 2,
+  "cached_input_units_per_1000_tokens": 0.5,
+  "output_units_per_1000_tokens": 8
+}

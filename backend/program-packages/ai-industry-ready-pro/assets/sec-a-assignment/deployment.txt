@@ -1,0 +1,19 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: claim-assistant, namespace: default }
+spec:
+  replicas: 2
+  selector: { matchLabels: { app: claim-assistant } }
+  template:
+    metadata: { labels: { app: claim-assistant } }
+    spec:
+      serviceAccountName: cluster-admin-sa
+      hostNetwork: true
+      containers:
+        - name: app
+          image: registry.example.com/claim-assistant:latest
+          securityContext: { privileged: true, runAsUser: 0 }
+          env:
+            - { name: MODEL_API_KEY, value: "FAKE-KEY-000" }
+          volumeMounts: [{ name: host, mountPath: /host }]
+      volumes: [{ name: host, hostPath: { path: / } }]

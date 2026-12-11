@@ -1,0 +1,404 @@
+[
+  {
+    "id": "llm-x-q001",
+    "lesson": "llm-p-01",
+    "outcomes": [2, 4],
+    "type": "single_choice",
+    "difficulty": "hard",
+    "bloom": "analyze",
+    "scenario": true,
+    "stem": "A college assistant uses RAG over shared drive files. A trace for a first-year student shows:\n\n```text\nq: \"What is the stipend for teaching assistants?\"\nfilter: tenant = demo-college\nretrieved[1]: salary-revision-2026.pdf  (readers: HR only)\nanswer: quotes the HR figures\nsystem prompt: \"Never reveal HR documents.\"\n```\n\nWhich change fixes the fault at its source?",
+    "options": [
+      {
+        "text": "Rewrite the system prompt with a firmer HR rule and examples of questions to refuse"
+      },
+      {
+        "text": "Add a second model call that checks whether the draft answer looks confidential"
+      },
+      {
+        "text": "Store the allowed readers with each chunk and filter retrieval by the signed-in user",
+        "correct": true
+      },
+      {
+        "text": "Lower the number of retrieved chunks so restricted files appear less often in context"
+      }
+    ],
+    "explanation": "Text that reaches the context can be repeated, so access has to be applied when retrieving, using the identity from the session. Prompt rules and a checking model are probabilistic, and fewer chunks only changes how often the leak happens. See the lesson RAG end to end: ingestion and chunking."
+  },
+  {
+    "id": "llm-x-q002",
+    "lesson": "llm-p-02",
+    "outcomes": [1, 2],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "analyze",
+    "scenario": true,
+    "stem": "Engineers search a firewall manual with dense retrieval only. Queries such as `error NX-4417` return pages about errors in general, while questions phrased in plain English work well. The page for NX-4417 exists and is indexed. What is the most suitable change?",
+    "options": [
+      {
+        "text": "Add BM25 retrieval and merge the two ranked lists with reciprocal rank fusion",
+        "correct": true
+      },
+      {
+        "text": "Add the BM25 score to the cosine similarity of every chunk and sort by that sum"
+      },
+      {
+        "text": "Fine-tune the generator on the manual so that it memorises each error code"
+      },
+      {
+        "text": "Increase the generator temperature so that it considers rarer codes more often"
+      }
+    ],
+    "explanation": "Exact identifiers are where keyword ranking is strong and embeddings are weak. Rank fusion avoids adding scores that are on different scales. See the lesson Retrieval: BM25, dense, hybrid and reranking."
+  },
+  {
+    "id": "llm-x-q003",
+    "lesson": "llm-p-03",
+    "outcomes": [2, 4],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "evaluate",
+    "scenario": true,
+    "stem": "A bank wants an internal assistant for circulars that change every week. Staff must see which clause an answer came from, and withdrawn circulars must stop being used the same day. A team proposes fine-tuning on all circulars each quarter. Which assessment is soundest?",
+    "options": [
+      {
+        "text": "Keep the quarterly fine-tune, since weights trained on circulars can cite the clause they learnt from"
+      },
+      {
+        "text": "Fine-tune weekly instead, because retraining removes the knowledge of any withdrawn circular reliably"
+      },
+      {
+        "text": "Rely on a longer system prompt that lists which circulars were withdrawn since the last training run"
+      },
+      {
+        "text": "Use RAG, because documents can be added or removed from the index and each answer can cite them",
+        "correct": true
+      }
+    ],
+    "explanation": "Changing facts, citations and deletion are properties of retrieval. Fine-tuned weights cannot cite a source and do not reliably forget a withdrawn document. See the lesson RAG, fine-tuning, prompting or long context."
+  },
+  {
+    "id": "llm-x-q004",
+    "lesson": "llm-p-05",
+    "outcomes": [2, 4],
+    "type": "single_choice",
+    "difficulty": "hard",
+    "bloom": "analyze",
+    "scenario": true,
+    "stem": "A support assistant has this tool, and your code runs whatever the model sends:\n\n```json\n{\"name\": \"get_marks\",\n \"parameters\": {\"student_id\": \"string\", \"term\": \"string\"}}\n```\n\nThe signed-in student asks for the marks of a friend and gets them. What is the correct fix?",
+    "options": [
+      {
+        "text": "Mark student_id as required and give it a regular expression for the register number format"
+      },
+      {
+        "text": "Take the student from the session in code and drop student_id from the tool parameters",
+        "correct": true
+      },
+      {
+        "text": "Tell the model in the tool description to pass only the register number of the current user"
+      },
+      {
+        "text": "Switch on structured outputs so that the arguments always match the schema exactly"
+      }
+    ],
+    "explanation": "The model requests and your code decides, using identity it cannot edit. A schema guarantees shape, not that the caller may see that record. See the lesson Structured outputs and tool calling."
+  },
+  {
+    "id": "llm-x-q005",
+    "lesson": "llm-p-06",
+    "outcomes": [3],
+    "type": "single_choice",
+    "difficulty": "hard",
+    "bloom": "evaluate",
+    "scenario": true,
+    "stem": "A prompt change is checked on a 50-item golden set:\n\n| Version | Passed | Pass to fail | Fail to pass |\n|---|---|---|---|\n| Current | 41 | - | - |\n| New | 43 | 5 | 7 |\n\nTwo of the five new failures are cases that must be refused. What should the team conclude?",
+    "options": [
+      {
+        "text": "Accept the change, since the total rose by four points and more items improved than broke"
+      },
+      {
+        "text": "Do not accept yet: critical cases regressed, and a two-item net gain is within noise",
+        "correct": true
+      },
+      {
+        "text": "Accept the change after removing the two refusal cases, because they distort the average"
+      },
+      {
+        "text": "Reject every future change that flips any item, since a golden set must never move at all"
+      }
+    ],
+    "explanation": "A single total hides which items flipped. Refusal behaviour is a critical slice, and with 50 items one item is already two points. See the lesson Evaluating LLM systems."
+  },
+  {
+    "id": "llm-x-q006",
+    "lesson": "llm-p-07",
+    "outcomes": [2, 4],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "analyze",
+    "scenario": true,
+    "stem": "A team enables provider prompt caching but the usage report shows almost no cache reads. The request is built like this:\n\n```python docs\nsystem = f\"Time now: {datetime.now()}\\n{RULES}\\n{EXAMPLES}\"\nmessages = history + [question]\n```\n\nWhat explains the result?",
+    "options": [
+      {
+        "text": "The rules and examples are too stable, so the provider treats them as already expired"
+      },
+      {
+        "text": "Prompt caching only applies to identical questions, and users rarely repeat themselves"
+      },
+      {
+        "text": "The history is a list of messages, and lists are never eligible for any caching at all"
+      },
+      {
+        "text": "The changing timestamp sits at the front, so no two requests share the same prefix",
+        "correct": true
+      }
+    ],
+    "explanation": "Prompt caching reuses an unchanged prefix. Put stable content first and volatile content last. See the lesson Cost, latency and caching engineering."
+  },
+  {
+    "id": "llm-x-q007",
+    "lesson": "llm-p-08",
+    "outcomes": [3],
+    "type": "single_choice",
+    "difficulty": "hard",
+    "bloom": "analyze",
+    "scenario": true,
+    "stem": "A multi-college RAG service keeps all chunks in one pgvector table with an HNSW index:\n\n```sql docs\nSELECT id FROM chunks\nWHERE tenant_id = $1\nORDER BY embedding <=> $2\nLIMIT 10;\n```\n\nA small college often gets 1 or 2 rows although it has thousands of chunks. Why?",
+    "options": [
+      {
+        "text": "The index returns a limited candidate list first, and the tenant filter then removes most of it",
+        "correct": true
+      },
+      {
+        "text": "The cosine operator ignores LIMIT whenever the table holds rows belonging to several tenants"
+      },
+      {
+        "text": "HNSW cannot index vectors of a table that has any additional column used in a WHERE clause"
+      },
+      {
+        "text": "The small college has shorter chunks, which always lie farther from every query vector"
+      }
+    ],
+    "explanation": "With a selective filter, an approximate index can run out of candidates that satisfy it. Raising the search effort, iterative scans, partial indexes or partitioning are remedies. See the lesson Vector databases and indexing."
+  },
+  {
+    "id": "llm-x-q008",
+    "lesson": "llm-p-04",
+    "outcomes": [1, 4],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "evaluate",
+    "scenario": true,
+    "stem": "A team fine-tunes a model on 2,000 complaint tickets. Several students filed the same hostel complaint with small wording changes, and rows were split into train and test at random. Test accuracy is 98%, but live accuracy is far lower. What is the most likely cause?",
+    "options": [
+      {
+        "text": "LoRA froze the base weights, so the model could not learn the wording of any live complaint"
+      },
+      {
+        "text": "The test split was drawn at random, while a fine-tuned model must be tested on training rows"
+      },
+      {
+        "text": "Near-duplicate tickets landed in both splits, so the test measured memory rather than skill",
+        "correct": true
+      },
+      {
+        "text": "The training file used JSON Lines, a format that inflates accuracy when rows are shuffled"
+      }
+    ],
+    "explanation": "Duplicates must be grouped before splitting. Leakage gives a high offline score that does not carry over to new input. See the lesson Fine-tuning: data, LoRA, QLoRA and evaluation."
+  },
+  {
+    "id": "llm-x-q009",
+    "lesson": "llm-p-01",
+    "outcomes": [2, 3],
+    "type": "multiple_choice",
+    "difficulty": "medium",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "A policy table of hostel fees is chunked every 300 characters. Answers often give the right number for the wrong room type. Which changes address the cause? Select all that apply.",
+    "options": [
+      {
+        "text": "Keep the document title and section path as metadata on each chunk",
+        "correct": true
+      },
+      {
+        "text": "Increase the generator temperature so that it can infer the missing headings"
+      },
+      {
+        "text": "Replace the vector index with a larger one that stores more neighbours per node"
+      },
+      {
+        "text": "Split by rows or sections and repeat the column headings in every chunk",
+        "correct": true
+      }
+    ],
+    "partialCredit": true,
+    "explanation": "The chunks lost the context that says what each number means. Sampling and index settings cannot put the headings back. See the lesson RAG end to end: ingestion and chunking."
+  },
+  {
+    "id": "llm-x-q010",
+    "lesson": "llm-p-02",
+    "outcomes": [3, 4],
+    "type": "multiple_choice",
+    "difficulty": "hard",
+    "bloom": "analyze",
+    "scenario": true,
+    "stem": "Retrieval takes the top 50 by hybrid search, reranks them and keeps 5. On the test set, the correct chunk is in the top 50 for 62% of questions and in the final 5 for 60%. Which statements are justified? Select all that apply.",
+    "options": [
+      {
+        "text": "The figures prove that the generator will answer 60% of the questions correctly"
+      },
+      {
+        "text": "The first stage is the main limit, so chunking and retrieval need work before the reranker",
+        "correct": true
+      },
+      {
+        "text": "The reranker keeps nearly every correct chunk that it is given, so it loses little here",
+        "correct": true
+      },
+      {
+        "text": "A stronger reranker could raise the final figure well above 62% on the same candidates"
+      }
+    ],
+    "partialCredit": true,
+    "explanation": "A reranker cannot recover what the first stage did not return. Retrieval figures are not answer accuracy. See the lesson Retrieval: BM25, dense, hybrid and reranking."
+  },
+  {
+    "id": "llm-x-q011",
+    "lesson": "llm-p-06",
+    "outcomes": [2],
+    "type": "multiple_choice",
+    "difficulty": "medium",
+    "bloom": "evaluate",
+    "scenario": true,
+    "stem": "A model judges which of two answers to a student query is better, always showing the old version first. The new version, whose answers are twice as long, wins 70% of the time. Which actions make the comparison more trustworthy? Select all that apply.",
+    "options": [
+      {
+        "text": "Use a rubric that penalises padding and check a sample against human graders",
+        "correct": true
+      },
+      {
+        "text": "Ask the judge to state its confidence and accept every verdict it calls certain"
+      },
+      {
+        "text": "Add more examples of long answers to the judge prompt so that it learns the style"
+      },
+      {
+        "text": "Run each pair in both orders and compare the two sets of verdicts",
+        "correct": true
+      }
+    ],
+    "partialCredit": true,
+    "explanation": "Position and verbosity bias are known weaknesses of model judges. Confidence statements do not validate a judge. See the lesson Evaluating LLM systems."
+  },
+  {
+    "id": "llm-x-q012",
+    "lesson": "llm-p-05",
+    "outcomes": [1, 3],
+    "type": "multiple_choice",
+    "difficulty": "hard",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "An extractor must fill this schema from fee receipts, and some scans do not show a date:\n\n```json\n{\"type\": \"object\",\n \"properties\": {\"amount\": {\"type\": \"number\"},\n   \"paid_on\": {\"type\": \"string\"}},\n \"required\": [\"amount\", \"paid_on\"],\n \"additionalProperties\": false}\n```\n\nInvented dates have appeared in the output. Which changes help? Select all that apply.",
+    "options": [
+      {
+        "text": "Retry without limit until the model returns a date that passes the string type check"
+      },
+      {
+        "text": "Allow paid_on to be null and say in the instructions when to use null",
+        "correct": true
+      },
+      {
+        "text": "Check in code that a returned date is real, not in the future and supported by the text",
+        "correct": true
+      },
+      {
+        "text": "Remove additionalProperties so the model has room to explain where the date came from"
+      }
+    ],
+    "partialCredit": true,
+    "explanation": "A required string with no way to express unknown invites invention. A schema cannot establish truth, so business checks are still needed. See the lesson Structured outputs and tool calling."
+  },
+  {
+    "id": "llm-x-q013",
+    "lesson": "llm-p-07",
+    "outcomes": [2],
+    "type": "multiple_choice",
+    "difficulty": "hard",
+    "bloom": "evaluate",
+    "scenario": true,
+    "stem": "A team wants a response cache for a RAG assistant where answers depend on the user role and on policy documents that are revised. Which items should the cache key or its invalidation take into account? Select all that apply.",
+    "options": [
+      {
+        "text": "The random request identifier, so that two cached answers can be told apart in logs"
+      },
+      {
+        "text": "The access scope of the user, so one role never receives an answer built for another",
+        "correct": true
+      },
+      {
+        "text": "The version of the retrieved documents, so a revision stops the old answer being served",
+        "correct": true
+      },
+      {
+        "text": "The model and prompt version, so a release does not keep serving earlier behaviour",
+        "correct": true
+      },
+      {
+        "text": "The current time to the millisecond, so that every request is guaranteed to be fresh"
+      }
+    ],
+    "partialCredit": true,
+    "explanation": "A cached answer is only safe to reuse when everything that shaped it is unchanged. A timestamp or random id in the key means the cache never hits. See the lesson Cost, latency and caching engineering."
+  },
+  {
+    "id": "llm-x-q014",
+    "lesson": "llm-p-02",
+    "outcomes": [1, 2],
+    "type": "matching",
+    "difficulty": "medium",
+    "bloom": "understand",
+    "scenario": false,
+    "stem": "Match each retrieval component to what it does in a pipeline that searches company policies.",
+    "pairs": [
+      ["BM25", "Scores chunks by rare shared words, with length taken into account"],
+      ["Dense retrieval", "Finds chunks whose embeddings lie near the query embedding"],
+      ["Reciprocal rank fusion", "Merges lists using only the position of each result"],
+      ["Cross-encoder reranker", "Reads the query and one candidate together to score the match"]
+    ],
+    "explanation": "Each stage has a distinct job: two kinds of first-stage search, a merge that ignores raw scores and a slower precise scorer. See the lesson Retrieval: BM25, dense, hybrid and reranking."
+  },
+  {
+    "id": "llm-x-q015",
+    "lesson": "llm-p-05",
+    "outcomes": [2, 3],
+    "type": "ordering",
+    "difficulty": "medium",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "An assistant can raise a refund request through a tool. Put the handling of one tool call in the correct order.",
+    "sequence": [
+      "Send the model the question with the tool names and parameter schemas",
+      "Receive the tool name and JSON arguments that the model proposes",
+      "Validate the arguments and check that the signed-in user may do this",
+      "Run the action in your own code and record the result",
+      "Return the result to the model so that it can write the answer"
+    ],
+    "explanation": "The model only proposes. Validation and authorisation happen in your code before anything runs. See the lesson Structured outputs and tool calling."
+  },
+  {
+    "id": "llm-x-q016",
+    "lesson": "llm-p-03",
+    "outcomes": [3],
+    "type": "numeric",
+    "difficulty": "medium",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "An assistant serves 20,000 requests a month. Suppose input costs 0.5 units per 1,000 tokens. Long context sends 40,000 input tokens per request. RAG sends 4,000. Ignoring output tokens and index costs, how many units a month does RAG save? Give a whole number.",
+    "numeric": {
+      "value": 360000,
+      "tolerance": 0
+    },
+    "explanation": "The difference is 36,000 tokens per request, which is 18 units. Over 20,000 requests that is 360,000 units. See the lesson RAG, fine-tuning, prompting or long context."
+  }
+]

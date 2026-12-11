@@ -1,0 +1,157 @@
+{
+  "id": "pbi-p-assignment",
+  "course": "AIIRP-PBI-P",
+  "title": "A sales versus target model with time intelligence, row-level security and tuning",
+  "hours": 14,
+  "maxPoints": 100,
+  "brief": "## Situation\n\nVaigai Digital is a fictional electronics retailer. Leadership wants sales and margin against regional targets in an April to March financial year, with each manager seeing only their region. Finance says the sales total never matches.\n\n## Your task\n\n1. **Reconcile.** Find and fix the data problems in every file, not only those users reported. Show the sales total before and after, with each adjustment.\n2. **Model.** A star schema with a proper date table, active and inactive date relationships (order date and ship date), returns, and targets at month and region grain. Explain how you stop targets being split below their grain.\n3. **DAX.** Net sales after returns, gross margin %, target achievement, April to March year to date, same period last year, a running total, product rank and an ABC (Pareto) class. Use variables. Explain the filter context of two measures and where context transition happens.\n4. **Row-level security.** Dynamic security from `user_access.csv`, covering head office, a user with several regions and an unlisted user. Show View as results for at least four users and confirm that targets are filtered too.\n5. **Performance.** Use Performance Analyzer (and DAX Studio if available) before and after at least two changes, for example removing a high-cardinality column or rewriting a measure. Report measured times only.\n6. **SQL check.** Write SQL that computes one month's regional sales and ranks the regions with a window function, and show that it agrees with DAX. If you have no database, give the query and a hand check on a small subset, and say so.\n7. **Report and service.** A report of at least 3 pages, and a plan for workspace, app, gateway, scheduled refresh and deployment stages.\n8. **Lab evidence.** Complete the Retail Sales challenge in the AI Skills Lab and run Project check on this assignment's project folder, zipped as a whole (5 MB limit). Submit the checklist and explain any unmet line. Project check does not test row-level security or whether your totals are right.\n\n## Deliverables\n\n- The Power BI Project folder.\n- A report PDF of 8 to 10 pages: reconciliation, model, measures with explanations, security tests, timings, SQL check and service plan.\n- The lab results.\n\n## Starter material\n\n- `sales.csv`, `returns.csv`, `products.csv`, `stores.csv`, `targets.csv`, `user_access.csv`.\n- `data-dictionary.md`: business rules.\n\n## How to submit\n\nUpload one ZIP holding your report PDF and your whole Power BI Project folder (the `.pbip` file, the `.SemanticModel` folder and the `.Report` folder). Delete any `.pbi/cache.abf` file inside it first, so that the data cache is not uploaded. Put your name and register number on the first page of the PDF. Use the link field only for an optional read-only repository.\n\n## Academic integrity and AI use\n\n- You may use AI tools. Disclose each one in a short section headed AI use: which tool, for which part, what you asked, and how you checked the result.\n- You must be able to explain every part at a viva of 10 to 15 minutes. Work you cannot explain earns no marks. An invented output, measurement or screenshot is treated as misconduct.\n- Work alone unless your faculty member says otherwise. You may discuss ideas, but not share text, prompts, files or results.\n- All organisations and people here are fictional. Do not paste real personal data into any tool.",
+  "assets": [
+    "sales.csv",
+    "returns.csv",
+    "products.csv",
+    "stores.csv",
+    "targets.csv",
+    "user_access.csv",
+    "data-dictionary.md"
+  ],
+  "submission": {
+    "text": true,
+    "file": true,
+    "link": true
+  },
+  "rubric": {
+    "title": "Power BI practitioner rubric",
+    "criteria": [
+      {
+        "title": "Reconciliation and model",
+        "description": "Data problems, grain and relationships.",
+        "levels": [
+          {
+            "title": "Missing or poor",
+            "description": "Totals not reconciled.",
+            "points": 0
+          },
+          {
+            "title": "Developing",
+            "description": "Some problems fixed; target grain wrong.",
+            "points": 10
+          },
+          {
+            "title": "Proficient",
+            "description": "Totals reconciled; correct model with date roles and targets.",
+            "points": 18
+          },
+          {
+            "title": "Excellent",
+            "description": "Every adjustment is traceable and ambiguity is removed by design.",
+            "points": 25
+          }
+        ]
+      },
+      {
+        "title": "DAX",
+        "description": "Correct measures and explanation of context.",
+        "levels": [
+          {
+            "title": "Missing or poor",
+            "description": "Few or wrong measures.",
+            "points": 0
+          },
+          {
+            "title": "Developing",
+            "description": "Basic measures right; time or ranking wrong.",
+            "points": 12
+          },
+          {
+            "title": "Proficient",
+            "description": "All measures correct for the financial year, with explanations.",
+            "points": 21
+          },
+          {
+            "title": "Excellent",
+            "description": "Behaviour at totals and blank periods is handled and tested.",
+            "points": 30
+          }
+        ]
+      },
+      {
+        "title": "Row-level security",
+        "description": "Dynamic and tested.",
+        "levels": [
+          {
+            "title": "Missing or poor",
+            "description": "None.",
+            "points": 0
+          },
+          {
+            "title": "Developing",
+            "description": "Static, or leaks targets or shows rows to unlisted users.",
+            "points": 8
+          },
+          {
+            "title": "Proficient",
+            "description": "Dynamic security tested for four users including one with no access.",
+            "points": 14
+          },
+          {
+            "title": "Excellent",
+            "description": "Also explains what it does not protect, such as workspace roles with edit rights.",
+            "points": 20
+          }
+        ]
+      },
+      {
+        "title": "Performance and service",
+        "description": "Measured tuning and a deployment plan.",
+        "levels": [
+          {
+            "title": "Missing or poor",
+            "description": "No measurement.",
+            "points": 0
+          },
+          {
+            "title": "Developing",
+            "description": "Claims without numbers.",
+            "points": 6
+          },
+          {
+            "title": "Proficient",
+            "description": "Before and after timings and a workable plan.",
+            "points": 11
+          },
+          {
+            "title": "Excellent",
+            "description": "Explains why each change helped, or honestly that it did not.",
+            "points": 15
+          }
+        ]
+      },
+      {
+        "title": "Report, lab evidence and disclosure",
+        "description": "Readability, SQL check, lab and AI use.",
+        "levels": [
+          {
+            "title": "Missing or poor",
+            "description": "Missing.",
+            "points": 0
+          },
+          {
+            "title": "Developing",
+            "description": "Partial.",
+            "points": 4
+          },
+          {
+            "title": "Proficient",
+            "description": "Clear pages, SQL check, lab results and disclosure.",
+            "points": 7
+          },
+          {
+            "title": "Excellent",
+            "description": "A manager could act on the first page.",
+            "points": 10
+          }
+        ]
+      }
+    ]
+  }
+}

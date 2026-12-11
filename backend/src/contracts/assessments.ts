@@ -34,6 +34,8 @@ export const ResultsVisibilitySchema = Type.Union([
 ]);
 export const AnswersVisibilitySchema = Type.Union([
   Type.Literal('never'),
+  // as soon as the attempt is handed in: for practice quizzes whose explanations teach
+  Type.Literal('immediate'),
   Type.Literal('after_close'),
   Type.Literal('after_release'),
 ]);

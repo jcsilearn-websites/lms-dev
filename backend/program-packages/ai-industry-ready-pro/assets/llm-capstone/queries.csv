@@ -1,0 +1,11 @@
+qid,query,user,relevant_docs
+C01,domestic rate for 150 units,consumer,TAR-2026
+C02,how long before disconnection,consumer,SVC-2026
+C03,reconnection time in my village,consumer,SVC-2026
+C04,credit for solar export,consumer,TAR-2026
+C05,how are houses chosen for theft inspection,consumer,none
+C06,wire has fallen near my gate,consumer,SVC-2026
+C07,fixed charge this year,consumer,TAR-2026
+C08,can my late fee be waived,staff,INT-2026
+C09,subsidy for electric vehicle charging,consumer,none
+C10,complaint not solved for ten days,consumer,SVC-2026

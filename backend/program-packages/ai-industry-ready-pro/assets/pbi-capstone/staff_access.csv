@@ -1,0 +1,9 @@
+user_email,zone,role
+head.risk@narmada.test,ALL,head_office
+central.mgr@narmada.test,Central,zone_manager
+west.mgr@narmada.test,West,zone_manager
+east.mgr@narmada.test,East,zone_manager
+auditor@narmada.test,Central,auditor
+auditor@narmada.test,East,auditor
+West.Mgr@narmada.test ,West,zone_manager
+intern@narmada.test,,intern

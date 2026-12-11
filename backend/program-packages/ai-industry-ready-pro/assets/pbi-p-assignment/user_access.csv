@@ -1,0 +1,9 @@
+user_email,region,role
+meena.k@vaigai.test,North,regional_manager
+arvind.s@vaigai.test,South,regional_manager
+farah.a@vaigai.test,East,regional_manager
+joseph.d@vaigai.test,West,regional_manager
+priya.n@vaigai.test,East,cluster_lead
+Priya.N@vaigai.test ,West,cluster_lead
+cfo@vaigai.test,ALL,head_office
+former.manager@vaigai.test,Northeast,regional_manager

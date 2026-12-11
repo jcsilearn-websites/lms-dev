@@ -1,0 +1,6 @@
+time,source_ip,user,result,factors
+2026-11-22T09:04:00+05:30,10.60.1.4,staff04,success,password+totp
+2026-11-22T09:06:00+05:30,10.60.1.9,staff02,success,password+totp
+2026-11-22T20:05:10+05:30,203.0.113.50,cust731,success,password
+2026-11-22T20:55:02+05:30,198.51.100.7,staff04,failure,password
+2026-11-22T20:55:30+05:30,198.51.100.7,staff04,success,password

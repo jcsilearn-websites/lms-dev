@@ -1,0 +1,7 @@
+time,user,source_ip,result,method,device
+2026-11-03T08:40:11+05:30,reception.anu,10.50.4.20,success,password+push,known device
+2026-11-03T10:12:05+05:30,reception.anu,203.0.113.77,failure,push denied,new device
+2026-11-03T10:12:40+05:30,reception.anu,203.0.113.77,failure,push denied,new device
+2026-11-03T10:13:22+05:30,reception.anu,203.0.113.77,success,password+push,new device
+2026-11-03T10:20:02+05:30,reception.anu,10.50.4.20,success,password+push,known device
+2026-11-03T23:04:50+05:30,reception.anu,203.0.113.77,success,session token,new device

@@ -39,6 +39,7 @@ import { createCertificatesRoutes } from './modules/certificates';
 import { createCohortsRoutes } from './modules/cohorts';
 import { createContentRoutes } from './modules/content';
 import { createCoursesRoutes } from './modules/courses';
+import { createCurriculumRoutes } from './modules/curriculum';
 import { createEmailRoutes } from './modules/email';
 import { createFilesRoutes, createStorageRoutes } from './modules/files';
 import { createGradebookRoutes } from './modules/gradebook';
@@ -240,6 +241,9 @@ export function buildApp({ env, db, logger, emailProvider, now, passwordHasher }
       );
       void api.register(createSkillsRoutes({ skillsController: modules.skills.controller }));
       void api.register(createAilabRoutes({ ailabController: modules.ailab.controller }));
+      void api.register(
+        createCurriculumRoutes({ curriculumController: modules.curriculum.controller }),
+      );
       void api.register(
         createAilabPromptRoutes({ promptController: modules.ailab.promptController }),
       );

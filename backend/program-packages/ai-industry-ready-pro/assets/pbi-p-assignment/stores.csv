@@ -1,0 +1,11 @@
+store_id,store_name,city,region
+ST01,Vaigai Digital Delhi,Delhi,North
+ST02,Vaigai Digital Jaipur,Jaipur,North
+ST03,Vaigai Digital Chennai,Chennai,South
+ST04,Vaigai Digital Kochi,Kochi,South
+ST05,Vaigai Digital Bengaluru,Bengaluru,South
+ST06,Vaigai Digital Kolkata,Kolkata,East
+ST07,Vaigai Digital Bhubaneswar,Bhubaneswar,East
+ST08,Vaigai Digital Mumbai,Mumbai,West
+ST09,Vaigai Digital Pune,Pune,West
+ST10,Vaigai Digital Surat,Surat,West

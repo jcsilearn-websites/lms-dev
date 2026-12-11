@@ -1,0 +1,2313 @@
+[
+  {
+    "id": "pbi-a-q001",
+    "lesson": "pbi-a-01",
+    "outcomes": [1],
+    "type": "single_choice",
+    "difficulty": "easy",
+    "bloom": "understand",
+    "scenario": true,
+    "stem": "```text\nTable: FactSales\nRows stay at: source warehouse\nEach visual: translated to SQL\nCapacity requirement: none\n```\nWhich storage mode does this card describe?",
+    "options": [
+      {
+        "text": "DirectQuery, with the source doing the query work",
+        "correct": true
+      },
+      {
+        "text": "Import, with VertiPaq holding a refreshed copy of the rows"
+      },
+      {
+        "text": "Direct Lake, with columns paged in from Delta tables"
+      },
+      {
+        "text": "Dual, with the rows cached only for dimension filters"
+      }
+    ],
+    "explanation": "DirectQuery leaves rows at the source and sends SQL for each visual. Import and Direct Lake both answer from VertiPaq memory. See the lesson Storage modes and composite models."
+  },
+  {
+    "id": "pbi-a-q002",
+    "lesson": "pbi-a-01",
+    "outcomes": [2],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "```text\nFactSales      DirectQuery  900 million rows\nSalesAgg       Import       DateKey, StoreKey, CategoryKey\nDimDate        ?\nDimStore       ?\n```\nWhich mode should the two dimensions have so that aggregated and detail queries both work with regular relationships?",
+    "options": [
+      {
+        "text": "Import for both shared dimensions"
+      },
+      {
+        "text": "Dual for both shared dimensions",
+        "correct": true
+      },
+      {
+        "text": "DirectQuery for both shared dimensions"
+      },
+      {
+        "text": "Import for DimDate and DirectQuery for DimStore"
+      }
+    ],
+    "explanation": "A Dual table acts as Import for the aggregation and as DirectQuery for the detail. A single fixed mode leaves one side with a limited relationship or an extra source query. See the lesson Storage modes and composite models."
+  },
+  {
+    "id": "pbi-a-q003",
+    "lesson": "pbi-a-01",
+    "outcomes": [3],
+    "type": "single_choice",
+    "difficulty": "hard",
+    "bloom": "analyze",
+    "scenario": true,
+    "stem": "```text\nAggregation grain: Date, Store, Category\nAgg events in trace:\n  visual 1 (Region by Month)   rewrite: succeeded\n  visual 2 (Product by Month)  rewrite: failed -> DirectQuery\n```\nWhy did visual 2 miss?",
+    "options": [
+      {
+        "text": "Month is finer than the Date column stored in the aggregation table"
+      },
+      {
+        "text": "Region cannot be derived from the Store key held in the aggregation"
+      },
+      {
+        "text": "Product is finer than the Category grain stored in the aggregation",
+        "correct": true
+      },
+      {
+        "text": "Aggregations answer only one visual on a page at a time"
+      }
+    ],
+    "explanation": "The aggregation cannot group by a column it does not cover. Month and Region roll up from Date and Store through dimensions, so they hit. See the lesson Storage modes and composite models."
+  },
+  {
+    "id": "pbi-a-q004",
+    "lesson": "pbi-a-01",
+    "outcomes": [4],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "evaluate",
+    "scenario": true,
+    "stem": "A finance report must apply SQL row-level security defined in the warehouse. The team uses **Direct Lake on SQL** and users report that it has become slow. What is the most likely consequence of their security choice?",
+    "options": [
+      {
+        "text": "The model silently converts to Import and refreshes on every query"
+      },
+      {
+        "text": "Row filters are ignored, so every user reads all rows quickly"
+      },
+      {
+        "text": "Framing runs for each user and rewrites the Delta files"
+      },
+      {
+        "text": "Queries fall back to DirectQuery, so the source engine does the work",
+        "correct": true
+      }
+    ],
+    "explanation": "Direct Lake on SQL falls back to DirectQuery when SQL-based row-level security applies. Security is still enforced, at the cost of speed. See the lesson Storage modes and composite models."
+  },
+  {
+    "id": "pbi-a-q005",
+    "lesson": "pbi-a-01",
+    "outcomes": [3, 4],
+    "type": "multiple_choice",
+    "difficulty": "hard",
+    "bloom": "evaluate",
+    "scenario": true,
+    "stem": "```text\nSymptom: a Direct Lake on SQL report was fast for 6 months.\nThis week: 20x slower. No model change.\nData loads: hourly appends, no table maintenance.\n```\nWhich two causes are consistent with this?",
+    "pool": "exit",
+    "options": [
+      {
+        "text": "The fact table passed a capacity guardrail and queries now fall back",
+        "correct": true
+      },
+      {
+        "text": "Framing stopped copying rows into the Import cache each night"
+      },
+      {
+        "text": "Many small Parquet files accumulated and hurt how columns load",
+        "correct": true
+      },
+      {
+        "text": "Dual dimensions expired because the model was not republished"
+      },
+      {
+        "text": "The XMLA endpoint changed to read-only on the capacity"
+      }
+    ],
+    "partialCredit": true,
+    "explanation": "Guardrail breaches trigger fallback and many small files degrade Direct Lake. Framing never copies rows, and the other options do not affect query speed this way. See the lesson Storage modes and composite models."
+  },
+  {
+    "id": "pbi-a-q006",
+    "lesson": "pbi-a-01",
+    "outcomes": [1],
+    "type": "matching",
+    "difficulty": "easy",
+    "bloom": "remember",
+    "scenario": false,
+    "stem": "Match each storage mode to how its data becomes current.",
+    "pool": "exit",
+    "pairs": [
+      ["Import", "A refresh copies rows into memory"],
+      ["DirectQuery", "Each query reads the source"],
+      ["Direct Lake", "Framing repoints to the latest Delta files"]
+    ],
+    "explanation": "Import refreshes copies, DirectQuery asks the source each time, and Direct Lake frames Delta metadata. See the lesson Storage modes and composite models."
+  },
+  {
+    "id": "pbi-a-q007",
+    "lesson": "pbi-a-01",
+    "outcomes": [2],
+    "type": "single_choice",
+    "difficulty": "hard",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "An aggregation table stores `Sum of Amount` by Date and Store. The detail table has row-level security on `Store[Region]`, but the aggregation is not filtered by that role. What should you do before publishing?",
+    "pool": "exit",
+    "options": [
+      {
+        "text": "Make the same role filter reach the aggregation table as well as the detail",
+        "correct": true
+      },
+      {
+        "text": "Keep the filter on the detail only, since the engine copies it across at query time"
+      },
+      {
+        "text": "Move the role to a report page filter so both tables are narrowed together"
+      },
+      {
+        "text": "Set the aggregation precedence to zero so that it is tried only for managers"
+      }
+    ],
+    "explanation": "Security must filter both representations of the same rows. Page filters and precedence are not security controls. See the lesson Storage modes and composite models."
+  },
+  {
+    "id": "pbi-a-q008",
+    "lesson": "pbi-a-02",
+    "outcomes": [1],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "analyze",
+    "scenario": true,
+    "stem": "```m\nTable.SelectRows ( Fact, each [OrderTime] >= RangeStart and [OrderTime] <= RangeEnd )\n```\nWhat is the defect in this incremental refresh filter?",
+    "options": [
+      {
+        "text": "The parameters must be renamed to StartDate and EndDate for the service"
+      },
+      {
+        "text": "A boundary row can fall into two partitions and be counted twice",
+        "correct": true
+      },
+      {
+        "text": "The comparison cannot fold because it uses two conditions at once"
+      },
+      {
+        "text": "The latest day is always excluded from the refresh window"
+      }
+    ],
+    "explanation": "Use >= on one side and < on the other so each timestamp belongs to exactly one half-open interval. See the lesson Incremental refresh and hybrid tables."
+  },
+  {
+    "id": "pbi-a-q009",
+    "lesson": "pbi-a-02",
+    "outcomes": [2],
+    "type": "numeric",
+    "difficulty": "medium",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "A policy refreshes the last 7 days. The source adds 150,000 rows per day. About how many rows does one refresh read? Answer as a whole number.",
+    "numeric": {
+      "value": 1050000,
+      "tolerance": 0
+    },
+    "explanation": "7 days x 150,000 rows = 1,050,000 rows. Historical partitions are not reread. See the lesson Incremental refresh and hybrid tables."
+  },
+  {
+    "id": "pbi-a-q010",
+    "lesson": "pbi-a-02",
+    "outcomes": [4],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "analyze",
+    "scenario": true,
+    "stem": "```text\nPolicy: keep 3 years, refresh last 10 days, detect data changes on LastModified\nEvent: a March sale (9 months old) is corrected; LastModified is updated today\n```\nWhat happens at the next scheduled refresh?",
+    "options": [
+      {
+        "text": "Detect data changes notices the new date and reloads the March partition"
+      },
+      {
+        "text": "The whole table is reloaded because one audit value moved forward"
+      },
+      {
+        "text": "The March partition is not reprocessed, so the old value stays",
+        "correct": true
+      },
+      {
+        "text": "The correction appears only in the DirectQuery partition for today"
+      }
+    ],
+    "explanation": "Detect data changes only evaluates periods inside the refresh window. Older partitions need separate processing, for example through XMLA. See the lesson Incremental refresh and hybrid tables."
+  },
+  {
+    "id": "pbi-a-q011",
+    "lesson": "pbi-a-02",
+    "outcomes": [3],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "A hybrid table should show orders from today without waiting for a refresh. The workspace is a Pro workspace with no capacity. What does the real-time DirectQuery partition require?",
+    "options": [
+      {
+        "text": "A second semantic model that holds today in Import mode"
+      },
+      {
+        "text": "Nothing beyond Pro, as for plain incremental refresh"
+      },
+      {
+        "text": "An aggregation table with a higher precedence setting"
+      },
+      {
+        "text": "A Premium, Premium Per User or Embedded capacity",
+        "correct": true
+      }
+    ],
+    "explanation": "Microsoft documents the real-time partition as needing Premium, PPU or Embedded, even though plain incremental refresh works on Pro. See the lesson Incremental refresh and hybrid tables."
+  },
+  {
+    "id": "pbi-a-q012",
+    "lesson": "pbi-a-02",
+    "outcomes": [4],
+    "type": "single_choice",
+    "difficulty": "easy",
+    "bloom": "understand",
+    "scenario": true,
+    "stem": "A developer changes a measure in Desktop and publishes over a model that has two years of incremental refresh partitions in the service. What is the risk?",
+    "options": [
+      {
+        "text": "The service partitions and their loaded history are replaced",
+        "correct": true
+      },
+      {
+        "text": "Only the changed measure is merged and partitions are untouched"
+      },
+      {
+        "text": "The refresh window doubles until the next full refresh finishes"
+      },
+      {
+        "text": "The model switches itself to DirectQuery until it is reframed"
+      }
+    ],
+    "explanation": "Republishing replaces the model. Use metadata-only deployment through XMLA to keep partitions. See the lesson Incremental refresh and hybrid tables."
+  },
+  {
+    "id": "pbi-a-q013",
+    "lesson": "pbi-a-02",
+    "outcomes": [1],
+    "type": "fill_blank",
+    "difficulty": "easy",
+    "bloom": "remember",
+    "scenario": false,
+    "stem": "The two reserved Power Query parameters for incremental refresh are `RangeStart` and ___.",
+    "pool": "exit",
+    "blanks": [["RangeEnd", "`RangeEnd`"]],
+    "explanation": "The names are case-sensitive and must be exactly RangeStart and RangeEnd. See the lesson Incremental refresh and hybrid tables."
+  },
+  {
+    "id": "pbi-a-q014",
+    "lesson": "pbi-a-02",
+    "outcomes": [1, 4],
+    "type": "single_choice",
+    "difficulty": "hard",
+    "bloom": "analyze",
+    "scenario": true,
+    "stem": "```text\nSource query seen in the database trace during refresh of one partition:\nSELECT * FROM dbo.FactSales\n(no WHERE clause)\n```\nWhat is the most likely cause?",
+    "pool": "exit",
+    "options": [
+      {
+        "text": "The keep period is longer than the history that is held in the source table"
+      },
+      {
+        "text": "A step before or inside the date filter stopped the query from folding",
+        "correct": true
+      },
+      {
+        "text": "The audit column for change detection is missing from the policy"
+      },
+      {
+        "text": "The refresh time zone differs from the database server time zone"
+      }
+    ],
+    "explanation": "Without a WHERE clause the filter did not fold, so the engine pulls everything and filters locally. See the lesson Incremental refresh and hybrid tables."
+  },
+  {
+    "id": "pbi-a-q015",
+    "lesson": "pbi-a-02",
+    "outcomes": [2, 3],
+    "type": "single_choice",
+    "difficulty": "hard",
+    "bloom": "evaluate",
+    "scenario": true,
+    "stem": "A source hard-deletes cancelled orders. The model uses incremental refresh with a 10-day window and detect data changes. Finance finds cancelled orders from last quarter still counted. Which fix addresses the cause?",
+    "pool": "exit",
+    "options": [
+      {
+        "text": "Increase the anomaly sensitivity so removed rows are flagged in visuals"
+      },
+      {
+        "text": "Add a DirectQuery partition so that old rows are read live again"
+      },
+      {
+        "text": "Switch to soft deletes and reprocess the affected historical partitions",
+        "correct": true
+      },
+      {
+        "text": "Rename the audit column so that change detection reads it first"
+      }
+    ],
+    "explanation": "Deletes leave no updated audit value and old partitions are not reloaded. A soft delete plus reprocessing corrects history. See the lesson Incremental refresh and hybrid tables."
+  },
+  {
+    "id": "pbi-a-q016",
+    "lesson": "pbi-a-03",
+    "outcomes": [2],
+    "type": "single_choice",
+    "difficulty": "easy",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "A SQL team needs one stored procedure that updates a ledger table and a balance table, with both changes committing together or not at all. Which Fabric item fits?",
+    "options": [
+      {
+        "text": "A lakehouse, with the writes issued through its SQL analytics endpoint"
+      },
+      {
+        "text": "A semantic model, using measures to adjust both tables"
+      },
+      {
+        "text": "A shortcut that points at the two tables in OneLake"
+      },
+      {
+        "text": "A warehouse, which supports multi-table transactions in T-SQL",
+        "correct": true
+      }
+    ],
+    "explanation": "The warehouse supports multi-table ACID transactions. The lakehouse SQL endpoint is read-only. See the lesson Microsoft Fabric overview."
+  },
+  {
+    "id": "pbi-a-q017",
+    "lesson": "pbi-a-03",
+    "outcomes": [1],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "analyze",
+    "scenario": true,
+    "stem": "```text\n> UPDATE silver.customers SET city = 'Pune' WHERE id = 7;\nError: the endpoint does not support data modification\n```\nThe analyst ran this against a lakehouse. Why did it fail?",
+    "options": [
+      {
+        "text": "The lakehouse SQL analytics endpoint is read-only over Delta tables",
+        "correct": true
+      },
+      {
+        "text": "Delta tables in OneLake can never be updated once any engine has written them"
+      },
+      {
+        "text": "The analyst lacks a Power BI Pro licence for T-SQL writes"
+      },
+      {
+        "text": "OneLake shortcuts lock a table while it is being queried"
+      }
+    ],
+    "explanation": "Write through Spark, pipelines or dataflows. The SQL analytics endpoint only reads. See the lesson Microsoft Fabric overview."
+  },
+  {
+    "id": "pbi-a-q018",
+    "lesson": "pbi-a-03",
+    "outcomes": [4],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "evaluate",
+    "scenario": true,
+    "stem": "A gold table stores `MarginPct` per sale line. Totals by region look wrong when the visual averages the column. Where should the ratio be computed?",
+    "options": [
+      {
+        "text": "In the bronze layer, so that every consumer sees one value"
+      },
+      {
+        "text": "In a measure that divides summed margin by summed sales",
+        "correct": true
+      },
+      {
+        "text": "In a calculated column that rounds each line to two places"
+      },
+      {
+        "text": "In a Dataflow Gen2 step that averages the lines by region"
+      }
+    ],
+    "explanation": "Ratios depend on filter context, so compute them from sums in a measure. See the lesson Microsoft Fabric overview."
+  },
+  {
+    "id": "pbi-a-q019",
+    "lesson": "pbi-a-03",
+    "outcomes": [3],
+    "type": "ordering",
+    "difficulty": "easy",
+    "bloom": "understand",
+    "scenario": false,
+    "stem": "Put the medallion flow in order, from raw to what the report reads.",
+    "sequence": [
+      "Raw files land unchanged in bronze",
+      "Types are fixed and duplicates removed in silver",
+      "A star schema is built in gold",
+      "A semantic model reads the gold tables"
+    ],
+    "explanation": "Bronze keeps raw data, silver cleans it, gold shapes it and the model reads gold. See the lesson Microsoft Fabric overview."
+  },
+  {
+    "id": "pbi-a-q020",
+    "lesson": "pbi-a-03",
+    "outcomes": [1, 3],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "Two lakehouses need the same product master. The second team wants it without duplicating the data or letting definitions drift. What should they use?",
+    "options": [
+      {
+        "text": "A nightly Dataflow Gen2 copy into their own lakehouse"
+      },
+      {
+        "text": "An Import model exported to files in their lakehouse"
+      },
+      {
+        "text": "A OneLake shortcut to the table in the first lakehouse",
+        "correct": true
+      },
+      {
+        "text": "A pipeline that rewrites the table in both places"
+      }
+    ],
+    "explanation": "A shortcut references data where it is, so there is one copy to govern. See the lesson Microsoft Fabric overview."
+  },
+  {
+    "id": "pbi-a-q021",
+    "lesson": "pbi-a-03",
+    "outcomes": [3, 4],
+    "type": "multiple_choice",
+    "difficulty": "hard",
+    "bloom": "evaluate",
+    "scenario": true,
+    "stem": "A team asks where logic should live. Which two placements follow \"as upstream as possible, as downstream as necessary\"?",
+    "pool": "exit",
+    "options": [
+      {
+        "text": "Deduplicating receipt lines separately inside each report query"
+      },
+      {
+        "text": "Deduplicating receipt lines in the silver step of the pipeline",
+        "correct": true
+      },
+      {
+        "text": "Storing share of total as a fixed column in the gold fact table"
+      },
+      {
+        "text": "Defining share of total as a DAX measure in the semantic model",
+        "correct": true
+      },
+      {
+        "text": "Removing invalid quantities with a visual-level filter on every page"
+      }
+    ],
+    "partialCredit": true,
+    "explanation": "Cleaning belongs upstream once; filter-context logic belongs in measures. See the lesson Microsoft Fabric overview."
+  },
+  {
+    "id": "pbi-a-q022",
+    "lesson": "pbi-a-03",
+    "outcomes": [2],
+    "type": "single_choice",
+    "difficulty": "hard",
+    "bloom": "evaluate",
+    "scenario": true,
+    "stem": "```text\nNeeds: scanned invoices (PDF), clickstream JSON, engineers who write Python,\nand a finance month close using stored procedures across 3 tables.\n```\nWhich design is most appropriate?",
+    "pool": "exit",
+    "options": [
+      {
+        "text": "Warehouse only, loading the PDF files straight into relational tables"
+      },
+      {
+        "text": "Lakehouse only, running the month close through its SQL endpoint"
+      },
+      {
+        "text": "Semantic model only, holding raw files and procedures as measures"
+      },
+      {
+        "text": "Lakehouse for bronze and silver, warehouse for the gold finance tables",
+        "correct": true
+      }
+    ],
+    "explanation": "Mixed file types suit the lakehouse; multi-table transactional close suits the warehouse. See the lesson Microsoft Fabric overview."
+  },
+  {
+    "id": "pbi-a-q023",
+    "lesson": "pbi-a-03",
+    "outcomes": [3],
+    "type": "single_choice",
+    "difficulty": "easy",
+    "bloom": "remember",
+    "scenario": false,
+    "stem": "Which capability distinguishes Dataflow Gen2 from the first-generation Power BI dataflow?",
+    "pool": "exit",
+    "options": [
+      {
+        "text": "It can write its results to destinations such as lakehouse tables",
+        "correct": true
+      },
+      {
+        "text": "It stores its output only inside its own private service storage area"
+      },
+      {
+        "text": "It replaces the semantic model and holds the report measures"
+      },
+      {
+        "text": "It removes the need for any capacity to run transformations"
+      }
+    ],
+    "explanation": "Gen2 supports data destinations and works inside pipelines. See the lesson Microsoft Fabric overview."
+  },
+  {
+    "id": "pbi-a-q024",
+    "lesson": "pbi-a-04",
+    "outcomes": [1],
+    "type": "single_choice",
+    "difficulty": "easy",
+    "bloom": "remember",
+    "scenario": true,
+    "stem": "```text\nChanges to be committed:\n  Sales.SemanticModel/.pbi/cache.abf\n  Sales.SemanticModel/definition/tables/Sales.tmdl\n```\nWhat should the reviewer ask for?",
+    "options": [
+      {
+        "text": "Remove Sales.tmdl, because TMDL files are rebuilt from the cache"
+      },
+      {
+        "text": "Remove cache.abf, because it holds a local copy of the data",
+        "correct": true
+      },
+      {
+        "text": "Keep both, because the cache is needed to open the project"
+      },
+      {
+        "text": "Convert both to one .pbix so that the diff is smaller"
+      }
+    ],
+    "explanation": "cache.abf contains data and is ignored by default. TMDL files are the source to commit. See the lesson Git, PBIP, TMDL, PBIR and CI/CD for BI."
+  },
+  {
+    "id": "pbi-a-q025",
+    "lesson": "pbi-a-04",
+    "outcomes": [2],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "analyze",
+    "scenario": true,
+    "stem": "```dax\nrole StoreManagers\n\tmodelPermission: read\n-\ttablePermission Store = Store[ManagerEmail] = USERPRINCIPALNAME ()\n+\ttablePermission Store = TRUE ()\n```\nA pull request titled \"small tidy-up\" contains this diff. What is its effect?",
+    "options": [
+      {
+        "text": "Role members lose access to all stores until refresh"
+      },
+      {
+        "text": "Only the display name of the role changes in Desktop"
+      },
+      {
+        "text": "Every member of the role can now read all stores",
+        "correct": true
+      },
+      {
+        "text": "Managers are filtered by name instead of email address"
+      }
+    ],
+    "explanation": "TRUE() keeps every row, removing the row-level security restriction. See the lesson Git, PBIP, TMDL, PBIR and CI/CD for BI."
+  },
+  {
+    "id": "pbi-a-q026",
+    "lesson": "pbi-a-04",
+    "outcomes": [3],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "A release deploys a model to Test and then to Production. What keeps Production equal to what was tested?",
+    "options": [
+      {
+        "text": "Rebuild the model by hand in Production from the Test screens"
+      },
+      {
+        "text": "Merge to a production branch and resolve conflicts there directly"
+      },
+      {
+        "text": "Publish from a developer laptop once the Test review has passed"
+      },
+      {
+        "text": "Deploy the same tagged commit to both, changing only stage settings",
+        "correct": true
+      }
+    ],
+    "explanation": "The same commit with stage-specific configuration, such as parameter replacement, avoids untested content. See the lesson Git, PBIP, TMDL, PBIR and CI/CD for BI."
+  },
+  {
+    "id": "pbi-a-q027",
+    "lesson": "pbi-a-04",
+    "outcomes": [4],
+    "type": "single_choice",
+    "difficulty": "hard",
+    "bloom": "evaluate",
+    "scenario": true,
+    "stem": "```text\nPipeline: deploy PROD ... succeeded\nUser report 09:00: all visuals show (Blank)\n```\nWhich explanation is a documented limit of Git-based delivery?",
+    "options": [
+      {
+        "text": "Metadata deployed, but data and credentials need a separate refresh step",
+        "correct": true
+      },
+      {
+        "text": "Git merges remove all measures unless the report is certified"
+      },
+      {
+        "text": "TMDL deployments delete relationships between tables on purpose"
+      },
+      {
+        "text": "The pipeline cannot deploy to a workspace that requires an approving reviewer"
+      }
+    ],
+    "explanation": "Git carries metadata, not data or credentials. Add a post-deployment refresh and a row-count check. See the lesson Git, PBIP, TMDL, PBIR and CI/CD for BI."
+  },
+  {
+    "id": "pbi-a-q028",
+    "lesson": "pbi-a-04",
+    "outcomes": [1],
+    "type": "fill_blank",
+    "difficulty": "easy",
+    "bloom": "remember",
+    "scenario": false,
+    "stem": "When a report in a PBIP project is deployed through the Fabric REST API, `definition.pbir` must reference the model `by___` (complete the word).",
+    "pool": "exit",
+    "blanks": [["Connection", "byConnection"]],
+    "explanation": "byPath is a relative folder; the REST API needs byConnection to a published model. See the lesson Git, PBIP, TMDL, PBIR and CI/CD for BI."
+  },
+  {
+    "id": "pbi-a-q029",
+    "lesson": "pbi-a-04",
+    "outcomes": [3],
+    "type": "multiple_choice",
+    "difficulty": "medium",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "Which two controls would you put in a BI promotion pipeline before Production?",
+    "pool": "exit",
+    "options": [
+      {
+        "text": "A personal account password stored in the workflow file"
+      },
+      {
+        "text": "A step that commits the data cache so Production loads faster"
+      },
+      {
+        "text": "A required reviewer on the production environment as an approval gate",
+        "correct": true
+      },
+      {
+        "text": "A rule that allows hotfix edits directly in the browser"
+      },
+      {
+        "text": "A post-deployment query that compares row counts and one total",
+        "correct": true
+      }
+    ],
+    "partialCredit": true,
+    "explanation": "Approval and verification protect production; personal passwords, committed data and browser edits do not. See the lesson Git, PBIP, TMDL, PBIR and CI/CD for BI."
+  },
+  {
+    "id": "pbi-a-q030",
+    "lesson": "pbi-a-04",
+    "outcomes": [1, 2],
+    "type": "single_choice",
+    "difficulty": "hard",
+    "bloom": "analyze",
+    "scenario": true,
+    "stem": "```text\npages/overview/visuals/v3/visual.json\n+ \"values\": [ \"'Anita Rao'\", \"'Vikram Shah'\" ]\n```\nA report diff shows this filter. What is the concern?",
+    "pool": "exit",
+    "options": [
+      {
+        "text": "The JSON schema forbids filters on any text column of a published model"
+      },
+      {
+        "text": "Customer names, which are data, are now in the repository history",
+        "correct": true
+      },
+      {
+        "text": "The visual will no longer render because names contain spaces"
+      },
+      {
+        "text": "TMDL files cannot be merged when a visual has any filter"
+      }
+    ],
+    "explanation": "Filter values can be written into visual.json, so a report diff may carry personal data. See the lesson Git, PBIP, TMDL, PBIR and CI/CD for BI."
+  },
+  {
+    "id": "pbi-a-q031",
+    "lesson": "pbi-a-05",
+    "outcomes": [1],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "```text\nBPA gate output:\n  [3] Sales[Amount] numeric column summarises by default\n  [2] Measure Margin has no format string\nTeam note: \"ignore Margin, we always do\"\n```\nWhat is the best response?",
+    "options": [
+      {
+        "text": "Delete the whole rules file so that the pipeline stops failing"
+      },
+      {
+        "text": "Lower every rule to informational severity so that nothing blocks a merge again"
+      },
+      {
+        "text": "Fix the rule or the measure; do not keep a habitually ignored warning",
+        "correct": true
+      },
+      {
+        "text": "Rename the measure so that the analyser no longer lists it"
+      }
+    ],
+    "explanation": "A rule that is always ignored should be removed deliberately or satisfied, so the gate keeps meaning. See the lesson Tabular Editor and advanced modelling tools."
+  },
+  {
+    "id": "pbi-a-q032",
+    "lesson": "pbi-a-05",
+    "outcomes": [2],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "```dax\nCALCULATE ( SELECTEDMEASURE (), SAMEPERIODLASTYEAR ( 'Date'[Date] ) )\n```\nThis is an item in a calculation group, applied to the measure `[Units]` for May 2026. What does it return?",
+    "options": [
+      {
+        "text": "Units for April 2026"
+      },
+      {
+        "text": "Units from January to May 2026"
+      },
+      {
+        "text": "The change in Units between May 2025 and May 2026"
+      },
+      {
+        "text": "Units for May 2025",
+        "correct": true
+      }
+    ],
+    "explanation": "SAMEPERIODLASTYEAR shifts the date context back one year and SELECTEDMEASURE evaluates Units there. See the lesson Tabular Editor and advanced modelling tools."
+  },
+  {
+    "id": "pbi-a-q033",
+    "lesson": "pbi-a-05",
+    "outcomes": [3],
+    "type": "single_choice",
+    "difficulty": "easy",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "Readers of a bar chart want to choose whether the axis shows Region, Category or Channel. What should you build?",
+    "options": [
+      {
+        "text": "A field parameter over the three columns",
+        "correct": true
+      },
+      {
+        "text": "A calculation group with three items"
+      },
+      {
+        "text": "A numeric range parameter with three steps"
+      },
+      {
+        "text": "Three bookmarks over duplicate semantic models"
+      }
+    ],
+    "explanation": "A field parameter switches which field is shown. A calculation group switches the calculation applied to a measure. See the lesson Tabular Editor and advanced modelling tools."
+  },
+  {
+    "id": "pbi-a-q034",
+    "lesson": "pbi-a-05",
+    "outcomes": [2],
+    "type": "single_choice",
+    "difficulty": "hard",
+    "bloom": "analyze",
+    "scenario": true,
+    "stem": "```text\nGroup A (precedence 20): YTD  -> CALCULATE(SELECTEDMEASURE(), DATESYTD(Date))\nGroup B (precedence 10): Avg  -> DIVIDE(SELECTEDMEASURE(), COUNTROWS(Date))\nBoth selected.\n```\nWhich result is produced?",
+    "options": [
+      {
+        "text": "YTD total divided by the days in the current month only"
+      },
+      {
+        "text": "YTD total divided by the number of days in the YTD period",
+        "correct": true
+      },
+      {
+        "text": "Current month total divided by the days in the YTD period"
+      },
+      {
+        "text": "An error, since two groups can never be selected together"
+      }
+    ],
+    "explanation": "The higher precedence item is outermost, so DATESYTD changes the context for both numerator and day count. See the lesson Tabular Editor and advanced modelling tools."
+  },
+  {
+    "id": "pbi-a-q035",
+    "lesson": "pbi-a-05",
+    "outcomes": [4],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "```dax\nDEFINE\n    MEASURE Sales[Net] = SUM ( Sales[Amount] ) - SUM ( Sales[Returns] )\nEVALUATE\n    SUMMARIZECOLUMNS ( 'Date'[Year], \"Net\", [Net] )\n```\nYou run this in DAX query view and do nothing else. What changes in the model?",
+    "options": [
+      {
+        "text": "The measure Net is saved to the Sales table"
+      },
+      {
+        "text": "A calculated table of years is added to the model"
+      },
+      {
+        "text": "Nothing; the measure exists only for this query",
+        "correct": true
+      },
+      {
+        "text": "The existing refresh policy is applied again"
+      }
+    ],
+    "explanation": "DEFINE measures are query-scoped until you choose to update the model. See the lesson Tabular Editor and advanced modelling tools."
+  },
+  {
+    "id": "pbi-a-q036",
+    "lesson": "pbi-a-05",
+    "outcomes": [4],
+    "type": "numeric",
+    "difficulty": "hard",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "Sales are 2,000 with cost 1,600 in 2025, and 3,000 with cost 2,100 in 2026. A DAX query returns margin percent for the total of both years. What value in percent should you expect? Give one decimal place.",
+    "pool": "exit",
+    "numeric": {
+      "value": 26,
+      "tolerance": 0.1
+    },
+    "explanation": "Total margin is (5,000 - 3,700) / 5,000 = 26.0 percent, not the 25.0 percent mean of the yearly ratios (20 and 30). See the lesson Tabular Editor and advanced modelling tools."
+  },
+  {
+    "id": "pbi-a-q037",
+    "lesson": "pbi-a-05",
+    "outcomes": [2],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "analyze",
+    "scenario": true,
+    "stem": "After a calculation group is added, a report author finds that dragging `Sales[Amount]` into a visual no longer sums it. Why?",
+    "pool": "exit",
+    "options": [
+      {
+        "text": "Calculation groups delete the original numeric columns from every table in the model"
+      },
+      {
+        "text": "The group has the wrong precedence for any implicit column"
+      },
+      {
+        "text": "Field parameters replace the column with a calculated table"
+      },
+      {
+        "text": "The model discourages implicit measures once calculation groups are used",
+        "correct": true
+      }
+    ],
+    "explanation": "Calculation items act on explicit measures, so implicit aggregation is disabled by design. See the lesson Tabular Editor and advanced modelling tools."
+  },
+  {
+    "id": "pbi-a-q038",
+    "lesson": "pbi-a-05",
+    "outcomes": [2],
+    "type": "single_choice",
+    "difficulty": "hard",
+    "bloom": "create",
+    "scenario": true,
+    "stem": "A calculation group has a \"YoY %\" item. Selected with `[Sales Amount]` it shows values such as ₹0.12. What should you add?",
+    "pool": "exit",
+    "options": [
+      {
+        "text": "A format string expression on the item that returns a percentage",
+        "correct": true
+      },
+      {
+        "text": "A second precedence level so that the currency format is removed"
+      },
+      {
+        "text": "A numeric range parameter that multiplies the result by one hundred"
+      },
+      {
+        "text": "A sensitivity label on the calculation group table"
+      }
+    ],
+    "explanation": "Percent items need their own format string; other items inherit the measure format. See the lesson Tabular Editor and advanced modelling tools."
+  },
+  {
+    "id": "pbi-a-q039",
+    "lesson": "pbi-a-06",
+    "outcomes": [1],
+    "type": "single_choice",
+    "difficulty": "easy",
+    "bloom": "understand",
+    "scenario": true,
+    "stem": "A user with Viewer access opens a report whose model is labelled **Highly Confidential**. Does the label stop them?",
+    "options": [
+      {
+        "text": "Yes; labelled content opens only for people the workspace administrator names"
+      },
+      {
+        "text": "No; access follows permissions, and the label protects supported exports",
+        "correct": true
+      },
+      {
+        "text": "Yes; the label hides every visual until the user is certified"
+      },
+      {
+        "text": "No; labels apply only to dashboards and never to models"
+      }
+    ],
+    "explanation": "Labels do not control opening content in the service. They protect data leaving through supported paths. See the lesson Governance for BI."
+  },
+  {
+    "id": "pbi-a-q040",
+    "lesson": "pbi-a-06",
+    "outcomes": [3],
+    "type": "numeric",
+    "difficulty": "medium",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "A capacity of 2 CU runs a background job that consumes 7,200 CU-seconds, smoothed over 24 hours (2,880 timepoints of 30 seconds). What percentage of each timepoint capacity does the job use? One decimal place.",
+    "numeric": {
+      "value": 4.2,
+      "tolerance": 0.1
+    },
+    "explanation": "7,200 / 2,880 = 2.5 CU-seconds per timepoint; capacity is 2 x 30 = 60; 2.5 / 60 = 4.2 percent. See the lesson Governance for BI."
+  },
+  {
+    "id": "pbi-a-q041",
+    "lesson": "pbi-a-06",
+    "outcomes": [3],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "```text\nCapacity metrics: future capacity used = 25 minutes\n```\nWhat should users expect?",
+    "options": [
+      {
+        "text": "No effect, since this is inside overage protection"
+      },
+      {
+        "text": "Interactive requests are rejected but background runs"
+      },
+      {
+        "text": "Interactive requests are delayed by about 20 seconds",
+        "correct": true
+      },
+      {
+        "text": "All requests, including background ones, are rejected"
+      }
+    ],
+    "explanation": "The delay stage covers 10 to 60 minutes of future capacity. See the lesson Governance for BI."
+  },
+  {
+    "id": "pbi-a-q042",
+    "lesson": "pbi-a-06",
+    "outcomes": [2],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "evaluate",
+    "scenario": true,
+    "stem": "A workspace has 40 semantic models and all of them are marked Certified. What is the main problem?",
+    "options": [
+      {
+        "text": "Certified models can no longer be refreshed more than once in any day"
+      },
+      {
+        "text": "Certification removes row-level security from the models"
+      },
+      {
+        "text": "Certified items are hidden from the lineage view"
+      },
+      {
+        "text": "The badge no longer tells users which model has been reviewed",
+        "correct": true
+      }
+    ],
+    "explanation": "Endorsement is useful only when it separates reviewed items from the rest. See the lesson Governance for BI."
+  },
+  {
+    "id": "pbi-a-q043",
+    "lesson": "pbi-a-06",
+    "outcomes": [4],
+    "type": "single_choice",
+    "difficulty": "hard",
+    "bloom": "evaluate",
+    "scenario": true,
+    "stem": "```text\nF8 capacity, month-end:\n  finance dashboard slow 09:00-11:00\n  top consumer: one notebook job, scheduled 08:45, 40% of CU\nProposal: \"buy F16 today\"\n```\nWhat should be done first?",
+    "options": [
+      {
+        "text": "Move or optimise the heavy job and re-measure before resizing",
+        "correct": true
+      },
+      {
+        "text": "Buy the larger capacity, since measurement cannot find causes"
+      },
+      {
+        "text": "Certify the finance dashboard so that it is served first"
+      },
+      {
+        "text": "Apply a sensitivity label to the notebook output"
+      }
+    ],
+    "explanation": "Scaling is not the first lever: find the consumer, schedule or optimise it, then size. See the lesson Governance for BI."
+  },
+  {
+    "id": "pbi-a-q044",
+    "lesson": "pbi-a-06",
+    "outcomes": [2],
+    "type": "matching",
+    "difficulty": "easy",
+    "bloom": "remember",
+    "scenario": false,
+    "stem": "Match each practice to its purpose.",
+    "pool": "exit",
+    "pairs": [
+      ["Promoted badge", "Creator says it is ready to reuse"],
+      ["Certified badge", "Authorised reviewer approves quality"],
+      ["Lineage view", "Shows what depends on an item"],
+      ["Sensitivity label", "Protects data in supported exports"]
+    ],
+    "explanation": "Endorsement signals trust, lineage supports impact analysis and labels protect exported data. See the lesson Governance for BI."
+  },
+  {
+    "id": "pbi-a-q045",
+    "lesson": "pbi-a-06",
+    "outcomes": [1, 2],
+    "type": "single_choice",
+    "difficulty": "hard",
+    "bloom": "create",
+    "scenario": true,
+    "stem": "A BI lead must change a column in a shared model without breaking reports in other workspaces. Which governance step comes first?",
+    "pool": "exit",
+    "options": [
+      {
+        "text": "Relabel the model as Confidential so that reports refresh again"
+      },
+      {
+        "text": "Use lineage to list downstream items and tell their named owners",
+        "correct": true
+      },
+      {
+        "text": "Certify the new column before any report uses the model"
+      },
+      {
+        "text": "Give every report author the Contributor role on the workspace"
+      }
+    ],
+    "explanation": "Impact analysis through lineage identifies who is affected before the change. See the lesson Governance for BI."
+  },
+  {
+    "id": "pbi-a-q046",
+    "lesson": "pbi-a-06",
+    "outcomes": [1],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "analyze",
+    "scenario": true,
+    "stem": "A store manager role filters `Store` by email. One manager is also added as **Contributor** to the workspace and sees every store. Why?",
+    "pool": "exit",
+    "options": [
+      {
+        "text": "Role filters apply only to Import tables in certified workspaces"
+      },
+      {
+        "text": "The Contributor role resets the role definition to TRUE"
+      },
+      {
+        "text": "Row-level security does not restrict users who can edit the content",
+        "correct": true
+      },
+      {
+        "text": "Sensitivity labels override role filters for named managers"
+      }
+    ],
+    "explanation": "Contributors have edit rights and are not restricted by row-level security as viewers are. See the lesson Governance for BI."
+  },
+  {
+    "id": "pbi-a-q047",
+    "lesson": "pbi-a-07",
+    "outcomes": [1],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "understand",
+    "scenario": true,
+    "stem": "You ask Copilot in Power BI to write a DAX measure for \"loyal customers\". Your model has an Import table of orders. What can it rely on from your data?",
+    "options": [
+      {
+        "text": "Every row of every table in the semantic model"
+      },
+      {
+        "text": "Your company policy documents stored outside the model"
+      },
+      {
+        "text": "Results of previous reconciliations by the finance team"
+      },
+      {
+        "text": "Model metadata and sample minimum and maximum values",
+        "correct": true
+      }
+    ],
+    "explanation": "Copilot uses metadata and, for Import tables, minimum and maximum samples. It does not know unstated business rules. See the lesson Copilot and LLM-assisted DAX and SQL."
+  },
+  {
+    "id": "pbi-a-q048",
+    "lesson": "pbi-a-07",
+    "outcomes": [2],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "create",
+    "scenario": true,
+    "stem": "Which prompt gives an assistant the best chance of a correct \"active customers\" measure?",
+    "options": [
+      {
+        "text": "Count customers with a completed order per month; ignore cancelled; blank if none; list assumed columns",
+        "correct": true
+      },
+      {
+        "text": "Write a clever and efficient measure for active customers that will thoroughly impress our whole leadership team"
+      },
+      {
+        "text": "Make the customer numbers correct and neat, using whatever tables and columns look most relevant to you here"
+      },
+      {
+        "text": "Give me a DAX measure for active customers, as short as you can possibly make it, and do not ask me any questions"
+      }
+    ],
+    "explanation": "A good prompt states grain, filters, definition and expected output, so the assumptions can be checked. See the lesson Copilot and LLM-assisted DAX and SQL."
+  },
+  {
+    "id": "pbi-a-q049",
+    "lesson": "pbi-a-07",
+    "outcomes": [4],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "analyze",
+    "scenario": true,
+    "stem": "```sql\nSELECT c.city, SUM(o.amount)\nFROM orders o JOIN customers c ON c.id = o.customer_id\nJOIN payments p ON p.order_id = o.id\nGROUP BY c.city\n```\nSome orders are paid in two instalments. What happens to their amounts?",
+    "options": [
+      {
+        "text": "They are skipped because the join requires one payment"
+      },
+      {
+        "text": "They are added once per payment row, so they are doubled",
+        "correct": true
+      },
+      {
+        "text": "They are averaged across the two instalment rows"
+      },
+      {
+        "text": "They are counted once because GROUP BY removes repeats"
+      }
+    ],
+    "explanation": "A one-to-many join before SUM causes fan-out. See the lesson Copilot and LLM-assisted DAX and SQL."
+  },
+  {
+    "id": "pbi-a-q050",
+    "lesson": "pbi-a-07",
+    "outcomes": [4],
+    "type": "numeric",
+    "difficulty": "hard",
+    "bloom": "analyze",
+    "scenario": true,
+    "stem": "Customer A has four orders of 50 and customer B has one order of 300. A generated measure averages each customer's average order value. By how much does it exceed the true average order value?",
+    "numeric": {
+      "value": 75,
+      "tolerance": 0
+    },
+    "explanation": "Average of averages is (50 + 300) / 2 = 175. True average is (200 + 300) / 5 = 100. The difference is 75. See the lesson Copilot and LLM-assisted DAX and SQL."
+  },
+  {
+    "id": "pbi-a-q051",
+    "lesson": "pbi-a-07",
+    "outcomes": [3],
+    "type": "ordering",
+    "difficulty": "easy",
+    "bloom": "apply",
+    "scenario": false,
+    "stem": "Put this verification discipline for a generated measure in order.",
+    "sequence": [
+      "State the expected value for a small case",
+      "Read the code for tables, filters and joins",
+      "Run it on the small known dataset",
+      "Reconcile with an independent route and record it"
+    ],
+    "explanation": "Fixing the expectation first stops the output from anchoring you. See the lesson Copilot and LLM-assisted DAX and SQL."
+  },
+  {
+    "id": "pbi-a-q052",
+    "lesson": "pbi-a-07",
+    "outcomes": [3],
+    "type": "single_choice",
+    "difficulty": "hard",
+    "bloom": "evaluate",
+    "scenario": true,
+    "stem": "A generated measure matches the finance total for April 2026. Which further check is most useful before it enters the model?",
+    "pool": "exit",
+    "options": [
+      {
+        "text": "Ask the same assistant to review its own answer and confirm that it is correct"
+      },
+      {
+        "text": "Run April again twice and compare the two identical results"
+      },
+      {
+        "text": "Test edge cases such as an empty month and a category with no sales",
+        "correct": true
+      },
+      {
+        "text": "Check that the measure name follows the colour theme"
+      }
+    ],
+    "explanation": "One matching month does not exercise blanks, missing rows or unmentioned filters. Self-confirmation is not independent evidence. See the lesson Copilot and LLM-assisted DAX and SQL."
+  },
+  {
+    "id": "pbi-a-q053",
+    "lesson": "pbi-a-07",
+    "outcomes": [1, 2],
+    "type": "multiple_choice",
+    "difficulty": "medium",
+    "bloom": "understand",
+    "scenario": true,
+    "stem": "An analyst wants better Copilot answers on the same model. Which two actions help?",
+    "pool": "exit",
+    "options": [
+      {
+        "text": "Hide technical key columns that users should never choose",
+        "correct": true
+      },
+      {
+        "text": "Paste a thousand customer rows into the prompt as examples"
+      },
+      {
+        "text": "Write very long descriptions with the definition at the end"
+      },
+      {
+        "text": "Remove relationships so the assistant has fewer joins to consider"
+      },
+      {
+        "text": "Give tables and measures clear names and short front-loaded descriptions",
+        "correct": true
+      }
+    ],
+    "partialCredit": true,
+    "explanation": "Metadata quality improves answers; only the first 200 characters of a description are used, and pasting rows leaks data. See the lesson Copilot and LLM-assisted DAX and SQL."
+  },
+  {
+    "id": "pbi-a-q054",
+    "lesson": "pbi-a-07",
+    "outcomes": [4],
+    "type": "single_choice",
+    "difficulty": "easy",
+    "bloom": "understand",
+    "scenario": true,
+    "stem": "```text\nGenerated:  FROM orders o INNER JOIN shipments s ON s.order_id = o.id\nResult:     March revenue lower than finance by the value of unshipped orders\n```\nWhich defect is this?",
+    "pool": "exit",
+    "options": [
+      {
+        "text": "The join multiplies rows because orders ship twice"
+      },
+      {
+        "text": "The date table is missing, so March is shifted"
+      },
+      {
+        "text": "The query averages averages instead of totals"
+      },
+      {
+        "text": "The inner join drops orders that have no shipment",
+        "correct": true
+      }
+    ],
+    "explanation": "An inner join keeps only matched rows. See the lesson Copilot and LLM-assisted DAX and SQL."
+  },
+  {
+    "id": "pbi-a-q055",
+    "lesson": "pbi-a-08",
+    "outcomes": [1],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "evaluate",
+    "scenario": true,
+    "stem": "```text\nHoldout of 4 weeks, daily sales (units)\nSame weekday last week   MAE 14\nNew smoothing model      MAE 17\n```\nWhat should you conclude?",
+    "options": [
+      {
+        "text": "The model adds no value over the naive baseline on this holdout",
+        "correct": true
+      },
+      {
+        "text": "The model is better because it is more complex than the baseline"
+      },
+      {
+        "text": "The model is better because a larger MAE means a wider range"
+      },
+      {
+        "text": "Nothing, because MAE cannot be compared between two methods"
+      }
+    ],
+    "explanation": "Lower MAE is better, and a method must beat the simplest rule. See the lesson Analytics beyond reporting."
+  },
+  {
+    "id": "pbi-a-q056",
+    "lesson": "pbi-a-08",
+    "outcomes": [2],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "analyze",
+    "scenario": true,
+    "stem": "An anomaly alert flags every Saturday in a shop where Saturdays are always busy. Sensitivity was recently raised to maximum. What is the best first change?",
+    "options": [
+      {
+        "text": "Delete Saturdays from the source so the line becomes smooth"
+      },
+      {
+        "text": "Lower the sensitivity and account for the weekly seasonality",
+        "correct": true
+      },
+      {
+        "text": "Add a legend so that each store is flagged separately"
+      },
+      {
+        "text": "Turn on a forecast line next to the anomaly detection"
+      }
+    ],
+    "explanation": "High sensitivity narrows the band, and an expected weekly cycle should be modelled, not flagged. See the lesson Analytics beyond reporting."
+  },
+  {
+    "id": "pbi-a-q057",
+    "lesson": "pbi-a-08",
+    "outcomes": [3],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "```text\ncustomer   annual_spend_rs   visits_per_year\nc1                 4000                 2\nc2                 4200                40\nc3               90000                 3\n```\nWhat happens if k-means runs on these raw columns?",
+    "options": [
+      {
+        "text": "Visits dominate the distance because they vary more often"
+      },
+      {
+        "text": "Both columns count equally because k-means ignores units"
+      },
+      {
+        "text": "Spend dominates the distance, so visit behaviour barely matters",
+        "correct": true
+      },
+      {
+        "text": "The algorithm stops because the columns have different units"
+      }
+    ],
+    "explanation": "Distance is driven by the large-scale column unless you standardise. See the lesson Analytics beyond reporting."
+  },
+  {
+    "id": "pbi-a-q058",
+    "lesson": "pbi-a-08",
+    "outcomes": [1],
+    "type": "numeric",
+    "difficulty": "easy",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "Actual sales are 100, 120 and 90. A forecast gives 110, 110 and 110. What is the mean absolute error? One decimal place.",
+    "numeric": {
+      "value": 13.3,
+      "tolerance": 0.1
+    },
+    "explanation": "Errors are 10, 10 and 20, so the mean is 40 / 3 = 13.3. See the lesson Analytics beyond reporting."
+  },
+  {
+    "id": "pbi-a-q059",
+    "lesson": "pbi-a-08",
+    "outcomes": [4],
+    "type": "single_choice",
+    "difficulty": "hard",
+    "bloom": "evaluate",
+    "scenario": true,
+    "stem": "```dax\nVAR d = SELECTEDVALUE ( 'Discount'[Discount], 0 )\nRETURN SUM ( Sales[Amount] ) * ( 1 + 2.0 * d ) * ( 1 - d )\n```\nA what-if page shows this curve with no note. What must be added?",
+    "options": [
+      {
+        "text": "A second model that stores one column per discount value"
+      },
+      {
+        "text": "A statement that the curve is a measured result from last year"
+      },
+      {
+        "text": "An anomaly detector on the discount parameter table"
+      },
+      {
+        "text": "The assumed demand response of 2.0 and the range it was based on",
+        "correct": true
+      }
+    ],
+    "explanation": "The factor 2.0 is an assumed elasticity; without it the chart reads as fact. See the lesson Analytics beyond reporting."
+  },
+  {
+    "id": "pbi-a-q060",
+    "lesson": "pbi-a-08",
+    "outcomes": [2, 1],
+    "type": "single_choice",
+    "difficulty": "hard",
+    "bloom": "analyze",
+    "scenario": true,
+    "stem": "A demand forecast was tuned using a \"promotion budget spent\" column that is only known after each week ends. Test error is excellent, live error is poor. What is the cause?",
+    "pool": "exit",
+    "options": [
+      {
+        "text": "Data leakage: the test used information unavailable at forecast time",
+        "correct": true
+      },
+      {
+        "text": "Overly low anomaly sensitivity hid the promotion weeks"
+      },
+      {
+        "text": "The elbow method chose far too many clusters, which hid the effect of promotions"
+      },
+      {
+        "text": "MAE was used when the data had no zero values"
+      }
+    ],
+    "explanation": "Using future information makes tests look better than reality. See the lesson Analytics beyond reporting."
+  },
+  {
+    "id": "pbi-a-q061",
+    "lesson": "pbi-a-08",
+    "outcomes": [3],
+    "type": "multiple_choice",
+    "difficulty": "medium",
+    "bloom": "evaluate",
+    "scenario": true,
+    "stem": "You have k = 6 segments. Which two checks tell you whether to keep them?",
+    "pool": "exit",
+    "options": [
+      {
+        "text": "Whether the segments stay similar across several random starts",
+        "correct": true
+      },
+      {
+        "text": "Whether the business would treat the segments differently",
+        "correct": true
+      },
+      {
+        "text": "Whether the number of segments equals the number of columns"
+      },
+      {
+        "text": "Whether each segment contains exactly the same count of rows"
+      },
+      {
+        "text": "Whether the segment labels explain the cause of behaviour"
+      }
+    ],
+    "partialCredit": true,
+    "explanation": "Stability and usefulness matter. Equal sizes and causal labels are not requirements of clustering. See the lesson Analytics beyond reporting."
+  },
+  {
+    "id": "pbi-a-q062",
+    "lesson": "pbi-a-08",
+    "outcomes": [4],
+    "type": "single_choice",
+    "difficulty": "easy",
+    "bloom": "understand",
+    "scenario": true,
+    "stem": "In Power BI, what creates the table of selectable values for a what-if on discount from 0 to 30 percent?",
+    "pool": "exit",
+    "options": [
+      {
+        "text": "A field parameter listing each of the thirty discount columns one by one"
+      },
+      {
+        "text": "A numeric range parameter with its selected-value measure",
+        "correct": true
+      },
+      {
+        "text": "A calculation group with one item per discount step"
+      },
+      {
+        "text": "An aggregation table at the discount grain"
+      }
+    ],
+    "explanation": "Numeric range parameters generate the values and a measure for the selection. See the lesson Analytics beyond reporting."
+  },
+  {
+    "id": "pbi-a-q063",
+    "lesson": "pbi-a-09",
+    "outcomes": [1],
+    "type": "numeric",
+    "difficulty": "medium",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "Control converts 400 of 10,000 and variant converts 460 of 10,000. What is the difference in conversion rate in percentage points? One decimal place.",
+    "numeric": {
+      "value": 0.6,
+      "tolerance": 0.01
+    },
+    "explanation": "4.6 percent minus 4.0 percent is 0.6 points. See the lesson A/B testing statistics for analysts."
+  },
+  {
+    "id": "pbi-a-q064",
+    "lesson": "pbi-a-09",
+    "outcomes": [1],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "evaluate",
+    "scenario": true,
+    "stem": "```text\nlift = +0.4 points, 95% CI -0.1 to +0.9, p = 0.11\nminimum effect worth shipping: +0.5 points\n```\nWhat is the correct reading?",
+    "options": [
+      {
+        "text": "The variant is 89 percent likely to be better than control"
+      },
+      {
+        "text": "The variant is proven to have no effect on conversion"
+      },
+      {
+        "text": "Inconclusive: no effect and a useful gain are both consistent",
+        "correct": true
+      },
+      {
+        "text": "The variant should ship because the point estimate is positive"
+      }
+    ],
+    "explanation": "The interval includes zero and values above the threshold. The p-value is not the probability that B is better. See the lesson A/B testing statistics for analysts."
+  },
+  {
+    "id": "pbi-a-q065",
+    "lesson": "pbi-a-09",
+    "outcomes": [2],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "The team halves the minimum detectable effect and keeps the same baseline, alpha and power. About how does the required sample per group change?",
+    "options": [
+      {
+        "text": "It becomes about two times larger"
+      },
+      {
+        "text": "It stays about the same size"
+      },
+      {
+        "text": "It becomes about half as large"
+      },
+      {
+        "text": "It becomes about four times larger",
+        "correct": true
+      }
+    ],
+    "explanation": "Sample size is proportional to one over the effect squared. See the lesson A/B testing statistics for analysts."
+  },
+  {
+    "id": "pbi-a-q066",
+    "lesson": "pbi-a-09",
+    "outcomes": [3],
+    "type": "single_choice",
+    "difficulty": "hard",
+    "bloom": "analyze",
+    "scenario": true,
+    "stem": "```text\nplanned split 50/50\nobserved: A = 50,800 users, B = 48,100 users\nSRM chi-square p < 0.00001\n```\nB shows a strong lift. What should you do?",
+    "options": [
+      {
+        "text": "Treat the result as invalid and find the assignment or logging fault",
+        "correct": true
+      },
+      {
+        "text": "Ship B, since a strong lift outweighs a small difference in counts"
+      },
+      {
+        "text": "Remove random users from A until the two groups are equal in size"
+      },
+      {
+        "text": "Run the test longer without changes so that the split averages out"
+      }
+    ],
+    "explanation": "A sample ratio mismatch signals broken assignment or logging, so the comparison cannot be trusted. See the lesson A/B testing statistics for analysts."
+  },
+  {
+    "id": "pbi-a-q067",
+    "lesson": "pbi-a-09",
+    "outcomes": [3],
+    "type": "single_choice",
+    "difficulty": "easy",
+    "bloom": "understand",
+    "scenario": true,
+    "stem": "A product manager checks the p-value every morning and stops the test the first day it is below 0.05. What is the effect?",
+    "options": [
+      {
+        "text": "The statistical power falls to exactly zero"
+      },
+      {
+        "text": "The false positive rate becomes higher than 5 percent",
+        "correct": true
+      },
+      {
+        "text": "The confidence interval becomes impossible to compute"
+      },
+      {
+        "text": "The two groups are no longer randomly assigned"
+      }
+    ],
+    "explanation": "Repeated peeking gives many chances to cross the threshold by luck. See the lesson A/B testing statistics for analysts."
+  },
+  {
+    "id": "pbi-a-q068",
+    "lesson": "pbi-a-09",
+    "outcomes": [4],
+    "type": "single_choice",
+    "difficulty": "hard",
+    "bloom": "evaluate",
+    "scenario": true,
+    "stem": "A very large test shows a lift of 0.02 points with p = 0.001. Running the new feature costs more each month than that lift earns. What do you recommend?",
+    "pool": "exit",
+    "options": [
+      {
+        "text": "Ship, because any p-value below 0.05 requires adoption"
+      },
+      {
+        "text": "Rerun until the p-value drops below the monthly cost"
+      },
+      {
+        "text": "Do not ship: statistically significant but not practically worthwhile",
+        "correct": true
+      },
+      {
+        "text": "Change the primary metric after the run to one where the measured lift is larger"
+      }
+    ],
+    "explanation": "Significance does not measure value. Compare the effect and its cost. See the lesson A/B testing statistics for analysts."
+  },
+  {
+    "id": "pbi-a-q069",
+    "lesson": "pbi-a-09",
+    "outcomes": [2, 1],
+    "type": "single_choice",
+    "difficulty": "hard",
+    "bloom": "create",
+    "scenario": true,
+    "stem": "Which plan is best to write **before** an experiment starts?",
+    "pool": "exit",
+    "options": [
+      {
+        "text": "Stop date set whenever the p-value first looks favourable to the team"
+      },
+      {
+        "text": "A list of twenty segments to search for a winner after the run ends"
+      },
+      {
+        "text": "Only the expected lift, so that the metric can be chosen later on"
+      },
+      {
+        "text": "Primary metric, minimum effect, sample size, duration and decision rule",
+        "correct": true
+      }
+    ],
+    "explanation": "Pre-registration prevents peeking and metric shopping. See the lesson A/B testing statistics for analysts."
+  },
+  {
+    "id": "pbi-a-q070",
+    "lesson": "pbi-a-09",
+    "outcomes": [3, 4],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "analyze",
+    "scenario": true,
+    "stem": "An analyst tests 20 segments at alpha 0.05 and reports the one with p = 0.03 as a win. What is the main problem?",
+    "pool": "exit",
+    "options": [
+      {
+        "text": "With many tests some pass by chance; correct or pre-name the segment",
+        "correct": true
+      },
+      {
+        "text": "Segments cannot be analysed with a two-proportion test at all"
+      },
+      {
+        "text": "A p-value of 0.03 means the segment result is certain to 97 percent probability"
+      },
+      {
+        "text": "Alpha must always be set to 0.8 when segments are compared"
+      }
+    ],
+    "explanation": "About one in twenty true nulls passes at 0.05. A Bonferroni threshold would be 0.0025. See the lesson A/B testing statistics for analysts."
+  },
+  {
+    "id": "pbi-a-q071",
+    "lesson": "pbi-a-10",
+    "outcomes": [1],
+    "type": "single_choice",
+    "difficulty": "easy",
+    "bloom": "understand",
+    "scenario": true,
+    "stem": "A company shows reports to its dealers, who are external and have no Power BI licences. Which embedding model fits?",
+    "options": [
+      {
+        "text": "Embed for your organisation, where each signed-in user owns the data"
+      },
+      {
+        "text": "Embed for your customers, where the application owns the data",
+        "correct": true
+      },
+      {
+        "text": "Publish to web, with a link shared only with dealers"
+      },
+      {
+        "text": "Export to PDF each night and email each dealer"
+      }
+    ],
+    "explanation": "App-owns-data suits external users without licences. A public web link has no access control. See the lesson Embedded analytics and the REST and XMLA interfaces."
+  },
+  {
+    "id": "pbi-a-q072",
+    "lesson": "pbi-a-10",
+    "outcomes": [2],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "analyze",
+    "scenario": true,
+    "stem": "```text\nGET /report?region=South\nserver: identity = { username: request.query.region, roles: [\"Dealer\"] }\n```\nWhat is wrong with this token issuance?",
+    "options": [
+      {
+        "text": "The token should be issued by the browser, not the server"
+      },
+      {
+        "text": "Roles may not be used with any embed token at all"
+      },
+      {
+        "text": "The security identity comes from input the user can change",
+        "correct": true
+      },
+      {
+        "text": "The query string must be encoded before the SDK reads it"
+      }
+    ],
+    "explanation": "The effective identity must come from the authenticated session. See the lesson Embedded analytics and the REST and XMLA interfaces."
+  },
+  {
+    "id": "pbi-a-q073",
+    "lesson": "pbi-a-10",
+    "outcomes": [3],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "A nightly job must reprocess only the March 2025 partition of a large model. Which interface?",
+    "options": [
+      {
+        "text": "The REST executeQueries call with a DAX filter"
+      },
+      {
+        "text": "The JavaScript embedding SDK in a headless page"
+      },
+      {
+        "text": "The Generate Token API with an effective identity"
+      },
+      {
+        "text": "The XMLA endpoint with read-write enabled",
+        "correct": true
+      }
+    ],
+    "explanation": "Partition processing is a model management operation, done over XMLA. See the lesson Embedded analytics and the REST and XMLA interfaces."
+  },
+  {
+    "id": "pbi-a-q074",
+    "lesson": "pbi-a-10",
+    "outcomes": [4],
+    "type": "numeric",
+    "difficulty": "medium",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "A job calls `executeQueries` once for each of 900 stores. The limit is 120 requests per minute per user. What is the minimum number of minutes the calls need?",
+    "numeric": {
+      "value": 7.5,
+      "tolerance": 0.01
+    },
+    "explanation": "900 / 120 = 7.5 minutes. One grouped query would avoid the loop. See the lesson Embedded analytics and the REST and XMLA interfaces."
+  },
+  {
+    "id": "pbi-a-q075",
+    "lesson": "pbi-a-10",
+    "outcomes": [4],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "analyze",
+    "scenario": true,
+    "stem": "```text\nDashboard loads fine at 09:00.\nSame tab at 11:00: visuals blank, console shows token expired\n```\nWhat was missed?",
+    "options": [
+      {
+        "text": "The page did not renew the embed token before it expired",
+        "correct": true
+      },
+      {
+        "text": "The capacity was resized somewhere between the two page loads that morning"
+      },
+      {
+        "text": "The report was certified while the tab stayed open"
+      },
+      {
+        "text": "Row-level security changes the role every hour"
+      }
+    ],
+    "explanation": "Embed tokens are short-lived and the application must renew them. See the lesson Embedded analytics and the REST and XMLA interfaces."
+  },
+  {
+    "id": "pbi-a-q076",
+    "lesson": "pbi-a-10",
+    "outcomes": [2],
+    "type": "multiple_choice",
+    "difficulty": "hard",
+    "bloom": "create",
+    "scenario": true,
+    "stem": "Which two choices belong in a secure embedding design for dealers?",
+    "pool": "exit",
+    "options": [
+      {
+        "text": "Send the client secret to the page so it can request tokens itself"
+      },
+      {
+        "text": "Keep the service principal secret on the server or in a secret store",
+        "correct": true
+      },
+      {
+        "text": "Derive the row-level security user name from the signed-in session",
+        "correct": true
+      },
+      {
+        "text": "Hide other regions with report filters instead of model roles"
+      },
+      {
+        "text": "Reuse one non-expiring token for all dealers to save calls"
+      }
+    ],
+    "partialCredit": true,
+    "explanation": "The secret stays server side and identity comes from the session. Filters are not security. See the lesson Embedded analytics and the REST and XMLA interfaces."
+  },
+  {
+    "id": "pbi-a-q077",
+    "lesson": "pbi-a-10",
+    "outcomes": [1, 3],
+    "type": "single_choice",
+    "difficulty": "hard",
+    "bloom": "evaluate",
+    "scenario": true,
+    "stem": "An application needs a small total from a model with row-level security, using a service principal and `executeQueries`. What will happen according to the documented limits?",
+    "pool": "exit",
+    "options": [
+      {
+        "text": "It returns all rows because service principals skip security"
+      },
+      {
+        "text": "It is not supported, so another approach or identity is needed",
+        "correct": true
+      },
+      {
+        "text": "It works if the request is repeated until the rate limit resets"
+      },
+      {
+        "text": "It works when the DAX query includes a USERPRINCIPALNAME call"
+      }
+    ],
+    "explanation": "executeQueries does not support service principals for models with row-level security. See the lesson Embedded analytics and the REST and XMLA interfaces."
+  },
+  {
+    "id": "pbi-a-q078",
+    "lesson": "pbi-a-10",
+    "outcomes": [4],
+    "type": "single_choice",
+    "difficulty": "hard",
+    "bloom": "analyze",
+    "scenario": true,
+    "stem": "```text\nPOST executeQueries -> HTTP 200\nrows returned: 100000\nbody also contains an \"error\" element\n```\nWhat should the client do?",
+    "pool": "exit",
+    "options": [
+      {
+        "text": "Trust the rows, because a 200 status means a full result"
+      },
+      {
+        "text": "Retry the identical query repeatedly until the error element disappears from it"
+      },
+      {
+        "text": "Treat the result as incomplete and narrow or aggregate the query",
+        "correct": true
+      },
+      {
+        "text": "Switch to a larger embed token lifetime and call again"
+      }
+    ],
+    "explanation": "Limits can truncate results with status 200, so the body must be checked. See the lesson Embedded analytics and the REST and XMLA interfaces."
+  },
+  {
+    "id": "pbi-a-q079",
+    "lesson": "pbi-a-11",
+    "outcomes": [1],
+    "type": "single_choice",
+    "difficulty": "easy",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "Which sentence should open a decision memo about late deliveries?",
+    "options": [
+      {
+        "text": "This memo looks at delivery data collected over several months"
+      },
+      {
+        "text": "We built twelve charts to understand the delivery process"
+      },
+      {
+        "text": "Delivery performance is an important topic for the company"
+      },
+      {
+        "text": "Move Pune dispatch to two shifts from 1 March; Operations owns it",
+        "correct": true
+      }
+    ],
+    "explanation": "Lead with the recommended action, owner and timing. See the lesson Executive storytelling."
+  },
+  {
+    "id": "pbi-a-q080",
+    "lesson": "pbi-a-11",
+    "outcomes": [2],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "evaluate",
+    "scenario": true,
+    "stem": "```text\nBar chart: \"Sales by region\"\ny-axis from 96 to 101\nSouth 97, North 100\n```\nWhat is the main fault?",
+    "options": [
+      {
+        "text": "The cut axis makes a 3 percent gap look very large",
+        "correct": true
+      },
+      {
+        "text": "Bars cannot be used to compare two regions"
+      },
+      {
+        "text": "The title is too short to name both of the regions being compared"
+      },
+      {
+        "text": "North should always be drawn before South"
+      }
+    ],
+    "explanation": "Bar length encodes value, so bars start at zero. See the lesson Executive storytelling."
+  },
+  {
+    "id": "pbi-a-q081",
+    "lesson": "pbi-a-11",
+    "outcomes": [4],
+    "type": "numeric",
+    "difficulty": "medium",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "A change would add 0.4 percentage points of conversion on 20,000 visits a month, with an average order of Rs 500. What extra revenue per month in rupees does this imply?",
+    "numeric": {
+      "value": 40000,
+      "tolerance": 0
+    },
+    "explanation": "20,000 x 0.004 = 80 extra orders; 80 x 500 = Rs 40,000. State the lift as an assumption. See the lesson Executive storytelling."
+  },
+  {
+    "id": "pbi-a-q082",
+    "lesson": "pbi-a-11",
+    "outcomes": [3],
+    "type": "single_choice",
+    "difficulty": "hard",
+    "bloom": "analyze",
+    "scenario": true,
+    "stem": "```text\nPlan A and Plan B: churn fell in each, year on year.\nCompany total churn rose, as share of Plan B (higher churn) grew from 30% to 70%.\n```\nWhich is the honest summary?",
+    "options": [
+      {
+        "text": "Churn got worse in both plans, exactly as the total for the company shows"
+      },
+      {
+        "text": "Both plans improved; the total rose because the customer mix changed",
+        "correct": true
+      },
+      {
+        "text": "Plan B caused the rise and should be withdrawn at once"
+      },
+      {
+        "text": "The figures contradict each other, so one must be wrong"
+      }
+    ],
+    "explanation": "This is a mix effect (Simpson paradox): totals can move against every group. See the lesson Executive storytelling."
+  },
+  {
+    "id": "pbi-a-q083",
+    "lesson": "pbi-a-11",
+    "outcomes": [3],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "evaluate",
+    "scenario": true,
+    "stem": "A draft says \"The new banner increased sales 12%\", based on comparing October (festival month) with September. What should the reviewer require?",
+    "options": [
+      {
+        "text": "Add more decimal places so that the reported figure looks more precise"
+      },
+      {
+        "text": "Truncate the axis so the change is easier to see on screen"
+      },
+      {
+        "text": "Reword as an observed change and name the seasonal alternative cause",
+        "correct": true
+      },
+      {
+        "text": "Remove September so the banner month stands alone"
+      }
+    ],
+    "explanation": "A before and after comparison does not show cause when season differs. See the lesson Executive storytelling."
+  },
+  {
+    "id": "pbi-a-q084",
+    "lesson": "pbi-a-11",
+    "outcomes": [1, 2],
+    "type": "multiple_choice",
+    "difficulty": "medium",
+    "bloom": "create",
+    "scenario": true,
+    "stem": "Which two elements make a decision memo and its chart usable by an executive?",
+    "pool": "exit",
+    "options": [
+      {
+        "text": "The analysis described in the order the analyst did the work"
+      },
+      {
+        "text": "Fifteen visuals so that the reader can find the point alone"
+      },
+      {
+        "text": "Options considered, including doing nothing, with costs and risks",
+        "correct": true
+      },
+      {
+        "text": "A chart title that states the message with a target comparison",
+        "correct": true
+      },
+      {
+        "text": "Assumptions removed so the recommendation sounds certain"
+      }
+    ],
+    "partialCredit": true,
+    "explanation": "Memos lead with the answer, show options and make the message explicit. See the lesson Executive storytelling."
+  },
+  {
+    "id": "pbi-a-q085",
+    "lesson": "pbi-a-11",
+    "outcomes": [2, 3],
+    "type": "single_choice",
+    "difficulty": "hard",
+    "bloom": "create",
+    "scenario": true,
+    "stem": "A chart shows monthly complaints by team using only red and green lines. Which revision serves all readers honestly?",
+    "pool": "exit",
+    "options": [
+      {
+        "text": "Brighten the red and green so that the contrast looks stronger"
+      },
+      {
+        "text": "Show only the best month for each team to reduce clutter"
+      },
+      {
+        "text": "Remove the axis labels so the lines are the only content"
+      },
+      {
+        "text": "Label lines directly, add a one-sentence summary and a data table",
+        "correct": true
+      }
+    ],
+    "explanation": "Colour alone is not accessible; labels, summaries and tables are. See the lesson Executive storytelling."
+  },
+  {
+    "id": "pbi-a-q086",
+    "lesson": "pbi-a-11",
+    "outcomes": [4],
+    "type": "single_choice",
+    "difficulty": "hard",
+    "bloom": "evaluate",
+    "scenario": true,
+    "stem": "```text\nMemo: \"Expected gain Rs 3.2 lakh a year.\"\nNo traffic figure, no lift source, no range.\n```\nWhat is the most important addition?",
+    "pool": "exit",
+    "options": [
+      {
+        "text": "The assumptions and a cautious-to-expected range behind the figure",
+        "correct": true
+      },
+      {
+        "text": "A larger font for the rupee figure and a company logo"
+      },
+      {
+        "text": "A statement that the analyst is personally very confident in the number"
+      },
+      {
+        "text": "The full query text used to extract the raw data"
+      }
+    ],
+    "explanation": "A reader can only challenge an estimate whose assumptions and uncertainty are visible. See the lesson Executive storytelling."
+  },
+  {
+    "id": "pbi-a-q087",
+    "lesson": "pbi-a-03",
+    "outcomes": [2],
+    "type": "single_choice",
+    "difficulty": "hard",
+    "bloom": "evaluate",
+    "scenario": true,
+    "stem": "A data engineer proposes writing the gold finance tables with Spark in a lakehouse. Finance requires one close step that updates three tables together or not at all. What is the best response?",
+    "pool": "exit",
+    "options": [
+      {
+        "text": "Accept the lakehouse and run the close through its SQL analytics endpoint"
+      },
+      {
+        "text": "Put the close tables in a warehouse, which gives multi-table transactions",
+        "correct": true
+      },
+      {
+        "text": "Accept the lakehouse and run the close as three separate Spark jobs in turn"
+      },
+      {
+        "text": "Store the three tables as shortcuts so that one write updates every copy"
+      }
+    ],
+    "explanation": "Only the warehouse offers multi-table ACID transactions; the lakehouse SQL endpoint is read-only. See the lesson Microsoft Fabric overview."
+  },
+  {
+    "id": "pbi-a-q088",
+    "lesson": "pbi-a-04",
+    "outcomes": [2],
+    "type": "single_choice",
+    "difficulty": "easy",
+    "bloom": "apply",
+    "scenario": true,
+    "stem": "```dax\nmeasure 'Net Sales' = SUM ( Sales[Amount] )\n\tformatString: #,0\n```\nYou want a description on this TMDL measure so that it appears in the model. How do you write it?",
+    "options": [
+      {
+        "text": "A description line starting with # below the format string"
+      },
+      {
+        "text": "A comment in the .pbism file that names the measure"
+      },
+      {
+        "text": "A line starting with /// placed directly above the measure",
+        "correct": true
+      },
+      {
+        "text": "A second measure whose name ends in Description"
+      }
+    ],
+    "explanation": "In TMDL, /// above an object is its description. See the lesson Git, PBIP, TMDL, PBIR and CI/CD for BI."
+  },
+  {
+    "id": "pbi-a-q089",
+    "lesson": "pbi-a-09",
+    "outcomes": [1],
+    "type": "single_choice",
+    "difficulty": "easy",
+    "bloom": "understand",
+    "scenario": true,
+    "stem": "A test reports a 95 percent confidence interval for the lift of 0.2 to 0.8 points. What does this say?",
+    "pool": "exit",
+    "options": [
+      {
+        "text": "There is a 95 percent chance that every user converts between those two values"
+      },
+      {
+        "text": "The lift is exactly 0.5 points and the interval measures only the rounding error"
+      },
+      {
+        "text": "The test is invalid, because a correct confidence interval must always include zero"
+      },
+      {
+        "text": "The data are consistent with lifts in that range, and zero is not among them",
+        "correct": true
+      }
+    ],
+    "explanation": "An interval entirely above zero means the data rule out no effect at this level, and shows the plausible sizes. See the lesson A/B testing statistics for analysts."
+  },
+  {
+    "id": "pbi-a-q090",
+    "lesson": "pbi-a-11",
+    "outcomes": [2],
+    "type": "single_choice",
+    "difficulty": "medium",
+    "bloom": "analyze",
+    "scenario": true,
+    "stem": "A line chart of weekly orders starts at 900 rather than zero and is labelled clearly. A reviewer calls this dishonest. What is the right reply?",
+    "pool": "exit",
+    "options": [
+      {
+        "text": "A line chart may use a narrower labelled scale, unlike a bar chart",
+        "correct": true
+      },
+      {
+        "text": "Every chart of any kind must start at zero, so the reviewer is fully correct"
+      },
+      {
+        "text": "Axes never matter once the chart title states the message clearly enough"
+      },
+      {
+        "text": "The chart should be redrawn without any axis labels or gridlines at all"
+      }
+    ],
+    "explanation": "Bar length encodes value and must start at zero; a line may use a narrower scale if labelled. See the lesson Executive storytelling."
+  },
+  {
+    "id": "pbi-a-q091",
+    "lesson": "pbi-a-05",
+    "outcomes": [1],
+    "type": "single_choice",
+    "difficulty": "easy",
+    "bloom": "understand",
+    "scenario": true,
+    "stem": "A team wants model rules checked automatically on every pull request. Which approach fits?",
+    "pool": "exit",
+    "options": [
+      {
+        "text": "Ask each author to open the model and scan it by eye before every merge"
+      },
+      {
+        "text": "Run the Best Practice Analyzer with a rules file in the pipeline",
+        "correct": true
+      },
+      {
+        "text": "Rely on the scheduled refresh to fail when a measure lacks a format string"
+      },
+      {
+        "text": "Add a sensitivity label so that unreviewed measures cannot be saved at all"
+      }
+    ],
+    "explanation": "BPA checks the model against agreed rules and can run from the command line in a pipeline. See the lesson Tabular Editor and advanced modelling tools."
+  },
+  {
+    "id": "pbi-a-q092",
+    "lesson": "pbi-a-06",
+    "outcomes": [3],
+    "type": "single_choice",
+    "difficulty": "easy",
+    "bloom": "understand",
+    "scenario": true,
+    "stem": "A team asks why a heavy refresh at 02:00 can still slow users at 10:00 on the same capacity. What explains it?",
+    "options": [
+      {
+        "text": "Refresh results are held in the browser until the first user opens a report"
+      },
+      {
+        "text": "The capacity repeats every background job each time a user runs a query"
+      },
+      {
+        "text": "Background usage is smoothed over 24 hours, so it still counts at 10:00",
+        "correct": true
+      },
+      {
+        "text": "Interactive queries are always queued behind the last background job of the day"
+      }
+    ],
+    "explanation": "Background operations are spread over later timepoints for 24 hours. See the lesson Governance for BI."
+  }
+]

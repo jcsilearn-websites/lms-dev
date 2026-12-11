@@ -13,6 +13,7 @@ export * from './audit';
 export * from './auth';
 export * from './content';
 export * from './courses';
+export * from './curriculum';
 export * from './errors';
 export * from './files';
 export * from './gradebook';

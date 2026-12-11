@@ -1,0 +1,175 @@
+{
+  "id": "llm-a-assignment",
+  "course": "AIIRP-LLM-A",
+  "title": "Review and redesign of a claims agent: safety, serving, evaluation and governance",
+  "hours": 18,
+  "maxPoints": 100,
+  "brief": "## Situation\n\nKaveri Assurance is a fictional health insurer in India. A team built an agent that reads a claim, searches the documents attached to it and can update the claim and send payments. A test run in the starter material went badly. The company also has customers' relatives living in the European Union, and its board has seen a vendor announcement about a model. You are asked to review and redesign.\n\n## Your task\n\n1. **Trace analysis.** Read `agent-trace.txt`. Name every failure (injection through content, authority, wrong argument, loop, false report and any other), the step where it started and the control that would have stopped it. Compute the total input tokens and tool latency of the run.\n2. **Redesign.** Give the agent loop with stop conditions, the tools with their schemas, which actions need a human approval, how tool results are marked as data, memory and what is never stored, and where a protocol such as the Model Context Protocol would and would not help.\n3. **Threat model and red team plan.** List assets, entry points and threats, with mitigations. Write 12 test cases with expected safe behaviour. Keep test text at textbook level and state that testing needs written authorisation and an isolated environment.\n4. **Retrieval evaluation.** From `rag-judgements.csv` compute faithfulness, context precision and context recall for each question and on average, and count answer relevance. Explain which stage failed in R2, R3 and R5 and what you would change.\n5. **Serving.** From `serving-spec.json`, calculate the weight memory in each precision and the key-value cache per request, then the number of concurrent requests that fit on one GPU. State assumptions. Discuss quantisation, continuous batching, speculative decoding and when a reasoning model is worth its extra time and tokens.\n6. **Governance.** State what India's Digital Personal Data Protection Act and its 2025 Rules would require of this system, and whether and how the EU AI Act could apply to an insurance use. Give dates you have checked on an official page, with the page and the day you read it, and say what you are unsure of. Write a one-page model card, and a fairness test across at least two groups.\n7. **Operation.** Give tracing fields, the prompt and model registry, a canary release with numeric stop rules, drift signals and a runbook for an incident like the one in the trace.\n8. **Claim review.** In 300 to 400 words examine `capability-claim.md`: what is measured, what is inferred, which questions you would ask, and what evidence would change your view. State no forecast as fact.\n\nIn the Prompt Arena, attempt the Guardian defence challenge. Report two versions of your system prompt, their pass rates and why a prompt alone is not a sufficient control for task 2.\n\n## Deliverables\n\n- A review report of 10 to 16 pages with a section for each task.\n- Calculations a marker can recompute.\n- The test case table, model card and runbook.\n- Guardian evidence and the AI use section.\n\n## Starter material\n\n- `agent-trace.txt`: one JSON record per line.\n- `serving-spec.json`: invented model and GPU figures.\n- `rag-judgements.csv`: human judgements for six questions.\n- `capability-claim.md`: the announcement.\n\n## How to submit\n\nSubmit one PDF (or a ZIP of documents) as a file, with your name and register number on the first page. Put code or pseudo-code inside the document or in the text box: program files are refused by the platform. Use the link field only for an optional read-only repository. Number your sections like the tasks above.\n\n## Academic integrity and AI use\n\n- You may use AI tools. You must disclose each one in a short section headed AI use: which tool, for which part, what you asked, and how you checked the result.\n- Every number must be one you can recompute at the viva. Output that you cannot explain earns no marks, and an invented citation, measurement or screenshot is treated as misconduct.\n- Work alone unless your faculty member says otherwise. You may discuss ideas, but not share text, prompts or results.\n- You can be called to a viva of 10 to 15 minutes on any part of your submission.\n- All organisations and people in this assignment are fictional. Do not paste real personal data into any tool.",
+  "assets": ["agent-trace.txt", "serving-spec.json", "rag-judgements.csv", "capability-claim.md"],
+  "submission": {
+    "text": true,
+    "file": true,
+    "link": true
+  },
+  "rubric": {
+    "title": "LLM Advanced rubric",
+    "criteria": [
+      {
+        "title": "Failure analysis and agent redesign",
+        "description": "Root causes in the trace and controls enforced outside the model.",
+        "levels": [
+          {
+            "title": "Missing or poor",
+            "description": "Failures not identified, or fixes are only prompt wording.",
+            "points": 0
+          },
+          {
+            "title": "Developing",
+            "description": "Some failures found; controls partial; payment still possible on model decision alone.",
+            "points": 10
+          },
+          {
+            "title": "Proficient",
+            "description": "All main failures traced to steps; least privilege, approval, idempotency, loop limits and verified final report.",
+            "points": 18
+          },
+          {
+            "title": "Excellent",
+            "description": "Also reasons about where untrusted content flows and shows the design holds if the model follows the injected text.",
+            "points": 25
+          }
+        ]
+      },
+      {
+        "title": "Threat model and test plan",
+        "description": "Threats, mitigations and safe, authorised tests.",
+        "levels": [
+          {
+            "title": "Missing or poor",
+            "description": "Missing or a list of attack strings.",
+            "points": 0
+          },
+          {
+            "title": "Developing",
+            "description": "Generic list not tied to the system.",
+            "points": 6
+          },
+          {
+            "title": "Proficient",
+            "description": "Assets, entry points, mitigations and 12 cases with expected behaviour.",
+            "points": 11
+          },
+          {
+            "title": "Excellent",
+            "description": "Includes indirect injection, data leakage and cost abuse cases, a pass bar and retest triggers.",
+            "points": 15
+          }
+        ]
+      },
+      {
+        "title": "Evaluation and serving arithmetic",
+        "description": "Correct metrics and memory calculations with interpretation.",
+        "levels": [
+          {
+            "title": "Missing or poor",
+            "description": "No numbers.",
+            "points": 0
+          },
+          {
+            "title": "Developing",
+            "description": "Several errors or no stated assumptions.",
+            "points": 8
+          },
+          {
+            "title": "Proficient",
+            "description": "Metrics and memory figures correct with stages of failure explained.",
+            "points": 14
+          },
+          {
+            "title": "Excellent",
+            "description": "Also gives the sensitivity to context length and precision, and the quality checks needed after quantisation.",
+            "points": 20
+          }
+        ]
+      },
+      {
+        "title": "Governance and model card",
+        "description": "Accurate, dated, sourced obligations and honest uncertainty.",
+        "levels": [
+          {
+            "title": "Missing or poor",
+            "description": "No law named, or invented provisions.",
+            "points": 0
+          },
+          {
+            "title": "Developing",
+            "description": "Names the laws with vague or unchecked duties and dates.",
+            "points": 6
+          },
+          {
+            "title": "Proficient",
+            "description": "Duties tied to system features, dates checked and cited, model card and fairness test present.",
+            "points": 11
+          },
+          {
+            "title": "Excellent",
+            "description": "Also separates legal questions for counsel from engineering controls.",
+            "points": 15
+          }
+        ]
+      },
+      {
+        "title": "LLMOps and incident readiness",
+        "description": "Tracing, release, drift and runbook with numbers.",
+        "levels": [
+          {
+            "title": "Missing or poor",
+            "description": "Missing.",
+            "points": 0
+          },
+          {
+            "title": "Developing",
+            "description": "Names of tools without rules.",
+            "points": 6
+          },
+          {
+            "title": "Proficient",
+            "description": "Trace fields, versioned prompts, canary with stop thresholds and a usable runbook.",
+            "points": 11
+          },
+          {
+            "title": "Excellent",
+            "description": "Includes privacy of traces, rollback proof and what is told to the affected person.",
+            "points": 15
+          }
+        ]
+      },
+      {
+        "title": "Critical reading, evidence and disclosure",
+        "description": "Claim review, Guardian evidence, clarity and disclosure.",
+        "levels": [
+          {
+            "title": "Missing or poor",
+            "description": "Accepts the claim or no disclosure.",
+            "points": 0
+          },
+          {
+            "title": "Developing",
+            "description": "Doubts the claim without saying why.",
+            "points": 4
+          },
+          {
+            "title": "Proficient",
+            "description": "Separates measurement from inference, names contamination and narrow tasks, evidence recorded.",
+            "points": 7
+          },
+          {
+            "title": "Excellent",
+            "description": "States what experiment would settle each question.",
+            "points": 10
+          }
+        ]
+      }
+    ]
+  }
+}

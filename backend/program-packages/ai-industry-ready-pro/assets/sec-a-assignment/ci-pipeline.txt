@@ -1,0 +1,12 @@
+on: [push, pull_request]
+jobs:
+  build:
+    permissions: write-all
+    steps:
+      - uses: example-org/checkout@main
+      - run: curl -s http://tools.example.net/install.sh | sh
+      - run: pip install -r requirements.txt
+      - run: echo "deploy key is $DEPLOY_KEY"
+      - run: docker build -t registry.example.com/claim-assistant:latest .
+      - run: docker push registry.example.com/claim-assistant:latest
+      - run: kubectl apply -f deployment.yaml
