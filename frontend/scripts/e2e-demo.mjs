@@ -12,7 +12,32 @@ const isWindows = process.platform === 'win32';
 const SLUG = 'demo-e2e';
 const STATE_DIR = join(FRONTEND, '.e2e-tmp', 'demo');
 
+let services = {};
+
+/** The professional track with its demo activity, for the second pass: the first one sees the college as the seed left it. */
+function installCurriculum() {
+  console.log('> installing the professional track into the demo college');
+  const done = run(
+    'pnpm',
+    [
+      '--filter',
+      '@lms/backend',
+      'run',
+      'curriculum:pro:install',
+      '--slug',
+      SLUG,
+      '--demo-activity',
+    ],
+    { env: services },
+  );
+  if (done.status !== 0) {
+    process.stderr.write(`${done.stdout ?? ''}${done.stderr ?? ''}`);
+    throw new Error('the curriculum install failed');
+  }
+}
+
 function seed(serviceEnv) {
+  services = serviceEnv;
   console.log('> seeding the demo college');
   rmSync(STATE_DIR, { recursive: true, force: true });
   const done = run(
@@ -53,21 +78,28 @@ try {
   code = await withStack(
     () => {
       console.log('> running Playwright (demo)');
-      const result = spawnSync(
-        isWindows ? 'npx.cmd' : 'npx',
-        ['playwright', 'test', '--config', 'playwright.demo.config.ts', ...process.argv.slice(2)],
-        {
-          cwd: FRONTEND,
-          stdio: 'inherit',
-          shell: isWindows,
-          env: {
-            ...process.env,
-            E2E_WEB_PORT: String(MFA_WEB_PORT),
-            E2E_DEMO_STATE: join(STATE_DIR, `${SLUG}.json`),
+      const playwright = (args, extra) =>
+        spawnSync(
+          isWindows ? 'npx.cmd' : 'npx',
+          ['playwright', 'test', '--config', 'playwright.demo.config.ts', ...args],
+          {
+            cwd: FRONTEND,
+            stdio: 'inherit',
+            shell: isWindows,
+            env: {
+              ...process.env,
+              E2E_WEB_PORT: String(MFA_WEB_PORT),
+              E2E_DEMO_STATE: join(STATE_DIR, `${SLUG}.json`),
+              ...extra,
+            },
           },
-        },
-      );
-      return result.status ?? 1;
+        ).status ?? 1;
+      const asked = process.argv.slice(2);
+      const first = playwright(asked, {});
+      // a run of named specs stays what it was asked for
+      if (first !== 0 || asked.length > 0) return first;
+      installCurriculum();
+      return playwright(['curriculum.spec'], { E2E_CURRICULUM: '1' });
     },
     { mfa: true, prepare: seed },
   );
