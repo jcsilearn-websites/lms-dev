@@ -42,7 +42,10 @@ export const TENANT_NAV: NavGroup[] = [
   },
   {
     heading: 'AI Skills Lab',
-    items: [item('/ailab', 'AI Skills Lab', i.SparkleIcon, i.SparkleFillIcon, 'ailab.use')],
+    items: [
+      item('/ailab', 'AI Skills Lab', i.SparkleIcon, i.SparkleFillIcon, 'ailab.use'),
+      item('/ailab/path', 'My career path', i.PathIcon, i.PathFillIcon, 'ailab.use'),
+    ],
   },
   {
     heading: 'Teaching and courses',
@@ -75,6 +78,7 @@ export const TENANT_NAV: NavGroup[] = [
         i.GraduationCapFillIcon,
         'training.manage',
       ),
+      item('/training/curriculum', 'Curriculum', i.BooksIcon, i.BooksFillIcon, 'training.manage'),
       item('/training/skills', 'Skills', i.TargetIcon, i.TargetFillIcon, 'skill.manage'),
       item('/training/rewards', 'XP and badges', i.TrophyIcon, i.TrophyFillIcon, 'reward.manage'),
       item(

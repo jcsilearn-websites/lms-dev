@@ -3,6 +3,7 @@ import { useRouterState } from '@tanstack/react-router';
 import { type ComponentType, lazy, Suspense } from 'react';
 import { EmptyState, ListSkeleton } from '../../shared/ui/states';
 import { usePermissions } from '../auth/useMe';
+import { curriculumKeys, getCurriculumView } from '../curriculum/curriculum.api';
 import {
   badges,
   batch,
@@ -28,6 +29,8 @@ const chunks = {
   certificates: () => import('./CertificatesPage').then((m) => ({ default: m.CertificatesPage })),
   analytics: () => import('./AnalyticsPage').then((m) => ({ default: m.AnalyticsPage })),
   audio: () => import('./AudioPage').then((m) => ({ default: m.AudioPage })),
+  curriculum: () =>
+    import('../curriculum/CurriculumPage').then((m) => ({ default: m.CurriculumPage })),
   unlock: () => import('./UnlockPage').then((m) => ({ default: m.UnlockPage })),
 };
 type Name = keyof typeof chunks;
@@ -44,6 +47,7 @@ const NEEDS: Partial<Record<Name, string>> = {
   certificates: 'certificate.read',
   analytics: 'training.read',
   audio: 'privacy.erasure.approve',
+  curriculum: 'training.manage',
 };
 
 function pageFor(path: string): { name: Name; id: string } | null {
@@ -57,7 +61,8 @@ function pageFor(path: string): { name: Name; id: string } | null {
     second === 'rewards' ||
     second === 'certificates' ||
     second === 'analytics' ||
-    second === 'audio'
+    second === 'audio' ||
+    second === 'curriculum'
   )
     return { name: second, id: '' };
   return null;
@@ -97,6 +102,7 @@ export function preload(qc: QueryClient, path: string): void {
   if (name === 'certificates') list(keys.certificates(''), (s) => certificates('', undefined, s));
   if (name === 'analytics') get(['training', 'programs', 'pick'], (s) => programs(undefined, s));
   if (name === 'audio') get(keys.recordings, recordingStatus);
+  if (name === 'curriculum') get(curriculumKeys.manage, getCurriculumView);
 }
 
 export function TrainingSection() {

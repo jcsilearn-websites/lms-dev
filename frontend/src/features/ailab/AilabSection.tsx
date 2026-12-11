@@ -2,6 +2,7 @@ import type { QueryClient } from '@tanstack/react-query';
 import { useRouterState } from '@tanstack/react-router';
 import { type ComponentType, lazy, Suspense } from 'react';
 import { EmptyState, ListSkeleton } from '../../shared/ui/states';
+import { curriculumKeys, getCareerPath } from '../curriculum/curriculum.api';
 import { ailabKeys, getStatus } from './ailab.api';
 import {
   dataKeys,
@@ -30,6 +31,7 @@ const chunks = {
     import('./SecurityChallengePage').then((m) => ({ default: m.SecurityChallengePage })),
   securityManage: () =>
     import('./SecurityManagePage').then((m) => ({ default: m.SecurityManagePage })),
+  path: () => import('../curriculum/CareerPathPage').then((m) => ({ default: m.CareerPathPage })),
   summary: () => import('./SummaryPage').then((m) => ({ default: m.SummaryPage })),
   promptManage: () => import('./PromptManagePage').then((m) => ({ default: m.PromptManagePage })),
 };
@@ -42,6 +44,7 @@ function pageFor(path: string): Name | null {
   const [, second, third, fourth] = path.split('/').filter(Boolean);
   if (!second) return 'home';
   if (second === 'llm') return second;
+  if (second === 'path') return third ? null : 'path';
   if (second === 'manage') {
     if (third === 'prompt') return 'promptManage';
     if (third === 'data') return 'dataManage';
@@ -60,6 +63,12 @@ export function preload(qc: QueryClient, path: string): void {
   const name = pageFor(path);
   if (!name) return;
   chunks[name]().catch(() => {});
+  if (name === 'path')
+    void qc.prefetchQuery({
+      queryKey: curriculumKeys.path,
+      queryFn: ({ signal }) => getCareerPath(signal),
+      staleTime: 10_000,
+    });
   if (
     name === 'home' ||
     name === 'llm' ||
