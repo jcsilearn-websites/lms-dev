@@ -39,7 +39,10 @@ const SCREENS: { name: string; path: string; ready: (p: Page) => Promise<void> }
   {
     name: 'account',
     path: '/me',
-    ready: (p) => expect(p.getByRole('heading', { name: 'My sessions' })).toBeVisible(),
+    ready: async (p) => {
+      await p.getByRole('tab', { name: 'Security' }).click();
+      await expect(p.getByRole('heading', { name: 'My sessions' })).toBeVisible();
+    },
   },
 ];
 

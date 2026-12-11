@@ -132,6 +132,22 @@ export function ProfileMenu({
                 Settings
               </Link>
             </li>
+            {!platform && (
+              <>
+                <li>
+                  <Link to={'/me/notifications' as '/'} onClick={close} className={item}>
+                    <Icon icon={i.BellIcon} size="sm" />
+                    My notification settings
+                  </Link>
+                </li>
+                <li>
+                  <Link to={'/me/data' as '/'} onClick={close} className={item}>
+                    <Icon icon={i.DownloadSimpleIcon} size="sm" />
+                    My data
+                  </Link>
+                </li>
+              </>
+            )}
           </ul>
           <hr className="border-border" />
           <fieldset className="px-2 py-2.5">

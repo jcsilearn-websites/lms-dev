@@ -6,6 +6,7 @@ import {
   originOf,
   type Page,
   signIn,
+  signOut,
   test,
 } from '../support';
 
@@ -353,7 +354,7 @@ test('a limited listening prompt is counted, and signing out removes what the br
   await expect.poll(() => keptTakes(page)).toBe(1);
   // sign out without leaving the application
   await page.goto(url('/'));
-  await page.getByRole('button', { name: 'Sign out' }).click();
+  await signOut(page);
   await page.waitForURL(/\/login/);
   await expect.poll(() => keptTakes(page)).toBe(0);
 });

@@ -20,8 +20,17 @@ const SKILLS = [
   ['Linux', 'Networking', 'Python'],
   ['JavaScript', 'React', 'HTML and CSS'],
 ];
-const QUALIFICATIONS = ['PhD, Computer Science', 'M.E., Software Engineering', 'M.Tech, Data Science'];
-const SPECIALISATIONS = ['Databases', 'Machine learning', 'Computer networks', 'Software engineering'];
+const QUALIFICATIONS = [
+  'PhD, Computer Science',
+  'M.E., Software Engineering',
+  'M.Tech, Data Science',
+];
+const SPECIALISATIONS = [
+  'Databases',
+  'Machine learning',
+  'Computer networks',
+  'Software engineering',
+];
 
 export interface EnrichResult {
   students: number;

@@ -55,7 +55,7 @@ export function PlatformHome() {
         </p>
       </section>
 
-      <section
+      <ul
         aria-label="Platform figures"
         className="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-6"
       >
@@ -101,7 +101,7 @@ export function PlatformHome() {
           label="Storage"
           value={ready ? `${sum((r) => r.storageGb).toFixed(1)} GB` : undefined}
         />
-      </section>
+      </ul>
 
       {q.isError ? (
         <ErrorState

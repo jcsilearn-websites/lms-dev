@@ -156,3 +156,11 @@ in `frontend/`. At the last run no page scrolled sideways and every screen was c
 | learner | programs, program, achievements, leaderboards, certificates, certificate-check, certificate-not-found, exam-matching / ordering / fill-in / listening / writing / speaking |
 | trainer | grading-queue, attempt, batch-analytics, question-import, unlock-rules                                                                                                     |
 | admin   | programs, program, batch, skills, rewards, certificates, analytics, spoken-answers, unlock-rules                                                                           |
+
+## Step 18: light shell, profiles, role-based navigation (2026-12-12)
+
+Screens: `polish-v2/after/` (shell, profile menu, admin / instructor / assistant / learner home, courses, members, platform) and
+`polish-v2/after2/` (homes after the course covers and the teaching charts). Take them again with
+`E2E_SKIP_BUILD=1 UI_SCREENS='home' node scripts/ui-review.mjs polish-v2/after2` in `frontend/`. The reference screens that guided it are in
+`docs/ui-reference/`; the decisions, the role matrix and the report are in `docs/ui-polish/`. The platform Home is not in the screenshot
+list yet (the script has no screen for it).

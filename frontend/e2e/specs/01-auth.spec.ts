@@ -20,7 +20,8 @@ test.describe('sign in and out', () => {
 
     await signIn(page, 'e2e-one', 'admin@e2e-one.test');
     await expect(page.getByRole('heading', { name: 'Welcome, Ada Admin' })).toBeVisible();
-    await expect(page.getByText('You are not in any course yet')).toBeVisible();
+    // an administrator who takes no course has no learner section on the home page
+    await expect(page.getByText('Active today')).toBeVisible();
 
     await signOut(page);
     await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible();

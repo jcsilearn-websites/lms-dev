@@ -30,7 +30,13 @@ export async function signIn(page: Page, slug: string, email: string, password =
 /** Platform admin on admin.localhost: waits until the colleges list is showing. */
 export async function signInAsPlatformAdmin(page: Page) {
   await signIn(page, 'admin', 'root@e2e.test');
-  await expect(page.getByRole('heading', { name: 'Colleges' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Colleges on the platform' })).toBeVisible();
+  // the platform home is an overview; the tests that follow work on the list of colleges
+  await page
+    .getByRole('navigation', { name: 'Main' })
+    .getByRole('link', { name: 'Colleges' })
+    .click();
+  await expect(page.getByRole('button', { name: 'Create college' })).toBeVisible();
 }
 
 export async function signInAsAdmin(page: Page, slug = 'e2e-one') {
@@ -151,14 +157,10 @@ export async function expectLogo(scope: Locator, where: string) {
   ).toBe('none');
 }
 
-/** Signs out with the button at the foot of the sidebar (on a small screen the sidebar is the menu drawer). */
+/** Signs out through the profile menu at the top right (the same on every screen size). */
 export async function signOut(page: Page) {
-  const menu = page.getByRole('button', { name: 'Open menu' });
-  const sidebar = page.getByRole('complementary', { name: 'Sidebar' });
-  await expect(menu.or(sidebar).first()).toBeVisible();
-  if (await menu.isVisible()) await menu.click();
-  const frame = (await sidebar.isVisible()) ? sidebar : page.getByRole('dialog', { name: 'Menu' });
-  await frame.getByRole('button', { name: 'Sign out' }).click();
+  await page.getByRole('button', { name: /^Account:/ }).click();
+  await page.getByRole('button', { name: 'Sign out' }).click();
 }
 
 // ------------------------------------------------------------------------------------------ people
