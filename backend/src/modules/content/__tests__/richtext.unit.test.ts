@@ -69,6 +69,28 @@ describe('normalizeRichText', () => {
     }
   });
 
+  it('accepts a code block and a table, and keeps nothing else from them', () => {
+    const r = normalizeRichText(
+      doc(
+        { type: 'codeBlock', attrs: { language: 'python', junk: 1 }, content: [text('x = 1')] },
+        { type: 'codeBlock', attrs: { language: '<script>' }, content: [text('y')] },
+        {
+          type: 'table',
+          content: [
+            { type: 'tableRow', content: [{ type: 'tableHeader', content: [p(text('h'))] }] },
+          ],
+        },
+      ),
+    );
+    expect(r.ok && r.doc.content?.[0]).toEqual({
+      type: 'codeBlock',
+      attrs: { language: 'python' },
+      content: [text('x = 1')],
+    });
+    expect(r.ok && r.doc.content?.[1]?.attrs).toBeUndefined();
+    expect(r.ok && r.doc.content?.[2]?.type).toBe('table');
+  });
+
   it('keeps only href on a link and normalises it', () => {
     const r = normalizeRichText(
       doc(
@@ -94,7 +116,10 @@ describe('normalizeRichText', () => {
     ['an unknown block', doc({ type: 'iframe', attrs: { src: 'https://x' } })],
     ['html as text node type', doc({ type: 'html', text: '<b>x</b>' })],
     ['an image', doc({ type: 'image', attrs: { src: 'x' } })],
-    ['a code block', doc({ type: 'codeBlock', content: [text('x')] })],
+    ['a code block holding a block', doc({ type: 'codeBlock', content: [p(text('x'))] })],
+    ['a table without rows', doc({ type: 'table', content: [] })],
+    ['a table row without cells', doc({ type: 'table', content: [{ type: 'tableRow' }] })],
+    ['a table cell outside a table', doc({ type: 'tableCell', content: [p(text('x'))] })],
     ['a hard break inside a paragraph', doc(p({ type: 'hardBreak' }))],
     ['heading level 1', doc({ type: 'heading', attrs: { level: 1 }, content: [] })],
     ['heading level as string', doc({ type: 'heading', attrs: { level: '2' }, content: [] })],
