@@ -4,7 +4,11 @@ import {
   MemberParamsSchema,
   MoveSectionRequestSchema,
   MoveSectionResponseSchema,
+  OfferingParticipantParamsSchema,
+  OwnProfileFullSchema,
+  ProfileCardSchema,
   ProfileSchema,
+  UpdateProfileDetailsRequestSchema,
   UpdateProfileRequestSchema,
 } from '../../contracts';
 
@@ -44,4 +48,33 @@ export const moveManyRouteSchema = {
   summary: 'Move up to 500 students to a section of their own batch; one audit entry per student',
   body: BulkMoveSectionRequestSchema,
   response: { 200: MoveSectionResponseSchema, ...COMMON_ERRORS },
+};
+
+export const ownProfileFullRouteSchema = {
+  tags,
+  summary:
+    'My whole profile: the identity the college set, the details I wrote, and how complete it is',
+  response: { 200: OwnProfileFullSchema, ...COMMON_ERRORS },
+};
+
+export const updateOwnDetailsRouteSchema = {
+  tags,
+  summary: 'Change my own optional profile details (null clears a field); audited by field name',
+  body: UpdateProfileDetailsRequestSchema,
+  response: { 200: OwnProfileFullSchema, ...COMMON_ERRORS },
+};
+
+export const memberCardRouteSchema = {
+  tags,
+  summary: "A member's profile card (institution administrator); every view is audited",
+  params: MemberParamsSchema,
+  response: { 200: ProfileCardSchema, ...COMMON_ERRORS },
+};
+
+export const participantCardRouteSchema = {
+  tags,
+  summary:
+    "A learner's profile card for the instructors and assistants of the class; every view is audited",
+  params: OfferingParticipantParamsSchema,
+  response: { 200: ProfileCardSchema, ...COMMON_ERRORS },
 };

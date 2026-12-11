@@ -146,7 +146,11 @@ import {
   dataExports,
   erasureRequests,
 } from '../src/modules/privacy/privacy.model';
-import { memberProfiles, profileType } from '../src/modules/profiles/profiles.model';
+import {
+  memberProfileDetails,
+  memberProfiles,
+  profileType,
+} from '../src/modules/profiles/profiles.model';
 import {
   batchLearners,
   batchTrainers,
@@ -233,6 +237,7 @@ const schema = {
   batches,
   sections,
   memberProfiles,
+  memberProfileDetails,
   profileType,
   importJobs,
   importRows,

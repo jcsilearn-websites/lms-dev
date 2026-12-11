@@ -410,6 +410,7 @@ describe('the archive (sentinel test over the unzipped bytes)', () => {
         'notification-preferences.csv',
         'notifications.csv',
         'placement-profile.csv',
+        'profile-details.csv',
         'progress.csv',
         'quiz-attempts.csv',
         'recordings.csv',

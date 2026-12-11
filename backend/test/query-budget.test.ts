@@ -445,6 +445,22 @@ describe('round-trip budgets: member profiles', () => {
     budget('GET /me/profile', await measure(() => student.get('/me/profile')), 4);
   });
 
+  it('own profile details and the admin card: 4 (save 5 at most)', async () => {
+    budget('GET /me/profile/details', await measure(() => student.get('/me/profile/details')), 4);
+    budget(
+      'PATCH /me/profile/details',
+      await measure(() =>
+        student.request('PATCH', '/me/profile/details', { body: { careerGoal: 'Data engineer' } }),
+      ),
+      5,
+    );
+    budget(
+      'GET /members/:userId/profile/card',
+      await measure(() => admin.get(`/members/${studentId}/profile/card`)),
+      4,
+    );
+  });
+
   it('PATCH /members/:userId/profile (upsert): 4', async () => {
     budget(
       'PATCH /members/:userId/profile',

@@ -12,7 +12,7 @@ export const PERMISSION_GROUPS = {
   ],
   audit: ['audit.read', 'report.view'],
   academic: ['academic.read', 'academic.manage'],
-  profile: ['profile.read_own', 'profile.manage'],
+  profile: ['profile.read_own', 'profile.manage', 'profile.read_participant'],
   import: ['import.run'],
   notification: ['notification.settings.manage', 'email.suppression.manage'],
   privacy: ['privacy.erasure.approve'],
@@ -95,6 +95,8 @@ export const PERMISSION_DESCRIPTIONS: Readonly<Record<Permission, string>> = {
   'academic.manage': 'Create, change, archive and delete academic structure',
   'profile.read_own': 'View your own member profile',
   'profile.manage': 'View and change member profiles; move students between sections',
+  'profile.read_participant':
+    'See the profile card (identity and professional details) of a LEARNER of an offering: instructors and assistants of THAT offering; each view is audited',
   'import.run': 'Upload, validate, confirm and monitor bulk CSV imports',
   'course.read': 'View the course catalog of the college',
   'course.create': 'Create courses',

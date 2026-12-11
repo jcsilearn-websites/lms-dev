@@ -5,9 +5,9 @@ import {
   ArrowLeftIcon,
   ChartBarIcon,
   CheckCircleIcon,
+  FlaskIcon,
   PlayCircleIcon,
   ShieldCheckIcon,
-  SparkleIcon,
   WarningCircleIcon,
 } from '../../../shared/ui/icons';
 import { cn } from '../../../shared/utils/cn';
@@ -16,7 +16,7 @@ import { cn } from '../../../shared/utils/cn';
 // a challenge, a result and a figure look the same in all four domains. A domain's identity is ONE icon and its name, nothing else.
 
 export const DOMAINS = {
-  llm: { name: 'LLM Lab', short: 'LLM Lab', icon: SparkleIcon, to: '/ailab/llm' },
+  llm: { name: 'LLM Lab', short: 'LLM Lab', icon: FlaskIcon, to: '/ailab/llm' },
   genai: { name: 'Prompt Arena', short: 'Prompt Arena', icon: PlayCircleIcon, to: '/ailab/prompt' },
   data: {
     name: 'Power BI & Data Analytics',

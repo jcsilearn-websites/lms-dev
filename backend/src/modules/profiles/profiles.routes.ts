@@ -2,9 +2,13 @@ import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox';
 import type { ProfilesController } from './profiles.controller';
 import {
   getProfileRouteSchema,
+  memberCardRouteSchema,
   moveManyRouteSchema,
   moveOneRouteSchema,
+  ownProfileFullRouteSchema,
   ownProfileRouteSchema,
+  participantCardRouteSchema,
+  updateOwnDetailsRouteSchema,
   updateProfileRouteSchema,
 } from './profiles.schemas';
 
@@ -38,6 +42,29 @@ export function createProfilesRoutes(deps: {
       '/me/profile',
       { config: { permission: 'profile.read_own' }, schema: ownProfileRouteSchema },
       c.getOwn,
+    );
+    app.get(
+      '/me/profile/details',
+      { config: { permission: 'profile.read_own' }, schema: ownProfileFullRouteSchema },
+      c.getOwnFull,
+    );
+    app.patch(
+      '/me/profile/details',
+      { config: { permission: 'profile.read_own' }, schema: updateOwnDetailsRouteSchema },
+      c.updateOwnDetails,
+    );
+    app.get(
+      '/members/:userId/profile/card',
+      { config: { permission: 'profile.manage' }, schema: memberCardRouteSchema },
+      c.memberCard,
+    );
+    app.get(
+      '/offerings/:id/participants/:userId/profile',
+      {
+        config: { permission: 'profile.read_participant', scope: 'offering' },
+        schema: participantCardRouteSchema,
+      },
+      c.participantCard,
     );
   };
 }

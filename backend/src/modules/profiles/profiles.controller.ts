@@ -4,6 +4,8 @@ import type {
   BulkMoveSectionRequestSchema,
   MemberParamsSchema,
   MoveSectionRequestSchema,
+  OfferingParticipantParamsSchema,
+  UpdateProfileDetailsRequestSchema,
   UpdateProfileRequestSchema,
 } from '../../contracts';
 import { contextFrom } from '../../core/context';
@@ -48,6 +50,25 @@ export function createProfilesController(deps: { profilesService: ProfilesServic
     update: async (
       request: FastifyRequest<Params & { Body: Static<typeof UpdateProfileRequestSchema> }>,
     ) => toProfileDto(await svc.update(contextFrom(request), request.params.userId, request.body)),
+
+    getOwnFull: async (request: FastifyRequest) => {
+      const r = await svc.getOwnFull(contextFrom(request));
+      return { ...r, profile: r.profile ? toProfileDto(r.profile) : null };
+    },
+
+    updateOwnDetails: async (
+      request: FastifyRequest<{ Body: Static<typeof UpdateProfileDetailsRequestSchema> }>,
+    ) => {
+      const r = await svc.updateOwnDetails(contextFrom(request), request.body);
+      return { ...r, profile: r.profile ? toProfileDto(r.profile) : null };
+    },
+
+    memberCard: async (request: FastifyRequest<Params>) =>
+      svc.memberCard(contextFrom(request), request.params.userId),
+
+    participantCard: async (
+      request: FastifyRequest<{ Params: Static<typeof OfferingParticipantParamsSchema> }>,
+    ) => svc.participantCard(contextFrom(request), request.params.id, request.params.userId),
 
     moveOne: async (
       request: FastifyRequest<Params & { Body: Static<typeof MoveSectionRequestSchema> }>,

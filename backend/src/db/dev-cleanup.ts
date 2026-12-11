@@ -175,6 +175,7 @@ export async function deleteTenantCascade(client: pg.Client, tenantId: string): 
     'data_exports',
     'erasure_requests',
     'membership_display_overrides',
+    'member_profile_details',
     'member_profiles',
     'sections',
     'batches',

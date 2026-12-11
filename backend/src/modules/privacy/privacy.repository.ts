@@ -61,7 +61,7 @@ export function createPrivacyRepository() {
 
     async collect(exec: Executor, tenantId: string, id: string): Promise<Record<string, unknown>> {
       const res = await exec.execute(
-        sql`select lms.privacy_export_collect(${tenantId}::uuid, ${id}::uuid) || lms.privacy_export_collect_training(${tenantId}::uuid, ${id}::uuid) || lms.privacy_export_collect_recordings(${tenantId}::uuid, ${id}::uuid) || lms.privacy_export_collect_rewards(${tenantId}::uuid, ${id}::uuid) || lms.privacy_export_collect_ailab(${tenantId}::uuid, ${id}::uuid) as r`,
+        sql`select lms.privacy_export_collect(${tenantId}::uuid, ${id}::uuid) || lms.privacy_export_collect_training(${tenantId}::uuid, ${id}::uuid) || lms.privacy_export_collect_recordings(${tenantId}::uuid, ${id}::uuid) || lms.privacy_export_collect_rewards(${tenantId}::uuid, ${id}::uuid) || lms.privacy_export_collect_ailab(${tenantId}::uuid, ${id}::uuid) || lms.privacy_export_collect_profile_details(${tenantId}::uuid, ${id}::uuid) as r`,
       );
       return (res.rows[0] as { r: Record<string, unknown> }).r;
     },

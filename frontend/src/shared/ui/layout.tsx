@@ -23,13 +23,14 @@ export function PageHeader({
   );
 }
 
-type Tone = 'neutral' | 'success' | 'warning' | 'danger';
+export type Tone = 'neutral' | 'success' | 'warning' | 'danger' | 'info';
 // soft tints on the card surface; the text colours pass AA on them
 const TONES: Record<Tone, string> = {
   neutral: 'border-border bg-muted text-foreground',
   success: 'border-success/35 bg-success/5 text-success',
   warning: 'border-warning/35 bg-warning/5 text-warning',
   danger: 'border-danger/35 bg-danger/5 text-danger',
+  info: 'border-info/35 bg-info/5 text-info',
 };
 
 /** A status label. The text carries the meaning; colour is only a hint (never colour alone). */

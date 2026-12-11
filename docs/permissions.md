@@ -29,6 +29,7 @@ Account roles are `platform_admin` (admin host only), `institution_admin` and `m
 | **profile** | | | | | | | |
 | `profile.read_own` |  | yes | yes |  |  |  | View your own member profile |
 | `profile.manage` |  | yes |  |  |  |  | View and change member profiles; move students between sections |
+| `profile.read_participant` |  |  |  | yes | yes |  | See the profile card (identity and professional details) of a LEARNER of an offering: instructors and assistants of THAT offering; each view is audited |
 | **import** | | | | | | | |
 | `import.run` |  | yes |  |  |  |  | Upload, validate, confirm and monitor bulk CSV imports |
 | **notification** | | | | | | | |
@@ -93,7 +94,7 @@ Account roles are `platform_admin` (admin host only), `institution_admin` and `m
 | `platform.mfa_reset.manage` | yes |  |  |  |  |  | Reset the second factor of a person who lost it: file, approve (a third person), reject or cancel (admin host) |
 | `platform.certificate.approve` | yes |  |  |  |  |  | Give the second approval of a certificate of a program that asks for one: list the waiting certificates and approve (admin host, step-up) |
 
-67 permissions. Notes:
+68 permissions. Notes:
 
 - An institution admin has read-only `content.view` on every course of the college but edits, publishes, creates assessments and grades only as a participant of that course.
 - "in the offering": the permission comes from the caller's participation in that offering (instructor, assistant or learner), or, for read access, from an account-level permission. The route only requires a session; the service answers 404 to a member who does not participate (offerings cannot be enumerated) and 403 to a participant without the permission.
@@ -310,6 +311,8 @@ Every route declares exactly one of `config.permission`, `config.authenticated` 
 | GET | `/api/me/notification-preferences` | any signed-in user |
 | PUT | `/api/me/notification-preferences` | any signed-in user |
 | GET | `/api/me/profile` | `profile.read_own` |
+| GET | `/api/me/profile/details` | `profile.read_own` |
+| PATCH | `/api/me/profile/details` | `profile.read_own` |
 | GET | `/api/me/programs` | any signed-in user |
 | GET | `/api/me/programs/:programId` | any signed-in user |
 | GET | `/api/me/programs/:programId/recommendations` | any signed-in user |
@@ -324,6 +327,7 @@ Every route declares exactly one of `config.permission`, `config.authenticated` 
 | GET | `/api/members/:userId` | `member.read` |
 | GET | `/api/members/:userId/profile` | `profile.manage` |
 | PATCH | `/api/members/:userId/profile` | `profile.manage` |
+| GET | `/api/members/:userId/profile/card` | `profile.manage` |
 | POST | `/api/members/:userId/profile/section` | `profile.manage` |
 | POST | `/api/members/:userId/reactivate` | `member.suspend` + step-up |
 | POST | `/api/members/:userId/resend-invite` | `member.invite` |
@@ -439,6 +443,7 @@ Every route declares exactly one of `config.permission`, `config.authenticated` 
 | POST | `/api/offerings/:id/participants` | `offering.manage` in the offering |
 | DELETE | `/api/offerings/:id/participants/:participantId` | `offering.manage` in the offering |
 | PATCH | `/api/offerings/:id/participants/:participantId` | `offering.manage` in the offering |
+| GET | `/api/offerings/:id/participants/:userId/profile` | `profile.read_participant` in the offering |
 | GET | `/api/offerings/:id/progress` | `content.view` in the offering |
 | GET | `/api/offerings/:id/progress/class` | `progress.view_class` in the offering |
 | GET | `/api/offerings/:id/progress/class.csv` | `progress.view_class` in the offering |

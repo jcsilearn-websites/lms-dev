@@ -49,7 +49,7 @@ export function TeachingSummary() {
           label="Learners flagged"
           value={flagged}
           hint="by your college's at-risk rules"
-          attention={!!flagged}
+          tone={flagged ? 'danger' : 'neutral'}
         />
       </ul>
       {q.isLoading ? (

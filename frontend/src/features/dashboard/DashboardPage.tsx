@@ -1,12 +1,18 @@
-import type { MyOfferingsProgress, OfferingDto } from '@lms/backend/contracts';
+import type { MyOfferingsProgress, OfferingDto, ProfileDto } from '@lms/backend/contracts';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
+import { useCapabilities } from '../../app/capabilities';
+import { ApiError, api } from '../../shared/api/client';
 import { Icon } from '../../shared/ui/icon';
 import {
   ArrowRightIcon,
   BooksIcon,
   CalendarBlankIcon,
+  CertificateIcon,
+  CheckCircleIcon,
+  ClockIcon,
   FileTextIcon,
+  FireIcon,
   PlayCircleIcon,
   TreeStructureIcon,
   UploadSimpleIcon,
@@ -14,14 +20,19 @@ import {
 } from '../../shared/ui/icons';
 import { Badge } from '../../shared/ui/layout';
 import { EmptyState, ErrorState, Skeleton } from '../../shared/ui/states';
+import { StatusPill } from '../../shared/ui/status';
+import { analyticsKeys, getLearnerDashboard } from '../analytics/analytics.api';
 import { LearnerDashboardSection } from '../analytics/LearnerDashboardSection';
 import { usePermissions } from '../auth/useMe';
 import { courseKeys, listMyCourses } from '../courses/courses.api';
 import { ProgressBar } from '../progress/ProgressBar';
 import { getMyOfferingsProgress, progressKeys } from '../progress/progress.api';
-import { AdminSummary } from './AdminSummary';
+import { useTenantInfo } from '../tenant/useTenantInfo';
+import { AdminHome } from './AdminHome';
 import { LatestNotifications } from './LatestNotifications';
+import { StatTile } from './StatTile';
 import { TeachingSummary } from './TeachingSummary';
+import { greetingFor, WelcomePanel } from './WelcomePanel';
 
 const ROLE: Record<string, string> = {
   instructor: 'Instructor',
@@ -97,6 +108,15 @@ export function DashboardPage() {
     queryFn: ({ signal }) => getMyOfferingsProgress(signal),
     staleTime: 30_000,
   });
+  const info = useTenantInfo();
+  const profileQ = useQuery({
+    queryKey: ['me', 'profile'],
+    queryFn: ({ signal }) => api<ProfileDto>('/me/profile', { signal }),
+    enabled: has('profile.read_own'),
+    retry: false,
+    staleTime: 5 * 60_000,
+  });
+  const profile = profileQ.error instanceof ApiError ? undefined : profileQ.data;
   const progressOf = new Map(progress.data?.offerings.map((p) => [p.offeringId, p]));
   const resume = progress.data?.resume ?? null;
   const shortcuts = [
@@ -138,7 +158,7 @@ export function DashboardPage() {
   ].filter((s) => has(s.perm));
 
   const items = mine.data?.items ?? [];
-  const learns = items.some((o) => o.myParticipation === 'learner');
+  const learns = useCapabilities().learns;
   const teaches = items.some(
     (o) => o.myParticipation === 'instructor' || o.myParticipation === 'assistant',
   );
@@ -180,7 +200,7 @@ export function DashboardPage() {
       )}
     </section>
   );
-  const tools = shortcuts.length > 0 && (
+  const tools = !runs && shortcuts.length > 0 && (
     <section aria-labelledby="tools">
       <h2 id="tools" className="mb-3 text-lg font-bold">
         Administration
@@ -202,21 +222,46 @@ export function DashboardPage() {
       </ul>
     </section>
   );
+  const roleName = runs
+    ? 'Institution administrator'
+    : teaches && !learns
+      ? 'Teaching staff'
+      : 'Learner';
+  const profileLine = [
+    profile?.registerNumber ?? profile?.employeeId,
+    profile?.designation,
+    profile?.departmentCode,
+    profile?.batchLabel,
+    info.data?.displayName,
+  ].filter(Boolean);
   return (
     <div className="space-y-8">
-      <header className="on-navy hero-band px-5 py-5 sm:px-7 sm:py-6">
-        <h1 className="text-2xl font-bold sm:text-[1.75rem]">
-          Welcome{me ? `, ${me.user.displayName}` : ''}
-        </h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          {runs
+      <WelcomePanel
+        name={me?.user.displayName ?? ''}
+        greeting={greetingFor(me?.user.displayName ?? '')}
+        pill={<StatusPill meaning="info">{roleName}</StatusPill>}
+        lines={[
+          runs
             ? 'Your college at a glance, and what is waiting for a decision.'
-            : teaches
-              ? 'What needs your attention in your courses.'
-              : 'Pick up where you left off and see what is coming up.'}
-        </p>
-      </header>
-      {runs && <AdminSummary />}
+            : teaches && !learns
+              ? 'What needs your attention in your classes.'
+              : 'Pick up where you left off and see what is coming up.',
+          profileLine.length > 0 ? profileLine.join(' · ') : null,
+        ].filter(Boolean)}
+        action={
+          teaches && !learns && !runs ? (
+            <Link
+              to={'/trainer' as '/'}
+              className="inline-flex min-h-11 items-center gap-2 rounded-md bg-accent px-5 text-sm font-semibold text-accent-foreground hover:bg-accent-hover"
+            >
+              Open the grading queue
+              <Icon icon={ArrowRightIcon} size="sm" />
+            </Link>
+          ) : undefined
+        }
+      />
+      {learns && <LearnerKpis items={items} progress={progress.data?.offerings} />}
+      {runs && <AdminHome />}
       {/* the resume card arrives with the progress read: its space is reserved meanwhile, so the courses below do not jump */}
       {progress.isLoading && !runs && (
         <div aria-hidden="true" data-testid="resume-slot" className="h-[7.5rem]">
@@ -250,11 +295,10 @@ export function DashboardPage() {
         </section>
       )}
       {runs && items.length === 0 && !mine.isLoading && !mine.isError ? (
-        // an administrator who takes part in no course: the tools come first, no empty course list in the way
-        <>
-          {tools}
-          {courses}
-        </>
+        // an administrator who takes part in no course: no empty course list in the way (the menu holds the tools)
+        <div className="max-w-xl">
+          <LatestNotifications />
+        </div>
       ) : (
         <div className="grid items-start gap-8 lg:grid-cols-3">
           <div className="min-w-0 space-y-8 lg:col-span-2">
@@ -270,5 +314,73 @@ export function DashboardPage() {
         </div>
       )}
     </div>
+  );
+}
+
+const DAY_MS = 86_400_000;
+
+/** The learner's six numbers: every one from a read the page already makes (courses, progress, the learner dashboard). */
+function LearnerKpis({
+  items,
+  progress,
+}: {
+  items: OfferingDto[];
+  progress: MyOfferingsProgress['offerings'] | undefined;
+}) {
+  const dash = useQuery({
+    queryKey: analyticsKeys.learner,
+    queryFn: ({ signal }) => getLearnerDashboard(signal),
+    staleTime: 60_000,
+  });
+  const mine = items.filter((o) => o.myParticipation === 'learner');
+  const rated = (progress ?? []).filter(
+    (p) => mine.some((o) => o.id === p.offeringId) && p.totalRequired > 0,
+  );
+  const average = rated.length
+    ? Math.round(rated.reduce((n, p) => n + (p.percent ?? 0), 0) / rated.length)
+    : null;
+  const finished = rated.filter((p) => (p.percent ?? 0) >= 100).length;
+  const now = Date.now();
+  const due = (dash.data?.upcoming ?? []).filter(
+    (e) => e.kind === 'assignment_due' || e.kind === 'assessment_closes',
+  );
+  const soon = due.filter((e) => new Date(e.at).getTime() - now <= 3 * DAY_MS).length;
+  return (
+    <ul aria-label="Your numbers" className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+      <StatTile icon={BooksIcon} label="Enrolled courses" value={mine.length} to="/offerings" />
+      <StatTile
+        icon={CheckCircleIcon}
+        label="Completed courses"
+        value={progress ? finished : undefined}
+        hint={progress ? `of ${rated.length} with required work` : undefined}
+        tone={finished > 0 ? 'success' : 'neutral'}
+      />
+      <StatTile
+        icon={ClockIcon}
+        label="Average progress"
+        value={progress ? (average === null ? '—' : `${average}%`) : undefined}
+        hint="of required items"
+      />
+      <StatTile
+        icon={FireIcon}
+        label="Day streak"
+        value={dash.isError ? null : dash.data?.streak}
+        hint={dash.data && dash.data.streak >= 2 ? 'days in a row' : 'only you can see this'}
+        tone={dash.data && dash.data.streak >= 2 ? 'success' : 'neutral'}
+      />
+      <StatTile
+        icon={CalendarBlankIcon}
+        label="Due in 14 days"
+        value={dash.isError ? null : dash.data ? due.length : undefined}
+        hint={soon > 0 ? `${soon} within 3 days` : 'nothing within 3 days'}
+        tone={soon > 0 ? 'warning' : 'neutral'}
+      />
+      <StatTile
+        icon={CertificateIcon}
+        label="Grades released"
+        value={dash.isError ? null : dash.data ? dash.data.released.length : undefined}
+        hint="recently"
+      />
+    </ul>
   );
 }

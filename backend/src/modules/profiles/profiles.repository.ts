@@ -1,6 +1,7 @@
 import { type SQL, sql } from 'drizzle-orm';
 import type { Executor } from '../../db/client';
 import { auditInsertFrom } from '../audit';
+import { type AccessRow, type AccessSpec, accessCte } from '../courses';
 
 // SQL only. Every function receives the transaction from the service and sends ONE statement (data-
 // modifying CTEs: lock + change + audit entry). Rows come back as JSON with snake_case column names.
@@ -28,6 +29,9 @@ export type ProfileValues = Partial<
 >;
 
 const raw = (s: string) => sql.raw(s);
+const newAuditId = () => sql`lms.uuid_v7()`;
+const pgTextArray = (v: string[]) =>
+  `{${v.map((x) => `"${x.replace(/[\\"]/g, '\\$&')}"`).join(',')}}`;
 
 const PROFILE_COLS =
   'id, tenant_id, membership_id, profile_type, phone, designation, register_number, employee_id, batch_id, section_id, department_id, created_at, updated_at';
@@ -46,6 +50,56 @@ const displayFrom = (profile: SQL, userId: SQL) => sql`
     LEFT JOIN lms.batches b ON b.tenant_id = p.tenant_id AND b.id = p.batch_id
     LEFT JOIN lms.programs pr ON pr.tenant_id = b.tenant_id AND pr.id = b.program_id
     LEFT JOIN lms.sections s ON s.tenant_id = p.tenant_id AND s.id = p.section_id`;
+
+/** The detail columns a member may write, by the key of the API and the column. */
+export const DETAIL_COLUMNS = {
+  currentYear: 'current_year',
+  personalEmail: 'personal_email',
+  linkedinUrl: 'linkedin_url',
+  githubUrl: 'github_url',
+  portfolioUrl: 'portfolio_url',
+  resumeUrl: 'resume_url',
+  skills: 'skills',
+  careerGoal: 'career_goal',
+  qualification: 'qualification',
+  specialisation: 'specialisation',
+  yearsExperience: 'years_experience',
+  officeLocation: 'office_location',
+  officeHours: 'office_hours',
+  researchInterests: 'research_interests',
+  orcid: 'orcid',
+  scholarUrl: 'scholar_url',
+  about: 'about',
+  visibleToStaff: 'visible_to_staff',
+} as const;
+export type DetailKey = keyof typeof DETAIL_COLUMNS;
+export type DetailValues = Partial<Record<DetailKey, string | number | boolean | string[] | null>>;
+
+const detailsJson = (d: SQL) => sql`jsonb_build_object(
+  'currentYear', ${d}.current_year, 'personalEmail', ${d}.personal_email, 'linkedinUrl', ${d}.linkedin_url,
+  'githubUrl', ${d}.github_url, 'portfolioUrl', ${d}.portfolio_url, 'resumeUrl', ${d}.resume_url,
+  'skills', to_jsonb(${d}.skills), 'careerGoal', ${d}.career_goal, 'qualification', ${d}.qualification,
+  'specialisation', ${d}.specialisation, 'yearsExperience', ${d}.years_experience, 'officeLocation', ${d}.office_location,
+  'officeHours', ${d}.office_hours, 'researchInterests', ${d}.research_interests, 'orcid', ${d}.orcid,
+  'scholarUrl', ${d}.scholar_url, 'about', ${d}.about, 'visibleToStaff', ${d}.visible_to_staff)`;
+
+/** The card of one member as staff see it: identity (through the identity view), the profile, the department's name, the details. */
+const cardJson = sql`jsonb_build_object(
+  'userId', tgt.user_id, 'displayName', u.display_name, 'email', u.email,
+  'profileType', p.profile_type, 'designation', p.designation, 'registerNumber', p.register_number, 'employeeId', p.employee_id,
+  'departmentId', p.department_id, 'departmentName', d.name, 'departmentCode', d.code,
+  'programName', pr.name, 'batchId', p.batch_id, 'batchLabel', CASE WHEN b.id IS NULL THEN NULL ELSE b.admission_year || '-' || b.graduation_year END,
+  'sectionId', p.section_id, 'sectionCode', s.code, 'phone', p.phone,
+  'details', coalesce(${detailsJson(sql`pd`)}, '{}'::jsonb))`;
+const cardFrom = sql`
+  FROM tgt
+  JOIN lms.member_identity u ON u.tenant_id = tgt.tenant_id AND u.membership_id = tgt.membership_id
+  LEFT JOIN lms.member_profiles p ON p.tenant_id = tgt.tenant_id AND p.membership_id = tgt.membership_id
+  LEFT JOIN lms.member_profile_details pd ON pd.tenant_id = tgt.tenant_id AND pd.membership_id = tgt.membership_id
+  LEFT JOIN lms.departments d ON d.tenant_id = p.tenant_id AND d.id = p.department_id
+  LEFT JOIN lms.batches b ON b.tenant_id = p.tenant_id AND b.id = p.batch_id
+  LEFT JOIN lms.programs pr ON pr.tenant_id = b.tenant_id AND pr.id = b.program_id
+  LEFT JOIN lms.sections s ON s.tenant_id = p.tenant_id AND s.id = p.section_id`;
 
 export interface MoveResult {
   targetFound: boolean;
@@ -155,6 +209,157 @@ export function createProfilesRepository() {
      * Moves STUDENTS to a section of THEIR OWN batch, in one statement, and audits every move (one entry
      * per student, before/after). Anyone who is not a student of that batch is left alone.
      */
+    /** The caller's own profile and details: ONE statement. */
+    async findOwnFull(
+      tx: Executor,
+      tenantId: string,
+      userId: string,
+    ): Promise<{ profile: Row | null; details: Row | null }> {
+      const res = await tx.execute(sql`
+        WITH m AS (SELECT id FROM lms.tenant_memberships WHERE tenant_id = ${tenantId}::uuid AND user_id = ${userId}::uuid)
+        SELECT (SELECT to_jsonb(r) FROM (
+                  ${displayFrom(
+                    sql`(SELECT p.* FROM lms.member_profiles p JOIN m ON m.id = p.membership_id WHERE p.tenant_id = ${tenantId}::uuid)`,
+                    sql`${userId}::uuid`,
+                  )}
+                ) r) AS profile,
+               (SELECT ${detailsJson(sql`d`)} FROM lms.member_profile_details d JOIN m ON m.id = d.membership_id
+                 WHERE d.tenant_id = ${tenantId}::uuid) AS details`);
+      const r = res.rows[0];
+      return {
+        profile: (r?.profile as Row | null) ?? null,
+        details: (r?.details as Row | null) ?? null,
+      };
+    },
+
+    /**
+     * Writes the sent detail columns (creating the row on first save) and, when `phone` is sent, the phone of the identity profile,
+     * with ONE audit entry that names the fields but never their values. One statement.
+     */
+    async saveOwnDetails(
+      tx: Executor,
+      tenantId: string,
+      userId: string,
+      values: DetailValues,
+      phone: { value: string | null } | null,
+      audit: AuditStamp,
+    ): Promise<{ memberFound: boolean; profileFound: boolean }> {
+      const entries = Object.entries(values) as [DetailKey, DetailValues[DetailKey]][];
+      const cols = entries.map(([k]) => raw(DETAIL_COLUMNS[k]));
+      const vals = entries.map(([k, v]) =>
+        k === 'skills'
+          ? sql`${pgTextArray(v as string[])}::text[]`
+          : k === 'currentYear' || k === 'yearsExperience'
+            ? sql`${v}::smallint`
+            : k === 'visibleToStaff'
+              ? sql`${v}::boolean`
+              : sql`${v}::text`,
+      );
+      const upsertDetails =
+        entries.length === 0
+          ? sql`SELECT 1 WHERE false`
+          : sql`INSERT INTO lms.member_profile_details (tenant_id, membership_id, ${sql.join(cols, sql`, `)})
+                SELECT ${tenantId}::uuid, m.id, ${sql.join(vals, sql`, `)} FROM m
+                ON CONFLICT (tenant_id, membership_id) DO UPDATE
+                  SET ${sql.join(
+                    cols.map((c) => sql`${c} = EXCLUDED.${c}`),
+                    sql`, `,
+                  )}, updated_at = now()
+                RETURNING 1`;
+      const fields = [...entries.map(([k]) => k), ...(phone ? ['phone'] : [])];
+      const res = await tx.execute(sql`
+        WITH m AS (
+          SELECT id FROM lms.tenant_memberships WHERE tenant_id = ${tenantId}::uuid AND user_id = ${userId}::uuid
+        ), det AS (${upsertDetails}),
+        ph AS (
+          UPDATE lms.member_profiles p SET phone = ${phone?.value ?? null}, updated_at = now() FROM m
+           WHERE ${phone !== null}::boolean AND p.tenant_id = ${tenantId}::uuid AND p.membership_id = m.id
+          RETURNING p.id
+        ), aud AS (${auditInsertFrom(
+          {
+            id: audit.id,
+            tenantId,
+            actorUserId: audit.actorUserId,
+            action: 'profile.details_updated',
+            targetType: 'profile',
+          },
+          {
+            from: sql`m`,
+            targetId: sql`m.id::text`,
+            metadata: sql`jsonb_build_object('userId', ${userId}::text, 'fields', ${JSON.stringify(fields)}::jsonb)`,
+          },
+        )})
+        SELECT EXISTS (SELECT 1 FROM m) AS member_found, EXISTS (SELECT 1 FROM ph) AS profile_found`);
+      const r = res.rows[0];
+      return { memberFound: r?.member_found === true, profileFound: r?.profile_found === true };
+    },
+
+    /** A member's card for an institution administrator, audited in the same statement (not when they look at their own). */
+    async memberCard(
+      tx: Executor,
+      tenantId: string,
+      userId: string,
+      actorUserId: string,
+    ): Promise<Row | null> {
+      const res = await tx.execute(sql`
+        WITH tgt AS (
+          SELECT m.tenant_id, m.id AS membership_id, m.user_id FROM lms.tenant_memberships m
+           WHERE m.tenant_id = ${tenantId}::uuid AND m.user_id = ${userId}::uuid
+        ), aud AS (${auditInsertFrom(
+          {
+            id: newAuditId(),
+            tenantId,
+            actorUserId,
+            action: 'profile.viewed',
+            targetType: 'profile',
+          },
+          {
+            from: sql`(SELECT * FROM tgt WHERE tgt.user_id <> ${actorUserId}::uuid) tgt`,
+            targetId: sql`tgt.membership_id::text`,
+            metadata: sql`jsonb_build_object('userId', tgt.user_id::text, 'via', 'members')`,
+          },
+        )})
+        SELECT ${cardJson} AS row ${cardFrom}`);
+      return (res.rows[0]?.row as Row | null) ?? null;
+    },
+
+    /**
+     * The card of a LEARNER of the offering for whoever may see it there (the access CTE decides in the same statement; the learner
+     * must be an active participant of THIS offering), audited in the same statement.
+     */
+    async participantCard(
+      tx: Executor,
+      a: AccessSpec,
+      userId: string,
+    ): Promise<{ acc: AccessRow | null; row: Row | null }> {
+      const res = await tx.execute(sql`
+        WITH ${accessCte(a)},
+        tgt AS (
+          SELECT m.tenant_id, m.id AS membership_id, m.user_id
+            FROM lms.tenant_memberships m
+            JOIN lms.course_participants cp ON cp.tenant_id = m.tenant_id AND cp.membership_id = m.id
+           WHERE m.tenant_id = ${a.tenantId}::uuid AND m.user_id = ${userId}::uuid
+             AND cp.offering_id = ${a.offeringId}::uuid AND cp.participation = 'learner' AND cp.status = 'active'
+             AND EXISTS (SELECT 1 FROM acc WHERE acc.visible AND acc.allowed)
+        ), aud AS (${auditInsertFrom(
+          {
+            id: newAuditId(),
+            tenantId: a.tenantId,
+            actorUserId: a.userId,
+            action: 'profile.viewed',
+            targetType: 'profile',
+          },
+          {
+            from: sql`(SELECT * FROM tgt WHERE tgt.user_id <> ${a.userId}::uuid) tgt`,
+            targetId: sql`tgt.membership_id::text`,
+            metadata: sql`jsonb_build_object('userId', tgt.user_id::text, 'via', 'offering', 'offeringId', ${a.offeringId}::text)`,
+          },
+        )})
+        SELECT (SELECT to_jsonb(acc) FROM acc) AS acc, (SELECT ${cardJson} ${cardFrom}) AS row`);
+      const r = res.rows[0];
+      return { acc: (r?.acc as AccessRow | null) ?? null, row: (r?.row as Row | null) ?? null };
+    },
+
     async moveToSection(
       tx: Executor,
       tenantId: string,

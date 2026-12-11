@@ -75,6 +75,7 @@ export const PARTICIPATION_PERMISSIONS: Readonly<
   instructor: new Set<Permission>([
     'content.view',
     'participant.read',
+    'profile.read_participant',
     'unlock.override',
     'course.edit',
     'course.publish',
@@ -99,6 +100,7 @@ export const PARTICIPATION_PERMISSIONS: Readonly<
   assistant: new Set<Permission>([
     'content.view',
     'participant.read',
+    'profile.read_participant',
     'unlock.override',
     'progress.view_class',
     'question.read',

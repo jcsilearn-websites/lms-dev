@@ -13,6 +13,8 @@ export interface NavItem {
   permission?: string;
   /** only for people who instruct or assist in a course */
   teaching?: true;
+  /** only for people who take part as a learner in a course (an administrator or an instructor who does not learn never sees it) */
+  learning?: true;
 }
 
 export interface NavGroup {
@@ -20,6 +22,8 @@ export interface NavGroup {
   heading?: string;
   items: NavItem[];
 }
+
+const learner = (n: NavItem): NavItem => ({ ...n, learning: true });
 
 const item = (
   to: string,
@@ -34,17 +38,22 @@ export const TENANT_NAV: NavGroup[] = [
   {
     heading: 'My learning',
     items: [
-      item('/learn', 'My programs', i.PathIcon, i.PathFillIcon),
-      item('/learn/achievements', 'Achievements', i.MedalIcon, i.MedalFillIcon),
-      item('/learn/leaderboards', 'Leaderboards', i.RankingIcon, i.RankingFillIcon),
-      item('/learn/certificates', 'My certificates', i.CertificateIcon, i.CertificateFillIcon),
+      learner(item('/learn', 'My programs', i.PathIcon, i.PathFillIcon)),
+      learner(item('/learn/achievements', 'Achievements', i.MedalIcon, i.MedalFillIcon)),
+      learner(item('/learn/leaderboards', 'Leaderboards', i.RankingIcon, i.RankingFillIcon)),
+      learner(
+        item('/learn/certificates', 'My certificates', i.CertificateIcon, i.CertificateFillIcon),
+      ),
     ],
   },
   {
     heading: 'AI Skills Lab',
     items: [
-      item('/ailab', 'AI Skills Lab', i.SparkleIcon, i.SparkleFillIcon, 'ailab.use'),
-      item('/ailab/path', 'My career path', i.PathIcon, i.PathFillIcon, 'ailab.use'),
+      // learners practise; staff and administrators see the lab as a summary of their class or college (the same page, a different body)
+      learner(item('/ailab', 'AI Skills Lab', i.FlaskIcon, i.FlaskFillIcon, 'ailab.use')),
+      item('/ailab/manage/summary', 'AI lab summary', i.FlaskIcon, i.FlaskFillIcon, 'ailab.manage'),
+      item('/ailab/manage', 'Manage the AI lab', i.GearSixIcon, i.GearSixFillIcon, 'ailab.manage'),
+      learner(item('/ailab/path', 'My career path', i.PathIcon, i.PathFillIcon, 'ailab.use')),
     ],
   },
   {
@@ -226,13 +235,17 @@ export const PLATFORM_NAV: NavGroup[] = [
 export function visibleNav(
   groups: NavGroup[],
   has: (permission: string) => boolean,
-  teaches: boolean,
+  caps: boolean | { teaches: boolean; learns: boolean },
 ): NavGroup[] {
+  const { teaches, learns } = typeof caps === 'boolean' ? { teaches: caps, learns: true } : caps;
   return groups
     .map((g) => ({
       ...g,
       items: g.items.filter(
-        (n) => (!n.permission || has(n.permission)) && (!n.teaching || teaches),
+        (n) =>
+          (!n.permission || has(n.permission)) &&
+          (!n.teaching || teaches) &&
+          (!n.learning || learns),
       ),
     }))
     .filter((g) => g.items.length > 0);

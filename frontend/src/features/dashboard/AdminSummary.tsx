@@ -19,7 +19,7 @@ function counted<T>(
 }
 
 /** The administrator's home: activity, and what is waiting for a decision. Each tile asks only if the person may see it. */
-export function AdminSummary() {
+export function AdminSummary({ showActivity = true }: { showActivity?: boolean } = {}) {
   const { has } = usePermissions();
   const activity = useQuery({
     queryKey: analyticsKeys.activeUsers,
@@ -55,7 +55,7 @@ export function AdminSummary() {
 
   return (
     <>
-      {has('report.view') && (
+      {showActivity && has('report.view') && (
         <section aria-labelledby="activity" className="space-y-3">
           <h2 id="activity" className="text-lg font-bold">
             Activity

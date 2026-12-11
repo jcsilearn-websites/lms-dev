@@ -59,6 +59,7 @@
   --danger-foreground: #ffffff;
   --success: #166534;
   --warning: #92400e;
+  --info: #1d4ed8;
   --elevation-card: 0 1px 2px rgb(16 24 40 / 0.05), 0 1px 3px rgb(16 24 40 / 0.05);
   --elevation-pop: 0 16px 40px -12px rgb(16 24 40 / 0.25), 0 2px 8px rgb(16 24 40 / 0.08);
 }
@@ -79,6 +80,7 @@
   --danger-foreground: #070924;
   --success: #4ade80;
   --warning: #fbbf24;
+  --info: #93b4ff;
   --elevation-card: 0 1px 2px rgb(0 0 0 / 0.35);
   --elevation-pop: 0 18px 44px -12px rgb(0 0 0 / 0.65), 0 2px 8px rgb(0 0 0 / 0.4);
 }
@@ -100,6 +102,7 @@
     --danger-foreground: #070924;
     --success: #4ade80;
     --warning: #fbbf24;
+    --info: #93b4ff;
     --elevation-card: 0 1px 2px rgb(0 0 0 / 0.35);
     --elevation-pop: 0 18px 44px -12px rgb(0 0 0 / 0.65), 0 2px 8px rgb(0 0 0 / 0.4);
   }
@@ -142,6 +145,7 @@
   --color-danger-foreground: var(--danger-foreground);
   --color-success: var(--success);
   --color-warning: var(--warning);
+  --color-info: var(--info);
   --color-ring: var(--primary);
   --color-navy: var(--navy);
   --color-accent: var(--accent);
@@ -326,7 +330,7 @@
   .hero-band {
     border-radius: var(--radius-xl);
     border-bottom: 4px solid var(--accent);
-    background: linear-gradient(115deg, var(--navy-deep), var(--navy) 55%, var(--product));
+    background: var(--navy);
   }
 
   /* The logo is always the original artwork. On a light surface it stands bare; on a dark one (a navy area or the dark theme) it sits on a

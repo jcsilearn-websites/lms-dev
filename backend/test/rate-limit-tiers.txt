@@ -127,6 +127,7 @@ GET /api/me/leaderboards  ->  default
 GET /api/me/mfa  ->  default
 GET /api/me/notification-preferences  ->  default
 GET /api/me/profile  ->  default
+GET /api/me/profile/details  ->  default
 GET /api/me/programs  ->  default
 GET /api/me/programs/:programId  ->  default
 GET /api/me/programs/:programId/recommendations  ->  default
@@ -139,6 +140,7 @@ GET /api/me/teaching/dashboard  ->  default
 GET /api/members  ->  default
 GET /api/members/:userId  ->  default
 GET /api/members/:userId/profile  ->  default
+GET /api/members/:userId/profile/card  ->  default
 GET /api/notifications  ->  default
 GET /api/notifications/settings  ->  default
 GET /api/notifications/unread-count  ->  custom 240 per 1 minute
@@ -185,6 +187,7 @@ GET /api/offerings/:id/items/:itemId/page  ->  default
 GET /api/offerings/:id/me/grades  ->  default
 GET /api/offerings/:id/outline  ->  default
 GET /api/offerings/:id/participants  ->  default
+GET /api/offerings/:id/participants/:userId/profile  ->  default
 GET /api/offerings/:id/progress  ->  default
 GET /api/offerings/:id/progress/class  ->  default
 GET /api/offerings/:id/progress/class.csv  ->  default
@@ -267,6 +270,7 @@ PATCH /api/courses/:id  ->  default
 PATCH /api/departments/:id  ->  default
 PATCH /api/grade-scales/:scaleId  ->  default
 PATCH /api/gradebook/settings  ->  default
+PATCH /api/me/profile/details  ->  default
 PATCH /api/members/:userId/profile  ->  default
 PATCH /api/members/:userId/role  ->  default
 PATCH /api/notifications/settings  ->  default

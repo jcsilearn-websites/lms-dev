@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { courseKeys, listMyCourses } from '../../features/courses/courses.api';
+import { useCapabilities } from '../capabilities';
 import { PLATFORM_NAV, TENANT_NAV, visibleNav } from './nav';
 import { Sidebar, type SidebarProps } from './Sidebar';
 
@@ -23,9 +24,8 @@ export function Navigation({ has, ...sidebar }: NavigationProps) {
     retryOnMount: false,
   });
   const courses = mine.data?.items ?? [];
-  const teaches = courses.some(
-    (o) => o.myParticipation === 'instructor' || o.myParticipation === 'assistant',
-  );
-  const groups = visibleNav(sidebar.platform ? PLATFORM_NAV : TENANT_NAV, has, teaches);
-  return <Sidebar {...sidebar} groups={groups} courses={courses} />;
+  const { teaches, learns } = useCapabilities();
+  const groups = visibleNav(sidebar.platform ? PLATFORM_NAV : TENANT_NAV, has, { teaches, learns });
+  // only a person who takes part in a course gets a list of them in the menu (an administrator who only administers has none)
+  return <Sidebar {...sidebar} groups={groups} courses={learns || teaches ? courses : []} />;
 }

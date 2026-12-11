@@ -40,10 +40,10 @@ export function ProgressBar({
   );
 }
 
-const STATUS: Record<ItemStatus, { text: string; tone: 'neutral' | 'success' | 'warning' }> = {
+const STATUS: Record<ItemStatus, { text: string; tone: 'neutral' | 'success' | 'info' }> = {
   not_started: { text: 'Not started', tone: 'neutral' },
-  in_progress: { text: 'In progress', tone: 'warning' },
-  completed: { text: 'Completed', tone: 'success' },
+  in_progress: { text: 'In progress', tone: 'success' },
+  completed: { text: 'Completed', tone: 'info' },
 };
 
 /** The status in words (colour is only a hint). */

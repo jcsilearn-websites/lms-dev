@@ -161,6 +161,9 @@ const ROWS: Row[] = [
   tenantPerm('POST', `/members/${U}/profile/section`, 400, {}),
   tenantPerm('POST', '/sections/move', 400, {}),
   tenantRead('GET', '/me/profile', 404),
+  tenantRead('GET', '/me/profile/details', 200),
+  tenantRead('PATCH', '/me/profile/details', 400, {}),
+  tenantPerm('GET', `/members/${U}/profile/card`, 404),
   // ---- courses and offerings (step 6): the catalog is for administrators
   tenantPerm('GET', '/courses', 200),
   tenantPerm('POST', '/courses', 400, {}),
@@ -182,6 +185,7 @@ const ROWS: Row[] = [
   offeringScoped('POST', `/offerings/${U}/participants`, 400, {}),
   offeringScoped('PATCH', `/offerings/${U}/participants/${U}`, 400, {}),
   offeringScoped('DELETE', `/offerings/${U}/participants/${U}`, 404),
+  offeringScoped('GET', `/offerings/${U}/participants/${U}/profile`, 404),
   offeringScoped('GET', `/offerings/${U}/outline`, 404),
   offeringScoped('GET', `/offerings/${U}/items/${U}`, 404),
   offeringScoped('GET', `/offerings/${U}/items/${U}/page`, 404),

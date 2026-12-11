@@ -6,13 +6,15 @@ import { usePermissions } from '../features/auth/useMe';
 import { EmailStatusBanner } from '../features/notifications/EmailStatusBanner';
 import { NotificationBell } from '../features/notifications/NotificationBell';
 import { useTenantInfo } from '../features/tenant/useTenantInfo';
-import { CollegeMark, LogoMark } from '../shared/ui/brand';
+import { LogoMark } from '../shared/ui/brand';
 import { Icon } from '../shared/ui/icon';
-import { ListIcon, XIcon } from '../shared/ui/icons';
+import { BuildingIcon, ListIcon, XIcon } from '../shared/ui/icons';
 import { cn } from '../shared/utils/cn';
 import { useMediaQuery } from '../shared/utils/useMediaQuery';
+import { useCapabilities } from './capabilities';
 import { hostKind } from './host';
 import { Breadcrumbs } from './shell/Breadcrumbs';
+import { ProfileMenu } from './shell/ProfileMenu';
 
 const Navigation = lazy(() =>
   import('./shell/Navigation').then((m) => ({ default: m.Navigation })),
@@ -55,6 +57,17 @@ export function AppShell() {
   const [drawer, setDrawer] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
 
+  const caps = useCapabilities();
+  const roleLabel = platform
+    ? 'Platform administrator'
+    : has('tenant.manage')
+      ? 'Institution administrator'
+      : caps.teaches
+        ? 'Teaching staff'
+        : caps.learns
+          ? 'Learner'
+          : 'Member';
+
   const title = platform ? 'JCS iLearn platform' : (info.data?.displayName ?? ' ');
 
   const open = drawer && !wide;
@@ -80,8 +93,7 @@ export function AppShell() {
     pathname,
     title,
     platform,
-    user: me?.user,
-    onSignOut: () => void signOut(),
+    roleLabel,
   };
 
   return (
@@ -96,7 +108,7 @@ export function AppShell() {
         <aside
           aria-label="Sidebar"
           className={cn(
-            'on-navy sticky top-0 z-30 h-screen shrink-0 border-r border-border',
+            'sticky top-0 z-30 h-screen shrink-0 border-r border-border bg-surface',
             rail ? 'w-[4.25rem]' : 'w-64',
           )}
         >
@@ -114,7 +126,7 @@ export function AppShell() {
           onClick={(e) => {
             if (e.target === dialog.current) setDrawer(false);
           }}
-          className="on-navy m-0 h-dvh max-h-dvh w-[min(19rem,calc(100vw-3rem))] border-r border-border bg-surface p-0 text-foreground shadow-pop"
+          className="m-0 h-dvh max-h-dvh w-[min(19rem,calc(100vw-3rem))] border-r border-border bg-surface p-0 text-foreground shadow-pop"
         >
           {open && (
             <div className="relative h-full">
@@ -135,7 +147,7 @@ export function AppShell() {
       )}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="on-navy sticky top-0 z-20 flex h-14 items-center gap-2 border-b border-border bg-surface px-3 sm:gap-3 sm:px-6 lg:h-16">
+        <header className="sticky top-0 z-20 flex h-14 items-center gap-2 border-b border-border bg-surface px-3 sm:gap-3 sm:px-6 lg:h-16">
           {!wide && (
             <>
               <button
@@ -147,15 +159,27 @@ export function AppShell() {
               >
                 <Icon icon={ListIcon} size="lg" />
               </button>
-              {platform ? (
-                <LogoMark label className="h-8 w-8" />
-              ) : (
-                <CollegeMark name={title} className="h-8 w-8 text-xs" />
-              )}
+              {platform && <LogoMark label className="h-8 w-8" />}
             </>
+          )}
+          {!platform && (
+            <span
+              title={title}
+              className="hidden max-w-[16rem] shrink-0 items-center gap-2 rounded-lg bg-primary-soft px-3 py-1.5 text-sm font-semibold sm:flex"
+            >
+              <Icon icon={BuildingIcon} size="sm" className="text-primary" />
+              <span className="truncate">{title}</span>
+            </span>
           )}
           <Breadcrumbs canBrowse={platform || has('course.read')} />
           <NotificationBell platform={platform} />
+          <ProfileMenu
+            name={me?.user.displayName ?? 'Account'}
+            email={me?.user.email ?? ''}
+            roleLabel={roleLabel}
+            platform={platform}
+            onSignOut={() => void signOut()}
+          />
         </header>
         <EmailStatusBanner canManage={has('email.suppression.manage')} />
         <main

@@ -16,6 +16,7 @@ export function ChartFrame({
   columns,
   rows,
   asOf,
+  keyFigure,
   children,
 }: {
   title: string;
@@ -24,6 +25,8 @@ export function ChartFrame({
   rows: readonly Record<string, string | number | null>[];
   /** "data as of" text, e.g. "4 Nov 2026, 10:15" */
   asOf?: string | null | undefined;
+  /** the one number of the chart, top right (a median, a total, a growth tag) */
+  keyFigure?: ReactNode;
   children: ReactNode;
 }) {
   const id = useId();
@@ -34,14 +37,17 @@ export function ChartFrame({
         <figcaption id={`${id}-t`} className="font-semibold">
           {title}
         </figcaption>
-        <Button
-          variant="ghost"
-          aria-pressed={table}
-          aria-controls={`${id}-table`}
-          onClick={() => setTable((v) => !v)}
-        >
-          {table ? 'Show chart' : 'Show as table'}
-        </Button>
+        <div className="flex items-center gap-2">
+          {keyFigure}
+          <Button
+            variant="ghost"
+            aria-pressed={table}
+            aria-controls={`${id}-table`}
+            onClick={() => setTable((v) => !v)}
+          >
+            {table ? 'Show chart' : 'Show as table'}
+          </Button>
+        </div>
       </div>
       <p id={`${id}-s`} className="mt-1 text-sm text-muted-foreground">
         {summary}

@@ -1,6 +1,7 @@
 import type { QueryClient } from '@tanstack/react-query';
 import { useRouterState } from '@tanstack/react-router';
 import { type ComponentType, lazy, Suspense } from 'react';
+import { RequireLearner } from '../../app/RequireLearner';
 import { EmptyState, ListSkeleton } from '../../shared/ui/states';
 import { curriculumKeys, getCareerPath } from '../curriculum/curriculum.api';
 import { ailabKeys, getStatus } from './ailab.api';
@@ -129,9 +130,12 @@ export function AilabSection() {
   const name = pageFor(path);
   if (!name) return <EmptyState title="This page does not exist" />;
   const Page = pages[name];
-  return (
+  const body = (
     <Suspense fallback={<ListSkeleton rows={6} />}>
       <Page />
     </Suspense>
   );
+  // the practice pages are the learner's; the staff pages (manage, summary) stay open to whoever the API lets in
+  const staffPage = name === 'manage' || name === 'summary' || name.endsWith('Manage');
+  return staffPage ? body : <RequireLearner>{body}</RequireLearner>;
 }
