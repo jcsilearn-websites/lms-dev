@@ -52,7 +52,7 @@ Run on the development laptop on 11 December 2026 (IST):
 - Real install on `demo-nilgiri` twice: 13 courses, 110 lessons, 1,153 questions, 47 quizzes and exams, 17 assignments, 89 files; the second run reported unchanged.
 - `pnpm typecheck` (backend and frontend): passed. An earlier attempt stalled (the laptop appears to have slept) and was stopped.
 
-CI: run 48692266895 on commit `1b67906` was green in every job (verify, e2e, lighthouse, bundle size, containers, secrets, audit). The commits after it add documents and the curriculum browser tests; check their run with `gh run list --workflow CI`.
+CI: run 48708912743 on `7cc9cd7` passed every job except `verify`: two assertions of the backup restore drill counted rows before the background "active today" write had landed (0 counted, 2 in the backup). The test now waits for background work before counting (22 of 22 pass locally); the product code is unchanged. The run on the fix commit is the one to check: `gh run list --workflow CI`.
 
 Commits since the tag `pre-curriculum-pro`: `git log --oneline pre-curriculum-pro..HEAD`.
 

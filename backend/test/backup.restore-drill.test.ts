@@ -318,6 +318,8 @@ beforeAll(async () => {
   requestX = asked.request.id as string;
   ok(await admin2.client.post(`/privacy/erasure-requests/${requestX}/approve`, {}));
   await owner.query("SELECT lms.rate_limit_hit('drill:key', 600000, 3)"); // a row in the UNLOGGED table: the dump must leave it out
+  // "active today" is written after the response, in the background: it must be in the database before anything is counted
+  await t.app.modules.background.drain();
 }, 240_000);
 
 afterAll(async () => {
