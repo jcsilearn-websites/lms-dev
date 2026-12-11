@@ -1071,7 +1071,17 @@ Full reasoning: `docs/adr/0032-ailab.md`; one page: `docs/ailab.md`; retention: 
 
 - **Part 4c, the IRC program package for the four lab domains** (data and docs only): `backend/program-packages/ai-industry-ready.json` (code AIIR) with one question CSV per course (bulk import) in `ai-industry-ready-questions/`; lesson texts `docs/ai-industry-ready-lessons.md` (the package format has no item body and no link kind); setup click path `docs/ai-industry-ready-setup.md`; `docs/ailab-bridge.md` is a DESIGN only (lab results do not count toward skills, XP or certificates). `program:install --file` is relative to `backend/`.
 
-- **Step 16 audit and polish** (migration 0104, **the next migration is 0105**; `docs/ailab.md` "Audit and polish", `docs/ui-review/ailab-polish/`): lab route plugins keep the `rejectUnstorableText` hook (`core/unstorable-text.ts`); new lab screens are built from `features/ailab/components/`; `pnpm e2e:demo ailab-screens` also checks 360 / 768 px.
+- **Step 16 audit and polish** (migration 0104; `docs/ailab.md` "Audit and polish", `docs/ui-review/ailab-polish/`): lab route plugins keep the `rejectUnstorableText` hook (`core/unstorable-text.ts`); new lab screens are built from `features/ailab/components/`; `pnpm e2e:demo ailab-screens` also checks 360 / 768 px.
+
+## Professional Track curriculum (step 17: content, loader, two screens)
+
+Full reasoning: `docs/adr/0037-curriculum-loader.md`; report and checklist: `docs/curriculum/`. Migration 0105 (**the next migration is 0106**).
+- **Content is files** in `backend/program-packages/ai-industry-ready-pro/` (program code AIIR-PRO; the starter package AIIR is not edited). Biome formats the Markdown: front-matter lists need a blank line around them.
+- **From `backend/`**: `pnpm curriculum:check [--stats]`, `pnpm curriculum:snippets` (never the dev database), `pnpm curriculum:pro:install --slug <college> [--as <admin e-mail>] [--dry-run] [--demo-activity]` (production needs `--allow-production --confirm-production <slug>`).
+- **Idempotent** by `lms.curriculum_keys` content hashes; a new kind of installed object gets a stable key. It never deletes, and does not rename modules.
+- **Exit-exam questions are held out** (their own tag): a practice quiz must never draw them.
+- Rich text allows `codeBlock` and tables (server validation, reader, editor). Module `curriculum`: `GET /curriculum/path` (learner), `GET /curriculum/manage` (`training.manage`, numbers under 5 learners hidden); screens `/ailab/path` and `/training/curriculum`.
+- No human expert has reviewed the content or the answer keys (`docs/curriculum/key-audit.md`).
 
 ## Backend design review (after 14c)
 
