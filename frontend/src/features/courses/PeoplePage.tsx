@@ -19,6 +19,7 @@ import { EmptyState, ErrorState, ListSkeleton } from '../../shared/ui/states';
 import { toast } from '../../shared/ui/toast';
 import { useAcademicOptions } from '../academics/useOptions';
 import { usePermissions } from '../auth/useMe';
+import { ProfileLink } from '../me/ProfileLink';
 import { listMembers } from '../members/members.api';
 import {
   addOfferingSection,
@@ -144,7 +145,19 @@ export function PeoplePage() {
             rows={rows}
             rowKey={(r) => r.id}
             columns={[
-              { header: 'Name', cell: (r) => <span className="font-medium">{r.displayName}</span> },
+              {
+                header: 'Name',
+                cell: (r) =>
+                  r.participation === 'learner' && r.status === 'active' ? (
+                    <ProfileLink
+                      userId={r.userId}
+                      name={r.displayName}
+                      offeringId={has('profile.manage') ? undefined : id}
+                    />
+                  ) : (
+                    <span className="font-medium">{r.displayName}</span>
+                  ),
+              },
               { header: 'Email', cell: (r) => r.email, className: 'break-all' },
               {
                 header: 'Role',

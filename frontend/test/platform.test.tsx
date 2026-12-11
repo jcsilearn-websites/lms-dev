@@ -13,7 +13,7 @@ function signedInAsPlatformAdmin() {
 }
 
 describe('platform area (admin host)', () => {
-  it('opens on the list of colleges, with no college branding requests', async () => {
+  it('opens on the platform home, with no college branding requests', async () => {
     signedInAsPlatformAdmin();
     let tenantInfoCalled = false;
     server.use(
@@ -21,20 +21,36 @@ describe('platform area (admin host)', () => {
         tenantInfoCalled = true;
         return HttpResponse.json({});
       }),
-      http.get(`${API}/platform/tenants`, () =>
-        page([
-          tenantDto(),
-          tenantDto({
-            id: 'c0000000-0000-7000-8000-000000000002',
-            slug: 'beta',
-            name: 'Beta Institute',
-          }),
-        ]),
+      http.get(`${API}/platform/usage`, () =>
+        HttpResponse.json({
+          month: '2026-12-01',
+          renditionMix: {},
+          note: 'n',
+          rows: [
+            {
+              tenantId: 'c0000000-0000-7000-8000-000000000002',
+              slug: 'beta',
+              name: 'Beta Institute',
+              status: 'active',
+              provisional: true,
+              revision: 0,
+              timeZone: 'Asia/Kolkata',
+              billableLearners: 3,
+              activeUsers: 4,
+              videoHours: 1.5,
+              videoGbEstimate: 0.5,
+              storageGb: 0.2,
+              offerings: 2,
+              activeOfferings: 1,
+              members: 9,
+            },
+          ],
+        }),
       ),
     );
     const { router } = renderApp('/');
     expect((await screen.findAllByText('Beta Institute')).length).toBeGreaterThan(0);
-    expect(router.state.location.pathname).toBe('/colleges');
+    expect(router.state.location.pathname).toBe('/');
     const nav = await screen.findByRole('navigation', { name: 'Main' });
     expect(nav).toHaveTextContent('Colleges');
     expect(nav).not.toHaveTextContent('Members'); // none of the college tools

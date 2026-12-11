@@ -22,6 +22,7 @@
     "db:seed": "pnpm --filter @lms/backend run db:seed",
     "demo:seed": "pnpm --filter @lms/backend run demo:seed",
     "demo:reset": "pnpm --filter @lms/backend run demo:reset",
+    "demo:enrich": "pnpm --filter @lms/backend run demo:enrich",
     "demo:video": "pnpm --filter @lms/backend run demo:video",
     "program:install": "pnpm --filter @lms/backend run program:install",
     "curriculum:check": "pnpm --filter @lms/backend run curriculum:check",

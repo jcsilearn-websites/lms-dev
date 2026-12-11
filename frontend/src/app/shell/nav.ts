@@ -197,6 +197,7 @@ export const TENANT_NAV: NavGroup[] = [
 ];
 
 export const PLATFORM_NAV: NavGroup[] = [
+  { items: [item('/', 'Overview', i.HouseIcon, i.HouseFillIcon)] },
   {
     heading: 'Platform',
     items: [

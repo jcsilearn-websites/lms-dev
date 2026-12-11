@@ -93,6 +93,6 @@ describe('menu by kind of user', () => {
       [],
       true,
     );
-    expect(l).toEqual(['Colleges', 'Usage', 'Audit log']);
+    expect(l).toEqual(['Overview', 'Colleges', 'Usage', 'Audit log']);
   });
 });

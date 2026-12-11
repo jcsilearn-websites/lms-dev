@@ -1,13 +1,16 @@
-import { ChangePasswordRequestSchema, type ProfileDto } from '@lms/backend/contracts';
+import { ChangePasswordRequestSchema } from '@lms/backend/contracts';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { lazy, Suspense, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { ApiError, api } from '../../shared/api/client';
+import { getThemePref, setThemePref, type ThemePref } from '../../app/theme';
 import { describeError } from '../../shared/api/errors';
 import { typeboxResolver } from '../../shared/forms/validation';
 import { Button } from '../../shared/ui/button';
 import { Field } from '../../shared/ui/field';
+import { Icon } from '../../shared/ui/icon';
+import { MonitorIcon, MoonIcon, SunIcon } from '../../shared/ui/icons';
 import { Badge, Card, PageHeader } from '../../shared/ui/layout';
-import { ErrorState, ListSkeleton, Skeleton } from '../../shared/ui/states';
+import { ErrorState, ListSkeleton } from '../../shared/ui/states';
 import { toast } from '../../shared/ui/toast';
 import { changePassword, listSessions, revokeSession } from '../auth/auth.api';
 import { usePermissions } from '../auth/useMe';
@@ -15,62 +18,95 @@ import { deviceName } from './deviceName';
 
 const sessionsKey = ['sessions'] as const;
 
+const ProfileTab = lazy(() => import('./ProfileTab').then((m) => ({ default: m.ProfileTab })));
+
+type Tab = 'profile' | 'appearance' | 'security';
+const THEMES: { pref: ThemePref; label: string; icon: string }[] = [
+  { pref: 'system', label: 'Match my device', icon: MonitorIcon },
+  { pref: 'light', label: 'Light', icon: SunIcon },
+  { pref: 'dark', label: 'Dark', icon: MoonIcon },
+];
+
 export function MePage() {
   const { me, has } = usePermissions();
+  const hasProfile = has('profile.read_own');
+  const tabs: { key: Tab; label: string }[] = [
+    ...(hasProfile ? [{ key: 'profile' as const, label: 'Profile' }] : []),
+    { key: 'appearance', label: 'Appearance' },
+    { key: 'security', label: 'Security' },
+  ];
+  const [tab, setTab] = useState<Tab>(hasProfile ? 'profile' : 'security');
   return (
     <div className="max-w-3xl space-y-6">
       <PageHeader
         title="My account"
         description={me ? `${me.user.displayName} (${me.user.email})` : undefined}
       />
-      {has('profile.read_own') && <MyProfile />}
-      <ChangePassword />
-      <Sessions />
+      <div role="tablist" aria-label="Account" className="tabs">
+        {tabs.map((t, i) => (
+          <button
+            key={t.key}
+            type="button"
+            role="tab"
+            id={`me-tab-${t.key}`}
+            aria-selected={tab === t.key}
+            aria-controls="me-panel"
+            tabIndex={tab === t.key ? 0 : -1}
+            className="tab"
+            onClick={() => setTab(t.key)}
+            onKeyDown={(e) => {
+              const n = tabs.length;
+              if (e.key === 'ArrowRight') setTab(tabs[(i + 1) % n]?.key ?? t.key);
+              if (e.key === 'ArrowLeft') setTab(tabs[(i + n - 1) % n]?.key ?? t.key);
+            }}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
+      <div id="me-panel" role="tabpanel" aria-labelledby={`me-tab-${tab}`}>
+        {tab === 'profile' && hasProfile && (
+          <Suspense fallback={<ListSkeleton rows={4} label="Loading your profile" />}>
+            <ProfileTab />
+          </Suspense>
+        )}
+        {tab === 'appearance' && <Appearance />}
+        {tab === 'security' && (
+          <div className="space-y-6">
+            <ChangePassword />
+            <Sessions />
+          </div>
+        )}
+      </div>
     </div>
   );
 }
 
-function MyProfile() {
-  const profile = useQuery({
-    queryKey: ['me', 'profile'],
-    queryFn: ({ signal }) => api<ProfileDto>('/me/profile', { signal }),
-    retry: false,
-  });
-  const none = profile.error instanceof ApiError && profile.error.status === 404;
-  const p = profile.data;
+function Appearance() {
+  const [pref, setPref] = useState<ThemePref>(getThemePref());
   return (
-    <Card title="My profile">
-      {profile.isPending ? (
-        <Skeleton className="h-20 w-full" />
-      ) : none ? (
-        <p className="text-sm text-muted-foreground">
-          Your college has not set up your profile yet.
-        </p>
-      ) : profile.isError ? (
-        <ErrorState error={profile.error} onRetry={() => void profile.refetch()} />
-      ) : p ? (
-        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
-          {(
-            [
-              ['Type', p.profileType.charAt(0).toUpperCase() + p.profileType.slice(1)],
-              ['Phone', p.phone],
-              ['Register number', p.registerNumber],
-              ['Employee id', p.employeeId],
-              ['Department', p.departmentCode],
-              ['Program', p.programName ? `${p.programName} (${p.programCode})` : p.programCode],
-              ['Batch', p.batchLabel],
-              ['Section', p.sectionCode],
-            ] as const
-          )
-            .filter(([, v]) => v)
-            .map(([k, v]) => (
-              <div key={k} className="contents">
-                <dt className="text-muted-foreground">{k}</dt>
-                <dd>{v}</dd>
-              </div>
-            ))}
-        </dl>
-      ) : null}
+    <Card title="Appearance">
+      <p className="mb-3 text-sm text-muted-foreground">
+        The choice is kept on this device. "Match my device" follows its light or dark setting.
+      </p>
+      <fieldset className="grid gap-2 border-0 p-0 sm:grid-cols-3">
+        <legend className="sr-only">Theme</legend>
+        {THEMES.map((t) => (
+          <button
+            key={t.pref}
+            type="button"
+            aria-pressed={pref === t.pref}
+            onClick={() => {
+              setThemePref(t.pref);
+              setPref(t.pref);
+            }}
+            className="flex min-h-11 items-center gap-2 rounded-lg border border-border px-3 text-sm font-semibold aria-pressed:border-primary aria-pressed:bg-primary/10"
+          >
+            <Icon icon={t.icon} size="sm" />
+            {t.label}
+          </button>
+        ))}
+      </fieldset>
     </Card>
   );
 }

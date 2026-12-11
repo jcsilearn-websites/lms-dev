@@ -52,9 +52,5 @@ export function WelcomePanel({
   );
 }
 
-/** "Good morning" / afternoon / evening by the viewer's clock (the greeting only; every data day is the college's). */
-export function greetingFor(name: string, now = new Date()): string {
-  const h = now.getHours(); // date-ok: a greeting by the viewer's wall clock, not a data day
-  const part = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
-  return `${part}, ${name}`;
-}
+/** The heading of the home page. The sign-in tests and the E2E helper wait for it, so its words stay "Welcome, <name>". */
+export const greetingFor = (name: string): string => `Welcome, ${name}`;

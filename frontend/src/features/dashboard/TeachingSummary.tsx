@@ -1,9 +1,14 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
+import { lazy, Suspense } from 'react';
 import * as i from '../../shared/ui/icons';
 import { ErrorState, Skeleton } from '../../shared/ui/states';
 import { analyticsKeys, formatCollegeTime, getTeachingDashboard } from '../analytics/analytics.api';
 import { StatTile } from './StatTile';
+
+const TeachingCharts = lazy(() =>
+  import('./TeachingCharts').then((m) => ({ default: m.TeachingCharts })),
+);
 
 const more = 'inline-flex min-h-11 items-center font-semibold text-primary underline sm:min-h-9';
 
@@ -21,6 +26,15 @@ export function TeachingSummary() {
   const handIns = total((o) => o.backlogSubmissions);
   const quizzes = total((o) => o.backlogAttempts);
   const flagged = total((o) => o.atRiskCount);
+  // learner-weighted mean of the classes that have a figure
+  const withFigure = offerings.filter((o) => o.averageProgressPercent !== null && o.learners > 0);
+  const weight = withFigure.reduce((n, o) => n + o.learners, 0);
+  const avg =
+    weight === 0
+      ? null
+      : Math.round(
+          withFigure.reduce((n, o) => n + (o.averageProgressPercent ?? 0) * o.learners, 0) / weight,
+        );
   return (
     <section aria-labelledby="teaching" className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -31,18 +45,29 @@ export function TeachingSummary() {
           All teaching figures
         </Link>
       </div>
-      <ul className="grid gap-3 sm:grid-cols-3">
+      <ul className="grid grid-cols-2 gap-3 lg:grid-cols-5">
         <StatTile
-          icon={i.ClipboardTextIcon}
-          label="Hand-ins to grade"
-          value={handIns}
-          attention={!!handIns}
+          icon={i.BooksIcon}
+          label="My classes"
+          value={q.data ? offerings.length : q.isError ? null : undefined}
+          hint="you teach or assist"
         />
         <StatTile
-          icon={i.ExamIcon}
-          label="Quiz answers to grade"
-          value={quizzes}
-          attention={!!quizzes}
+          icon={i.UsersThreeIcon}
+          label="Learners"
+          value={total((o) => o.learners)}
+          hint="across your classes"
+        />
+        <StatTile
+          icon={i.ClipboardTextIcon}
+          label="Waiting to grade"
+          value={
+            handIns === undefined || quizzes === undefined
+              ? undefined
+              : (handIns ?? 0) + (quizzes ?? 0)
+          }
+          hint={q.data ? `${handIns} hand-ins, ${quizzes} quiz answers` : undefined}
+          tone={handIns || quizzes ? 'warning' : 'success'}
         />
         <StatTile
           icon={i.FlagIcon}
@@ -51,7 +76,19 @@ export function TeachingSummary() {
           hint="by your college's at-risk rules"
           tone={flagged ? 'danger' : 'neutral'}
         />
+        <StatTile
+          icon={i.ChartBarIcon}
+          label="Average progress"
+          value={avg === null ? (q.data ? 'None yet' : undefined) : `${avg}%`}
+          hint={avg === null ? undefined : 'of required work, weighted by learners'}
+          tone={avg === null ? 'neutral' : avg >= 60 ? 'success' : avg >= 40 ? 'warning' : 'danger'}
+        />
       </ul>
+      {offerings.length > 0 && (
+        <Suspense fallback={null}>
+          <TeachingCharts offerings={offerings} />
+        </Suspense>
+      )}
       {q.isLoading ? (
         <div role="status" aria-label="Loading your teaching summary">
           <Skeleton className="h-24 w-full" />

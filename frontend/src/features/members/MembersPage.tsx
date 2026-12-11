@@ -12,6 +12,7 @@ import { Select } from '../../shared/ui/select';
 import { EmptyState, ErrorState, ListSkeleton } from '../../shared/ui/states';
 import { useAcademicOptions } from '../academics/useOptions';
 import { usePermissions } from '../auth/useMe';
+import { ProfileLink } from '../me/ProfileLink';
 import { listMembers, type MemberFilters, memberKeys } from './members.api';
 
 // the invite form (react-hook-form + the contract schemas) is only needed once someone clicks "Invite"
@@ -284,9 +285,19 @@ export function MembersPage() {
               {
                 header: 'Name',
                 cell: (m) => (
-                  <Link to={`/members/${m.userId}` as '/'} className="text-primary underline">
-                    {m.displayName}
-                  </Link>
+                  <span className="inline-flex flex-wrap items-center gap-x-3">
+                    <Link to={`/members/${m.userId}` as '/'} className="text-primary underline">
+                      {m.displayName}
+                    </Link>
+                    {m.status !== 'removed' && (
+                      <ProfileLink
+                        userId={m.userId}
+                        name={m.displayName}
+                        label="Profile"
+                        className="text-xs font-semibold text-muted-foreground underline"
+                      />
+                    )}
+                  </span>
                 ),
               },
               { header: 'Email', cell: (m) => m.email },

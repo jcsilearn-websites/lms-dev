@@ -77,12 +77,37 @@ describe('college settings (branding)', () => {
   });
 });
 
+const EMPTY_DETAILS = {
+  currentYear: null,
+  personalEmail: null,
+  linkedinUrl: null,
+  githubUrl: null,
+  portfolioUrl: null,
+  resumeUrl: null,
+  skills: [],
+  careerGoal: null,
+  qualification: null,
+  specialisation: null,
+  yearsExperience: null,
+  officeLocation: null,
+  officeHours: null,
+  researchInterests: null,
+  orcid: null,
+  scholarUrl: null,
+  about: null,
+  visibleToStaff: true,
+};
+
 describe('my account', () => {
   it('shows my profile, and says so when there is none', async () => {
     mockSignedIn();
     server.use(
-      http.get(`${API}/me/profile`, () =>
-        HttpResponse.json(studentProfile('00000000-0000-7000-8000-000000000001')),
+      http.get(`${API}/me/profile/details`, () =>
+        HttpResponse.json({
+          profile: studentProfile('00000000-0000-7000-8000-000000000001'),
+          details: EMPTY_DETAILS,
+          completeness: { percent: 0, requiredMissing: [], optionalMissing: [] },
+        }),
       ),
       http.get(`${API}/auth/sessions`, () => HttpResponse.json({ items: [], nextCursor: null })),
     );
@@ -107,8 +132,8 @@ describe('my account', () => {
       }),
     );
     const { user } = renderApp('/me');
-    expect(await screen.findByText(/has not set up your profile yet/)).toBeInTheDocument();
-    await user.type(screen.getByLabelText('Current password'), 'old password 123');
+    await user.click(await screen.findByRole('tab', { name: 'Security' }));
+    await user.type(await screen.findByLabelText('Current password'), 'old password 123');
     await user.type(screen.getByLabelText('New password'), 'a brand new password');
     await user.type(screen.getByLabelText('Repeat the new password'), 'a different one!!');
     await user.click(screen.getByRole('button', { name: 'Change password' }));
@@ -157,6 +182,7 @@ describe('my account', () => {
       ),
     );
     const { user } = renderApp('/me');
+    await user.click(await screen.findByRole('tab', { name: 'Security' }));
     await screen.findByText('Safari on a phone');
     expect(screen.getByText('this device')).toBeInTheDocument();
     const card = screen

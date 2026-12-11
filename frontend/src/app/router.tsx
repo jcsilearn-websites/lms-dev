@@ -173,14 +173,11 @@ const homeRoute = child(
   '/',
   lazyPage(() => import('../features/dashboard/DashboardPage'), 'DashboardPage'),
 );
-// the platform area has no dashboard: its home is the list of colleges
-const platformHomeRoute = createRoute({
-  getParentRoute: () => appRoute,
-  path: '/',
-  beforeLoad: () => {
-    throw redirect({ to: '/colleges' as '/' });
-  },
-});
+// the platform administrator's home: the usage of every college at a glance
+const platformHomeRoute = child(
+  '/',
+  lazyPage(() => import('../features/platform/PlatformHome'), 'PlatformHome'),
+);
 
 const meRoute = child(
   '/me',

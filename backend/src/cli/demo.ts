@@ -1,5 +1,6 @@
 import { parseArgs } from 'node:util';
 import { loadDotEnv } from '../config/env';
+import { enrichDemo } from '../demo/enrich';
 import { removeDemo } from '../demo/remove';
 import { seedDemo, signInSheet } from '../demo/seed';
 import { attachLecture } from '../demo/video';
@@ -7,6 +8,7 @@ import { attachLecture } from '../demo/video';
 // The demo commands (docs/demo-walkthrough.md):
 //   pnpm demo:seed  [--slug demo-nilgiri] [--password <12+ characters>]
 //   pnpm demo:reset [--slug demo-nilgiri] [--password ...]
+//   pnpm demo:enrich [--slug demo-nilgiri]   (optional profile details for the demo people; additive, repeatable)
 //   pnpm demo:video <file> --course CS201 --item "Lecture 1: Arrays and linked lists" [--module "<module title>"]
 // All three refuse production, a database host that is not this machine (or DEMO_ALLOWED_HOSTS) and a slug without `demo-`.
 
@@ -40,6 +42,9 @@ async function main(): Promise<void> {
     const result = await seedDemo({ slug, password: values.password, log });
     console.log(signInSheet(result));
     console.log(`done in ${took()}`);
+  } else if (command === 'enrich') {
+    await enrichDemo({ slug, log: (m) => console.log(m) });
+    console.log(`done in ${took()}`);
   } else if (command === 'video') {
     const file = positionals[0];
     if (!file || !values.course || !values.item) {
@@ -57,7 +62,7 @@ async function main(): Promise<void> {
     });
     console.log(`attached in ${done.seconds} s: ${done.url}`);
   } else {
-    throw new Error('usage: demo.ts seed | reset | video');
+    throw new Error('usage: demo.ts seed | reset | enrich | video');
   }
 }
 

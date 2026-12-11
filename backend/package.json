@@ -48,6 +48,7 @@
     "db:dev:clean": "tsx src/cli/dev-clean.ts",
     "demo:seed": "cross-env UV_THREADPOOL_SIZE=8 tsx src/cli/demo.ts seed",
     "demo:reset": "cross-env UV_THREADPOOL_SIZE=8 tsx src/cli/demo.ts reset",
+    "demo:enrich": "cross-env UV_THREADPOOL_SIZE=8 tsx src/cli/demo.ts enrich",
     "demo:video": "cross-env UV_THREADPOOL_SIZE=8 tsx src/cli/demo.ts video",
     "program:install": "tsx src/cli/program-install.ts",
     "curriculum:check": "tsx src/cli/curriculum.ts check",

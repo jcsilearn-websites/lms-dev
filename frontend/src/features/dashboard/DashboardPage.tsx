@@ -18,12 +18,12 @@ import {
   UploadSimpleIcon,
   UsersThreeIcon,
 } from '../../shared/ui/icons';
-import { Badge } from '../../shared/ui/layout';
 import { EmptyState, ErrorState, Skeleton } from '../../shared/ui/states';
 import { StatusPill } from '../../shared/ui/status';
 import { analyticsKeys, getLearnerDashboard } from '../analytics/analytics.api';
 import { LearnerDashboardSection } from '../analytics/LearnerDashboardSection';
 import { usePermissions } from '../auth/useMe';
+import { CourseCard } from '../courses/CourseCard';
 import { courseKeys, listMyCourses } from '../courses/courses.api';
 import { ProgressBar } from '../progress/ProgressBar';
 import { getMyOfferingsProgress, progressKeys } from '../progress/progress.api';
@@ -34,15 +34,9 @@ import { StatTile } from './StatTile';
 import { TeachingSummary } from './TeachingSummary';
 import { greetingFor, WelcomePanel } from './WelcomePanel';
 
-const ROLE: Record<string, string> = {
-  instructor: 'Instructor',
-  assistant: 'Assistant',
-  learner: 'Learner',
-};
-
 type OfferingProgress = MyOfferingsProgress['offerings'][number];
 
-function CourseCard({
+function HomeCourseCard({
   o,
   progress,
   loading,
@@ -51,41 +45,31 @@ function CourseCard({
   progress: OfferingProgress | undefined;
   loading: boolean;
 }) {
+  const learner = o.myParticipation === 'learner';
+  const done =
+    progress !== undefined && progress.totalRequired > 0 && (progress.percent ?? 0) >= 100;
+  const started = progress !== undefined && (progress.percent ?? 0) > 0;
   return (
-    <li>
-      <Link
-        to={`/offerings/${o.id}` as '/'}
-        className="card flex h-full min-h-32 flex-col gap-2 p-4"
-      >
-        <span className="text-xs text-muted-foreground">
-          {o.courseCode} · {o.termName}
-          {o.label ? ` · ${o.label}` : ''}
-        </span>
-        <span className="font-semibold">{o.title}</span>
-        <span className="mt-auto flex flex-wrap gap-2">
-          {o.myParticipation && <Badge>{ROLE[o.myParticipation]}</Badge>}
-          {o.status === 'draft' && <Badge tone="warning">Draft</Badge>}
-        </span>
-        {/* The slot has a fixed height for learners (the only ones with progress), so the bar arriving
-            from its own read moves nothing: no layout shift. */}
-        {o.myParticipation === 'learner' && (
-          <div className="h-8 shrink-0" data-testid="progress-slot">
-            {loading ? (
-              <Skeleton className="h-7 w-full" />
-            ) : (
-              progress &&
-              progress.totalRequired > 0 && (
-                <ProgressBar
-                  percent={progress.percent}
-                  label={`Progress in ${o.title}`}
-                  detail={`${progress.completedRequired} of ${progress.totalRequired}`}
-                />
-              )
-            )}
-          </div>
-        )}
-      </Link>
-    </li>
+    <CourseCard o={o} action={!learner ? 'Open' : done ? 'Review' : started ? 'Continue' : 'Start'}>
+      {/* The slot has a fixed height for learners (the only ones with progress), so the bar arriving
+          from its own read moves nothing: no layout shift. */}
+      {learner && (
+        <div className="h-8 shrink-0" data-testid="progress-slot">
+          {loading ? (
+            <Skeleton className="h-7 w-full" />
+          ) : (
+            progress &&
+            progress.totalRequired > 0 && (
+              <ProgressBar
+                percent={progress.percent}
+                label={`Progress in ${o.title}`}
+                detail={`${progress.completedRequired} of ${progress.totalRequired}`}
+              />
+            )
+          )}
+        </div>
+      )}
+    </CourseCard>
   );
 }
 
@@ -187,9 +171,9 @@ export function DashboardPage() {
           description="When you are added to a course, or your section is, it shows up here."
         />
       ) : (
-        <ul className="grid gap-3 sm:grid-cols-2">
+        <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {items.map((o) => (
-            <CourseCard
+            <HomeCourseCard
               key={o.id}
               o={o}
               progress={progressOf.get(o.id)}
