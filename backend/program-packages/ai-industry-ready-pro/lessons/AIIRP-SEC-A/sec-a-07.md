@@ -23,20 +23,20 @@ outcomes:
 
 An LLM application has the ordinary web risks plus new ones, because the model treats instructions and data as the same stream of text. The **2025** edition of the OWASP list is used in this course.
 
-| ID    | Risk                             | Short meaning                           |
-| ----- | -------------------------------- | --------------------------------------- |
-| LLM01 | Prompt Injection                 | Input changes behaviour                 |
-| LLM02 | Sensitive Information Disclosure | Private data comes out                  |
-| LLM03 | Supply Chain                     | Compromised models, data, packages      |
-| LLM04 | Data and Model Poisoning         | Training or tuning data tampered        |
-| LLM05 | Improper Output Handling         | Output trusted by other code            |
-| LLM06 | Excessive Agency                 | Too much function, permission, autonomy |
-| LLM07 | System Prompt Leakage            | Hidden instructions exposed             |
-| LLM08 | Vector and Embedding Weaknesses  | Retrieval store flaws                   |
-| LLM09 | Misinformation                   | Confident false output relied on        |
-| LLM10 | Unbounded Consumption            | Cost and resource exhaustion            |
+| ID    | Risk                             | Short meaning                           | In 2026 |
+| ----- | -------------------------------- | --------------------------------------- | ------- |
+| LLM01 | Prompt Injection                 | Input changes behaviour                 | LLM01   |
+| LLM02 | Sensitive Information Disclosure | Private data comes out                  | LLM02   |
+| LLM03 | Supply Chain                     | Compromised models, data, packages      | LLM04   |
+| LLM04 | Data and Model Poisoning         | Training or tuning data tampered        | LLM05   |
+| LLM05 | Improper Output Handling         | Output trusted by other code            | LLM10   |
+| LLM06 | Excessive Agency                 | Too much function, permission, autonomy | LLM03   |
+| LLM07 | System Prompt Leakage            | Hidden instructions exposed             | LLM08   |
+| LLM08 | Vector and Embedding Weaknesses  | Retrieval store flaws                   | LLM09   |
+| LLM09 | Misinformation                   | Confident false output relied on        | LLM07   |
+| LLM10 | Unbounded Consumption            | Cost and resource exhaustion            | LLM06   |
 
-OWASP published a **2026** edition during 2026 with a changed order (Excessive Agency moved up) and renamed entries. Say which edition you cite, and check the current one before an audit.
+OWASP published a **2026** edition during 2026 with a changed order (Excessive Agency moved up) and renamed entries (System Prompt Leakage is now Hidden Context Exposure); the last column gives each risk's 2026 number. Say which edition you cite, and check the current one before an audit.
 
 Two entries cause many designs to fail. **Improper output handling**: model text inserted into HTML, a database query or a shell is untrusted input and needs the same encoding and parameterisation as user input. **System prompt leakage**: assume the system prompt can be extracted; never put secrets or authorisation rules in it.
 
@@ -56,7 +56,7 @@ There is **no known filter that reliably stops** prompt injection. Design as if 
 
 ### MITRE ATLAS
 
-**MITRE ATLAS** is a knowledge base of tactics and techniques against AI systems, built in the style of ATT&CK. Its 2026.07 data lists 16 tactics, including two AI-specific ones, _AI Model Access_ and _AI Attack Staging_. Example techniques: `AML.T0051` LLM Prompt Injection (with direct, indirect and triggered sub-techniques), `AML.T0053` AI Agent Tool Invocation, `AML.T0070` RAG Poisoning, `AML.T0020` Training Data Poisoning, `AML.T0024` Exfiltration via AI Inference API, `AML.T0010` AI Supply Chain Compromise. OWASP tells you what weaknesses to design against; ATLAS helps you model what an adversary does, test it and write detections. The data changes often, so cite the version.
+**MITRE ATLAS** is a knowledge base of tactics and techniques against AI systems, built in the style of ATT&CK. Its 2026.11 data lists 16 tactics, including two AI-specific ones, _AI Model Access_ and _AI Attack Staging_. Example techniques: `AML.T0051` LLM Prompt Injection (with direct, indirect and triggered sub-techniques), `AML.T0053` AI Agent Tool Invocation, `AML.T0070` RAG Poisoning, `AML.T0020` Training Data Poisoning, `AML.T0024` Exfiltration via AI Inference API, `AML.T0010` AI Supply Chain Compromise. OWASP tells you what weaknesses to design against; ATLAS helps you model what an adversary does, test it and write detections. The data changes often, so cite the version.
 
 ### Data poisoning and model theft
 
@@ -74,11 +74,11 @@ Vaigai Helpdesk (fictional) has an agent that reads support emails and has these
 
 Threat walk: private data (search), untrusted content (email) and an outbound channel (send) are all present. Redesign:
 
-| Tool   | Before        | After                                     |
-| ------ | ------------- | ----------------------------------------- |
-| search | any query     | only the ticket sender's records          |
-| send   | any recipient | only the ticket's verified address        |
-| refund | direct        | proposes; a person approves above a limit |
+| Tool | Before | After |
+| ------ | ------------- | ----------------------------------------- | ------- |
+| search | any query | only the ticket sender's records |
+| send | any recipient | only the ticket's verified address |
+| refund | direct | proposes; a person approves above a limit |
 
 The checks live in code:
 
