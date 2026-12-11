@@ -3,12 +3,12 @@
 Solvers were separate model agents given only the questions (stems and shuffled options, pairs and steps; no keys,
 explanations or lesson text). A script compared their answers with the keys.
 
-| Set | Questions | Solvers | Agreed with the key | Disagreed | Flagged |
-|---|---|---|---|---|---|
-| Advanced levels and cross-domain final | 434 | 2, independent | 434 and 434 | 0 | 6 distinct |
-| LLM Foundation and Practitioner, GenAI Foundation | 270 | 1 | 270 | 0 | 1 |
-| GenAI Practitioner, Power BI Foundation and Practitioner | 263 | 1 | 259 | 4 | 3 |
-| Security Foundation and Practitioner | 186 | 1 | 185 | 1 | 0 |
+| Set                                                      | Questions | Solvers        | Agreed with the key | Disagreed | Flagged    |
+| -------------------------------------------------------- | --------- | -------------- | ------------------- | --------- | ---------- |
+| Advanced levels and cross-domain final                   | 434       | 2, independent | 434 and 434         | 0         | 6 distinct |
+| LLM Foundation and Practitioner, GenAI Foundation        | 270       | 1              | 270                 | 0         | 1          |
+| GenAI Practitioner, Power BI Foundation and Practitioner | 263       | 1              | 259                 | 4         | 3          |
+| Security Foundation and Practitioner                     | 186       | 1              | 185                 | 1         | 0          |
 
 ## Disagreements
 
