@@ -50,7 +50,7 @@ Run on the development laptop on 11 December 2026 (IST):
 - `node scripts/e2e-demo.mjs`: 20 demo specs passed, then the track was installed and the 2 curriculum specs passed.
 - `pnpm lint`: Biome and layering rules clean. `pnpm curriculum:check`: complete. `pnpm curriculum:snippets`: 0 failures. `pnpm bundle:check`: passed when run after the screens were built.
 - Real install on `demo-nilgiri` twice: 13 courses, 110 lessons, 1,153 questions, 47 quizzes and exams, 17 assignments, 89 files; the second run reported unchanged.
-- A last local type check stalled (the laptop appears to have slept) and was stopped; CI runs it.
+- `pnpm typecheck` (backend and frontend): passed. An earlier attempt stalled (the laptop appears to have slept) and was stopped.
 
 CI: run 48692266895 on commit `1b67906` was green in every job (verify, e2e, lighthouse, bundle size, containers, secrets, audit). The commits after it add documents and the curriculum browser tests; check their run with `gh run list --workflow CI`.
 
