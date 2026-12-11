@@ -182,3 +182,7 @@ No migration, no new table. Everything is computed on read from the attempts.
 - **Screens**: the shared pieces are in `frontend/src/features/ailab/components/` (header, item list, meta row, verdicts, split layout, action bar, tabs, figure row, staff navigation). **A new lab screen is built from them.** Why they look as they do, with before / after pictures: `docs/ui-review/ailab-polish/`.
 - **Widths**: `pnpm e2e:demo ailab-screens` fails when a lab page scrolls sideways at 360 or 768 px (a wide table goes into `ScrollRegion`; a `fieldset` around code needs `min-w-0`).
 - **Known and left**: security explanations appear when attempts are used up, so raising the cap afterwards lets a learner answer with them; evaluating a retrieval setup on the largest possible collection (5 MB, 200-character pieces) occupies the API for about a second.
+
+## Lab levels and curriculum levels (step 17)
+
+The Professional Track has course levels (Foundation, Practitioner, Advanced), and its "My career path" page links each domain to its lab. A lab level (Aware, Practitioner, Proven) is separate: it comes only from lab challenge scores. Neither one sets the other. As a rough reading: Aware goes with working through Foundation, Practitioner with the Practitioner level, Proven with the Advanced level.
