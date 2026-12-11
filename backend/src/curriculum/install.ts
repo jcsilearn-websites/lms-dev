@@ -23,6 +23,7 @@ import {
   LEVEL_MODULE,
   quizTitle,
 } from './definition';
+import { demoActivity } from './demo-activity';
 import { markdownToDoc } from './markdown';
 import { assetPath, finalTag, loadCurriculum, packageDir, poolTag, questionInput } from './source';
 import type { AssignmentSource, BankQuestion, BlueprintLevel, Curriculum } from './types';
@@ -38,6 +39,8 @@ export interface CurriculumInstallOptions {
   as?: string | undefined;
   termId?: string | undefined;
   dryRun?: boolean | undefined;
+  /** demo-* colleges only: enrol demo students and give them learning activity */
+  demoActivity?: boolean | undefined;
   allowProduction?: boolean | undefined;
   confirmProduction?: string | undefined;
   log?: (m: string) => void;
@@ -146,6 +149,8 @@ export async function installCurriculum(
     allowProduction: opts.allowProduction,
     confirmProduction: opts.confirmProduction,
   });
+  if (opts.demoActivity && !opts.slug.startsWith('demo-'))
+    throw new CurriculumInstallError('--demo-activity is only for a demo-* college');
   const content = loadCurriculum();
   const missing = missingContent(content);
   if (missing.length > 0)
@@ -196,7 +201,17 @@ export async function installCurriculum(
     const programId = structure.programId as string;
     const first = structure.result === 'installed';
     log(first ? 'structure installed' : 'structure already installed');
-    await fill({ owner, env, content, programId, slug: opts.slug, as: opts.as, summary, log });
+    await fill({
+      owner,
+      env,
+      content,
+      programId,
+      slug: opts.slug,
+      as: opts.as,
+      demo: opts.demoActivity === true,
+      summary,
+      log,
+    });
     const written = [
       summary.lessons,
       summary.questions,
@@ -234,6 +249,7 @@ async function fill(args: {
   programId: string;
   slug: string;
   as?: string | undefined;
+  demo: boolean;
   summary: CurriculumInstallSummary;
   log: (m: string) => void;
 }): Promise<void> {
@@ -404,18 +420,26 @@ async function fill(args: {
         });
         const target = new URL(up.upload.url, 'http://upload.local');
         const host = `${slug}.${env.APP_BASE_DOMAIN}:${env.APP_PUBLIC_PORT ?? 5173}`;
-        const res = await app.inject({
-          method: 'PUT',
-          url: `${target.pathname}${target.search}`,
-          headers: {
-            ...up.upload.headers,
-            host,
-            origin: `http://${host}`,
-            'x-requested-with': 'lms',
-            'content-length': String(bytes.length),
-          },
-          payload: bytes,
-        });
+        const put = () =>
+          app.inject({
+            method: 'PUT',
+            url: `${target.pathname}${target.search}`,
+            headers: {
+              ...up.upload.headers,
+              host,
+              origin: `http://${host}`,
+              'x-requested-with': 'lms',
+              'content-length': String(bytes.length),
+            },
+            payload: bytes,
+          });
+        let res = await put();
+        // the signed-upload route is rate limited like any other: wait as told, then send the same bytes again
+        for (let attempt = 0; res.statusCode === 429 && attempt < 5; attempt++) {
+          const wait = Number(res.headers['retry-after']) || 15;
+          await new Promise((resolve) => setTimeout(resolve, wait * 1000));
+          res = await put();
+        }
         if (res.statusCode >= 300)
           throw new CurriculumInstallError(`upload of ${name} failed: ${res.statusCode}`);
         const id = (up.row as { id: string }).id;
@@ -652,6 +676,10 @@ async function fill(args: {
       version: bp.version,
       outline,
     });
+    if (args.demo) {
+      const n = await demoActivity({ app, owner, content, outline, ctx, batchId: batch.id, log });
+      log(`demo activity: ${n} learners`);
+    }
     await m.background.drain();
   } finally {
     await app.close();

@@ -4,7 +4,7 @@ import { DefinitionError } from '../program-package/definition';
 import { InstallGuardError } from '../program-package/guard';
 import { InstallError } from '../program-package/install';
 
-// pnpm curriculum:pro:install --slug <college> [--as <administrator email>] [--term <term id>] [--dry-run]
+// pnpm curriculum:pro:install --slug <college> [--as <administrator email>] [--term <term id>] [--dry-run] [--demo-activity]
 //                             [--allow-production --confirm-production <college slug>]
 // Installs the professional track into ONE college and fills it (lessons, question banks, quizzes, exams, assignments,
 // rubrics, starter files). Safe to run again: only content that changed is written. Same target guard as program:install.
@@ -17,6 +17,7 @@ async function main(): Promise<void> {
       as: { type: 'string' },
       term: { type: 'string' },
       'dry-run': { type: 'boolean', default: false },
+      'demo-activity': { type: 'boolean', default: false },
       'allow-production': { type: 'boolean', default: false },
       'confirm-production': { type: 'string' },
     },
@@ -31,6 +32,7 @@ async function main(): Promise<void> {
     as: values.as,
     termId: values.term,
     dryRun: values['dry-run'],
+    demoActivity: values['demo-activity'],
     allowProduction: values['allow-production'],
     confirmProduction: values['confirm-production'],
     log: (m) => console.log(m),
