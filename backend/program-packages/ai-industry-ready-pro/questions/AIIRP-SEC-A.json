@@ -251,12 +251,12 @@
     "difficulty": "medium",
     "bloom": "apply",
     "scenario": true,
-    "stem": "An incident covered by the CERT-In Directions is noticed at 09:40 IST. By what hour of the day, as a 24-hour decimal number (for example 14.5 for 14:30), must the report be made at the latest?",
+    "stem": "An incident covered by the CERT-In Directions is noticed at 09:30 IST. By what hour of the day, as a 24-hour decimal number (for example 14.5 for 14:30), must the report be made at the latest?",
     "numeric": {
-      "value": 15.6667,
-      "tolerance": 0.01
+      "value": 15.5,
+      "tolerance": 0
     },
-    "explanation": "09:40 plus 6 hours is 15:40, which is 15.67 as a decimal. See the lesson Incident response lifecycle and playbooks."
+    "explanation": "09:30 plus 6 hours is 15:30, which is 15.5 as a decimal. See the lesson Incident response lifecycle and playbooks."
   },
   {
     "id": "sec-a-q012",
@@ -322,7 +322,7 @@
     "pool": "exit",
     "sequence": [
       "Memory contents and running processes",
-      "Active network connections",
+      "Temporary files and swap space",
       "Files on the local disk",
       "Logs already shipped to a central store"
     ],

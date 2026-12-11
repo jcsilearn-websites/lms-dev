@@ -395,7 +395,7 @@
     "difficulty": "hard",
     "bloom": "apply",
     "scenario": true,
-    "stem": "An access key of a RAG ingestion service is seen in use from an unknown address. Put the playbook actions in a sensible order.",
+    "stem": "An access key of a RAG ingestion service is seen in use from an unknown address. The team's playbook confirms the alert first, then preserves logs and configuration before changing anything about the key. Put the actions in that order.",
     "sequence": [
       "Confirm from the audit logs that the use is not an expected job",
       "Capture the relevant logs and current configuration as evidence",

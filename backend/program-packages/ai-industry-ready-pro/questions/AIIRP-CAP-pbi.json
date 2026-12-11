@@ -384,7 +384,7 @@
     "difficulty": "medium",
     "bloom": "apply",
     "scenario": true,
-    "stem": "Before a generated measure goes into a shared model, put these checks in order.",
+    "stem": "Before a generated measure goes into a shared model, put these checks in order. The team reads code before running it.",
     "sequence": [
       "Write down the expected answer for a small case",
       "Read the code for tables, filters, joins and the total row",

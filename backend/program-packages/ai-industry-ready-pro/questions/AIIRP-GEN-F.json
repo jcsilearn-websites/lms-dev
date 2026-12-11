@@ -495,7 +495,7 @@
     "scenario": true,
     "stem": "A pixel has clean value x0 = 3.0, noise value 1.0 and signal fraction a = 0.64. Using x = sqrt(a) x0 + sqrt(1 - a) noise, what is x? Give one decimal place.",
     "numeric": {
-      "value": 3.0,
+      "value": 3,
       "tolerance": 0.01
     },
     "explanation": "sqrt(0.64) = 0.8 and sqrt(0.36) = 0.6, so x = 2.4 + 0.6 = 3.0. See the lesson Generative AI beyond text."
@@ -934,9 +934,9 @@
     "scenario": false,
     "stem": "Order the stages of generating an image with a text-guided diffusion model.",
     "sequence": [
-      "Encode the text prompt as numbers",
-      "Start from random noise",
-      "Remove predicted noise over many steps guided by the prompt",
+      "Write the text prompt",
+      "Turn the prompt into numbers with a text encoder",
+      "Remove predicted noise from a noisy start over many steps, guided by those numbers",
       "Obtain the finished picture"
     ],
     "explanation": "The prompt guides the denoising that turns noise into the picture. See the lesson What generative AI is and how it produces content.",

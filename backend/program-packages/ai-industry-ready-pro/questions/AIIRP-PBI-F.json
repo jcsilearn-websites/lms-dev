@@ -685,7 +685,7 @@
     "scenario": true,
     "stem": "Two lines: revenue 100 with cost 50, and revenue 900 with cost 810. Margin % is total profit divided by total revenue. Give the overall margin percent.",
     "numeric": {
-      "value": 14.0,
+      "value": 14,
       "tolerance": 0.01
     },
     "explanation": "Total revenue is 1,000 and cost 860, so margin is 14 percent. Averaging the line margins (50 and 10) would wrongly give 30. See the lesson DAX basics."
@@ -1339,10 +1339,10 @@
     "sequence": [
       "Load the raw rows",
       "Trim and standardise the region text",
-      "Set the amount column to a number type",
-      "Remove duplicate rows by order_id"
+      "Remove duplicate rows by order_id and region",
+      "Check the row count and totals against the source"
     ],
-    "explanation": "Standardising and typing before de-duplicating makes repeated rows comparable. Load comes first. See the lesson Cleaning and shaping data with Power Query and M.",
+    "explanation": "Differently spelled regions must be standardised before duplicates can be recognised, and the result is checked against the source afterwards. See the lesson Cleaning and shaping data with Power Query and M.",
     "pool": "exit"
   },
   {
@@ -1752,7 +1752,7 @@
     "difficulty": "medium",
     "bloom": "create",
     "scenario": true,
-    "stem": "Arrange the parts of a data story page in the recommended reading order.",
+    "stem": "Arrange the parts of a one-page data story as an argument: first what is being measured, last what to do about it, with each claim made before its proof.",
     "sequence": [
       "Context: measure, period and comparison",
       "Finding stated as a title",

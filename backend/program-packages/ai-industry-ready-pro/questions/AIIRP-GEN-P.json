@@ -286,15 +286,14 @@
     "difficulty": "easy",
     "bloom": "understand",
     "scenario": false,
-    "stem": "Arrange these parts in the order that gives a readable system prompt, following the lesson's briefing list from first to last.",
+    "stem": "Arrange these parts of a system prompt following the lesson's briefing list, from first to last.",
     "sequence": [
       "Who the assistant serves and for whom",
       "What is in and out of scope",
       "Behaviour rules with their reasons",
-      "Shape of the output",
       "What to do when the answer is not available"
     ],
-    "explanation": "The lesson's briefing goes from who and for whom, to scope, to behaviour rules, to output shape, to the fallback. Order is a readability convention, not a hard requirement of any API. See the lesson System prompts and role design."
+    "explanation": "The lesson's briefing goes from who the assistant serves, to scope, to behaviour rules with reasons, to what to do when the answer is not available. The order helps a reader; no API requires it. See the lesson System prompts and role design."
   },
   {
     "id": "gen-p-q013",
@@ -1818,11 +1817,11 @@
     "difficulty": "medium",
     "bloom": "apply",
     "scenario": false,
-    "stem": "Order a safe loop for adding a feature with a coding assistant, from first to last.",
+    "stem": "Order a safe loop for adding a feature with a coding assistant, in which the plan is made from the written rules and the tests are written against the agreed plan.",
     "sequence": [
       "Write the rules and edge cases",
       "Ask for a plan and correct it",
-      "Write tests from the rules",
+      "Write tests against the agreed plan",
       "Ask for a small change and read the diff",
       "Run the tests and commit"
     ],
