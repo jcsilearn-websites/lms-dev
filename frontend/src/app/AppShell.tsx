@@ -95,7 +95,6 @@ export function AppShell() {
     pathname,
     title,
     platform,
-    roleLabel,
   };
 
   return (

@@ -24,7 +24,7 @@ async function openSignIn(page: Page) {
 
 for (const width of [1280, 360] as const) {
   for (const scheme of ['light', 'dark'] as const) {
-    test(`sign-in page at ${width} px, ${scheme}: logo, picture, a usable form, accessible`, async ({
+    test(`sign-in page at ${width} px, ${scheme}: logo, a usable form, accessible`, async ({
       page,
     }) => {
       await page.setViewportSize({ width, height: width === 360 ? 780 : 800 });
@@ -69,7 +69,7 @@ test('the sign-in logo is the original file, on the light surface, with no filte
   }
 });
 
-test('the sign-in layout: picture panel and form are exactly as tall, the tabs change the picture, no video, no letter tile', async ({
+test('the sign-in layout: no audience selector, logo at the top of the form and not on the picture, equal heights', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
@@ -77,20 +77,20 @@ test('the sign-in layout: picture panel and form are exactly as tall, the tabs c
   const aside = page.locator('.auth-aside');
   const form = page.locator('.auth-form-col');
   await expect(aside).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Faculty', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Administrator', exact: true })).toHaveCount(0);
+  await expect(page.getByText('Show the sign-in for')).toHaveCount(0);
+  await expect(aside.getByRole('img', { name: 'JCS iLearn' })).toHaveCount(0);
+  await expect(form.getByRole('img', { name: 'JCS iLearn' })).toBeVisible();
+  const logoBox = await form.getByRole('img', { name: 'JCS iLearn' }).boundingBox();
+  const heading = await form.getByRole('heading', { level: 1 }).boundingBox();
+  expect(logoBox && heading && logoBox.y < heading.y).toBe(true);
   const a = await aside.boundingBox();
   const f = await form.boundingBox();
   const shell = await page.locator('.auth-shell').boundingBox();
-  // the panel has a 12 px margin inside the container; the container and the form column are the same height
   expect(Math.abs((f?.height ?? 0) - (shell?.height ?? -1))).toBeLessThanOrEqual(2);
   expect(Math.abs((a?.height ?? 0) + 24 - (shell?.height ?? -1))).toBeLessThanOrEqual(2);
   await expect(page.locator('video')).toHaveCount(0);
-  await expect(page.locator('.auth-stage').getByText(/^[A-Z]{1,2}$/)).toHaveCount(0);
-  // the tabs only change the picture and the headline
-  await page.getByRole('button', { name: 'Faculty', exact: true }).click();
-  await expect(aside).toHaveAttribute('data-audience', 'faculty');
-  await expect(aside.getByText('Your classes, ready when you are')).toBeVisible();
-  await page.getByRole('button', { name: 'Administrator', exact: true }).click();
-  await expect(aside).toHaveAttribute('data-audience', 'administrator');
   // the form side is white in every theme
   await page.emulateMedia({ colorScheme: 'dark' });
   await page.reload();
@@ -101,6 +101,50 @@ test('the sign-in layout: picture panel and form are exactly as tall, the tabs c
   // a phone: no picture, the logo above the form
   await page.setViewportSize({ width: 360, height: 780 });
   await expect(page.locator('.auth-aside')).toHaveCount(0);
+  await expect(page.locator('.auth-form').getByRole('img', { name: 'JCS iLearn' })).toBeVisible();
+});
+
+test('the slideshow advances by itself, the dots jump, hovering pauses it', async ({ page }) => {
+  await page.clock.install();
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await openSignIn(page);
+  const dots = page.locator('.auth-aside').getByRole('button', { name: /^Show photo \d of \d$/ });
+  const count = await dots.count();
+  expect(count).toBeGreaterThanOrEqual(5);
+  await expect(dots.nth(0)).toHaveAttribute('aria-pressed', 'true');
+  await page.clock.fastForward(5200);
+  await expect(dots.nth(1)).toHaveAttribute('aria-pressed', 'true');
+  await dots.nth(3).click();
+  await expect(dots.nth(3)).toHaveAttribute('aria-pressed', 'true');
+  // paused while the pointer is over the panel
+  await page.locator('.auth-aside').hover();
+  await page.clock.fastForward(12_000);
+  await expect(dots.nth(3)).toHaveAttribute('aria-pressed', 'true');
+  await page.mouse.move(5, 5);
+  await page.clock.fastForward(5200);
+  await expect(dots.nth(4)).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('with reduced motion the slideshow does not advance by itself, the dots still work', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.clock.install();
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await openSignIn(page);
+  const dots = page.locator('.auth-aside').getByRole('button', { name: /^Show photo \d of \d$/ });
+  await page.clock.fastForward(16_000);
+  await expect(dots.nth(0)).toHaveAttribute('aria-pressed', 'true');
+  await dots.nth(2).click();
+  await expect(dots.nth(2)).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('the logo has a transparent background in the app, in light and in dark', async ({ page }) => {
+  await signInAsAdmin(page, COLLEGE);
+  const sidebar = page.getByRole('complementary', { name: 'Sidebar' });
+  await expectLogo(sidebar, 'the light sidebar');
+  await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark'));
+  await expectLogo(sidebar, 'the dark sidebar');
 });
 
 test('the platform sign-in page shows the logo', async ({ page }) => {

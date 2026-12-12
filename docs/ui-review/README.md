@@ -54,7 +54,7 @@ unique LMS page designs) rendered OFFLINE by `tools/login-bg/` (three.js, determ
 
 Only the ORIGINAL artwork (`brand-source/jcs-ilearn-logo-transparent.png`: dark blue lettering, grey gear and checkmark), optimised in `public/brand/` with the same
 pixels and colours (`brand-source/make-brand-assets.py`). No recoloured variant exists. It stands bare on light surfaces; on a dark surface (the navy sidebar, the dark
-theme) it sits on a small white rounded plate (`.logo-plate` in `index.css`). Never a CSS filter, tint or invert (E2E `21-brand.spec.ts` checks the file and `filter: none`).
+theme) the same file is drawn as a white silhouette by one CSS filter (`.logo-wrap` in `index.css`, Step 20); no plate. The file is never edited (E2E `21-brand.spec.ts`).
 
 ## What changes on every screen
 

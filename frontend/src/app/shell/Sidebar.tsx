@@ -15,8 +15,6 @@ export interface SidebarProps {
   /** the college (or the platform) this is */
   title: string;
   platform: boolean;
-  /** the role line at the foot ("Learner", "Institution administrator", ...) */
-  roleLabel: string;
   /** the caller's own courses (not shown on the platform host) */
   courses: OfferingDto[];
   /** icons only (wide screens) */
@@ -192,26 +190,7 @@ export function Sidebar(p: SidebarProps) {
         ))}
       </nav>
 
-      <div className="shrink-0 border-t border-border p-2">
-        <div className={cn('flex items-center gap-1', rail && 'flex-col')}>
-          <p
-            className={cn(
-              'flex min-w-0 flex-1 items-center gap-2.5 px-3 py-2',
-              rail && 'justify-center px-0',
-            )}
-            title={`Current role: ${p.roleLabel}`}
-          >
-            <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full bg-success" />
-            <span className={cn('min-w-0', rail && 'sr-only')}>
-              <span className="block text-[0.6875rem] font-semibold uppercase tracking-wider text-muted-foreground">
-                Current role
-              </span>
-              <span className="block truncate text-sm font-semibold">{p.roleLabel}</span>
-            </span>
-          </p>
-          {rail && toggle}
-        </div>
-      </div>
+      {rail && <div className="shrink-0 border-t border-border p-2">{toggle}</div>}
       {tip.node}
     </div>
   );

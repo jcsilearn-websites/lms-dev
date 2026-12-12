@@ -374,45 +374,24 @@
     background: var(--navy);
   }
 
-  /* The logo is always the original artwork. On a light surface it stands bare; on a dark one (a navy area or the dark theme) it sits on a
-     small white rounded plate. Never a filter, a tint or another file. */
-  .logo-plate {
+  /* The logo is always the original FILE, on a transparent background: no plate, box, border or shadow. In the dark theme (or a navy area) the
+     same file is drawn as a one-colour white silhouette by a filter, because its wordmark is navy; the file itself is never edited. */
+  .logo-wrap {
     display: inline-flex;
     flex-shrink: 0;
     align-items: center;
     justify-content: center;
     line-height: 0;
+    background: transparent;
   }
-  .on-navy .logo-plate,
-  :root[data-theme="dark"] .logo-plate {
-    border-radius: 0.625rem;
-    background: #ffffff;
-    padding: 0.3rem 0.55rem;
-    box-shadow: 0 1px 2px rgb(0 0 20 / 0.25);
+  .on-navy .logo-wrap img,
+  :root[data-theme="dark"] .logo-wrap img {
+    filter: brightness(0) invert(1);
   }
   @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) .logo-plate {
-      border-radius: 0.625rem;
-      background: #ffffff;
-      padding: 0.3rem 0.55rem;
-      box-shadow: 0 1px 2px rgb(0 0 20 / 0.25);
+    :root:not([data-theme="light"]) .logo-wrap img {
+      filter: brightness(0) invert(1);
     }
-  }
-  /* the logo is bare on the light form side; on the dark picture panel of the sign-in screens it keeps its small white plate */
-  :root:root .auth-stage .logo-plate {
-    background: transparent;
-    padding: 0;
-    box-shadow: none;
-  }
-  :root:root .auth-stage .auth-aside .logo-plate {
-    position: absolute;
-    top: 1.1rem;
-    left: 1.1rem;
-    z-index: 2;
-    border-radius: 0.6rem;
-    background: #ffffff;
-    padding: 0.25rem 0.5rem;
-    box-shadow: 0 1px 2px rgb(0 0 20 / 0.25);
   }
 
   /* The sign-in stage (Step 19): light and plain, no picture behind it. One white container: the picture panel on the left, the form on
@@ -464,8 +443,12 @@
     min-height: 0;
     overflow: hidden;
     border-radius: 1.375rem;
-    background: #0b1050;
+    background: linear-gradient(160deg, #1a2035 0%, #0e1322 100%);
     color: #ffffff;
+  }
+  .auth-aside-credit {
+    font-size: 0.6875rem;
+    color: rgb(255 255 255 / 0.75);
   }
   .auth-aside-img {
     position: absolute;
@@ -474,7 +457,7 @@
     height: 100%;
     object-fit: cover;
     opacity: 0;
-    transition: opacity 0.35s ease;
+    transition: opacity 0.8s ease;
   }
   .auth-aside-img[data-active="true"] {
     opacity: 1;
@@ -537,40 +520,6 @@
   @media (prefers-reduced-motion: reduce) {
     .auth-aside-img {
       transition: none;
-    }
-  }
-  /* the segmented control above the form */
-  .auth-tabs {
-    display: flex;
-    border: 0;
-    min-width: 0;
-    gap: 0.25rem;
-    margin-bottom: 1.5rem;
-    border-radius: 9999px;
-    background: var(--muted);
-    padding: 0.25rem;
-  }
-  .auth-tab {
-    flex: 1;
-    min-height: 2.25rem;
-    border-radius: 9999px;
-    padding: 0 0.5rem;
-    font-size: 0.8125rem;
-    font-weight: 600;
-    color: var(--muted-foreground);
-  }
-  .auth-tab[aria-pressed="true"] {
-    background: #ffffff;
-    color: var(--navy-deep);
-    box-shadow: 0 1px 3px rgb(16 24 40 / 0.15);
-  }
-  .auth-tab:focus-visible {
-    outline: 3px solid var(--primary);
-    outline-offset: 1px;
-  }
-  @media (pointer: coarse) {
-    .auth-tab {
-      min-height: 2.75rem;
     }
   }
 }
