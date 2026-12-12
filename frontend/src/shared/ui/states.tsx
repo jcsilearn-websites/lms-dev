@@ -62,14 +62,21 @@ export function ErrorState({
   const dead = error instanceof ApiError && (error.status === 404 || error.status === 403);
   // not allowed is an answer, not a failure: a calm card with the way out (Step 19), never the red "could not load"
   if (error instanceof ApiError && error.status === 403) {
+    const labOff = error.code === 'ailab_disabled';
     return (
       <div role="status" className="card px-6 py-8 text-center">
         <span className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-muted text-muted-foreground">
           <Icon icon={LockSimpleIcon} size="lg" />
         </span>
-        <p className="font-semibold">This page is not available to your account</p>
+        <p className="font-semibold">
+          {labOff
+            ? 'The AI Skills Lab is switched off for this college'
+            : 'This page is not available to your account'}
+        </p>
         <p className="mx-auto mt-1 max-w-md text-sm text-muted-foreground">
-          If you think it should be, ask your college administrator.
+          {labOff
+            ? 'An administrator can switch it on under Manage the AI lab.'
+            : 'If you think it should be, ask your college administrator.'}
         </p>
         <div className="mt-4 flex justify-center">
           <a href="/" className="text-sm font-semibold text-primary underline">

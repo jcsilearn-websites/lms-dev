@@ -20,7 +20,18 @@ const MIN_GAP_MS = 1500;
 const signature = (me: MeResponse | null | undefined): string =>
   me ? `${me.user.id}|${me.tenant?.id ?? 'platform'}` : '';
 
+const NOTICE_KEY = 'lms:identity-notice';
+
 export function startIdentitySync(queryClient: QueryClient, router: AnyRouter): () => void {
+  try {
+    const who = sessionStorage.getItem(NOTICE_KEY);
+    if (who) {
+      sessionStorage.removeItem(NOTICE_KEY);
+      toast.success(`You are now signed in as ${who}.`);
+    }
+  } catch {
+    /* storage blocked */
+  }
   let checking = false;
   let lastCheck = 0;
   let channel: BroadcastChannel | null = null;
@@ -70,9 +81,13 @@ export function startIdentitySync(queryClient: QueryClient, router: AnyRouter): 
         });
         return;
       }
-      queryClient.setQueryData(meKey, fresh);
-      await router.navigate({ to: '/', replace: true });
-      toast.success(`You are now signed in as ${fresh.user.displayName}.`);
+      // a different person: the cleanest way to leave nothing of the old one on screen is a fresh page load
+      try {
+        sessionStorage.setItem(NOTICE_KEY, fresh.user.displayName);
+      } catch {
+        /* storage blocked: the page still reloads, only the notice is lost */
+      }
+      window.location.assign('/');
     } finally {
       checking = false;
     }
