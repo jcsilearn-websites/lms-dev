@@ -213,3 +213,7 @@ What a learner types into the lab (a question to the document assistant, a sampl
 | `ailab_usage_months`                                         | calls and tokens per college and month                                                                                                                                                            | kept (a college aggregate)                                                                      | no                                             | stays (no person in it)                                                                            |
 - Documents and test questions are the college's content, not personal data of a learner.
 - The sampling lab and the assistant send the learner's text to the provider as given. The provider's own retention is the provider's: **COUNSEL / owner:** choose a plan that does not train on prompts and record it here.
+
+## Profile photos (Step 19)
+
+One photo per account (`lms.user_avatars`), deleted by a trigger when the account is erased. It is NOT in the data export yet (known gap). Removing it is the member's own action (Settings > My account).

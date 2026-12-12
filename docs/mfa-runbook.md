@@ -86,5 +86,5 @@ a sealed offline copy apart from the database backups (`docs/production-config.m
 
 ## Local development and tests
 
-`MFA_ENFORCEMENT` is `required` by default (production refuses `off`). To work without it locally set `MFA_ENFORCEMENT=off` in `.env`. With it on,
+`MFA_ENFORCEMENT` is `required` by default (production refuses `off`). To work without it locally set `MFA_ENFORCEMENT=off` in the ROOT `.env` (the file the API loads; `backend/.env` is not read by the API). With it on,
 the enrolment link is in the mail the **worker** sends (`pnpm dev` runs it; `EMAIL_PROVIDER=console` prints it, `file` writes it).
