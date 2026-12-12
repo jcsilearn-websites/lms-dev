@@ -1,8 +1,8 @@
-import type { MyOfferingsProgress, OfferingDto, ProfileDto } from '@lms/backend/contracts';
+import type { MyOfferingsProgress, OfferingDto } from '@lms/backend/contracts';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { useCapabilities } from '../../app/capabilities';
-import { ApiError, api } from '../../shared/api/client';
+import { ApiError } from '../../shared/api/client';
 import { Icon } from '../../shared/ui/icon';
 import {
   ArrowRightIcon,

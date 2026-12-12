@@ -71,9 +71,8 @@ describe('college settings (branding)', () => {
     );
     await user.clear(colour);
     await user.type(colour, '#1e3a8a');
-    expect(await screen.findByRole('status')).toHaveTextContent(
-      'too dark to read on the dark theme',
-    );
+    // Step 19: the dark theme (charcoal and orange) always uses its own colours, so a dark college colour no longer warns
+    await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument());
   });
 });
 
