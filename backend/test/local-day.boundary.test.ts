@@ -205,7 +205,7 @@ describe('streaks and the week of the learner dashboard use the local day', () =
     owner.query(
       `INSERT INTO lms.learner_rewards (tenant_id, membership_id, total_xp, items_completed, assessments_passed, milestones,
                                         certificates, streak_run, longest_streak, last_active_day, last_bridge_day, updated_at)
-       SELECT tm.tenant_id, tm.id, 10, 1, 0, 0, 0, $3::int, $3::int, $4::date, $5::date, now()
+       SELECT tm.tenant_id, tm.id, 10, 1, 0, 0, 0, $3::int, $3::int, $4::date, $5::date, now() -- date-ok: updated_at is a timestamp, not a day
          FROM lms.tenant_memberships tm WHERE tm.tenant_id = $1 AND tm.user_id = $2
        ON CONFLICT (tenant_id, membership_id) DO UPDATE SET streak_run = EXCLUDED.streak_run,
          longest_streak = EXCLUDED.longest_streak, last_active_day = EXCLUDED.last_active_day,
