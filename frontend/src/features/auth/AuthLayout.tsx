@@ -82,7 +82,11 @@ export function AuthLayout({
         )}
         <main className="auth-form-col">
           <div className="auth-form">
-            {!wide && <Logo className="mx-auto mb-4 h-8" />}
+            {!wide && (
+              <div role="banner">
+                <Logo className="mx-auto mb-4 h-8" />
+              </div>
+            )}
             {!platform && (
               <fieldset className="auth-tabs">
                 <legend className="sr-only">Show the sign-in for</legend>

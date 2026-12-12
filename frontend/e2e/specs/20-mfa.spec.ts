@@ -252,7 +252,7 @@ test('a reset with three platform administrators: filed, approved by another, st
   for (const n of [1, 2, 3]) {
     const page = await (await browser.newContext()).newPage();
     people.push(await enrol(page, { slug: 'admin', email: `mfa-root${n}@e2e.test` }));
-    await expect(page.getByRole('heading', { name: 'Colleges' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Colleges', exact: true })).toBeVisible();
     pages.push(page);
   }
   const [filer, approver] = pages as [Page, Page, Page];
@@ -282,7 +282,7 @@ test('a reset with three platform administrators: filed, approved by another, st
   // the person still has the phone: signing in with it cancels the reset
   const signIn = await (await browser.newContext()).newPage();
   await codeStep(signIn, subject, await freshCode(subject));
-  await expect(signIn.getByRole('heading', { name: 'Colleges' })).toBeVisible();
+  await expect(signIn.getByRole('heading', { name: 'Colleges', exact: true })).toBeVisible();
   await filer.reload();
   await expect(mine.getByText('Cancelled')).toBeVisible();
   await expect(mine).toContainText('the person signed in with their second step');

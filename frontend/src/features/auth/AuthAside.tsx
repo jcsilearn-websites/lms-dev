@@ -25,7 +25,12 @@ export function AuthAside({
   }, [audience]);
   const a = AUDIENCES[audience];
   return (
-    <aside className="auth-aside" aria-label="About this sign-in" data-audience={audience}>
+    <aside
+      className="auth-aside"
+      role="banner"
+      aria-label="About this sign-in"
+      data-audience={audience}
+    >
       {(Object.keys(AUDIENCES) as AudienceId[]).map((id) => {
         const wanted = id === audience || warm.has(id) || loaded.has(id);
         return wanted ? (
@@ -43,7 +48,7 @@ export function AuthAside({
         ) : null;
       })}
       <div className="auth-aside-shade" aria-hidden="true" />
-      <Logo small className="h-6" />
+      <Logo className="h-6" />
       <div className="auth-aside-copy">
         <p className="auth-aside-kicker">{a.kicker}</p>
         <p className="auth-aside-headline" aria-live="polite">
