@@ -144,7 +144,7 @@ export function AdminHome() {
               icon={i.TrendUpIcon}
               label="Active today"
               value={active.isError ? null : active.data?.dau}
-              hint={state(active.data?.mau, (n) => `${n} active in 30 days`)}
+              hint={state(active.data?.mau, (n) => `${n} people active in 30 days`)}
               tone={active.data && active.data.dau > 0 ? 'success' : 'neutral'}
             />
             <StatTile

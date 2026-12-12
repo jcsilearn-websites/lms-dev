@@ -197,6 +197,8 @@ const learnerDash: LearnerDashboard = {
     active: d === '13' || d === '14',
   })),
   streak: 2,
+  dueTotal: 1,
+  releasedTotal: 1,
 };
 
 describe('learner dashboard', () => {
@@ -262,7 +264,7 @@ describe('learner dashboard', () => {
               { error: { code: 'internal_error', message: 'x', requestId: 'r' } },
               { status: 500 },
             )
-          : HttpResponse.json({ ...learnerDash, upcoming: [], released: [], streak: 0, week: [] }),
+          : HttpResponse.json({ ...learnerDash, upcoming: [], released: [], streak: 0, dueTotal: 0, releasedTotal: 0, week: [] }),
       ),
     );
     const { user } = renderApp('/');

@@ -204,6 +204,8 @@ export function mockSignedIn(me: MeResponse = adminMe) {
         resume: null,
         week: [],
         streak: 0,
+        dueTotal: 0,
+        releasedTotal: 0,
       }),
     ),
     // the home page of someone who teaches, and of an administrator (the college's waiting work): nothing unless a test says

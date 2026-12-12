@@ -367,14 +367,14 @@ function LearnerKpis({
       <StatTile
         icon={CalendarBlankIcon}
         label="Due in 14 days"
-        value={dash.isError ? null : dash.data ? due.length : undefined}
+        value={dash.isError ? null : dash.data?.dueTotal}
         hint={soon > 0 ? `${soon} within 3 days` : 'nothing within 3 days'}
         tone={soon > 0 ? 'warning' : 'neutral'}
       />
       <StatTile
         icon={CertificateIcon}
         label="Grades released"
-        value={dash.isError ? null : dash.data ? dash.data.released.length : undefined}
+        value={dash.isError ? null : dash.data?.releasedTotal}
         hint="recently"
       />
     </ul>

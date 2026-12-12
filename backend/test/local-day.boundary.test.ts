@@ -200,6 +200,18 @@ describe('daily rollups use the local day', () => {
 });
 
 describe('streaks and the week of the learner dashboard use the local day', () => {
+  // Step 20: the streak is the REWARDS streak (days with XP, lms.streak_current); the week still shows activity days.
+  const setStreak = (run: number, last: string, bridge: string | null) =>
+    owner.query(
+      `INSERT INTO lms.learner_rewards (tenant_id, membership_id, total_xp, items_completed, assessments_passed, milestones,
+                                        certificates, streak_run, longest_streak, last_active_day, last_bridge_day, updated_at)
+       SELECT tm.tenant_id, tm.id, 10, 1, 0, 0, 0, $3::int, $3::int, $4::date, $5::date, now()
+         FROM lms.tenant_memberships tm WHERE tm.tenant_id = $1 AND tm.user_id = $2
+       ON CONFLICT (tenant_id, membership_id) DO UPDATE SET streak_run = EXCLUDED.streak_run,
+         longest_streak = EXCLUDED.longest_streak, last_active_day = EXCLUDED.last_active_day,
+         last_bridge_day = EXCLUDED.last_bridge_day`,
+      [A.tenantId, A.memberUserId, run, last, bridge],
+    );
   const dash = async (at: string) =>
     one<{ r: { today: string; streak: number; week: { date: string; active: boolean }[] } }>(
       `SELECT lms.learner_dashboard($1, $2, $3::timestamptz) AS r`,
@@ -227,16 +239,22 @@ describe('streaks and the week of the learner dashboard use the local day', () =
   });
 
   it('18:29 UTC is still the 18th; 18:31 UTC is the 19th, and yesterday keeps the streak alive', async () => {
+    await setStreak(2, '2026-11-18', null);
     const before = await dash('2026-11-18T18:29:00Z');
     expect(before.today).toBe('2026-11-18');
     expect(before.streak).toBe(2); // 17th and 18th
     const after = await dash('2026-11-18T18:31:00Z');
     expect(after.today).toBe('2026-11-19');
     expect(after.streak).toBe(2); // not active "today" yet, but yesterday counts
-    // a whole local day with no activity ends it
-    const gone = await dash('2026-11-19T18:31:00Z');
-    expect(gone.today).toBe('2026-11-20');
+    // one missed local day is forgiven while forgiveness is available, then two in a row end it
+    const forgiven = await dash('2026-11-19T18:31:00Z');
+    expect(forgiven.today).toBe('2026-11-20');
+    expect(forgiven.streak).toBe(2);
+    const gone = await dash('2026-11-20T18:31:00Z');
+    expect(gone.today).toBe('2026-11-21');
     expect(gone.streak).toBe(0);
+    await setStreak(2, '2026-11-18', '2026-11-15'); // a day was forgiven within the 7 days before
+    expect((await dash('2026-11-19T18:31:00Z')).streak).toBe(0);
   });
 
   it('the week runs Monday to Sunday of the LOCAL date: Sunday 23:59 IST and Monday 00:01 IST are different weeks', async () => {
@@ -244,6 +262,7 @@ describe('streaks and the week of the learner dashboard use the local day', () =
     expect(sunday.today).toBe('2026-11-22');
     expect(sunday.week[0]?.date).toBe('2026-11-16');
     expect(sunday.week[6]).toEqual({ date: '2026-11-22', active: true });
+    await setStreak(1, '2026-11-22', null);
     const monday = await dash('2026-11-22T18:31:00Z');
     expect(monday.today).toBe('2026-11-23');
     expect(monday.week[0]?.date).toBe('2026-11-23');
@@ -260,9 +279,12 @@ describe('streaks and the week of the learner dashboard use the local day', () =
   });
 
   it('a streak runs across a month end, a year end and a leap day', async () => {
+    await setStreak(2, '2026-11-30', null);
     expect((await dash('2026-11-30T18:31:00Z')).streak).toBe(2); // 29, 30 Nov; today is 1 Dec
+    await setStreak(2, '2026-12-31', null);
     expect((await dash('2026-12-31T18:31:00Z')).today).toBe('2027-01-01');
     expect((await dash('2026-12-31T18:31:00Z')).streak).toBe(2); // 30, 31 Dec; today is 1 Jan
+    await setStreak(2, '2028-02-29', null);
     expect((await dash('2028-02-29T18:31:00Z')).today).toBe('2028-03-01');
     expect((await dash('2028-02-29T18:31:00Z')).streak).toBe(2); // 28 and 29 Feb
     expect((await dash('2028-02-29T18:29:00Z')).streak).toBe(2); // still the 29th

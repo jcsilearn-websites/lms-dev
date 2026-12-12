@@ -132,6 +132,14 @@ describe('the queue', () => {
     expect(Date.parse(script.questions[0].gradedAt)).not.toBeNaN();
   });
 
+  it('ONE TRUTH: the "waiting to grade" figure of the instructor home equals the length of the grading queue', async () => {
+    const waiting = (await queue(e.instructor.client)).items.length;
+    const teaching = ok(await e.instructor.client.get('/me/teaching/dashboard'));
+    const mine = teaching.offerings.find((o: Json) => o.offeringId === e.offeringId);
+    expect(mine.backlogAttempts).toBe(waiting);
+    expect(waiting).toBe(attempts.length - 1); // one was marked in the test above
+  });
+
   it('keeps its round-trip budget', async () => {
     for (const path of ['/me/teaching-options', `/me/grading-queue?batchId=${batch.batchId}`]) {
       t.statements.reset();

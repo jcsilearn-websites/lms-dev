@@ -85,6 +85,9 @@ export const LearnerDashboardSchema = Type.Object({
   /** the days (Monday to Sunday) of this local week; private to the learner */
   week: Type.Array(Type.Object({ date: Day, active: Type.Boolean() })),
   streak: Type.Integer(),
+  /** true totals behind the capped lists (due in 14 days; grades released) */
+  dueTotal: Type.Integer(),
+  releasedTotal: Type.Integer(),
 });
 export type LearnerDashboard = Static<typeof LearnerDashboardSchema>;
 

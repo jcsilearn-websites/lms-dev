@@ -333,6 +333,12 @@ describe('learner dashboard', () => {
     expect(dash.upcoming.map((u: Json) => u.title)).not.toContain('Open work');
     const dash0 = ok(await learner(L.behind).client.get('/me/dashboard'));
     expect(dash0.upcoming.map((u: Json) => u.title)).toContain('Open work');
+    // the tiles show TOTALS, not the length of a capped list
+    expect(dash0.dueTotal).toBe(
+      dash0.upcoming.filter((u: Json) => ['assignment_due', 'assessment_closes'].includes(u.kind))
+        .length,
+    );
+    expect(dash0.releasedTotal).toBeGreaterThanOrEqual(dash0.released.length);
     expect(dash0.released.map((r: Json) => r.title)).toEqual(
       expect.arrayContaining(['Essay A', 'Essay B']),
     );
@@ -340,15 +346,27 @@ describe('learner dashboard', () => {
     expect(JSON.stringify(dash0)).not.toMatch(/Missed|Low|Idle|Fine/);
   });
 
-  it('the streak counts consecutive local days with activity, and is private to the learner', async () => {
+  it('the streak is the rewards streak (days with XP), and is private to the learner', async () => {
     const who = learner(L.fine);
-    for (const d of [0, 1, 2, 4])
-      await owner.query(
-        `INSERT INTO lms.member_activity_days (tenant_id, user_id, day) VALUES ($1,$2, lms.local_day(now(), 'Asia/Kolkata') - $3::int) ON CONFLICT DO NOTHING`,
-        [A.tenantId, who.userId, d],
-      );
+    // activity alone (signing in) is no streak; the ledger's run is
+    await owner.query(
+      `INSERT INTO lms.member_activity_days (tenant_id, user_id, day) VALUES ($1,$2, lms.local_day(now(), 'Asia/Kolkata')) ON CONFLICT DO NOTHING`,
+      [A.tenantId, who.userId],
+    );
+    expect(ok(await who.client.get('/me/dashboard')).streak).toBe(0);
+    await owner.query(
+      `INSERT INTO lms.learner_rewards (tenant_id, membership_id, total_xp, items_completed, assessments_passed, milestones,
+                                        certificates, streak_run, longest_streak, last_active_day, updated_at)
+       SELECT tm.tenant_id, tm.id, 30, 3, 0, 0, 0, 3, 3, lms.local_day(now(), 'Asia/Kolkata'), now()
+         FROM lms.tenant_memberships tm WHERE tm.tenant_id = $1 AND tm.user_id = $2
+       ON CONFLICT (tenant_id, membership_id) DO UPDATE SET streak_run = 3, longest_streak = 3,
+         last_active_day = EXCLUDED.last_active_day`,
+      [A.tenantId, who.userId],
+    );
     const dash = ok(await who.client.get('/me/dashboard'));
-    expect(dash.streak).toBe(3); // today, yesterday, the day before; day 3 is a gap
+    expect(dash.streak).toBe(3);
+    // ONE TRUTH: Achievements says the same
+    expect(ok(await who.client.get('/me/rewards')).currentStreak).toBe(3);
     // nothing of it reaches anyone else's responses
     expect(
       JSON.stringify(ok(await ic().get(`/offerings/${e.offeringId}/dashboard`))),
