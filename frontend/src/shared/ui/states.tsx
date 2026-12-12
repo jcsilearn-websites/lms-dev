@@ -3,7 +3,7 @@ import { ApiError } from '../api/client';
 import { describeError } from '../api/errors';
 import { Button } from './button';
 import { Icon } from './icon';
-import { TrayIcon, WarningCircleIcon } from './icons';
+import { LockSimpleIcon, TrayIcon, WarningCircleIcon } from './icons';
 
 /** Placeholder block with a fixed size, so the page does not shift when the data arrives. */
 export function Skeleton({ className = 'h-4 w-full' }: { className?: string }) {
@@ -60,6 +60,25 @@ export function ErrorState({
 }) {
   // a screen that cannot be shown at all (gone, or not yours) needs a way out
   const dead = error instanceof ApiError && (error.status === 404 || error.status === 403);
+  // not allowed is an answer, not a failure: a calm card with the way out (Step 19), never the red "could not load"
+  if (error instanceof ApiError && error.status === 403) {
+    return (
+      <div role="status" className="card px-6 py-8 text-center">
+        <span className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-muted text-muted-foreground">
+          <Icon icon={LockSimpleIcon} size="lg" />
+        </span>
+        <p className="font-semibold">This page is not available to your account</p>
+        <p className="mx-auto mt-1 max-w-md text-sm text-muted-foreground">
+          If you think it should be, ask your college administrator.
+        </p>
+        <div className="mt-4 flex justify-center">
+          <a href="/" className="text-sm font-semibold text-primary underline">
+            Go to the home page
+          </a>
+        </div>
+      </div>
+    );
+  }
   return (
     <div role="alert" className="card border-danger/50 px-6 py-8 text-center">
       <span className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-danger/10 text-danger">

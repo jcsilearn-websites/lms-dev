@@ -30,7 +30,7 @@ for (const width of [1280, 360] as const) {
       await page.setViewportSize({ width, height: width === 360 ? 780 : 800 });
       await page.emulateMedia({ colorScheme: scheme });
       await openSignIn(page);
-      await expectLogo(page.getByRole('banner'), 'the sign-in page');
+      await expectLogo(page.locator('.auth-stage'), 'the sign-in page');
       await expect(page.locator('.auth-stage')).toBeVisible();
       // the whole form is on the first screen
       for (const control of [
@@ -53,7 +53,7 @@ test('the sign-in logo is the original file, on the light surface, with no filte
   page,
 }) => {
   await openSignIn(page);
-  const logo = page.getByRole('banner').getByRole('img', { name: 'JCS iLearn', exact: true });
+  const logo = page.locator('.auth-stage').getByRole('img', { name: 'JCS iLearn', exact: true });
   await expect(logo).toHaveAttribute('src', '/brand/jcs-ilearn.png');
   expect(await logo.evaluate((el) => (el as HTMLImageElement).srcset)).toContain(
     '/brand/jcs-ilearn@2x.png',
@@ -69,32 +69,43 @@ test('the sign-in logo is the original file, on the light surface, with no filte
   }
 });
 
-test('the background video: wide screens only, never with reduced motion, a poster on a phone', async ({
+test('the sign-in layout: picture panel and form are exactly as tall, the tabs change the picture, no video, no letter tile', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
-  await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await page.goto(`${originOf(COLLEGE)}/login`);
-  const video = page.locator('.login-video video');
-  await expect(video).toHaveCount(1);
-  await expect(video).toHaveJSProperty('muted', true);
-  await expect(video).toHaveJSProperty('loop', true);
-
-  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await openSignIn(page);
+  const aside = page.locator('.auth-aside');
+  const form = page.locator('.auth-form-col');
+  await expect(aside).toBeVisible();
+  const a = await aside.boundingBox();
+  const f = await form.boundingBox();
+  const shell = await page.locator('.auth-shell').boundingBox();
+  // the panel has a 12 px margin inside the container; the container and the form column are the same height
+  expect(Math.abs((f?.height ?? 0) - (shell?.height ?? -1))).toBeLessThanOrEqual(2);
+  expect(Math.abs((a?.height ?? 0) + 24 - (shell?.height ?? -1))).toBeLessThanOrEqual(2);
+  await expect(page.locator('video')).toHaveCount(0);
+  await expect(page.locator('.auth-stage').getByText(/^[A-Z]{1,2}$/)).toHaveCount(0);
+  // the tabs only change the picture and the headline
+  await page.getByRole('button', { name: 'Faculty', exact: true }).click();
+  await expect(aside).toHaveAttribute('data-audience', 'faculty');
+  await expect(aside.getByText('Your classes, ready when you are')).toBeVisible();
+  await page.getByRole('button', { name: 'Administrator', exact: true }).click();
+  await expect(aside).toHaveAttribute('data-audience', 'administrator');
+  // the form side is white in every theme
+  await page.emulateMedia({ colorScheme: 'dark' });
   await page.reload();
-  await expect(page.locator('.auth-stage')).toBeVisible();
-  await expect(page.locator('.login-video video')).toHaveCount(0);
-
-  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  const bg = await page
+    .locator('.auth-shell')
+    .evaluate((el) => getComputedStyle(el).backgroundColor);
+  expect(bg).toBe('rgb(255, 255, 255)');
+  // a phone: no picture, the logo above the form
   await page.setViewportSize({ width: 360, height: 780 });
-  await page.reload();
-  await expect(page.locator('.auth-stage')).toBeVisible();
-  await expect(page.locator('.login-video video')).toHaveCount(0);
+  await expect(page.locator('.auth-aside')).toHaveCount(0);
 });
 
 test('the platform sign-in page shows the logo', async ({ page }) => {
   await page.goto(`${originOf('admin')}/login`);
-  await expectLogo(page.getByRole('banner'), 'the platform sign-in page');
+  await expectLogo(page.locator('.auth-stage'), 'the platform sign-in page');
 });
 
 test('the logo is at the top of the sidebar: wide, collapsed, in the phone menu, and for the platform', async ({

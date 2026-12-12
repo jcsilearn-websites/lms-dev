@@ -97,7 +97,7 @@ export function AppShell() {
   };
 
   return (
-    <div className="min-h-screen lg:flex">
+    <div className="app-shell min-h-screen lg:flex">
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-50 focus:rounded-md focus:bg-surface focus:p-3 focus:font-semibold focus:shadow-pop"
@@ -108,7 +108,7 @@ export function AppShell() {
         <aside
           aria-label="Sidebar"
           className={cn(
-            'sticky top-0 z-30 h-screen shrink-0 border-r border-border bg-surface',
+            'shell-chrome sticky top-0 z-30 h-screen shrink-0 border-r border-border bg-surface',
             rail ? 'w-[4.25rem]' : 'w-64',
           )}
         >
@@ -126,7 +126,7 @@ export function AppShell() {
           onClick={(e) => {
             if (e.target === dialog.current) setDrawer(false);
           }}
-          className="m-0 h-dvh max-h-dvh w-[min(19rem,calc(100vw-3rem))] border-r border-border bg-surface p-0 text-foreground shadow-pop"
+          className="shell-chrome m-0 h-dvh max-h-dvh w-[min(19rem,calc(100vw-3rem))] border-r border-border bg-surface p-0 text-foreground shadow-pop"
         >
           {open && (
             <div className="relative h-full">
@@ -146,8 +146,8 @@ export function AppShell() {
         </dialog>
       )}
 
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 flex h-14 items-center gap-2 border-b border-border bg-surface px-3 sm:gap-3 sm:px-6 lg:h-16">
+      <div className="app-shell-body flex min-w-0 flex-1 flex-col">
+        <header className="shell-chrome sticky top-0 z-20 flex h-14 items-center gap-2 border-b border-border bg-surface px-3 sm:gap-3 sm:px-6 lg:h-16">
           {!wide && (
             <>
               <button
@@ -178,10 +178,13 @@ export function AppShell() {
             email={me?.user.email ?? ''}
             roleLabel={roleLabel}
             platform={platform}
+            photo={me?.user.avatarUrl}
             onSignOut={() => void signOut()}
           />
         </header>
-        <EmailStatusBanner canManage={has('email.suppression.manage')} />
+        <div className="shell-chrome">
+          <EmailStatusBanner canManage={has('email.suppression.manage')} />
+        </div>
         <main
           id="main"
           tabIndex={-1}

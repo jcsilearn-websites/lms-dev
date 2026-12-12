@@ -56,3 +56,6 @@ if (hostKind === 'tenant')
       .then((m) => m.takeStore.sweep(Date.now()))
       .catch(() => {});
   }, 10_000);
+
+// identity-safe tabs (ADR 0040): a lazy chunk that notices when another tab signed in as somebody else
+void import('./app/identitySync').then((m) => m.startIdentitySync(queryClient, router));

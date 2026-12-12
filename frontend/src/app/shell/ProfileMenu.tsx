@@ -1,5 +1,6 @@
 import { Link } from '@tanstack/react-router';
 import { useEffect, useId, useRef, useState } from 'react';
+import { Avatar, avatarVariantOf } from '../../shared/ui/avatar';
 import { Icon } from '../../shared/ui/icon';
 import * as i from '../../shared/ui/icons';
 import { cn } from '../../shared/utils/cn';
@@ -14,25 +15,17 @@ const THEMES: { pref: ThemePref; label: string; icon: string }[] = [
 const item =
   'flex min-h-11 w-full items-center gap-3 rounded-md px-3 text-left text-sm font-medium hover:bg-muted';
 
-export function initialsOf(name: string): string {
-  const words = name
-    .replace(/^(Dr|Prof|Mr|Ms|Mrs)\.?\s+/i, '')
-    .split(/\s+/)
-    .filter(Boolean);
-  const first = words[0]?.charAt(0) ?? '';
-  const last = words.length > 1 ? (words[words.length - 1]?.charAt(0) ?? '') : '';
-  return (first + last).toUpperCase() || '?';
-}
-
 /** The person's own corner at the top right: profile, settings, appearance and sign out. */
 export function ProfileMenu({
   name,
   email,
   roleLabel,
   platform,
+  photo,
   onSignOut,
 }: {
   name: string;
+  photo?: string | null | undefined;
   email: string;
   roleLabel: string;
   platform: boolean;
@@ -64,7 +57,7 @@ export function ProfileMenu({
   }, [open]);
 
   const close = () => setOpen(false);
-  const initials = initialsOf(name);
+  const variant = avatarVariantOf(roleLabel);
 
   return (
     <div ref={root} className="relative">
@@ -86,12 +79,7 @@ export function ProfileMenu({
             {roleLabel}
           </span>
         </span>
-        <span
-          aria-hidden="true"
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-navy text-xs font-bold text-white"
-        >
-          {initials}
-        </span>
+        <Avatar name={name} src={photo} variant={variant} size={32} decorative />
         <Icon icon={i.CaretDownIcon} size="sm" className="hidden text-muted-foreground sm:block" />
       </button>
       {open && (
@@ -100,12 +88,7 @@ export function ProfileMenu({
           className="rise-in absolute right-0 top-full z-50 mt-1.5 w-72 max-w-[calc(100vw-1.5rem)] rounded-xl border border-border bg-surface p-1.5 shadow-pop"
         >
           <div className="flex items-center gap-3 px-3 py-3">
-            <span
-              aria-hidden="true"
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-navy text-sm font-bold text-white"
-            >
-              {initials}
-            </span>
+            <Avatar name={name} src={photo} variant={variant} size={40} decorative />
             <div className="min-w-0">
               <p className="truncate text-sm font-semibold">{name}</p>
               <p className="truncate text-xs text-muted-foreground">{email}</p>

@@ -1,7 +1,6 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vitest/config';
-import { findLoginVideo } from './login-video';
 import { serviceWorkerPlugin } from './vite-plugin-sw';
 
 // The SPA and the API share ONE origin per college: <slug>.localhost:<port> for a tenant and
@@ -36,7 +35,6 @@ export default defineConfig({
   plugins: [react(), tailwindcss(), serviceWorkerPlugin({ buildId, retire: retireWorker })],
   define: {
     __APP_BUILD__: JSON.stringify(buildId),
-    __LOGIN_VIDEO__: JSON.stringify(findLoginVideo(new URL('./public', import.meta.url))),
   },
   server: { host: '127.0.0.1', port: 5173, strictPort: true, allowedHosts, proxy },
   preview: { host: '127.0.0.1', port: 5173, strictPort: true, allowedHosts, proxy },

@@ -19,6 +19,8 @@ export const SessionUserSchema = Type.Object({
   id: Uuid,
   email: Type.String(),
   displayName: Type.String(),
+  /** the person's profile photo (a versioned URL), when they have one */
+  avatarUrl: Type.Optional(Type.String()),
 });
 
 /** Response of POST /auth/login and GET /auth/me. */

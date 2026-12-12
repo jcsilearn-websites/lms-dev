@@ -1,31 +1,53 @@
 import { lazy, type ReactNode, Suspense, useEffect, useState } from 'react';
 import { hostKind } from '../../app/host';
-import { CollegeMark, Logo, PoweredBy } from '../../shared/ui/brand';
+import { Logo } from '../../shared/ui/brand';
+import { Icon } from '../../shared/ui/icon';
+import { BuildingIcon } from '../../shared/ui/icons';
 import { Skeleton } from '../../shared/ui/states';
 import { useTenantInfo } from '../tenant/useTenantInfo';
+import {
+  AUDIENCES,
+  type AudienceId,
+  rememberAudience,
+  rememberedAudience,
+  TAB_ORDER,
+} from './audiences';
 
-// the moving picture is never worth an error screen: if its chunk cannot be fetched, the still picture (the poster) stays
-const Scenery = lazy(() => import('./scenery/AuthScenery').catch(() => ({ default: () => null })));
+// the picture panel is a chunk of its own, loaded on wide screens only
+const Aside = lazy(() => import('./AuthAside').then((m) => ({ default: m.AuthAside })));
 
-/** True once the browser has had a chance to paint the form. */
-function usePainted(): boolean {
-  const [painted, setPainted] = useState(false);
+const WIDE = '(min-width: 900px)';
+
+function useWide(): boolean {
+  const [wide, setWide] = useState(() => window.matchMedia?.(WIDE).matches ?? false);
   useEffect(() => {
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    const frame = requestAnimationFrame(() => {
-      timer = setTimeout(() => setPainted(true));
-    });
+    const q = window.matchMedia?.(WIDE);
+    if (!q) return;
+    const on = () => setWide(q.matches);
+    q.addEventListener('change', on);
+    return () => q.removeEventListener('change', on);
+  }, []);
+  return wide;
+}
+
+/** The sign-in screens are always light, whatever the theme preference: no dark form (Step 19). */
+function useLightTheme(): void {
+  useEffect(() => {
+    const root = document.documentElement;
+    const before = root.getAttribute('data-theme');
+    root.setAttribute('data-theme', 'light');
     return () => {
-      cancelAnimationFrame(frame);
-      clearTimeout(timer);
+      if (before === null) root.removeAttribute('data-theme');
+      else root.setAttribute('data-theme', before);
     };
   }, []);
-  return painted;
 }
 
 /**
- * Frame of the public screens, on a light stage (a blue-and-white gradient with the picture of an open book): the original logo and the tagline in dark navy, and beside them (below them on a
- * phone) a solid panel saying who this is (the college, or the platform) above the form.
+ * Frame of the public screens (Step 19): one white container on a light stage. Wide screens: a rounded picture panel on the left (a
+ * different picture and headline per audience, a dark vignette, the logo small in its corner) and the form on the right, both exactly
+ * as tall as the container. The tabs above the form (Student, Faculty, Administrator) only change the picture: everybody signs in with
+ * the same email and password. Phones: the logo above the form, no picture.
  */
 export function AuthLayout({
   title,
@@ -36,53 +58,67 @@ export function AuthLayout({
   subtitle?: string;
   children: ReactNode;
 }) {
+  useLightTheme();
   const info = useTenantInfo();
-  const painted = usePainted();
+  const wide = useWide();
   const plain = hostKind !== 'tenant'; // the platform and the common sign-in page belong to no college
+  const platform = hostKind === 'admin';
+  const [tab, setTab] = useState<AudienceId>(rememberedAudience);
+  const [warm, setWarm] = useState<ReadonlySet<AudienceId>>(new Set());
+  const audience: AudienceId = platform ? 'platform' : tab;
   const name = info.data?.displayName;
+  const choose = (id: AudienceId) => {
+    setTab(id);
+    rememberAudience(id);
+  };
+  const warmUp = (id: AudienceId) => setWarm((s) => (s.has(id) ? s : new Set(s).add(id)));
   return (
     <div className="auth-stage">
-      <div className="mx-auto grid min-h-screen w-full max-w-6xl content-center items-center gap-4 px-4 py-6 lg:grid-cols-[minmax(0,1fr)_28rem] lg:gap-14 lg:px-8">
-        <header className="auth-copy flex min-w-0 flex-col items-center gap-3 lg:items-start lg:self-start lg:pt-6">
-          <Logo className="h-10 lg:h-14" />
-          <p className="hidden max-w-md font-display text-xl font-semibold lg:block">
-            Courses, assessments and grades for your college, in one place.
-          </p>
-          {painted && (
-            <Suspense fallback={null}>
-              <Scenery />
-            </Suspense>
-          )}
-        </header>
-        <main className="mx-auto flex w-full max-w-md flex-col gap-4">
-          <div className="card auth-panel rise-in rounded-xl px-5 py-7 sm:px-8 sm:py-8">
-            <div className="mb-6 text-center">
+      <div className="auth-shell">
+        {wide && (
+          <Suspense fallback={<div className="auth-aside" aria-hidden="true" />}>
+            <Aside audience={audience} selectable={!platform} onSelect={choose} warm={warm} />
+          </Suspense>
+        )}
+        <main className="auth-form-col">
+          <div className="auth-form">
+            {!wide && <Logo className="mx-auto mb-4 h-8" />}
+            {!platform && (
+              <fieldset className="auth-tabs">
+                <legend className="sr-only">Show the sign-in for</legend>
+                {TAB_ORDER.map((id) => (
+                  <button
+                    key={id}
+                    type="button"
+                    aria-pressed={id === tab}
+                    onClick={() => choose(id)}
+                    onPointerEnter={() => warmUp(id)}
+                    onFocus={() => warmUp(id)}
+                    className="auth-tab"
+                  >
+                    {AUDIENCES[id].label}
+                  </button>
+                ))}
+              </fieldset>
+            )}
+            <div className="mb-5">
               {plain ? (
                 <p className="text-sm font-semibold text-muted-foreground">
-                  {hostKind === 'admin' ? 'JCS iLearn platform' : 'JCS iLearn'}
+                  {platform ? 'JCS iLearn platform' : 'JCS iLearn'}
+                </p>
+              ) : name ? (
+                <p className="flex items-center gap-1.5 text-sm font-semibold text-muted-foreground">
+                  <Icon icon={BuildingIcon} size="sm" />
+                  <span className="truncate">{name}</span>
                 </p>
               ) : (
-                // fixed height: no layout shift when the college name arrives
-                <div className="flex min-h-[5.5rem] flex-col items-center gap-2.5">
-                  {name ? (
-                    <>
-                      <CollegeMark name={name} className="h-12 w-12 text-base" />
-                      <p className="text-balance font-display font-semibold">{name}</p>
-                    </>
-                  ) : (
-                    <>
-                      <Skeleton className="h-12 w-12" />
-                      <Skeleton className="h-5 w-48" />
-                    </>
-                  )}
-                </div>
+                <Skeleton className="h-5 w-48" />
               )}
-              <h1 className="mt-4 text-2xl font-bold sm:text-[1.75rem]">{title}</h1>
+              <h1 className="mt-2 text-2xl font-bold">{title}</h1>
               {subtitle && <p className="mt-1 text-sm text-muted-foreground">{subtitle}</p>}
             </div>
             {children}
           </div>
-          {!plain && <PoweredBy className="auth-copy" />}
         </main>
       </div>
     </div>

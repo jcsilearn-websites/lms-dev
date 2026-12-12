@@ -3,7 +3,7 @@
 
 export const COLLEGE = {
   name: 'Nilgiri College of Engineering (Demo)',
-  primaryColor: '#0f5c4d',
+  primaryColor: '#1025ac',
 };
 
 /** A second, tiny college (no courses) whose only purpose is the common sign-in: the walkthrough's first learner belongs to it as well. */

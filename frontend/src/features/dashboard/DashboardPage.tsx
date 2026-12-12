@@ -222,6 +222,8 @@ export function DashboardPage() {
     <div className="space-y-8">
       <WelcomePanel
         name={me?.user.displayName ?? ''}
+        photo={me?.user.avatarUrl}
+        variant={runs ? 'staff' : teaches ? 'faculty' : 'learner'}
         greeting={greetingFor(me?.user.displayName ?? '')}
         pill={<StatusPill meaning="info">{roleName}</StatusPill>}
         lines={[
@@ -311,6 +313,7 @@ function LearnerKpis({
   items: OfferingDto[];
   progress: MyOfferingsProgress['offerings'] | undefined;
 }) {
+  const canBrowse = usePermissions().has('course.read'); // learners cannot open the class list
   const dash = useQuery({
     queryKey: analyticsKeys.learner,
     queryFn: ({ signal }) => getLearnerDashboard(signal),
@@ -331,7 +334,12 @@ function LearnerKpis({
   const soon = due.filter((e) => new Date(e.at).getTime() - now <= 3 * DAY_MS).length;
   return (
     <ul aria-label="Your numbers" className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
-      <StatTile icon={BooksIcon} label="Enrolled courses" value={mine.length} to="/offerings" />
+      <StatTile
+        icon={BooksIcon}
+        label="Enrolled courses"
+        value={mine.length}
+        to={canBrowse ? '/offerings' : undefined}
+      />
       <StatTile
         icon={CheckCircleIcon}
         label="Completed courses"

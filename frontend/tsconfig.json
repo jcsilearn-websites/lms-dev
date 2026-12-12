@@ -12,7 +12,6 @@
     "playwright.config.ts",
     "playwright.demo.config.ts",
     "vite.config.ts",
-    "vite-plugin-sw.ts",
-    "login-video.ts"
+    "vite-plugin-sw.ts"
   ]
 }

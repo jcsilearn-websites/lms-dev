@@ -3,8 +3,9 @@ import { useEffect, useRef, useState } from 'react';
 import { ApiError } from '../../shared/api/client';
 import { describeError } from '../../shared/api/errors';
 import { Alert } from '../../shared/ui/alert';
-import { CollegeMark } from '../../shared/ui/brand';
 import { Button } from '../../shared/ui/button';
+import { Icon } from '../../shared/ui/icon';
+import { BuildingIcon } from '../../shared/ui/icons';
 import { chooseCollege } from './common.api';
 
 // the last college a person entered from this browser: a convenience for the preselection, never trusted (the server decides)
@@ -126,7 +127,7 @@ export function CollegePicker({
               onChange={() => setPicked(c.id)}
               className="h-5 w-5 accent-[var(--primary)]"
             />
-            <CollegeMark name={c.displayName} className="h-10 w-10" />
+            <Icon icon={BuildingIcon} size="lg" className="text-primary" />
             <span className="min-w-0 flex-1 text-balance font-display font-semibold">
               {c.displayName}
             </span>

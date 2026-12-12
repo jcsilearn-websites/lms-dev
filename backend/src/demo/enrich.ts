@@ -56,6 +56,12 @@ export async function enrichDemo(opts: DemoOptions): Promise<EnrichResult> {
     const result: EnrichResult = { students: 0, staff: 0, alreadyHad: 0 };
     await owner.query('BEGIN');
     try {
+      // Step 19: the demo college shows the product blue (it was a green that made every button green); only the old demo value is replaced
+      await owner.query(
+        `UPDATE lms.tenant_settings SET value = jsonb_set(value, '{primaryColor}', to_jsonb($2::text)), updated_at = now()
+          WHERE tenant_id = $1 AND key = 'branding' AND value->>'primaryColor' = '#0f5c4d'`,
+        [tenantId, '#1025ac'],
+      );
       for (const p of people.rows) {
         const student = p.profile_type === 'student';
         const slugOf = `${opts.slug}-${p.n}`;

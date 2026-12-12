@@ -1,12 +1,14 @@
 import type { ReactNode } from 'react';
-import { initialsOf } from '../../app/shell/ProfileMenu';
+import { Avatar, type AvatarVariant } from '../../shared/ui/avatar';
 
 /**
  * The first panel of a home page: who this is, in which role, and the one action they most likely came for.
- * The portrait is the person's initials (the product holds no photographs of people).
+ * The portrait is the person's photo, or the default figure.
  */
 export function WelcomePanel({
   name,
+  photo,
+  variant = 'learner',
   greeting,
   pill,
   lines,
@@ -14,6 +16,8 @@ export function WelcomePanel({
   aside,
 }: {
   name: string;
+  photo?: string | null | undefined;
+  variant?: AvatarVariant;
   greeting: string;
   /** a short status pill (e.g. "Learner", "Teaching staff") */
   pill?: ReactNode;
@@ -27,12 +31,14 @@ export function WelcomePanel({
   return (
     <header className="card flex flex-col gap-5 p-5 sm:p-6 lg:flex-row lg:items-center lg:justify-between">
       <div className="flex min-w-0 items-center gap-4">
-        <span
-          aria-hidden="true"
-          className="hidden h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-navy font-display text-xl font-bold text-white sm:flex"
-        >
-          {initialsOf(name)}
-        </span>
+        <Avatar
+          name={name}
+          src={photo}
+          variant={variant}
+          size={64}
+          decorative
+          className="hidden sm:inline-block"
+        />
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
             <h1 className="text-2xl font-bold sm:text-[1.75rem]">{greeting}</h1>

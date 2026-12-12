@@ -20,16 +20,13 @@ export function mix(a: string, b: string, shareOfB: number): string {
 }
 
 /** The page background of each theme (must match the --background token in index.css). */
-export const BACKGROUNDS: Record<ThemeName, string> = { light: '#f1f4fc', dark: '#070924' };
+export const BACKGROUNDS: Record<ThemeName, string> = { light: '#f1f4fc', dark: '#121212' };
 
 /** The accent without a college colour, per theme: both pass AA on their background (see test/color.test.ts). */
 export const DEFAULT_PRIMARY: Record<ThemeName, { primary: string; foreground: string }> = {
   light: { primary: PRODUCT_COLOR, foreground: '#ffffff' },
-  // --brand-300 of index.css
-  dark: {
-    primary: mix('#ffffff', mix(PRODUCT_COLOR, '#2f6bff', 0.45), 0.42),
-    foreground: BACKGROUNDS.dark,
-  },
+  // the dark theme's orange (index.css): a college colour does not recolour the dark theme
+  dark: { primary: '#ffa116', foreground: BACKGROUNDS.dark },
 };
 
 const HEX = /^#[0-9a-fA-F]{6}$/;
