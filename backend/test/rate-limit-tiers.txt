@@ -7,6 +7,7 @@ DELETE /api/auth/sessions/:id  ->  default
 DELETE /api/batches/:id  ->  default
 DELETE /api/departments/:id  ->  default
 DELETE /api/email/suppressions/:id  ->  default
+DELETE /api/me/avatar  ->  custom 20 per 1 hour
 DELETE /api/members/:userId  ->  default
 DELETE /api/offerings/:id/gradebook/learners/:participantId/override  ->  default
 DELETE /api/offerings/:id/items/:itemId  ->  default
@@ -112,6 +113,7 @@ GET /api/imports/templates/faculty.csv  ->  default
 GET /api/imports/templates/students.csv  ->  default
 GET /api/leaderboards/:kind/:boardId  ->  default
 GET /api/me/account-erasure  ->  default
+GET /api/me/avatar  ->  default
 GET /api/me/certificates  ->  default
 GET /api/me/certificates/:certificateId/download  ->  default
 GET /api/me/courses  ->  default
@@ -243,6 +245,7 @@ GET /api/training-programs/:programId/learners/:membershipId/evaluation  ->  def
 GET /api/training-programs/:programId/learners/:membershipId/evaluations  ->  default
 GET /api/training-programs/:programId/learners/:membershipId/interventions  ->  default
 GET /api/training-programs/:programId/learners/:membershipId/skills  ->  default
+GET /api/users/:userId/avatar  ->  default
 GET /api/video/play/:token/:assetId/*  ->  custom 3000 per 1 minute
 GET /docs  ->  default
 GET /docs/json  ->  default
@@ -455,6 +458,7 @@ POST /api/training-programs/:programId/stages/reorder  ->  default
 PUT /api/courses/:courseId/questions/:questionId  ->  default
 PUT /api/courses/:courseId/rubrics/:rubricId  ->  default
 PUT /api/grade-scales/:scaleId  ->  default
+PUT /api/me/avatar  ->  custom 20 per 1 hour
 PUT /api/me/leaderboard-preference  ->  default
 PUT /api/me/notification-preferences  ->  default
 PUT /api/offerings/:id/attempts/:attemptId/answers  ->  custom 900 per 1 minute

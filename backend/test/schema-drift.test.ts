@@ -79,6 +79,7 @@ import {
   userMfa,
   userMfaRecoveryCodes,
 } from '../src/modules/auth/auth.model';
+import { userAvatars } from '../src/modules/avatars/avatars.model';
 import { certificates } from '../src/modules/certificates/certificates.model';
 import {
   programItemStats,
@@ -324,6 +325,7 @@ const schema = {
   ailabBudgetTenantDays,
   ailabLlmCalls,
   ailabUsageMonths,
+  userAvatars,
   curriculumInstalls,
   curriculumKeys,
   ailabInteractions,

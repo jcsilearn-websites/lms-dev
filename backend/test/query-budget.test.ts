@@ -73,6 +73,23 @@ describe('round-trip budgets', () => {
     budget('GET /auth/me', s, 2);
   });
 
+  it('profile photo (step 19): own address 4, set 5 on a college host, 3 for read on the admin host', async () => {
+    const { fakeWebp } = await import('../src/modules/avatars/__tests__/fake-webp');
+    const c = new TestClient(t, A.host);
+    await c.login(A.memberEmail, TEST_PASSWORD);
+    budget('GET /me/avatar', await measure(() => c.get('/me/avatar')), 4);
+    const body = { image: fakeWebp({ width: 256 }).toString('base64') };
+    budget('PUT /me/avatar', await measure(() => c.put('/me/avatar', body)), 5);
+    budget(
+      'GET /users/:id/avatar',
+      await measure(() => c.get(`/users/00000000-0000-7000-8000-000000000000/avatar`)),
+      4,
+    );
+    const p = new TestClient(t, 'admin.localhost');
+    await p.login(platform.email, TEST_PASSWORD);
+    budget('GET /me/avatar (admin host)', await measure(() => p.get('/me/avatar')), 4);
+  });
+
   it('GET /auth/me on the admin host: at most 2', async () => {
     const c = new TestClient(t, 'admin.localhost');
     await c.login(platform.email, TEST_PASSWORD);

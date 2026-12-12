@@ -11,13 +11,14 @@ import { toast } from '../../shared/ui/toast';
 import { brandColors, isHexColor } from '../../shared/utils/color';
 import { tenantInfoKey, updateBranding } from '../tenant/tenant.api';
 import { useTenantInfo } from '../tenant/useTenantInfo';
+import { CollegeOverview } from './CollegeOverview';
 
 interface Values {
   displayName: string;
   primaryColor: string;
 }
 
-/** College settings: today only the branding (name and colour). Logos come with file storage. */
+/** College settings: the branding (name and colour) and the college's own record at a glance. Logos come with file storage. */
 export function SettingsPage() {
   const qc = useQueryClient();
   const info = useTenantInfo();
@@ -50,10 +51,10 @@ export function SettingsPage() {
   const { errors } = form.formState;
 
   return (
-    <div className="max-w-xl">
+    <div className="max-w-xl space-y-5">
       <PageHeader
         title="College settings"
-        description="How your college looks to everyone who signs in."
+        description="How your college looks to everyone who signs in, and what its record holds."
       />
       <Card title="Branding">
         {info.isPending ? (
@@ -93,13 +94,10 @@ export function SettingsPage() {
                 }
               />
             </div>
-            {colors && (colors.light.fellBack || colors.dark.fellBack) && (
+            {colors?.light.fellBack && (
               <p role="status" className="text-sm text-warning">
-                {colors.light.fellBack && colors.dark.fellBack
-                  ? 'This colour is hard to read in both light and dark mode, so the default blue is used instead.'
-                  : colors.light.fellBack
-                    ? 'This colour is too light to read on the light theme: the default blue is used there.'
-                    : 'This colour is too dark to read on the dark theme: a default light blue is used there.'}
+                This colour is too light to read on the light theme, so the default blue is used
+                instead. The dark theme always uses its own colours.
               </p>
             )}
             <Button type="submit" loading={save.isPending}>
@@ -108,6 +106,7 @@ export function SettingsPage() {
           </form>
         )}
       </Card>
+      <CollegeOverview />
     </div>
   );
 }

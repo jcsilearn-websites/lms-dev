@@ -126,6 +126,11 @@ import {
   DEFAULT_AUTH_CONFIG,
 } from './modules/auth';
 import {
+  createAvatarsController,
+  createAvatarsRepository,
+  createAvatarsService,
+} from './modules/avatars';
+import {
   createCertificatesController,
   createCertificatesHandlers,
   createCertificatesRepository,
@@ -1402,6 +1407,14 @@ export function createModules(db: Database, config: ModulesConfig) {
     'ailab.progress',
     createAilabProgressService({ db, ailabProgressRepo: createAilabProgressRepository() }),
   );
+  const avatarsService = traced(
+    'avatars',
+    createAvatarsService({
+      db,
+      avatarsRepo: createAvatarsRepository(),
+      recordIn: (tx, tenantId, entry) => auditService.recordIn(tx, tenantId, entry),
+    }),
+  );
   const curriculumService = traced(
     'curriculum',
     createCurriculumService({ db, curriculumRepo: createCurriculumRepository() }),
@@ -1624,6 +1637,10 @@ export function createModules(db: Database, config: ModulesConfig) {
       securityController: createSecurityController({ securityService }),
       ailabProgressService,
       ailabProgressController: createAilabProgressController({ ailabProgressService }),
+    },
+    avatars: {
+      service: avatarsService,
+      controller: createAvatarsController({ avatarsService }),
     },
     curriculum: {
       service: curriculumService,

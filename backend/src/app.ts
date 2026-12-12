@@ -35,6 +35,7 @@ import { createAssessmentsRoutes } from './modules/assessments';
 import { createAssignmentsRoutes } from './modules/assignments';
 import { createAuditRoutes } from './modules/audit';
 import { createAuthRoutes } from './modules/auth';
+import { createAvatarsRoutes } from './modules/avatars';
 import { createCertificatesRoutes } from './modules/certificates';
 import { createCohortsRoutes } from './modules/cohorts';
 import { createContentRoutes } from './modules/content';
@@ -241,6 +242,7 @@ export function buildApp({ env, db, logger, emailProvider, now, passwordHasher }
       );
       void api.register(createSkillsRoutes({ skillsController: modules.skills.controller }));
       void api.register(createAilabRoutes({ ailabController: modules.ailab.controller }));
+      void api.register(createAvatarsRoutes({ avatarsController: modules.avatars.controller }));
       void api.register(
         createCurriculumRoutes({ curriculumController: modules.curriculum.controller }),
       );

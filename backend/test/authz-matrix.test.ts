@@ -564,6 +564,11 @@ const ROWS: Row[] = [
   memberOnly('GET', '/notifications', 200),
   // the bell: members of a college, and a platform admin on the admin host (their own inbox)
   authenticated('GET', '/notifications/unread-count', 200),
+  // profile photos (step 19): every signed-in person, on a college host and on the admin host
+  authenticated('GET', '/me/avatar', 200),
+  authenticated('PUT', '/me/avatar', 400, {}),
+  authenticated('DELETE', '/me/avatar', 200),
+  authenticated('GET', `/users/${U}/avatar`, 404),
   memberOnly('POST', '/notifications/read-all', 200),
   memberOnly('POST', `/notifications/${U}/read`, 200),
   memberOnly('GET', '/me/notification-preferences', 200),

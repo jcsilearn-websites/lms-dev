@@ -436,6 +436,7 @@ describe('lms_app privileges', () => {
         'auth_handoff_codes',
         'mfa_reset_requests',
         'users',
+        'user_avatars',
         'video_assets',
         'video_captions',
         'assessment_accommodations',

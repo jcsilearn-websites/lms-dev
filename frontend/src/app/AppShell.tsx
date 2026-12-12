@@ -3,6 +3,7 @@ import { Outlet, useNavigate, useRouterState } from '@tanstack/react-router';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { logout } from '../features/auth/auth.api';
 import { usePermissions } from '../features/auth/useMe';
+import { useMyAvatar } from '../features/me/avatar.api';
 import { EmailStatusBanner } from '../features/notifications/EmailStatusBanner';
 import { NotificationBell } from '../features/notifications/NotificationBell';
 import { useTenantInfo } from '../features/tenant/useTenantInfo';
@@ -58,6 +59,7 @@ export function AppShell() {
   const dialog = useRef<HTMLDialogElement>(null);
 
   const caps = useCapabilities();
+  const myAvatar = useMyAvatar();
   const roleLabel = platform
     ? 'Platform administrator'
     : has('tenant.manage')
@@ -178,7 +180,7 @@ export function AppShell() {
             email={me?.user.email ?? ''}
             roleLabel={roleLabel}
             platform={platform}
-            photo={me?.user.avatarUrl}
+            photo={myAvatar.data?.url}
             onSignOut={() => void signOut()}
           />
         </header>

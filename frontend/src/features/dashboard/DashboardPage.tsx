@@ -25,6 +25,8 @@ import { LearnerDashboardSection } from '../analytics/LearnerDashboardSection';
 import { usePermissions } from '../auth/useMe';
 import { CourseCard } from '../courses/CourseCard';
 import { courseKeys, listMyCourses } from '../courses/courses.api';
+import { useMyAvatar } from '../me/avatar.api';
+import { getOwnProfile, profileKeys } from '../me/profile.api';
 import { ProgressBar } from '../progress/ProgressBar';
 import { getMyOfferingsProgress, progressKeys } from '../progress/progress.api';
 import { useTenantInfo } from '../tenant/useTenantInfo';
@@ -93,14 +95,16 @@ export function DashboardPage() {
     staleTime: 30_000,
   });
   const info = useTenantInfo();
+  const myAvatar = useMyAvatar();
   const profileQ = useQuery({
-    queryKey: ['me', 'profile'],
-    queryFn: ({ signal }) => api<ProfileDto>('/me/profile', { signal }),
+    // the details read answers 200 also for a person with no profile row (profile: null): no 404 on the home page of an administrator
+    queryKey: profileKeys.own,
+    queryFn: ({ signal }) => getOwnProfile(signal),
     enabled: has('profile.read_own'),
     retry: false,
     staleTime: 5 * 60_000,
   });
-  const profile = profileQ.error instanceof ApiError ? undefined : profileQ.data;
+  const profile = profileQ.error instanceof ApiError ? undefined : profileQ.data?.profile;
   const progressOf = new Map(progress.data?.offerings.map((p) => [p.offeringId, p]));
   const resume = progress.data?.resume ?? null;
   const shortcuts = [
@@ -222,7 +226,7 @@ export function DashboardPage() {
     <div className="space-y-8">
       <WelcomePanel
         name={me?.user.displayName ?? ''}
-        photo={me?.user.avatarUrl}
+        photo={myAvatar.data?.url}
         variant={runs ? 'staff' : teaches ? 'faculty' : 'learner'}
         greeting={greetingFor(me?.user.displayName ?? '')}
         pill={<StatusPill meaning="info">{roleName}</StatusPill>}

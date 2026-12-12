@@ -286,6 +286,9 @@ Every route declares exactly one of `config.permission`, `config.authenticated` 
 | GET | `/api/leaderboards/:kind/:boardId` | any signed-in user |
 | GET | `/api/me/account-erasure` | any signed-in user |
 | POST | `/api/me/account-erasure` | any signed-in user |
+| DELETE | `/api/me/avatar` | any signed-in user |
+| GET | `/api/me/avatar` | any signed-in user |
+| PUT | `/api/me/avatar` | any signed-in user |
 | GET | `/api/me/certificates` | any signed-in user |
 | GET | `/api/me/certificates/:certificateId/download` | any signed-in user |
 | GET | `/api/me/courses` | any signed-in user |
@@ -577,6 +580,7 @@ Every route declares exactly one of `config.permission`, `config.authenticated` 
 | PATCH | `/api/training-programs/:programId/stages/:stageId` | `training.manage` |
 | PUT | `/api/training-programs/:programId/stages/:stageId/offerings` | `training.manage` |
 | POST | `/api/training-programs/:programId/stages/reorder` | `training.manage` |
+| GET | `/api/users/:userId/avatar` | any signed-in user |
 | GET | `/api/video/play/:token/:assetId/*` | any signed-in user |
 | GET | `/health/live` | public |
 | GET | `/health/ready` | public |

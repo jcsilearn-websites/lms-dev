@@ -177,6 +177,7 @@ export function notificationDefaults() {
     since: null,
   };
   return [
+    http.get(`${API}/me/avatar`, () => HttpResponse.json({ url: null, version: null })),
     http.get(`${API}/notifications/unread-count`, () =>
       HttpResponse.json({ unread: 0 }, { headers: { etag: 'W/"0.0"' } }),
     ),

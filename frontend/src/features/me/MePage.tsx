@@ -5,6 +5,7 @@ import { useForm } from 'react-hook-form';
 import { getThemePref, setThemePref, type ThemePref } from '../../app/theme';
 import { describeError } from '../../shared/api/errors';
 import { typeboxResolver } from '../../shared/forms/validation';
+import { avatarVariantOf } from '../../shared/ui/avatar';
 import { Button } from '../../shared/ui/button';
 import { Field } from '../../shared/ui/field';
 import { Icon } from '../../shared/ui/icon';
@@ -15,6 +16,7 @@ import { toast } from '../../shared/ui/toast';
 import { changePassword, listSessions, revokeSession } from '../auth/auth.api';
 import { usePermissions } from '../auth/useMe';
 import { deviceName } from './deviceName';
+import { PhotoCard } from './PhotoCard';
 
 const sessionsKey = ['sessions'] as const;
 
@@ -41,6 +43,18 @@ export function MePage() {
       <PageHeader
         title="My account"
         description={me ? `${me.user.displayName} (${me.user.email})` : undefined}
+      />
+      <PhotoCard
+        name={me?.user.displayName ?? 'Account'}
+        variant={avatarVariantOf(
+          me?.isPlatformAdmin
+            ? 'administrator'
+            : has('tenant.manage')
+              ? 'administrator'
+              : has('submission.grade')
+                ? 'teaching'
+                : 'learner',
+        )}
       />
       <div role="tablist" aria-label="Account" className="tabs">
         {tabs.map((t, i) => (
