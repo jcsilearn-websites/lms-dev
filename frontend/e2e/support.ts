@@ -148,27 +148,24 @@ export async function expectLogo(scope: Locator, where: string) {
       { message: `the logo picture on ${where} did not load` },
     )
     .toBe(true);
-  // the ORIGINAL file only (the full logo or the mark), on a TRANSPARENT background: no plate on the image or on its wrapper.
+  // the ORIGINAL file only (the full logo or the mark), on a TRANSPARENT background in every theme: no plate, filter or recolour.
   const src = (await logo.getAttribute('src')) ?? '';
   expect(src, `the logo file on ${where}`).toMatch(/^\/brand\/(jcs-ilearn|mark)\.png$/);
   const look = await logo.evaluate((el) => {
     const wrap = el.parentElement as HTMLElement;
-    const dark = document.documentElement.getAttribute('data-theme') === 'dark';
     return {
       filter: getComputedStyle(el).filter,
       img: getComputedStyle(el).backgroundColor,
       wrap: getComputedStyle(wrap).backgroundColor,
       wrapShadow: getComputedStyle(wrap).boxShadow,
-      dark,
     };
   });
   const clear = (c: string) => c === 'rgba(0, 0, 0, 0)' || c === 'transparent';
   expect(clear(look.img), `a background on the logo on ${where}: ${look.img}`).toBe(true);
   expect(clear(look.wrap), `a plate behind the logo on ${where}: ${look.wrap}`).toBe(true);
   expect(look.wrapShadow, `a shadow behind the logo on ${where}`).toBe('none');
-  // the only filter allowed is the white silhouette of the dark theme; light surfaces show the file as it is
-  if (look.dark) expect(look.filter).toContain('brightness(0)');
-  else expect(look.filter, `a filter on the logo on ${where}`).toBe('none');
+  // never recoloured: no filter in any theme
+  expect(look.filter, `a filter on the logo on ${where}`).toBe('none');
 }
 
 /** Signs out through the profile menu at the top right (the same on every screen size). */

@@ -29,6 +29,11 @@ test('step 20 screenshots', async ({ page }) => {
   await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark'));
   await page.waitForTimeout(500);
   await page.screenshot({ path: `${OUT}/admin-home-dark.png` });
+  const logo = page.getByRole('complementary', { name: 'Sidebar' }).locator('.logo-wrap');
+  await logo.screenshot({ path: `${OUT}/sidebar-logo-dark.png` });
+  await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'light'));
+  await logo.screenshot({ path: `${OUT}/sidebar-logo-light.png` });
+  await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark'));
   await page.setViewportSize({ width: 390, height: 844 });
   await page.screenshot({ path: `${OUT}/admin-home-dark-390.png` });
 });

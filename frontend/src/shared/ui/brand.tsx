@@ -1,7 +1,6 @@
 import { cn } from '../utils/cn';
 
-// The JCS iLearn logo and mark (public/brand): the ORIGINAL FILE, transparent, never edited. On a light surface it stands as it is. In the dark
-// theme or a navy area (`.on-navy`) the style sheet draws the same file as a white silhouette with a filter (see `.logo-wrap` in index.css).
+// The JCS iLearn logo and mark (public/brand): the ORIGINAL FILE on a transparent background in every theme. Never recoloured, filtered or boxed.
 // A real <img>, so a browser test can tell that the right file arrived.
 
 /** The logo. Give it a height; the width follows. */

@@ -374,8 +374,7 @@
     background: var(--navy);
   }
 
-  /* The logo is always the original FILE, on a transparent background: no plate, box, border or shadow. In the dark theme (or a navy area) the
-     same file is drawn as a one-colour white silhouette by a filter, because its wordmark is navy; the file itself is never edited. */
+  /* The logo is never recoloured or boxed: the original file on a transparent background in every theme. No plate, box, border, shadow or filter. */
   .logo-wrap {
     display: inline-flex;
     flex-shrink: 0;
@@ -383,15 +382,6 @@
     justify-content: center;
     line-height: 0;
     background: transparent;
-  }
-  .on-navy .logo-wrap img,
-  :root[data-theme="dark"] .logo-wrap img {
-    filter: brightness(0) invert(1);
-  }
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) .logo-wrap img {
-      filter: brightness(0) invert(1);
-    }
   }
 
   /* The sign-in stage (Step 19): light and plain, no picture behind it. One white container: the picture panel on the left, the form on

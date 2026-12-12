@@ -139,12 +139,14 @@ test('with reduced motion the slideshow does not advance by itself, the dots sti
   await expect(dots.nth(2)).toHaveAttribute('aria-pressed', 'true');
 });
 
-test('the logo has a transparent background in the app, in light and in dark', async ({ page }) => {
+test('the logo is the unfiltered original on a transparent background in the app, in light and in dark', async ({
+  page,
+}) => {
   await signInAsAdmin(page, COLLEGE);
   const sidebar = page.getByRole('complementary', { name: 'Sidebar' });
   await expectLogo(sidebar, 'the light sidebar');
   await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark'));
-  await expectLogo(sidebar, 'the dark sidebar');
+  await expectLogo(sidebar, 'the dark sidebar'); // transparent, no filter, no plate
 });
 
 test('the platform sign-in page shows the logo', async ({ page }) => {
