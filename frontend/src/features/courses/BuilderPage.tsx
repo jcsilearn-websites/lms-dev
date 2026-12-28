@@ -602,7 +602,7 @@ function ItemRow({
           ↓
         </Button>
         {otherModules.length > 0 && (
-          <label className="text-sm">
+          <label className="min-w-0 max-w-full text-sm">
             <span className="sr-only">Move {item.title} to another module</span>
             <select
               value=""
@@ -610,7 +610,7 @@ function ItemRow({
                 const target = otherModules.find((x) => x.id === e.target.value);
                 if (target) onToModule(target);
               }}
-              className="min-h-11 rounded-md border border-input bg-surface px-2 sm:min-h-9"
+              className="min-h-11 w-full min-w-0 max-w-[10rem] rounded-sm border border-input bg-surface px-2 sm:min-h-9"
             >
               <option value="">Move to…</option>
               {otherModules.map((x) => (
