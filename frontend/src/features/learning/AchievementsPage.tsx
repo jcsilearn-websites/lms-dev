@@ -72,36 +72,35 @@ export function AchievementsPage() {
             q.data && <Figures r={q.data} />
           )}
           <Skills programs={programs} />
-          <>
-            <div className="grid items-start gap-7 lg:grid-cols-2">
-              <section aria-labelledby="badges" className="min-w-0">
-                <SectionHeading id="badges" number={2}>
-                  Badges
-                </SectionHeading>
-                {q.data && <Badges r={q.data} />}
-              </section>
-              <section aria-labelledby="standing" className="min-w-0">
-                <SectionHeading id="standing" number={3}>
-                  Standing
-                </SectionHeading>
-                {later && (
-                  <Suspense fallback={<ListSkeleton rows={3} label="Loading your leaderboards" />}>
-                    <Standing />
-                  </Suspense>
-                )}
-              </section>
-            </div>
-            <section aria-labelledby="certificates">
-              <SectionHeading id="certificates" number={4}>
-                Certificates
+
+          <div className="grid items-start gap-7 lg:grid-cols-2">
+            <section aria-labelledby="badges" className="min-w-0">
+              <SectionHeading id="badges" number={2}>
+                Badges
+              </SectionHeading>
+              {q.data && <Badges r={q.data} />}
+            </section>
+            <section aria-labelledby="standing" className="min-w-0">
+              <SectionHeading id="standing" number={3}>
+                Standing
               </SectionHeading>
               {later && (
-                <Suspense fallback={<ListSkeleton rows={3} label="Loading your certificates" />}>
-                  <CertificateTable />
+                <Suspense fallback={<ListSkeleton rows={3} label="Loading your leaderboards" />}>
+                  <Standing />
                 </Suspense>
               )}
             </section>
-          </>
+          </div>
+          <section aria-labelledby="certificates">
+            <SectionHeading id="certificates" number={4}>
+              Certificates
+            </SectionHeading>
+            {later && (
+              <Suspense fallback={<ListSkeleton rows={3} label="Loading your certificates" />}>
+                <CertificateTable />
+              </Suspense>
+            )}
+          </section>
         </>
       )}
     </div>
