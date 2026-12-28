@@ -21,7 +21,7 @@ export function LearnerGradesPage() {
       <Link to={`/offerings/${id}` as '/'} className="text-sm text-primary underline">
         ← Back to the course
       </Link>
-      <PageHeader title="My grades" />
+      <PageHeader label="Course record" title="My grades" />
       {q.isLoading && <ListSkeleton rows={5} label="Loading your grades" />}
       {q.isError && <ErrorState error={q.error} onRetry={() => void q.refetch()} />}
       {q.data && (
@@ -40,10 +40,11 @@ export function LearnerGradesPage() {
             </p>
           )}
           <Card>
-            <p className="text-sm text-muted-foreground">
-              {q.data.provisional ? 'Running total' : 'Final total'}
-            </p>
-            <p className="text-3xl font-semibold tabular-nums" data-testid="final-marks">
+            <p className="caps">{q.data.provisional ? 'Running total' : 'Final total'}</p>
+            <p
+              className="font-display text-[2.125rem] font-semibold text-navy-deep"
+              data-testid="final-marks"
+            >
               {q.data.final.marks === null ? '—' : q.data.final.marks}
               <span className="text-lg font-normal text-muted-foreground">
                 {' '}

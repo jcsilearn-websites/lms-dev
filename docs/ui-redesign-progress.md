@@ -3,13 +3,13 @@
 Visual redesign only (institutional "printed record" look). The task text is the owner's; the rules it fixed are in `frontend/src/index.css`
 (tokens), `frontend/test/design-guard.unit.test.ts` (the "never" list) and CLAUDE.md. Resume from the first stage that is not "done".
 
-| Stage | What                                                        | Status                     | Commit                    |
-| ----- | ----------------------------------------------------------- | -------------------------- | ------------------------- |
-| 1     | Tokens, fonts, app shell and nav groups, sign-in pages      | done                       | 9eb97b1, d80e3ee, 28f79e1 |
-| 2     | Learner pages                                               | in progress: Today, record |                           |
-| 3     | Trainer pages                                               | not started                |                           |
-| 4     | Admin, college, public and error pages; leftovers sweep     | not started                |                           |
-| 5     | Proof: specs, screenshots, Lighthouse, flakiness, docs, ADR | not started                |                           |
+| Stage | What                                                        | Status                      | Commit                    |
+| ----- | ----------------------------------------------------------- | --------------------------- | ------------------------- |
+| 1     | Tokens, fonts, app shell and nav groups, sign-in pages      | done                        | 9eb97b1, d80e3ee, 28f79e1 |
+| 2     | Learner pages                                               | done (Lighthouse: see open) | 68e7d25, 1175a07, 2ed19b8 |
+| 3     | Trainer pages                                               | not started                 |                           |
+| 4     | Admin, college, public and error pages; leftovers sweep     | not started                 |                           |
+| 5     | Proof: specs, screenshots, Lighthouse, flakiness, docs, ADR | not started                 |                           |
 
 ## Decisions made without asking (stage 1)
 
@@ -46,10 +46,17 @@ Visual redesign only (institutional "printed record" look). The task text is the
 - The leaderboard and certificate pages keep their routes and share their parts with the record. Certificate status
   reads "Valid"; the name checkbox reads "Show my name on boards"; the board period is a pair of tabs.
 
+- The exam page has its own frame (no menu, no side bar). "Submit" reads "Hand in exam", "Next" reads "Save and next question";
+  the confirm dialog keeps its words. On a phone the answer sheet folds, with the count and the hand-in button left visible.
+- The syllabus beside a lesson is a second request made after the lesson is drawn. There is no chapters table (the data has no
+  chapters). The manual button keeps "Mark as done" (it is used for every kind of lesson, not only lectures).
+- The waveform is drawn for a recording made on this device only: fetching a saved one only to draw it would be an audited read.
+- "Saved to the server at" shows the time this page saw the save.
+
 ## Open items
 
 - Lighthouse margin: on CI (rerun of 52282133371, all green) Achievements, Leaderboards, Course (learner) and Class progress
   score 90, under the 2-point margin the task asks for; one run on a slower runner had them at 88-90. To be fixed at the
   cause before stage 5.
-- The other learner pages are still the old layout with the new tokens (stage 2). `CourseCover` drawings and filled chart colours: stages 2 and 4.
+- `CourseCover` drawings and filled chart colours: stage 4.
 - Cannot be verified here: real devices, real screen readers.

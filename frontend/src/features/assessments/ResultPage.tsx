@@ -70,7 +70,7 @@ export function ResultPage() {
     return (
       <div className="space-y-4">
         {back}
-        <PageHeader title={`Attempt ${r.attempt.attemptNo}`} />
+        <PageHeader label="Exam result" title={`Attempt ${r.attempt.attemptNo}`} />
         <RecordingNotices attemptId={attemptId} />
         <Card>
           <p className="font-medium">Your answers are in.</p>
@@ -91,7 +91,7 @@ export function ResultPage() {
   return (
     <div className="space-y-6">
       {back}
-      <PageHeader title={`Attempt ${a.attemptNo}: result`} />
+      <PageHeader label="Exam result" title={`Attempt ${a.attemptNo}: result`} />
       <RecordingNotices attemptId={attemptId} />
       <Card>
         {a.pendingGrading ? (
@@ -101,10 +101,13 @@ export function ResultPage() {
           </p>
         ) : (
           <div className="flex flex-wrap items-center gap-4">
-            <p className="text-3xl font-semibold tabular-nums" data-testid="score">
+            <p
+              className="font-display text-[2.125rem] font-semibold text-navy-deep"
+              data-testid="score"
+            >
               {a.score} / {a.maxScore}
             </p>
-            {a.percent != null && <p className="text-lg tabular-nums">{a.percent}%</p>}
+            {a.percent != null && <p className="font-mono text-lg">{a.percent}%</p>}
             {a.passed != null && (
               <Badge tone={a.passed ? 'success' : 'danger'}>
                 {a.passed ? 'Passed' : 'Not passed'}
@@ -150,8 +153,8 @@ function QuestionResult({
   return (
     <Card>
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-sm font-semibold text-muted-foreground">Question {q.position}</h2>
-        <p className="text-sm tabular-nums">
+        <h2 className="text-[1.3125rem] text-navy-deep">Question {q.position}</h2>
+        <p className="font-mono text-sm">
           {q.dropped ? (
             <Badge>Does not count</Badge>
           ) : q.pendingGrading ? (

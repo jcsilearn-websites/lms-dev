@@ -84,7 +84,7 @@ export function ExplanationView({
                 <span className={i.dropped ? 'text-muted-foreground line-through' : undefined}>
                   {i.title}
                 </span>
-                <span className="tabular-nums">{itemLine(i)}</span>
+                <span className="font-mono">{itemLine(i)}</span>
               </li>
             ))}
             {c.items.length === 0 && (
