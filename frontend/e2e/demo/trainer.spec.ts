@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { expect, expectAccessible, originOf, type Page, test } from '../support';
+import { expect, expectAccessible, HOME_HEADING, originOf, type Page, test } from '../support';
 
 // THE TRAINER'S SCREENS on the demo college, against the real API, storage and worker: mark a written and a spoken answer, read a
 // batch's numbers, import a file of questions; and the main failures (a file with a bad row, someone who trains nothing).
@@ -15,7 +15,7 @@ async function signIn(page: Page, email: string) {
   await page.getByLabel('Email').fill(email);
   await page.getByLabel('Password').fill(password());
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
-  await expect(page.getByRole('heading', { name: /^Welcome,/ })).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole('heading', { name: HOME_HEADING })).toBeVisible({ timeout: 20_000 });
 }
 const trainer = (page: Page) => signIn(page, `arjun.nair@${SLUG}.example`);
 

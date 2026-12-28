@@ -2,6 +2,7 @@ import {
   createMember,
   expect,
   expectAccessible,
+  HOME_HEADING,
   originOf,
   PASSWORD,
   signIn,
@@ -25,7 +26,7 @@ test('a member asks to be erased, an administrator decides, the member cancels',
   await createMember(COLLEGE, EMAIL, NAME);
   const member = await (await browser.newContext()).newPage();
   await signIn(member, COLLEGE, EMAIL);
-  await expect(member.getByRole('heading', { name: /^Welcome/ })).toBeVisible();
+  await expect(member.getByRole('heading', { name: HOME_HEADING })).toBeVisible();
   await member.goto(`${originOf(COLLEGE)}/me/data`);
   await expect(member.getByRole('heading', { name: 'Erase me from this college' })).toBeVisible();
 

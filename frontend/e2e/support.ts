@@ -20,6 +20,17 @@ const MAIL_FILE = process.env.E2E_MAIL_FILE ?? '';
 export const originOf = (slug: string) => `http://${slug}.localhost:${WEB_PORT}`;
 
 // ------------------------------------------------------------------------------------------ signing in
+/** The home page's main heading: "Welcome, <name>" for staff, today's date for someone who only learns. */
+export const HOME_HEADING = /^(Welcome|(Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day, )/;
+
+/** The home page of THIS person has loaded: the heading, and their name in the top bar. */
+export async function expectHome(page: Page, name: string, timeout = 20_000) {
+  await expect(page.getByRole('heading', { level: 1, name: HOME_HEADING })).toBeVisible({
+    timeout,
+  });
+  await expect(page.getByRole('button', { name: new RegExp(`Account: ${name}`) })).toBeVisible();
+}
+
 export async function signIn(page: Page, slug: string, email: string, password = PASSWORD) {
   await page.goto(`${originOf(slug)}/login`);
   await page.getByLabel('Email').fill(email);

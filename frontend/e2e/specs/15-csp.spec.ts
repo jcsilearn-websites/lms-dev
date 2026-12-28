@@ -1,5 +1,5 @@
 import { spaContentSecurityPolicy, spaSecurityHeaders } from '@lms/backend/csp';
-import { expect, expectCspViolation, originOf, request, test } from '../support';
+import { expect, expectCspViolation, HOME_HEADING, originOf, request, test } from '../support';
 
 // Step 14a: the strict Content-Security-Policy, verified in a real browser against the real stack.
 //   1. every document is served with THE shared policy (one module, backend/src/contracts/csp.ts) and the hardening headers;
@@ -34,7 +34,7 @@ test.describe('content security policy', () => {
       .getByLabel('Password')
       .fill(process.env.E2E_PASSWORD ?? 'correct-horse-battery-staple');
     await page.getByRole('button', { name: 'Sign in' }).click();
-    await expect(page.getByRole('heading', { name: /^Welcome/ })).toBeVisible();
+    await expect(page.getByRole('heading', { name: HOME_HEADING })).toBeVisible();
     // the college colour and the progress bars are applied through the CSSOM: the page has its theme and no violation
     const accent = await page.evaluate(() =>
       getComputedStyle(document.documentElement).getPropertyValue('--college-primary').trim(),

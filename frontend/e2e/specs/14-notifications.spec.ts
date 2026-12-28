@@ -7,6 +7,8 @@ import {
   eventually,
   expect,
   expectAccessible,
+  expectHome,
+  HOME_HEADING,
   mailLink,
   mailsTo,
   originOf,
@@ -58,7 +60,7 @@ const mailsFor = (to: string) => mailsTo(to) as unknown as Mail[];
 async function asUser(browser: Browser, email: string): Promise<Page> {
   const page = await (await browser.newContext()).newPage();
   await signIn(page, COLLEGE, email);
-  await expect(page.getByRole('heading', { name: /^Welcome/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: HOME_HEADING })).toBeVisible();
   return page;
 }
 
@@ -188,7 +190,7 @@ test('an invitation email arrives and its link works', async ({ page }) => {
   await page.getByRole('button', { name: 'Accept invitation' }).click();
   await expect(page.getByText('Your invitation is accepted.')).toBeVisible();
   await signIn(page, COLLEGE, NEWBIE, 'Ivy chooses a long password');
-  await expect(page.getByRole('heading', { name: 'Welcome, Ivy Invited' })).toBeVisible();
+  await expectHome(page, 'Ivy Invited');
 });
 
 test('a password-reset email works, and a "password changed" security email follows', async ({
@@ -214,7 +216,7 @@ test('a password-reset email works, and a "password changed" security email foll
   await page.getByRole('button', { name: 'Change password' }).click();
   await expect(page.getByText('Your password has been changed')).toBeVisible();
   await signIn(page, COLLEGE, RESETTER, 'a-brand-new-passphrase-77');
-  await expect(page.getByRole('heading', { name: /^Welcome/ })).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole('heading', { name: HOME_HEADING })).toBeVisible({ timeout: 20_000 });
   await eventually(
     async () => mailsFor(RESETTER).map((m) => m.subject),
     (s) => s.includes('Your password was changed'),

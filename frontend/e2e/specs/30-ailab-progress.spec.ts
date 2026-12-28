@@ -3,6 +3,7 @@ import {
   createMember,
   expect,
   expectAccessible,
+  HOME_HEADING,
   originOf,
   signIn,
   signInAsAdmin,
@@ -65,7 +66,7 @@ test('a learner sees their lab level on the home page and the HOD sees the colle
   }
 
   await signIn(page, COLLEGE, EMAIL);
-  await expect(page.getByRole('heading', { name: /^Welcome/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: HOME_HEADING })).toBeVisible();
   await page.goto(`${originOf(COLLEGE)}/ailab`);
   await expect(page.getByRole('heading', { name: 'AI Skills Lab', level: 1 })).toBeVisible();
   // the data domain is at 100 on its one challenge: Proven; the others are not started

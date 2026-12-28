@@ -1,6 +1,6 @@
 import { createHmac } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { expect, type Page, test } from '../support';
+import { expect, expectHome, type Page, test } from '../support';
 
 // THE COMMON SIGN-IN THROUGH THE HOSTS AND PORTS OF `pnpm dev` (scripts/e2e-dev-hosts.mjs): the main address is http://localhost:5173, a college
 // is http://<slug>.localhost:5173. Every demo role signs in at the main address and must land on ITS college's home with the right address (the
@@ -54,9 +54,7 @@ async function landed(
     new RegExp(`^http://${slug}\\.localhost:${PORT}/`),
   );
   expect(page.url()).not.toContain('code=');
-  await expect(page.getByRole('heading', { name: `Welcome, ${name}` })).toBeVisible({
-    timeout: 20_000,
-  });
+  await expectHome(page, name);
   const nav = page.getByRole('navigation').first();
   for (const label of sidebar.has)
     await expect(nav.getByRole('link', { name: label })).toBeVisible();

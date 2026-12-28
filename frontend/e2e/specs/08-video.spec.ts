@@ -6,6 +6,7 @@ import {
   createMember,
   expect,
   expectAccessible,
+  HOME_HEADING,
   originOf,
   type Page,
   signIn,
@@ -39,7 +40,7 @@ test.describe.configure({ mode: 'serial' });
 async function asUser(browser: import('@playwright/test').Browser, email: string): Promise<Page> {
   const page = await (await browser.newContext()).newPage();
   await signIn(page, COLLEGE, email);
-  await expect(page.getByRole('heading', { name: /^Welcome/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: HOME_HEADING })).toBeVisible();
   return page;
 }
 

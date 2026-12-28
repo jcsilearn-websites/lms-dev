@@ -1,4 +1,12 @@
-import { expect, expectAccessible, originOf, type Page, signInAsAdmin, test } from '../support';
+import {
+  expect,
+  expectAccessible,
+  HOME_HEADING,
+  originOf,
+  type Page,
+  signInAsAdmin,
+  test,
+} from '../support';
 
 // Every main screen, signed in as a college administrator: axe (WCAG 2.1 A/AA, fails on serious or
 // critical), in the light and in the dark theme, and a phone-width check that nothing scrolls sideways.
@@ -9,7 +17,7 @@ const SCREENS: { name: string; path: string; ready: (p: Page) => Promise<void> }
   {
     name: 'home',
     path: '/',
-    ready: (p) => expect(p.getByRole('heading', { name: /^Welcome/ })).toBeVisible(),
+    ready: (p) => expect(p.getByRole('heading', { name: HOME_HEADING })).toBeVisible(),
   },
   {
     name: 'members',

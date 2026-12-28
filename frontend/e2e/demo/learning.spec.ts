@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { expect, expectAccessible, originOf, type Page, test } from '../support';
+import { expect, expectAccessible, expectHome, originOf, type Page, test } from '../support';
 
 // THE LEARNER'S TRAINING SCREENS on the demo college, against the real API: the happy path of each, the main refusals (a program
 // that is not yours, a certificate number that does not exist), and axe on every screen in light, dark and at 360 px.
@@ -15,9 +15,7 @@ async function signInAsLearner(page: Page) {
   await page.getByLabel('Email').fill(`ananya.krishnan@${SLUG}.example`);
   await page.getByLabel('Password').fill(password());
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Welcome, Ananya Krishnan' })).toBeVisible({
-    timeout: 20_000,
-  });
+  await expectHome(page, 'Ananya Krishnan');
 }
 
 /** axe in light, dark and at the width of a small phone, where nothing may scroll sideways */

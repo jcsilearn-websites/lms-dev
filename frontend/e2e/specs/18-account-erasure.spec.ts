@@ -3,6 +3,7 @@ import {
   createMember,
   expect,
   expectAccessible,
+  HOME_HEADING,
   originOf,
   PASSWORD,
   signIn,
@@ -29,7 +30,7 @@ test('a member asks to erase the whole account, the administrator sees it and ap
   await createMember(COLLEGE, EMAIL, NAME);
   const member = await (await browser.newContext()).newPage();
   await signIn(member, COLLEGE, EMAIL);
-  await expect(member.getByRole('heading', { name: /^Welcome/ })).toBeVisible();
+  await expect(member.getByRole('heading', { name: HOME_HEADING })).toBeVisible();
   await member.goto(`${originOf(COLLEGE)}/me/data`);
   await expect(member.getByRole('heading', { name: 'Erase my whole account' })).toBeVisible();
   await expectAccessible(member, 'account erasure card (light)');
@@ -93,7 +94,7 @@ test('platform administrators: one files the erasure of a person with no members
 
   const root = await (await browser.newContext()).newPage();
   await signIn(root, 'admin', 'root@e2e.test');
-  await expect(root.getByRole('heading', { name: 'Colleges' })).toBeVisible();
+  await expect(root.getByRole('heading', { name: 'Colleges on the platform' })).toBeVisible();
   await root.goto(`${originOf('admin')}/account-erasures`);
   await expect(root.getByRole('heading', { name: 'Account erasures' })).toBeVisible();
   await expectAccessible(root, 'account erasures (light)');
@@ -124,7 +125,7 @@ test('platform administrators: one files the erasure of a person with no members
   // the other platform administrator approves, naming the person and the 7 days
   const root2 = await (await browser.newContext()).newPage();
   await signIn(root2, 'admin', 'root2@e2e.test');
-  await expect(root2.getByRole('heading', { name: 'Colleges' })).toBeVisible();
+  await expect(root2.getByRole('heading', { name: 'Colleges on the platform' })).toBeVisible();
   await root2.goto(`${originOf('admin')}/account-erasures`);
   const theirs = root2.locator('li', { hasText: GONE_NAME });
   await expect(theirs).toBeVisible();

@@ -1,6 +1,6 @@
 import { createHmac } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { expect, expectAccessible, originOf, type Page, test } from '../support';
+import { expect, expectAccessible, HOME_HEADING, originOf, type Page, test } from '../support';
 
 // THE PROFESSIONAL TRACK in a browser (docs/curriculum): run by scripts/e2e-demo.mjs in a SECOND pass, after the curriculum
 // was installed into the demo college with its demo activity. A learner opens the career path, a lesson and a quiz; the
@@ -51,7 +51,7 @@ test('learner: the career path, a lesson with code and a module quiz', async ({ 
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await signInAs(page, `ananya.krishnan@${SLUG}.example`);
-  await expect(page.getByRole('heading', { name: /^Welcome/ })).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole('heading', { name: HOME_HEADING })).toBeVisible({ timeout: 20_000 });
 
   await page.goto(`${ORIGIN}/ailab/path`);
   await expect(page.getByRole('heading', { name: 'My career path' })).toBeVisible();
@@ -85,7 +85,7 @@ test('administrator: the curriculum view', async ({ page }) => {
   await signInAs(page, adminEmail);
   await page.getByLabel('Code from your authenticator app').fill(totp(adminTotpSecret));
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
-  await expect(page.getByRole('heading', { name: /^Welcome/ })).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole('heading', { name: HOME_HEADING })).toBeVisible({ timeout: 20_000 });
 
   await page.goto(`${ORIGIN}/training/curriculum`);
   await expect(page.getByRole('heading', { name: 'Curriculum', exact: true })).toBeVisible();

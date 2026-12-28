@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { expect, expectAccessible, originOf, type Page, test } from '../support';
+import { expect, expectAccessible, expectHome, originOf, type Page, test } from '../support';
 
 // THE NEWER QUESTION TYPES against the real API and storage: matching, ordering, fill-in, listening, writing and a REAL recording
 // made by Chromium's recorder from a fake microphone, which the server checks by its bytes. Then the failure: a blocked microphone.
@@ -22,9 +22,7 @@ async function openPractice(page: Page, email: string, name: string) {
   await page.getByLabel('Email').fill(email);
   await page.getByLabel('Password').fill(password());
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
-  await expect(page.getByRole('heading', { name: `Welcome, ${name}` })).toBeVisible({
-    timeout: 20_000,
-  });
+  await expectHome(page, name);
   // the home page may offer "continue where you left off" first: take the course from whichever link it is
   const href = await page
     .locator('main')

@@ -7,7 +7,7 @@ import { listNotifications, notificationKeys } from '../notifications/notificati
 import { notificationText } from '../notifications/notificationText';
 
 /** The newest notifications, on the home page. */
-export function LatestNotifications() {
+export function LatestNotifications({ title = 'Latest news for you' }: { title?: string }) {
   const q = useQuery({
     queryKey: [...notificationKeys.latest, 'home'],
     queryFn: ({ signal }) => listNotifications(false, { limit: 4 }, signal),
@@ -16,8 +16,8 @@ export function LatestNotifications() {
   const items = q.data?.items ?? [];
   return (
     <section aria-labelledby="news" className="space-y-3">
-      <h2 id="news" className="text-lg font-bold">
-        Latest news for you
+      <h2 id="news" className="text-[1.3125rem] text-navy-deep">
+        {title}
       </h2>
       {q.isLoading ? (
         <div role="status" aria-label="Loading your notifications">

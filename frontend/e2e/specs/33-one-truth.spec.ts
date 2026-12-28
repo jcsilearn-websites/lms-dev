@@ -1,4 +1,4 @@
-import { createMember, expect, signIn, test } from '../support';
+import { createMember, expect, HOME_HEADING, signIn, test } from '../support';
 
 // Step 20: a number shown in two places is the same number. The learner's day streak is read by Home (`/me/dashboard`) and by
 // Achievements (`/me/rewards`) through the real stack; the two answers must agree (see docs/metrics.md). Backend tests give a member a real
@@ -10,7 +10,7 @@ const EMAIL = `truth.member@${COLLEGE}.test`;
 test('Home and Achievements read the same day streak', async ({ page }) => {
   await createMember(COLLEGE, EMAIL, 'Truth Member');
   await signIn(page, COLLEGE, EMAIL);
-  await expect(page.getByRole('heading', { name: /^Welcome, / })).toBeVisible();
+  await expect(page.getByRole('heading', { name: HOME_HEADING })).toBeVisible();
   const [home, rewards] = await page.evaluate(async () => {
     const get = async (u: string) =>
       (await fetch(u, { headers: { 'X-Requested-With': 'lms' } })).json();

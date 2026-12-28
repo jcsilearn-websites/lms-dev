@@ -3,6 +3,7 @@ import {
   createMember,
   expect,
   expectAccessible,
+  HOME_HEADING,
   originOf,
   signIn,
   signInAsAdmin,
@@ -56,7 +57,7 @@ test('a learner accepts the rules, answers logs, reviews code and captures flags
   for (const k of [soc, review, ctf]) expect(ids[k], `${k} is set up`).toBeTruthy();
 
   await signIn(page, COLLEGE, EMAIL);
-  await expect(page.getByRole('heading', { name: /^Welcome/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: HOME_HEADING })).toBeVisible();
   await page.goto(`${originOf(COLLEGE)}/ailab`);
   await page.getByRole('link', { name: /Open Cyber Security & Ethical Hacking/ }).click();
   await expect(

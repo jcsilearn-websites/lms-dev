@@ -6,7 +6,7 @@ Visual redesign only (institutional "printed record" look). The task text is the
 | Stage | What                                                        | Status                  | Commit |
 | ----- | ----------------------------------------------------------- | ----------------------- | ------ |
 | 1     | Tokens, fonts, app shell and nav groups, sign-in pages      | in progress (verifying) |        |
-| 2     | Learner pages                                               | not started             |        |
+| 2     | Learner pages                                               | in progress: Today      |        |
 | 3     | Trainer pages                                               | not started             |        |
 | 4     | Admin, college, public and error pages; leftovers sweep     | not started             |        |
 | 5     | Proof: specs, screenshots, Lighthouse, flakiness, docs, ADR | not started             |        |
@@ -32,7 +32,16 @@ Visual redesign only (institutional "printed record" look). The task text is the
   1 to 3 Lighthouse points.
 - `SectionHeading`, `FiguresStrip`, `SegmentedStageBar`, `ScaleBar`, `Waveform` are built with their first page, not before.
 
+## Decisions made without asking (stage 2)
+
+- A person who only learns gets the Today page; anyone who teaches or administers keeps the "Welcome, <name>" home.
+  The E2E helpers wait for either heading (`expectHome`, `HOME_HEADING`).
+- "This week" instead of "Last seven days": the data the API has is the calendar week.
+- "Notices" shows the newest notifications (the product has no announcements).
+- A learner in no training program has no Programs section; "Suggested next" shows only when there is a suggestion.
+- "Recently released grades", "Continue where you left off" and "My courses" stay on Today (existing features).
+
 ## Open items
 
-- Home is still the old layout with the new tokens (stage 2). `CourseCover` drawings and filled chart colours: stages 2 and 4.
+- The other learner pages are still the old layout with the new tokens (stage 2). `CourseCover` drawings and filled chart colours: stages 2 and 4.
 - Cannot be verified here: real devices, real screen readers.

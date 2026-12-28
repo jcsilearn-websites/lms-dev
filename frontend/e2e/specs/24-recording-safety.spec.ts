@@ -3,6 +3,7 @@ import {
   createMember,
   eventually,
   expect,
+  HOME_HEADING,
   originOf,
   type Page,
   signIn,
@@ -200,7 +201,7 @@ const keptTakes = (page: Page) =>
 
 async function openAttempt(page: Page): Promise<void> {
   await signIn(page, COLLEGE, learnerEmail);
-  await expect(page.getByRole('heading', { name: /^Welcome/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: HOME_HEADING })).toBeVisible();
   const learner = await apiAs(COLLEGE, learnerEmail);
   await eventually(
     async () => (await learner.get(`offerings/${offeringId}/items/${itemId}/page`)).status(),

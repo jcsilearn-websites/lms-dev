@@ -1,6 +1,7 @@
 import {
   expect,
   expectAccessible,
+  HOME_HEADING,
   mailLink,
   originOf,
   signIn,
@@ -103,6 +104,6 @@ test.describe('password reset', () => {
     await expect(page.getByText('Your password has been changed')).toBeVisible();
 
     await signIn(page, 'e2e-two', 'member@e2e-two.test', 'a brand new password 2026');
-    await expect(page.getByRole('heading', { name: /^Welcome/ })).toBeVisible();
+    await expect(page.getByRole('heading', { name: HOME_HEADING })).toBeVisible();
   });
 });

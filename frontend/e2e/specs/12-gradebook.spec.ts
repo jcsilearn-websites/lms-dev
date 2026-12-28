@@ -7,6 +7,7 @@ import {
   createMember,
   expect,
   expectAccessible,
+  HOME_HEADING,
   originOf,
   type Page,
   signIn,
@@ -47,7 +48,7 @@ const doc = (text: string) => ({
 async function asUser(browser: Browser, email: string): Promise<Page> {
   const page = await (await browser.newContext({ acceptDownloads: true })).newPage();
   await signIn(page, COLLEGE, email);
-  await expect(page.getByRole('heading', { name: /^Welcome/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: HOME_HEADING })).toBeVisible();
   return page;
 }
 async function accessibleEverywhere(page: Page, label: string) {
@@ -392,7 +393,7 @@ test('the instructor submits; an admin returns it with a comment; it is correcte
   const admin = await asUser(browser, 'admin@e2e-one.test').catch(async () => {
     const page = await (await browser.newContext()).newPage();
     await signIn(page, COLLEGE, 'admin@e2e-one.test');
-    await expect(page.getByRole('heading', { name: /^Welcome/ })).toBeVisible();
+    await expect(page.getByRole('heading', { name: HOME_HEADING })).toBeVisible();
     return page;
   });
   await admin.goto(url('/gradebooks'));
@@ -466,7 +467,7 @@ test('the approved gradebook exports as CSV and Excel, and the grade scale scree
   test.setTimeout(120_000);
   const page = await (await browser.newContext({ acceptDownloads: true })).newPage();
   await signIn(page, COLLEGE, `admin@${COLLEGE}.test`);
-  await expect(page.getByRole('heading', { name: /^Welcome/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: HOME_HEADING })).toBeVisible();
   await page.goto(gb());
   await expect(page.getByText('Approved versions')).toBeVisible();
   const [csv] = await Promise.all([

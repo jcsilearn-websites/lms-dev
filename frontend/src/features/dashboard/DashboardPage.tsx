@@ -8,74 +8,27 @@ import {
   ArrowRightIcon,
   BooksIcon,
   CalendarBlankIcon,
-  FileTextIcon,
-  PlayCircleIcon,
   TreeStructureIcon,
   UploadSimpleIcon,
   UsersThreeIcon,
 } from '../../shared/ui/icons';
-import { EmptyState, ErrorState, Skeleton } from '../../shared/ui/states';
+import { Skeleton } from '../../shared/ui/states';
 import { StatusPill } from '../../shared/ui/status';
 import { analyticsKeys, getLearnerDashboard } from '../analytics/analytics.api';
 import { LearnerDashboardSection } from '../analytics/LearnerDashboardSection';
 import { usePermissions } from '../auth/useMe';
-import { CourseCard } from '../courses/CourseCard';
 import { courseKeys, listMyCourses } from '../courses/courses.api';
 import { useMyAvatar } from '../me/avatar.api';
 import { getOwnProfile, profileKeys } from '../me/profile.api';
-import { ProgressBar } from '../progress/ProgressBar';
 import { getMyOfferingsProgress, progressKeys } from '../progress/progress.api';
 import { useTenantInfo } from '../tenant/useTenantInfo';
 import { AdminHome } from './AdminHome';
+import { MyCourses, ResumeCard } from './HomeCourses';
 import { LatestNotifications } from './LatestNotifications';
 import { StatTile } from './StatTile';
 import { TeachingSummary } from './TeachingSummary';
+import { TodayPage } from './TodayPage';
 import { greetingFor, WelcomePanel } from './WelcomePanel';
-
-type OfferingProgress = MyOfferingsProgress['offerings'][number];
-
-function HomeCourseCard({
-  o,
-  progress,
-  loading,
-}: {
-  o: OfferingDto;
-  progress: OfferingProgress | undefined;
-  loading: boolean;
-}) {
-  const learner = o.myParticipation === 'learner';
-  const done =
-    progress !== undefined && progress.totalRequired > 0 && (progress.percent ?? 0) >= 100;
-  const started = progress !== undefined && (progress.percent ?? 0) > 0;
-  return (
-    <CourseCard o={o} action={!learner ? 'Open' : done ? 'Review' : started ? 'Continue' : 'Start'}>
-      {/* The slot has a fixed height for learners (the only ones with progress), so the bar arriving
-          from its own read moves nothing: no layout shift. */}
-      {learner && (
-        <div className="h-8 shrink-0" data-testid="progress-slot">
-          {loading ? (
-            <Skeleton className="h-7 w-full" />
-          ) : (
-            progress &&
-            progress.totalRequired > 0 && (
-              <ProgressBar
-                percent={progress.percent}
-                label={`Progress in ${o.title}`}
-                detail={`${progress.completedRequired} of ${progress.totalRequired}`}
-              />
-            )
-          )}
-        </div>
-      )}
-    </CourseCard>
-  );
-}
-
-function formatPosition(seconds: number): string {
-  const m = Math.floor(seconds / 60);
-  const s = String(seconds % 60).padStart(2, '0');
-  return `${m}:${s}`;
-}
 
 /** Home: "My courses" for everyone, plus shortcuts to the tools an administrator has. */
 export function DashboardPage() {
@@ -90,6 +43,7 @@ export function DashboardPage() {
     queryFn: ({ signal }) => getMyOfferingsProgress(signal),
     staleTime: 30_000,
   });
+  const { learns, ready } = useCapabilities();
   const info = useTenantInfo();
   const myAvatar = useMyAvatar();
   const profileQ = useQuery({
@@ -101,7 +55,6 @@ export function DashboardPage() {
     staleTime: 5 * 60_000,
   });
   const profile = profileQ.error instanceof ApiError ? undefined : profileQ.data?.profile;
-  const progressOf = new Map(progress.data?.offerings.map((p) => [p.offeringId, p]));
   const resume = progress.data?.resume ?? null;
   const shortcuts = [
     {
@@ -142,60 +95,21 @@ export function DashboardPage() {
   ].filter((s) => has(s.perm));
 
   const items = mine.data?.items ?? [];
-  const learns = useCapabilities().learns;
   const teaches = items.some(
     (o) => o.myParticipation === 'instructor' || o.myParticipation === 'assistant',
   );
   const runs = has('report.view') || has('gradebook.approve') || has('privacy.erasure.approve');
-  const courses = (
-    <section aria-labelledby="my-courses">
-      <h2 id="my-courses" className="mb-3 text-lg font-bold">
-        My courses
-      </h2>
-      {mine.isLoading ? (
-        <div role="status" aria-label="Loading your courses" className="grid gap-3 sm:grid-cols-2">
-          {[0, 1].map((n) => (
-            <Skeleton key={n} className="h-32 w-full" />
-          ))}
-        </div>
-      ) : mine.isError ? (
-        <ErrorState
-          title="Could not load your courses"
-          error={mine.error}
-          onRetry={() => void mine.refetch()}
-        />
-      ) : items.length === 0 ? (
-        <EmptyState
-          icon={BooksIcon}
-          title="You are not in any course yet"
-          description="When you are added to a course, or your section is, it shows up here."
-        />
-      ) : (
-        <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {items.map((o) => (
-            <HomeCourseCard
-              key={o.id}
-              o={o}
-              progress={progressOf.get(o.id)}
-              loading={progress.isLoading}
-            />
-          ))}
-        </ul>
-      )}
-    </section>
-  );
+  const courses = <MyCourses courses={mine} progress={progress} />;
   const tools = !runs && shortcuts.length > 0 && (
     <section aria-labelledby="tools">
-      <h2 id="tools" className="mb-3 text-lg font-bold">
+      <h2 id="tools" className="mb-3 text-[1.3125rem] text-navy-deep">
         Administration
       </h2>
       <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {shortcuts.map((s) => (
           <li key={s.to}>
             <Link to={s.to as '/'} className="card flex h-full items-start gap-3 p-4">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary">
-                <Icon icon={s.icon} />
-              </span>
+              <Icon icon={s.icon} className="shrink-0 text-navy" />
               <span>
                 <span className="block font-semibold">{s.label}</span>
                 <span className="mt-0.5 block text-sm text-muted-foreground">{s.hint}</span>
@@ -218,6 +132,15 @@ export function DashboardPage() {
     profile?.batchLabel,
     info.data?.displayName,
   ].filter(Boolean);
+  // someone who only learns has the Today page; it needs the participation list to know who they are
+  if (!ready)
+    return (
+      <div role="status" aria-label="Loading your home page" className="space-y-4">
+        <Skeleton className="h-20 w-full" />
+        <Skeleton className="h-40 w-full" />
+      </div>
+    );
+  if (learns && !teaches && !runs) return <TodayPage courses={mine} />;
   return (
     <div className="space-y-8">
       <WelcomePanel
@@ -255,31 +178,7 @@ export function DashboardPage() {
           <Skeleton className="h-[4.25rem] w-full" />
         </div>
       )}
-      {resume && (
-        <section aria-labelledby="continue">
-          <h2 id="continue" className="mb-3 text-lg font-bold">
-            Continue where you left off
-          </h2>
-          <Link
-            to={`/offerings/${resume.offeringId}/items/${resume.itemId}` as '/'}
-            className="card flex min-h-[4.25rem] items-center gap-4 border-primary-line bg-primary-soft p-4"
-          >
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-sm bg-accent text-accent-foreground">
-              <Icon icon={resume.kind === 'video' ? PlayCircleIcon : FileTextIcon} size="lg" />
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block font-display font-bold">{resume.itemTitle}</span>
-              <span className="block text-sm text-muted-foreground">
-                {resume.offeringTitle}
-                {resume.kind === 'video' && resume.positionSeconds > 0
-                  ? ` · resumes at ${formatPosition(resume.positionSeconds)}`
-                  : ''}
-              </span>
-            </span>
-            <Icon icon={ArrowRightIcon} className="text-primary" />
-          </Link>
-        </section>
-      )}
+      {resume && <ResumeCard resume={resume} />}
       {runs && items.length === 0 && !mine.isLoading && !mine.isError ? (
         // an administrator who takes part in no course: no empty course list in the way (the menu holds the tools)
         <div className="max-w-xl">

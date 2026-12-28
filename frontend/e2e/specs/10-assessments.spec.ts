@@ -7,6 +7,7 @@ import {
   eventually,
   expect,
   expectAccessible,
+  HOME_HEADING,
   originOf,
   type Page,
   signIn,
@@ -38,7 +39,7 @@ test.describe.configure({ mode: 'serial' });
 async function asUser(browser: Browser, email: string): Promise<Page> {
   const page = await (await browser.newContext()).newPage();
   await signIn(page, COLLEGE, email);
-  await expect(page.getByRole('heading', { name: /^Welcome/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: HOME_HEADING })).toBeVisible();
   return page;
 }
 const url = (path: string) => `${originOf(COLLEGE)}${path}`;
@@ -366,7 +367,7 @@ test('an accommodation gives extra time; an attempt nobody hands in is closed by
   const q = await browser.newContext();
   const qp = await q.newPage();
   await signIn(qp, COLLEGE, INSTRUCTOR);
-  await expect(qp.getByRole('heading', { name: /^Welcome/ })).toBeVisible();
+  await expect(qp.getByRole('heading', { name: HOME_HEADING })).toBeVisible();
   await qp.goto(url(`/offerings/${offeringId}/items/${itemId}/assessment`));
   const card = qp
     .locator('section, div')
@@ -387,7 +388,7 @@ test('an accommodation gives extra time; an attempt nobody hands in is closed by
   const leon = await browser.newContext();
   const lp = await leon.newPage();
   await signIn(lp, COLLEGE, LEON);
-  await expect(lp.getByRole('heading', { name: /^Welcome/ })).toBeVisible();
+  await expect(lp.getByRole('heading', { name: HOME_HEADING })).toBeVisible();
   await lp.goto(url(`/offerings/${offeringId}/items/${itemId}`));
   await expect(lp.getByText('6 minutes')).toBeVisible();
   await expect(lp.getByText('including 5 extra minutes you were given')).toBeVisible();

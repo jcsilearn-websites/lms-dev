@@ -9,6 +9,7 @@ import {
   createMember,
   expect,
   expectAccessible,
+  HOME_HEADING,
   originOf,
   type Page,
   signIn,
@@ -46,7 +47,7 @@ test.describe.configure({ mode: 'serial' });
 async function asUser(browser: Browser, email: string): Promise<Page> {
   const page = await (await browser.newContext()).newPage();
   await signIn(page, COLLEGE, email);
-  await expect(page.getByRole('heading', { name: /^Welcome/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: HOME_HEADING })).toBeVisible();
   return page;
 }
 const url = (path: string) => `${originOf(COLLEGE)}${path}`;
@@ -591,7 +592,7 @@ test("a PDF opens in the browser's own viewer from the grading screen; a sandbox
     const ctx = await browser.newContext();
     const page = await ctx.newPage();
     await signIn(page, COLLEGE, INSTRUCTOR);
-    await expect(page.getByRole('heading', { name: /^Welcome/ })).toBeVisible();
+    await expect(page.getByRole('heading', { name: HOME_HEADING })).toBeVisible();
     // the link of the grading screen: the real file, top level, signed URL of the real storage
     await page.goto(new URL(target.url, originOf(COLLEGE)).href);
     await expect

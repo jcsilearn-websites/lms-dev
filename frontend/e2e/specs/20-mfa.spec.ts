@@ -8,6 +8,7 @@ import {
   expect,
   expectAccessible,
   expectLogo,
+  HOME_HEADING,
   mailLink,
   mailsTo,
   PASSWORD,
@@ -184,13 +185,13 @@ test('an institution admin: forced enrolment, codes, recovery code, step-up, sig
 
   const first = await (await browser.newContext()).newPage();
   const head = await enrol(first, { slug: COLLEGE, email: HEAD }, { checks: true });
-  await expect(first.getByRole('heading', { name: /^Welcome/ })).toBeVisible();
+  await expect(first.getByRole('heading', { name: HOME_HEADING })).toBeVisible();
   await first.context().close();
 
   // a member is not asked for anything
   const member = await (await browser.newContext()).newPage();
   await password(member, { slug: COLLEGE, email: MEMBER });
-  await expect(member.getByRole('heading', { name: /^Welcome/ })).toBeVisible();
+  await expect(member.getByRole('heading', { name: HOME_HEADING })).toBeVisible();
   await member.context().close();
 
   // the next sign-in: a wrong code, a code that was used already, then a good one
@@ -204,7 +205,7 @@ test('an institution admin: forced enrolment, codes, recovery code, step-up, sig
   await expect(page.getByText('That code is not valid')).toBeVisible();
   await page.getByLabel('Code from your authenticator app').fill(await freshCode(head));
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
-  await expect(page.getByRole('heading', { name: /^Welcome/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: HOME_HEADING })).toBeVisible();
   await page.context().close();
 
   // a recovery code instead of the app
@@ -213,7 +214,7 @@ test('an institution admin: forced enrolment, codes, recovery code, step-up, sig
   await admin.getByRole('button', { name: 'Use a recovery code instead' }).click();
   await admin.getByLabel('Recovery code').fill(head.recoveryCodes[0] as string);
   await admin.getByRole('button', { name: 'Sign in', exact: true }).click();
-  await expect(admin.getByRole('heading', { name: /^Welcome/ })).toBeVisible();
+  await expect(admin.getByRole('heading', { name: HOME_HEADING })).toBeVisible();
 
   // step-up: the verification is older than 10 minutes, suspending a member asks again and then goes through
   ageVerification(HEAD);

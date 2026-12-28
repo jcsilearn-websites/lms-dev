@@ -1,6 +1,7 @@
 import {
   expect,
   expectAccessible,
+  expectHome,
   mailLink,
   originOf,
   signIn,
@@ -42,7 +43,7 @@ test.describe('invite, accept, sign in', () => {
     await p.getByLabel('Email').fill('nia.new@e2e-one.test');
     await p.getByLabel('Password').fill('Nia chooses a long password');
     await p.getByRole('button', { name: 'Sign in' }).click();
-    await expect(p.getByRole('heading', { name: 'Welcome, Nia New' })).toBeVisible();
+    await expectHome(p, 'Nia New');
     // a plain member sees no admin tools
     await expect(
       p.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Members' }),
@@ -96,7 +97,7 @@ test.describe('suspend and reactivate', () => {
     await page.getByRole('button', { name: 'Reactivate' }).click();
     await expect(page.getByText('Sam Suspend is active again.')).toBeVisible();
     await signIn(s, COLLEGE, 'sam.suspend@e2e-one.test');
-    await expect(s.getByRole('heading', { name: 'Welcome, Sam Suspend' })).toBeVisible();
+    await expectHome(s, 'Sam Suspend');
     await sam.close();
 
     // the list shows the new state without a reload

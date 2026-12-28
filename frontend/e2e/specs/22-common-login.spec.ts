@@ -5,6 +5,7 @@ import {
   expect,
   expectAccessible,
   expectLogo,
+  HOME_HEADING,
   mailsTo,
   PASSWORD,
   type Page,
@@ -90,7 +91,7 @@ test('a learner of one college goes straight to it, and the code is gone from th
 }) => {
   await commonPassword(page, SOLO);
   await page.waitForURL(new RegExp(`^http://${ONE}\\.localhost:${WEB_PORT}/`));
-  await expect(page.getByRole('heading', { name: /^Welcome/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: HOME_HEADING })).toBeVisible();
   expect(page.url()).not.toContain('code=');
   expect(page.url()).not.toContain('#n=');
   // a session on the college host only
@@ -126,7 +127,7 @@ test('a person in two colleges is shown a picker and enters the one they choose'
   await page.getByRole('radio', { name: new RegExp(`Tenant ${TWO}`) }).check();
   await page.getByRole('button', { name: 'Continue' }).click();
   await page.waitForURL(new RegExp(`^http://${TWO}\\.localhost:${WEB_PORT}/`));
-  await expect(page.getByRole('heading', { name: /^Welcome/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: HOME_HEADING })).toBeVisible();
 });
 
 test('a wrong password and an unknown address get the same plain answer', async ({ page }) => {
@@ -190,5 +191,5 @@ test('an administrator: password, the two-step code, then the college', async ({
   await page.getByLabel('Code from your authenticator app').fill(totp(secret, step));
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   await page.waitForURL(new RegExp(`^http://${TWO}\\.localhost:`));
-  await expect(page.getByRole('heading', { name: /^Welcome/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: HOME_HEADING })).toBeVisible();
 });

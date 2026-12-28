@@ -1,6 +1,6 @@
 import { createHmac } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { expect, expectAccessible, originOf, type Page, test } from '../support';
+import { expect, expectAccessible, HOME_HEADING, originOf, type Page, test } from '../support';
 
 // THE ADMINISTRATOR'S TRAINING SCREENS on the demo college, against the real API: programs and batches, skills and tags, XP and
 // badges, certificates, the numbers and their export, the recording counts, unlock rules read only; and the refusals. One sign-in
@@ -62,7 +62,7 @@ test('an administrator sets up and looks after training', async ({ page }) => {
   await signIn(page, state().adminEmail);
   await page.getByLabel('Code from your authenticator app').fill(totp(state().adminTotpSecret));
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
-  await expect(page.getByRole('heading', { name: /^Welcome,/ })).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole('heading', { name: HOME_HEADING })).toBeVisible({ timeout: 20_000 });
 
   // ---- programs: a code that is taken is refused in words; a new one gets a stage and a batch
   await open(page, '/training', 'Training programs');
@@ -184,7 +184,7 @@ test('an administrator sets up and looks after training', async ({ page }) => {
 
 test('a learner is told these pages are not theirs', async ({ page }) => {
   await signIn(page, `ananya.krishnan@${SLUG}.example`);
-  await expect(page.getByRole('heading', { name: /^Welcome,/ })).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole('heading', { name: HOME_HEADING })).toBeVisible({ timeout: 20_000 });
   for (const path of ['/training', '/training/rewards', '/training/audio']) {
     await page.goto(`${ORIGIN}${path}`);
     await expect(page.getByText('You do not have access to this page')).toBeVisible();
@@ -195,7 +195,7 @@ test('an instructor reaches the unlock rules from the class, adds one and remove
   page,
 }) => {
   await signIn(page, `arjun.nair@${SLUG}.example`);
-  await expect(page.getByRole('heading', { name: /^Welcome,/ })).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole('heading', { name: HOME_HEADING })).toBeVisible({ timeout: 20_000 });
   await page
     .locator('main')
     .getByRole('link', { name: /Data Structures/ })

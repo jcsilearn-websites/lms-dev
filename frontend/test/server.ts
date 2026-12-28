@@ -225,6 +225,24 @@ export function mockSignedIn(me: MeResponse = adminMe) {
         asOf: null,
       }),
     ),
+    // the learner's Today page: in no program, on no board, no XP
+    http.get(`${API}/me/programs`, () => HttpResponse.json({ items: [] })),
+    http.get(`${API}/me/leaderboards`, () => HttpResponse.json({ boards: [] })),
+    http.get(`${API}/me/rewards`, () =>
+      HttpResponse.json({
+        totalXp: 0,
+        itemsCompleted: 0,
+        assessmentsPassed: 0,
+        milestones: 0,
+        certificates: 0,
+        currentStreak: 0,
+        longestStreak: 0,
+        lastActiveDay: null,
+        today: '2026-11-14',
+        forgivenDays: [],
+        badges: [],
+      }),
+    ),
     // learning progress (step 8): none unless a test says otherwise
     http.get(`${API}/me/progress`, () => HttpResponse.json({ offerings: [], resume: null })),
     // "My data" (14b-1): the member's account-erasure card; not available (two colleges) unless a test says otherwise

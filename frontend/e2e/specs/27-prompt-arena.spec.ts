@@ -4,6 +4,7 @@ import {
   createMember,
   expect,
   expectAccessible,
+  HOME_HEADING,
   originOf,
   signIn,
   signInAsAdmin,
@@ -112,7 +113,7 @@ test('a learner runs challenges, sees scores, and hidden cases stay hidden', asy
   }
 
   await signIn(page, COLLEGE, EMAIL);
-  await expect(page.getByRole('heading', { name: /^Welcome/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: HOME_HEADING })).toBeVisible();
   await page.goto(`${originOf(COLLEGE)}/ailab`);
   await page.getByRole('link', { name: /Open Prompt Arena/ }).click();
   await expect(page.getByRole('heading', { name: 'Prompt Arena', level: 1 })).toBeVisible();

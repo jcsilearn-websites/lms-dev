@@ -6,6 +6,7 @@ import {
   type Browser,
   createMember,
   expect,
+  HOME_HEADING,
   originOf,
   type Page,
   signIn,
@@ -168,7 +169,7 @@ async function signInAt(page: Page, email: string) {
     .getByLabel('Password')
     .fill(process.env.E2E_PASSWORD ?? 'correct-horse-battery-staple');
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page.getByRole('heading', { name: /^Welcome/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: HOME_HEADING })).toBeVisible();
 }
 
 async function freshPage(browser: Browser): Promise<Page> {
@@ -263,7 +264,7 @@ test.describe('the worker on the stack', () => {
     await waitForWorker(page);
     await page.reload(); // from here on the page is controlled by the worker
     await signIn(page, COLLEGE, `admin@${COLLEGE}.test`);
-    await expect(page.getByRole('heading', { name: /^Welcome/ })).toBeVisible();
+    await expect(page.getByRole('heading', { name: HOME_HEADING })).toBeVisible();
     await page.goto(`${originOf(COLLEGE)}/members`);
     await expect(page.getByRole('heading', { name: 'Members' })).toBeVisible();
     expect(api.length).toBeGreaterThan(5);
@@ -278,7 +279,7 @@ test.describe('the worker on the stack', () => {
     await waitForWorker(page);
     await page.reload();
     await signIn(page, COLLEGE, `admin@${COLLEGE}.test`);
-    await expect(page.getByRole('heading', { name: /^Welcome/ })).toBeVisible();
+    await expect(page.getByRole('heading', { name: HOME_HEADING })).toBeVisible();
     expect((await cacheNames(page)).length).toBeGreaterThan(0);
     await page.evaluate(async () => {
       await (await caches.open('some-other-cache')).put('/x', new Response('x')); // not ours: sign-out empties it too

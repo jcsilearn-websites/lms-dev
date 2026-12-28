@@ -1,6 +1,6 @@
 import { createHmac } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { expect, originOf, type Page, test } from '../support';
+import { expect, expectHome, originOf, type Page, test } from '../support';
 
 // THE DEMO COLLEGE as the walkthrough uses it: every role signs in and loads its main screens. Each screen must show
 // something the seed made (a missing person, quiz or assignment fails here), with no console error, no page error and no
@@ -66,8 +66,7 @@ async function signInAs(page: Page, email: string) {
   await page.getByLabel('Password').fill(state().password);
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
 }
-const welcome = (page: Page, name: string) =>
-  expect(page.getByRole('heading', { name: `Welcome, ${name}` })).toBeVisible({ timeout: 20_000 });
+const welcome = (page: Page, name: string) => expectHome(page, name);
 
 /** The screen has loaded what it asked for, and nothing went wrong on the way. */
 async function loaded(page: Page, problems: string[], screen: string) {

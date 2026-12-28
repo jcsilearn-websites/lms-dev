@@ -4,6 +4,7 @@ import {
   createMember,
   expect,
   expectAccessible,
+  HOME_HEADING,
   originOf,
   signIn,
   signInAsAdmin,
@@ -59,7 +60,7 @@ test('a learner downloads their data, answers, hits the cap and gets a project c
   }
 
   await signIn(page, COLLEGE, EMAIL);
-  await expect(page.getByRole('heading', { name: /^Welcome/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: HOME_HEADING })).toBeVisible();
   await page.goto(`${originOf(COLLEGE)}/ailab`);
   await page.getByRole('link', { name: /Open Power BI & Data Analytics/ }).click();
   await expect(

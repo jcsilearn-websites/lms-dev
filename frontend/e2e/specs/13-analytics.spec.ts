@@ -6,6 +6,7 @@ import {
   eventually,
   expect,
   expectAccessible,
+  HOME_HEADING,
   originOf,
   type Page,
   signIn,
@@ -37,7 +38,7 @@ const ok = async (res: Awaited<ReturnType<APIRequestContext['post']>>) => {
 async function asUser(browser: Browser, email: string): Promise<Page> {
   const page = await (await browser.newContext({ acceptDownloads: true })).newPage();
   await signIn(page, COLLEGE, email);
-  await expect(page.getByRole('heading', { name: /^Welcome/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: HOME_HEADING })).toBeVisible();
   return page;
 }
 async function accessibleEverywhere(page: Page, label: string) {
@@ -244,7 +245,7 @@ test('a member who is not an administrator has no college dashboard', async ({ b
   const page = await asUser(browser, LIAM);
   await expect(page.getByRole('link', { name: 'College dashboard' })).toHaveCount(0);
   await page.goto(url('/college-dashboard'));
-  await expect(page.getByRole('heading', { name: /^Welcome/ })).toBeVisible(); // redirected home
+  await expect(page.getByRole('heading', { name: HOME_HEADING })).toBeVisible(); // redirected home
   await page.close();
 });
 

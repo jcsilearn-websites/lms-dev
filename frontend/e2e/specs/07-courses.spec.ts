@@ -4,6 +4,7 @@ import {
   eventually,
   expect,
   expectAccessible,
+  HOME_HEADING,
   originOf,
   type Page,
   signIn,
@@ -35,7 +36,7 @@ async function asUser(browser: import('@playwright/test').Browser, email: string
   const ctx = await browser.newContext();
   const page = await ctx.newPage();
   await signIn(page, COLLEGE, email);
-  await expect(page.getByRole('heading', { name: /^Welcome/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: HOME_HEADING })).toBeVisible();
   return page;
 }
 

@@ -3,6 +3,7 @@ import {
   createMember,
   expect,
   expectAccessible,
+  HOME_HEADING,
   originOf,
   PASSWORD,
   signIn,
@@ -24,7 +25,7 @@ test('a member downloads their own data, after entering the password again', asy
   await createMember(COLLEGE, EMAIL, NAME);
   const page = await (await browser.newContext({ acceptDownloads: true })).newPage();
   await signIn(page, COLLEGE, EMAIL);
-  await expect(page.getByRole('heading', { name: /^Welcome/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: HOME_HEADING })).toBeVisible();
   await page.goto(`${originOf(COLLEGE)}/me/data`);
   await expect(page.getByRole('heading', { name: 'My data', level: 1 })).toBeVisible();
   await expect(page.getByText('No requests yet')).toBeVisible();
