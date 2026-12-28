@@ -167,6 +167,9 @@
   --link: var(--primary-l, #1226a6);
   --navy: var(--product);
   --navy-deep: #060a4a;
+  --player: #060a4a;
+  --player-track: #3a43a0;
+  --player-buffered: #5560c4;
   --navy-surface: var(--product);
   --navy-rule: #4651b8;
   --on-navy-soft: #c9d0f5;
@@ -313,6 +316,9 @@
   --color-ring: var(--primary);
   --color-navy: var(--navy);
   --color-navy-deep: var(--navy-deep);
+  --color-player: var(--player);
+  --color-player-track: var(--player-track);
+  --color-player-buffered: var(--player-buffered);
   --color-navy-surface: var(--navy-surface);
   --color-navy-rule: var(--navy-rule);
   --color-on-navy-soft: var(--on-navy-soft);
@@ -739,4 +745,34 @@ dialog::backdrop {
   .card {
     border-color: #ccc !important;
   }
+}
+
+/* the seek control: the track is drawn under it, so the native one is invisible and only the thumb shows */
+.player-seek {
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+.player-seek::-webkit-slider-runnable-track {
+  background: transparent;
+  height: 0.375rem;
+}
+.player-seek::-moz-range-track {
+  background: transparent;
+}
+.player-seek::-webkit-slider-thumb {
+  appearance: none;
+  width: 0.75rem;
+  height: 0.875rem;
+  margin-top: -0.25rem;
+  border: 0;
+  border-radius: 2px;
+  background: var(--amber);
+}
+.player-seek::-moz-range-thumb {
+  width: 0.75rem;
+  height: 0.875rem;
+  border: 0;
+  border-radius: 2px;
+  background: var(--amber);
 }

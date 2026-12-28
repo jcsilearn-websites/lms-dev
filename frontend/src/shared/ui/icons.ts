@@ -12,6 +12,7 @@ export { default as ChartPieFillIcon } from '@phosphor-icons/core/assets/fill/ch
 export { default as CheckCircleFillIcon } from '@phosphor-icons/core/assets/fill/check-circle-fill.svg?raw';
 export { default as CheckSquareFillIcon } from '@phosphor-icons/core/assets/fill/check-square-fill.svg?raw';
 export { default as ClockCounterClockwiseFillIcon } from '@phosphor-icons/core/assets/fill/clock-counter-clockwise-fill.svg?raw';
+export { default as CornersOutFillIcon } from '@phosphor-icons/core/assets/fill/corners-out-fill.svg?raw';
 export { default as EnvelopeSimpleFillIcon } from '@phosphor-icons/core/assets/fill/envelope-simple-fill.svg?raw';
 export { default as ExamFillIcon } from '@phosphor-icons/core/assets/fill/exam-fill.svg?raw';
 export { default as FlaskFillIcon } from '@phosphor-icons/core/assets/fill/flask-fill.svg?raw';
@@ -22,10 +23,14 @@ export { default as HouseFillIcon } from '@phosphor-icons/core/assets/fill/house
 export { default as MedalFillIcon } from '@phosphor-icons/core/assets/fill/medal-fill.svg?raw';
 export { default as MicrophoneFillIcon } from '@phosphor-icons/core/assets/fill/microphone-fill.svg?raw';
 export { default as PathFillIcon } from '@phosphor-icons/core/assets/fill/path-fill.svg?raw';
+export { default as PauseFillIcon } from '@phosphor-icons/core/assets/fill/pause-fill.svg?raw';
+export { default as PlayFillIcon } from '@phosphor-icons/core/assets/fill/play-fill.svg?raw';
 export { default as RankingFillIcon } from '@phosphor-icons/core/assets/fill/ranking-fill.svg?raw';
 export { default as SealCheckFillIcon } from '@phosphor-icons/core/assets/fill/seal-check-fill.svg?raw';
 export { default as ShieldCheckFillIcon } from '@phosphor-icons/core/assets/fill/shield-check-fill.svg?raw';
 export { default as SlidersFillIcon } from '@phosphor-icons/core/assets/fill/sliders-fill.svg?raw';
+export { default as SpeakerHighFillIcon } from '@phosphor-icons/core/assets/fill/speaker-high-fill.svg?raw';
+export { default as SpeakerSlashFillIcon } from '@phosphor-icons/core/assets/fill/speaker-slash-fill.svg?raw';
 export { default as TargetFillIcon } from '@phosphor-icons/core/assets/fill/target-fill.svg?raw';
 export { default as TreeStructureFillIcon } from '@phosphor-icons/core/assets/fill/tree-structure-fill.svg?raw';
 export { default as TrophyFillIcon } from '@phosphor-icons/core/assets/fill/trophy-fill.svg?raw';

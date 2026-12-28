@@ -258,7 +258,7 @@ test('a learner starts at 0 %, marks a text item as done and opens a link: the c
   // a link completes when it is opened
   await page.goto(itemUrl(linkId));
   await expect(page.getByRole('heading', { name: 'Reading list' })).toBeVisible();
-  await expect(page.getByText('Completed', { exact: true })).toBeVisible();
+  await expect(page.getByRole('paragraph').getByText('Completed', { exact: true })).toBeVisible();
 
   await page.goto(`${originOf(COLLEGE)}/offerings/${offeringId}`);
   await expect(page.getByRole('progressbar', { name: /Your progress in/ })).toHaveAttribute(
@@ -339,7 +339,7 @@ test('watching enough completes the video item and the course reaches 100 %', as
   await expect.poll(time, { timeout: 60_000 }).toBeGreaterThan(20);
   await player.getByRole('button', { name: 'Pause' }).click();
   await expect(page.getByText('Video completed')).toBeVisible({ timeout: 15_000 });
-  await expect(page.getByText('Completed', { exact: true })).toBeVisible();
+  await expect(page.getByRole('paragraph').getByText('Completed', { exact: true })).toBeVisible();
   await page.goto(`${originOf(COLLEGE)}/offerings/${offeringId}`);
   await expect(page.getByRole('progressbar', { name: /Your progress in/ })).toHaveAttribute(
     'aria-valuenow',

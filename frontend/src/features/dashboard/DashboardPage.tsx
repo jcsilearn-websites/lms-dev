@@ -116,7 +116,7 @@ export function DashboardPage() {
         {shortcuts.map((s) => (
           <li key={s.to}>
             <Link to={s.to as '/'} className="card flex h-full items-start gap-3 p-4">
-              <Icon icon={s.icon} className="shrink-0 text-navy" />
+              <Icon icon={s.icon} className="shrink-0 text-navy-deep" />
               <span>
                 <span className="block font-semibold">{s.label}</span>
                 <span className="mt-0.5 block text-sm text-muted-foreground">{s.hint}</span>

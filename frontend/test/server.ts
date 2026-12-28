@@ -192,6 +192,10 @@ export function mockSignedIn(me: MeResponse = adminMe) {
   server.use(
     http.get(`${API}/auth/me`, () => HttpResponse.json(me)),
     http.get(`${API}/tenant/info`, () => HttpResponse.json(tenantInfo)),
+    // the course beside a lesson (the syllabus): an empty course unless a test says otherwise
+    http.get(`${API}/offerings/:id/outline`, () =>
+      HttpResponse.json({ offeringId: '', canEdit: false, modules: [] }),
+    ),
     // the home page lists "my courses": none unless a test says otherwise
     http.get(`${API}/me/courses`, () => HttpResponse.json({ items: [], nextCursor: null })),
     // the learner dashboard (step 12): empty unless a test says otherwise

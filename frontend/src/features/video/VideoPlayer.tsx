@@ -2,6 +2,14 @@ import type { PlaybackSession } from '@lms/backend/contracts';
 import type HlsType from 'hls.js';
 import Hls from 'hls.js/light';
 import { type KeyboardEvent, useCallback, useEffect, useRef, useState } from 'react';
+import { Icon } from '../../shared/ui/icon';
+import {
+  CornersOutFillIcon,
+  PauseFillIcon,
+  PlayFillIcon,
+  SpeakerHighFillIcon,
+  SpeakerSlashFillIcon,
+} from '../../shared/ui/icons';
 import { HeartbeatTracker, type TrackerOptions } from '../progress/heartbeatTracker';
 import { emitPlayerEvent, HEARTBEAT_SECONDS, type PlayerEventType } from './playerEvents';
 
@@ -90,6 +98,7 @@ export default function VideoPlayer({
   const [caption, setCaption] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [buffering, setBuffering] = useState(true);
+  const [buffered, setBuffered] = useState(0);
   const [spot, setSpot] = useState(0);
   const renewing = useRef(false);
   const lastSaved = useRef(0);
@@ -332,11 +341,15 @@ export default function VideoPlayer({
     if (handled) e.preventDefault();
   };
 
+  /** a time as a share of the whole video, for the drawn track */
+  const share = (t: number) =>
+    Math.min(100, (t / Math.max(1, duration || cur.durationMs / 1000)) * 100);
+
   const [x, y] = WATERMARK_SPOTS[spot] ?? [6, 8];
   const btn =
     'inline-flex min-h-11 min-w-11 items-center justify-center rounded-sm px-2 text-sm text-white hover:bg-white/20 sm:min-h-9 sm:min-w-9';
   const select =
-    'min-h-11 rounded-sm border border-white/40 bg-black px-1 text-sm text-white sm:min-h-9';
+    'min-h-11 rounded-sm border border-white/40 bg-player px-1 text-sm text-white sm:min-h-9';
   return (
     <section
       ref={box}
@@ -344,7 +357,7 @@ export default function VideoPlayer({
       // biome-ignore lint/a11y/noNoninteractiveTabindex: the group takes the keyboard shortcuts
       tabIndex={0}
       onKeyDown={onKey}
-      className="relative overflow-hidden rounded-md bg-black text-white focus:outline-2 focus:outline-offset-2 focus:outline-primary"
+      className="relative overflow-hidden bg-player text-white focus:outline-2 focus:outline-offset-2 focus:outline-primary"
     >
       {/* biome-ignore lint/a11y/useMediaCaption: the captions are <track> elements, added when an instructor uploads them */}
       <video
@@ -352,7 +365,7 @@ export default function VideoPlayer({
         poster={cur.posterUrl ?? undefined}
         playsInline
         preload="metadata"
-        className="aspect-video w-full bg-black"
+        className="aspect-video w-full bg-player"
         onClick={toggle}
         onPlay={(e) => {
           setPlaying(true);
@@ -381,6 +394,10 @@ export default function VideoPlayer({
         onWaiting={() => setBuffering(true)}
         onPlaying={() => setBuffering(false)}
         onCanPlay={() => setBuffering(false)}
+        onProgress={(e) => {
+          const ranges = e.currentTarget.buffered;
+          setBuffered(ranges.length ? ranges.end(ranges.length - 1) : 0);
+        }}
         onLoadedMetadata={(e) => setDuration(e.currentTarget.duration || cur.durationMs / 1000)}
         onTimeUpdate={(e) => {
           const t = e.currentTarget.currentTime;
@@ -426,31 +443,46 @@ export default function VideoPlayer({
         </p>
       )}
 
-      <div className="flex flex-wrap items-center gap-1 bg-black/85 p-1">
+      <div className="flex flex-wrap items-center gap-1 bg-player p-1">
         <button
           type="button"
           className={btn}
           onClick={toggle}
           aria-label={playing ? 'Pause' : 'Play'}
         >
-          {playing ? '⏸' : '▶'}
+          <Icon icon={playing ? PauseFillIcon : PlayFillIcon} />
         </button>
-        <span className="min-w-[5.5rem] text-xs tabular-nums">
+        <span className="min-w-[5.5rem] font-mono text-xs">
           {formatTime(time)} / {formatTime(duration || cur.durationMs / 1000)}
         </span>
-        <input
-          type="range"
-          aria-label="Seek"
-          aria-valuetext={`${formatTime(time)} of ${formatTime(duration || cur.durationMs / 1000)}`}
-          min={0}
-          max={Math.max(1, Math.floor(duration || cur.durationMs / 1000))}
-          step={1}
-          value={Math.floor(time)}
-          onChange={(e) => {
-            if (video.current) video.current.currentTime = Number(e.target.value);
-          }}
-          className="h-6 min-w-[8rem] flex-1 basis-40 accent-white"
-        />
+        <span className="relative flex min-w-[8rem] flex-1 basis-40 items-center">
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 h-1.5 bg-player-track"
+          >
+            <span
+              className="absolute inset-y-0 left-0 bg-player-buffered"
+              style={{ width: `${share(buffered)}%` }}
+            />
+            <span
+              className="absolute inset-y-0 left-0 bg-accent"
+              style={{ width: `${share(time)}%` }}
+            />
+          </span>
+          <input
+            type="range"
+            aria-label="Seek"
+            aria-valuetext={`${formatTime(time)} of ${formatTime(duration || cur.durationMs / 1000)}`}
+            min={0}
+            max={Math.max(1, Math.floor(duration || cur.durationMs / 1000))}
+            step={1}
+            value={Math.floor(time)}
+            onChange={(e) => {
+              if (video.current) video.current.currentTime = Number(e.target.value);
+            }}
+            className="player-seek relative h-11 w-full sm:h-9"
+          />
+        </span>
         <button
           type="button"
           className={btn}
@@ -460,7 +492,7 @@ export default function VideoPlayer({
             if (video.current) video.current.muted = !video.current.muted;
           }}
         >
-          {muted || volume === 0 ? '🔇' : '🔊'}
+          <Icon icon={muted || volume === 0 ? SpeakerSlashFillIcon : SpeakerHighFillIcon} />
         </button>
         <label className="text-xs">
           <span className="sr-only">Playback speed</span>
@@ -507,7 +539,7 @@ export default function VideoPlayer({
           </label>
         )}
         <button type="button" className={btn} onClick={fullscreen} aria-label="Full screen">
-          ⛶
+          <Icon icon={CornersOutFillIcon} />
         </button>
       </div>
     </section>

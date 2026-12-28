@@ -1,6 +1,8 @@
 import type { ItemDto } from '@lms/backend/contracts';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { lazy, Suspense, useMemo, useState } from 'react';
+import { Icon } from '../../shared/ui/icon';
+import { PlayFillIcon } from '../../shared/ui/icons';
 import { Badge, Card } from '../../shared/ui/layout';
 import { ErrorState, Skeleton } from '../../shared/ui/states';
 import { toast } from '../../shared/ui/toast';
@@ -119,7 +121,7 @@ export function VideoItemView({
       {!started ? (
         <section
           aria-label={`Video player: ${item.title}`}
-          className="relative aspect-video w-full overflow-hidden rounded-md bg-black"
+          className="relative aspect-video w-full overflow-hidden bg-player"
         >
           {session.data.posterUrl && (
             <img
@@ -137,10 +139,10 @@ export function VideoItemView({
             onPointerEnter={() => void loadPlayer()}
             onFocus={() => void loadPlayer()}
             aria-label="Play"
-            className="absolute inset-0 flex items-center justify-center bg-black/30 text-5xl text-white hover:bg-black/20 focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-white"
+            className="absolute inset-0 flex items-center justify-center bg-black/30 text-white hover:bg-black/20 focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-white"
           >
-            <span aria-hidden="true" className="rounded-sm bg-black/60 px-6 py-3">
-              ▶
+            <span aria-hidden="true" className="border border-white bg-player p-4">
+              <Icon icon={PlayFillIcon} size="lg" />
             </span>
           </button>
         </section>

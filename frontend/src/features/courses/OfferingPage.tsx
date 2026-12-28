@@ -2,16 +2,6 @@ import type { ItemStatus, MyProgress, OutlineItem } from '@lms/backend/contracts
 import { useQuery } from '@tanstack/react-query';
 import { Link, useParams } from '@tanstack/react-router';
 import { useDeferredValue } from 'react';
-import { Icon } from '../../shared/ui/icon';
-import {
-  CheckCircleFillIcon,
-  ClipboardTextIcon,
-  ExamIcon,
-  FileTextIcon,
-  LinkIcon,
-  LockSimpleIcon,
-  PlayCircleIcon,
-} from '../../shared/ui/icons';
 import { Badge, PageHeader } from '../../shared/ui/layout';
 import { EmptyState, ErrorState, ListSkeleton } from '../../shared/ui/states';
 import { usePermissions } from '../auth/useMe';
@@ -27,16 +17,8 @@ const KIND: Record<string, string> = {
   assessment: 'Quiz / exam',
   assignment: 'Assignment',
 };
-const KIND_ICON: Record<string, string> = {
-  text: FileTextIcon,
-  file: FileTextIcon,
-  link: LinkIcon,
-  video: PlayCircleIcon,
-  assessment: ExamIcon,
-  assignment: ClipboardTextIcon,
-};
 const linkBtn =
-  'inline-flex min-h-11 items-center rounded-md border border-input bg-surface px-4 text-sm font-medium hover:bg-muted sm:min-h-9';
+  'inline-flex min-h-11 items-center rounded-md border border-navy bg-surface px-4 text-sm font-semibold text-navy-deep hover:bg-muted';
 
 // one formatter for the page: making one per date cost more than drawing the whole outline (measured on a slowed phone CPU)
 let dates: Intl.DateTimeFormat | undefined;
@@ -102,6 +84,7 @@ export function OfferingPage() {
   return (
     <div className="space-y-6">
       <PageHeader
+        label="Course"
         title={o.title}
         description={`${o.courseCode} · ${o.termName}${o.label ? ` · ${o.label}` : ''}`}
         actions={
@@ -201,23 +184,29 @@ export function OfferingPage() {
           </p>
           <ol className="space-y-4">
             {data.modules.map((m) => (
-              <li key={m.id} className="card offscreen-lazy">
-                <h2 className="flex flex-wrap items-center gap-2 border-b border-border px-4 py-3 text-lg font-semibold">
+              <li key={m.id} className="offscreen-lazy border-t-2 border-navy">
+                <h2 className="flex flex-wrap items-baseline gap-2 py-2.5 text-[1.3125rem] text-navy-deep">
                   <span className="min-w-0 flex-1">{m.title}</span>
                   {!m.published && <Badge tone="warning">Hidden from learners</Badge>}
                   {m.availableFrom && <Badge>Opens {when(m.availableFrom)}</Badge>}
                   {moduleOf.get(m.id)?.percent != null && (
-                    <span className="text-sm font-normal tabular-nums text-muted-foreground">
+                    <span className="font-mono text-[0.8125rem] font-medium text-muted-foreground">
                       {moduleOf.get(m.id)?.percent}% complete
                     </span>
                   )}
                 </h2>
                 {m.items.length === 0 ? (
-                  <p className="p-3 text-sm text-muted-foreground">No items.</p>
+                  <p className="py-3 text-sm text-muted-foreground">No items.</p>
                 ) : (
-                  <ul className="divide-y divide-border">
-                    {m.items.map((i) => (
-                      <ItemLine key={i.id} offeringId={id} item={i} status={statusOf.get(i.id)} />
+                  <ul className="divide-y divide-border border border-border bg-surface">
+                    {m.items.map((i, index) => (
+                      <ItemLine
+                        key={i.id}
+                        number={index + 1}
+                        offeringId={id}
+                        item={i}
+                        status={statusOf.get(i.id)}
+                      />
                     ))}
                   </ul>
                 )}
@@ -231,10 +220,12 @@ export function OfferingPage() {
 }
 
 function ItemLine({
+  number,
   offeringId,
   item,
   status,
 }: {
+  number: number;
   offeringId: string;
   item: OutlineItem;
   /** the learner's own status (undefined for someone who is not a learner) */
@@ -253,7 +244,7 @@ function ItemLine({
   if (item.locked) {
     return (
       <li className="flex items-start gap-3 px-4 py-3">
-        <ItemTile icon={LockSimpleIcon} />
+        <ItemNumber>{number}</ItemNumber>
         <span className="flex min-w-0 flex-col gap-1">
           <span className="font-medium">{item.title}</span>
           <span className="text-sm">
@@ -271,11 +262,7 @@ function ItemLine({
         to={`/offerings/${offeringId}/items/${item.id}` as '/'}
         className="-m-1 flex min-h-11 items-start gap-3 rounded-md p-1 hover:bg-muted"
       >
-        <ItemTile
-          icon={
-            status === 'completed' ? CheckCircleFillIcon : (KIND_ICON[item.kind] ?? FileTextIcon)
-          }
-        />
+        <ItemNumber>{number}</ItemNumber>
         <span className="flex min-w-0 flex-col justify-center gap-1">
           <span className="font-medium text-primary">{item.title}</span>
           {meta}
@@ -288,6 +275,14 @@ function ItemLine({
   );
 }
 
-function ItemTile({ icon }: { icon: string }) {
-  return <Icon icon={icon} size="tile" />;
+/** The place of an item in its module: decoration for the eye, the list itself says the order. */
+function ItemNumber({ children }: { children: number }) {
+  return (
+    <span
+      aria-hidden="true"
+      className="w-6 shrink-0 pt-0.5 font-mono text-sm text-muted-foreground"
+    >
+      {children}
+    </span>
+  );
 }

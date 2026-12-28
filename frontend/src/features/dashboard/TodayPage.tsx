@@ -6,7 +6,6 @@ import type {
 } from '@lms/backend/contracts';
 import { type UseQueryResult, useQueries, useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
-import { useEffect, useState } from 'react';
 import { ApiError } from '../../shared/api/client';
 import { type Column, DataTable } from '../../shared/ui/data-table';
 import {
@@ -16,6 +15,7 @@ import {
   SegmentedStageBar,
 } from '../../shared/ui/record';
 import { EmptyState, ErrorState, Skeleton } from '../../shared/ui/states';
+import { useAfterPaint } from '../../shared/utils/useAfterPaint';
 import { analyticsKeys, formatCollegeTime, getLearnerDashboard } from '../analytics/analytics.api';
 import { usePermissions } from '../auth/useMe';
 import {
@@ -47,17 +47,6 @@ const KIND: Record<string, string> = {
 
 const collegeDay = (iso: string, timeZone: string) =>
   new Intl.DateTimeFormat('en-CA', { timeZone }).format(new Date(iso));
-
-/** True a moment after `ready`, once the page has been painted: what is secondary is asked for then, not in the way of it. */
-function useAfterPaint(ready: boolean): boolean {
-  const [later, setLater] = useState(false);
-  useEffect(() => {
-    if (!ready) return;
-    const t = setTimeout(() => setLater(true), 300);
-    return () => clearTimeout(t);
-  }, [ready]);
-  return later;
-}
 
 export function TodayPage({ courses }: { courses: UseQueryResult<{ items: OfferingDto[] }> }) {
   const { has } = usePermissions();

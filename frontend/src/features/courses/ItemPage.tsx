@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useParams } from '@tanstack/react-router';
-import { useEffect, useRef } from 'react';
+import { lazy, Suspense, useEffect, useRef } from 'react';
 import { describeError } from '../../shared/api/errors';
 import { RichTextView } from '../../shared/richtext/RichTextView';
 import { Button } from '../../shared/ui/button';
@@ -20,6 +20,11 @@ import {
 import { patchItemStatus, refreshPercentages } from '../progress/progressCache';
 import { VideoItemView } from '../video/VideoItemView';
 import { courseKeys, getItem, itemDownload } from './courses.api';
+
+// the list of the course beside a lesson: its own request and chunk, after the lesson is on the screen
+const Syllabus = lazy(() => import('./Syllabus'));
+
+const LABEL = { text: 'Reading', file: 'File', link: 'Link', video: 'Video' } as const;
 
 function formatSize(n: number): string {
   if (n < 1024) return `${n} B`;
@@ -99,10 +104,12 @@ export function ItemPage() {
     );
   }
   const it = item.data;
-  return (
-    <div className="space-y-6">
+  // a quiz or an assignment has the whole width; a lesson has the course beside it
+  const lesson = it.kind === 'assessment' || it.kind === 'assignment' ? undefined : LABEL[it.kind];
+  const content = (
+    <div className="min-w-0 space-y-6">
       {back}
-      <PageHeader title={it.title} />
+      <PageHeader label={lesson} title={it.title} />
       {!it.published && <Badge tone="warning">Hidden from learners</Badge>}
       {it.openedForYou && <Badge tone="success">Opened for you</Badge>}
       {learner && status && (
@@ -124,7 +131,9 @@ export function ItemPage() {
       ) : (
         <>
           {it.kind === 'text' && (
-            <Card>{it.body ? <RichTextView doc={it.body} /> : <p>No text.</p>}</Card>
+            <Card className="font-display text-[1.0625rem] leading-[1.65]">
+              {it.body ? <RichTextView doc={it.body} /> : <p>No text.</p>}
+            </Card>
           )}
           {it.kind === 'link' && it.url && (
             <Card>
@@ -182,6 +191,15 @@ export function ItemPage() {
           )}
         </>
       )}
+    </div>
+  );
+  if (!lesson) return content;
+  return (
+    <div className="grid gap-8 min-[1100px]:grid-cols-[minmax(0,1fr)_18rem]">
+      {content}
+      <Suspense>
+        <Syllabus offeringId={id} itemId={itemId} />
+      </Suspense>
     </div>
   );
 }
