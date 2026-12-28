@@ -1,27 +1,8 @@
-import { lazy, type ReactNode, Suspense, useEffect, useState } from 'react';
+import { type ReactNode, useEffect } from 'react';
 import { hostKind } from '../../app/host';
 import { Logo } from '../../shared/ui/brand';
-import { Icon } from '../../shared/ui/icon';
-import { BuildingIcon } from '../../shared/ui/icons';
 import { Skeleton } from '../../shared/ui/states';
 import { useTenantInfo } from '../tenant/useTenantInfo';
-
-// the picture panel is a chunk of its own, loaded on wide screens only
-const Aside = lazy(() => import('./AuthAside').then((m) => ({ default: m.AuthAside })));
-
-const WIDE = '(min-width: 900px)';
-
-function useWide(): boolean {
-  const [wide, setWide] = useState(() => window.matchMedia?.(WIDE).matches ?? false);
-  useEffect(() => {
-    const q = window.matchMedia?.(WIDE);
-    if (!q) return;
-    const on = () => setWide(q.matches);
-    q.addEventListener('change', on);
-    return () => q.removeEventListener('change', on);
-  }, []);
-  return wide;
-}
 
 /** The sign-in screens are always light, whatever the theme preference: no dark form (Step 19). */
 function useLightTheme(): void {
@@ -36,11 +17,40 @@ function useLightTheme(): void {
   }, []);
 }
 
-/**
- * Frame of the public screens (Step 20): one white container on a light stage. Wide screens: a rounded photo slideshow on the left (the
- * same for everybody, no branding on it) and the form on the right, both exactly as tall as the container. The logo is at the top of the
- * form. Phones: the same form, no picture.
- */
+const WHO = [
+  ['Learners', 'Study at your own pace and see exactly what is left.'],
+  ['Trainers', 'Set exams, mark spoken and written work, track every batch.'],
+  ['Administrators', 'Run programs, review reports, keep an audit trail.'],
+] as const;
+
+/** What the product is, on navy beside the form (below it on a phone). Words only. */
+function Statement() {
+  return (
+    <aside className="auth-aside" aria-label="About JCS iLearn">
+      <div className="auth-aside-main">
+        <p className="caps text-on-navy-muted">Learning management for colleges</p>
+        <p className="auth-statement font-display font-semibold">
+          Every course, exam and grade of your college, in one record.
+        </p>
+        <span aria-hidden="true" className="my-5 block h-[3px] w-14 bg-accent" />
+        <p className="max-w-md text-lg leading-relaxed text-on-navy-soft">
+          Lectures are recorded. Exams are timed and logged. Certificates can be checked by anyone
+          who holds the link.
+        </p>
+      </div>
+      <dl className="grid gap-5 sm:grid-cols-3">
+        {WHO.map(([who, line]) => (
+          <div key={who} className="border-t border-navy-rule pt-3">
+            <dt className="caps text-on-navy-muted">{who}</dt>
+            <dd className="mt-1.5 text-sm text-white">{line}</dd>
+          </div>
+        ))}
+      </dl>
+    </aside>
+  );
+}
+
+/** Frame of the public screens: the logo and the form on white at the left, the statement on navy at the right. */
 export function AuthLayout({
   title,
   subtitle,
@@ -52,43 +62,26 @@ export function AuthLayout({
 }) {
   useLightTheme();
   const info = useTenantInfo();
-  const wide = useWide();
-  const plain = hostKind !== 'tenant'; // the platform and the common sign-in page belong to no college
-  const platform = hostKind === 'admin';
   const name = info.data?.displayName;
   return (
     <div className="auth-stage">
-      <div className="auth-shell">
-        {wide && (
-          <Suspense fallback={<div className="auth-aside" aria-hidden="true" />}>
-            <Aside />
-          </Suspense>
-        )}
-        <main className="auth-form-col">
+      <div className="auth-form-col">
+        <header>
+          <Logo className="h-[3.375rem]" />
+        </header>
+        <main className="auth-main">
           <div className="auth-form">
-            <div className="mb-6">
-              <Logo className="h-10" />
-            </div>
-            <div className="mb-5">
-              {plain ? (
-                <p className="text-sm font-semibold text-muted-foreground">
-                  {platform ? 'JCS iLearn platform' : 'JCS iLearn'}
-                </p>
-              ) : name ? (
-                <p className="flex items-center gap-1.5 text-sm font-semibold text-muted-foreground">
-                  <Icon icon={BuildingIcon} size="sm" />
-                  <span className="truncate">{name}</span>
-                </p>
-              ) : (
-                <Skeleton className="h-5 w-48" />
-              )}
-              <h1 className="mt-2 text-2xl font-bold">{title}</h1>
-              {subtitle && <p className="mt-1 text-sm text-muted-foreground">{subtitle}</p>}
-            </div>
+            {hostKind === 'admin' && <p className="caps">JCS iLearn platform</p>}
+            {hostKind === 'tenant' &&
+              (name ? <p className="caps truncate">{name}</p> : <Skeleton className="h-4 w-48" />)}
+            <h1 className="mt-2 text-[2.75rem] leading-none text-navy">{title}</h1>
+            <span aria-hidden="true" className="mb-6 mt-4 block h-[3px] w-12 bg-accent" />
+            {subtitle && <p className="-mt-2 mb-5 text-sm text-muted-foreground">{subtitle}</p>}
             {children}
           </div>
         </main>
       </div>
+      <Statement />
     </div>
   );
 }

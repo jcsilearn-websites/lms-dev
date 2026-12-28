@@ -428,7 +428,7 @@ export function ProfileTab() {
         </Card>
 
         <div className="sticky bottom-0 z-10 -mx-4 flex flex-wrap items-center gap-3 border-t border-border bg-surface/95 px-4 py-3 sm:-mx-6 sm:px-6">
-          <Button type="submit" variant="accent" loading={save.isPending} disabled={!isDirty}>
+          <Button type="submit" loading={save.isPending} disabled={!isDirty}>
             Save profile
           </Button>
           <Button

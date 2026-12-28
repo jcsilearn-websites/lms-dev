@@ -6,6 +6,8 @@ export interface Column<T> {
   cell: (row: T) => ReactNode;
   /** The first column becomes the card title on a phone. */
   className?: string;
+  /** dates, scores and other figures: the fixed-width face */
+  mono?: boolean;
 }
 
 /**
@@ -18,6 +20,7 @@ export function DataTable<T>({
   rowKey,
   caption,
   actions,
+  highlight,
 }: {
   columns: Column<T>[];
   rows: T[];
@@ -26,6 +29,8 @@ export function DataTable<T>({
   caption: string;
   /** Per-row actions (shown as the last column / at the bottom of the card). */
   actions?: (row: T) => ReactNode;
+  /** today, the selected row, your own rank: the amber wash (never the only sign) */
+  highlight?: (row: T) => boolean;
 }) {
   const wide = useMediaQuery('(min-width: 768px)');
   const [first, ...rest] = columns;
@@ -34,15 +39,15 @@ export function DataTable<T>({
       <div className="card overflow-x-auto">
         <table className="w-full text-sm">
           <caption className="sr-only">{caption}</caption>
-          <thead className="bg-muted text-left text-xs uppercase tracking-wide text-muted-foreground">
+          <thead className="bg-muted text-left">
             <tr>
               {columns.map((c) => (
-                <th key={c.header} scope="col" className="px-4 py-2.5 font-semibold">
+                <th key={c.header} scope="col" className="caps px-3.5 py-3">
                   {c.header}
                 </th>
               ))}
               {actions && (
-                <th scope="col" className="px-4 py-2.5 font-semibold">
+                <th scope="col" className="caps px-3.5 py-3">
                   <span className="sr-only">Actions</span>
                 </th>
               )}
@@ -50,9 +55,15 @@ export function DataTable<T>({
           </thead>
           <tbody>
             {rows.map((row) => (
-              <tr key={rowKey(row)} className="border-t border-border hover:bg-muted/50">
+              <tr
+                key={rowKey(row)}
+                className={`border-t border-rule-soft ${highlight?.(row) ? 'bg-amber-100' : ''}`}
+              >
                 {columns.map((c) => (
-                  <td key={c.header} className={`px-4 py-3 align-middle ${c.className ?? ''}`}>
+                  <td
+                    key={c.header}
+                    className={`px-3.5 py-3 align-middle ${c.mono ? 'font-mono text-[0.8125rem]' : ''} ${c.className ?? ''}`}
+                  >
                     {c.cell(row)}
                   </td>
                 ))}
@@ -67,7 +78,7 @@ export function DataTable<T>({
   return (
     <ul aria-label={caption} className="space-y-3">
       {rows.map((row) => (
-        <li key={rowKey(row)} className="card p-4">
+        <li key={rowKey(row)} className={`card p-4 ${highlight?.(row) ? 'bg-amber-100' : ''}`}>
           {first && <div className="font-medium">{first.cell(row)}</div>}
           <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
             {rest.map((c) => (

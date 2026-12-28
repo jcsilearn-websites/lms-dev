@@ -149,7 +149,7 @@ function LearnerView({
               Continue your attempt
             </Link>
           ) : me.canStart ? (
-            <Button variant="accent" loading={start.isPending} onClick={() => start.mutate()}>
+            <Button loading={start.isPending} onClick={() => start.mutate()}>
               {me.attemptsUsed === 0 ? 'Start' : 'Start another attempt'}
             </Button>
           ) : (

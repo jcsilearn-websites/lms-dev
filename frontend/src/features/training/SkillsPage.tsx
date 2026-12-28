@@ -121,7 +121,7 @@ export function SkillsPage() {
             }}
           >
             <Field label="Name" name="newSkill" required minLength={3} maxLength={100} />
-            <Button type="submit" variant="accent" loading={create.isPending}>
+            <Button type="submit" loading={create.isPending}>
               Add skill
             </Button>
           </form>

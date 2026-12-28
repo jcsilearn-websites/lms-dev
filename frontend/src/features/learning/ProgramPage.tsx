@@ -91,9 +91,9 @@ function Skills({ programId }: { programId: string }) {
                 aria-valuemin={0}
                 aria-valuemax={100}
                 aria-valuenow={s.value}
-                className="mt-1 h-2 w-full overflow-hidden rounded-full bg-muted"
+                className="mt-1 h-2 w-full overflow-hidden rounded-sm bg-muted"
               >
-                <div className="h-full rounded-full bg-primary" style={{ width: `${s.value}%` }} />
+                <div className="h-full rounded-sm bg-primary" style={{ width: `${s.value}%` }} />
               </div>
             )}
             {s.belowMinimum && (

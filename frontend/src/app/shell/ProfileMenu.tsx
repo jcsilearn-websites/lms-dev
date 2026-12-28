@@ -29,7 +29,8 @@ export function ProfileMenu({
   email: string;
   roleLabel: string;
   platform: boolean;
-  onSignOut: () => void;
+  /** only where the bar has no room for its own "Sign out" */
+  onSignOut?: (() => void) | undefined;
 }) {
   const [open, setOpen] = useState(false);
   const [pref, setPref] = useState<ThemePref>(getThemePref());
@@ -68,14 +69,14 @@ export function ProfileMenu({
         aria-haspopup="true"
         aria-controls={open ? id : undefined}
         onClick={() => setOpen((o) => !o)}
-        className="flex min-h-11 items-center gap-2.5 rounded-xl py-1 pl-2 pr-1.5 hover:bg-muted"
+        className="on-navy flex min-h-11 items-center gap-2.5 py-1 hover:underline"
       >
         <span className="sr-only">Account: </span>
         <span className="hidden min-w-0 text-right sm:block">
-          <span className="block max-w-[11rem] truncate text-sm font-semibold leading-tight">
+          <span className="block max-w-[12rem] truncate text-sm font-medium leading-tight">
             {name}
           </span>
-          <span className="block max-w-[11rem] truncate text-xs leading-tight text-muted-foreground">
+          <span className="block max-w-[11rem] truncate text-xs leading-tight text-on-navy-muted">
             {roleLabel}
           </span>
         </span>
@@ -85,7 +86,7 @@ export function ProfileMenu({
       {open && (
         <div
           id={id}
-          className="rise-in absolute right-0 top-full z-50 mt-1.5 w-72 max-w-[calc(100vw-1.5rem)] rounded-xl border border-border bg-surface p-1.5 shadow-pop"
+          className="absolute right-0 top-full z-50 mt-1.5 w-72 max-w-[calc(100vw-1.5rem)] rounded-xl border border-border bg-surface p-1.5"
         >
           <div className="flex items-center gap-3 px-3 py-3">
             <Avatar name={name} src={photo} variant={variant} size={40} decorative />
@@ -149,7 +150,7 @@ export function ProfileMenu({
                   }}
                   className={cn(
                     'flex min-h-9 items-center justify-center gap-1.5 rounded-md text-xs font-semibold text-muted-foreground',
-                    'aria-pressed:bg-surface aria-pressed:text-foreground aria-pressed:shadow-card',
+                    'aria-pressed:bg-surface aria-pressed:text-foreground ',
                   )}
                 >
                   <Icon icon={t.icon} size="sm" />
@@ -158,20 +159,21 @@ export function ProfileMenu({
               ))}
             </div>
           </fieldset>
-          <hr className="border-border" />
-          <div className="pt-1">
-            <button
-              type="button"
-              onClick={() => {
-                close();
-                onSignOut();
-              }}
-              className={item}
-            >
-              <Icon icon={i.SignOutIcon} size="sm" />
-              Sign out
-            </button>
-          </div>
+          {onSignOut && (
+            <div className="border-t border-border pt-1">
+              <button
+                type="button"
+                onClick={() => {
+                  close();
+                  onSignOut();
+                }}
+                className={item}
+              >
+                <Icon icon={i.SignOutIcon} size="sm" />
+                Sign out
+              </button>
+            </div>
+          )}
         </div>
       )}
     </div>

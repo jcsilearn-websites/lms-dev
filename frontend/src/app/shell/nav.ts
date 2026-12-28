@@ -1,14 +1,9 @@
-import * as i from '../../shared/ui/icons';
-
-// What the sidebar offers. Entries are shown by PERMISSION (and, for teaching, by course participation): hiding is cosmetic,
-// the API checks every request.
+// What the side menu offers, in groups. Entries are shown by PERMISSION (and, for teaching, by course participation): hiding is
+// cosmetic, the API checks every request.
 
 export interface NavItem {
   to: string;
   label: string;
-  icon: string;
-  /** the filled icon of the active entry */
-  active: string;
   /** shown when the user holds this permission (undefined = everyone signed in) */
   permission?: string;
   /** only for people who instruct or assist in a course */
@@ -18,217 +13,112 @@ export interface NavItem {
 }
 
 export interface NavGroup {
-  /** heading of the group; the first group has none */
+  /** heading of the group */
   heading?: string;
+  /** the heading names studying: somebody who does not study gets the entries without it */
+  learnerHeading?: true;
   items: NavItem[];
 }
 
 const learner = (n: NavItem): NavItem => ({ ...n, learning: true });
+const teaching = (n: NavItem): NavItem => ({ ...n, teaching: true });
 
-const item = (
-  to: string,
-  label: string,
-  icon: string,
-  active: string,
-  permission?: string,
-): NavItem => ({ to, label, icon, active, ...(permission ? { permission } : {}) });
+const item = (to: string, label: string, permission?: string): NavItem => ({
+  to,
+  label,
+  ...(permission ? { permission } : {}),
+});
 
 export const TENANT_NAV: NavGroup[] = [
-  { items: [item('/', 'Home', i.HouseIcon, i.HouseFillIcon)] },
   {
-    heading: 'My learning',
+    heading: 'Study',
+    learnerHeading: true,
     items: [
-      learner(item('/learn', 'My programs', i.PathIcon, i.PathFillIcon)),
-      learner(item('/learn/achievements', 'Achievements', i.MedalIcon, i.MedalFillIcon)),
-      learner(item('/learn/leaderboards', 'Leaderboards', i.RankingIcon, i.RankingFillIcon)),
-      learner(
-        item('/learn/certificates', 'My certificates', i.CertificateIcon, i.CertificateFillIcon),
-      ),
+      item('/', 'Home'),
+      learner(item('/learn', 'My programs')),
+      learner(item('/ailab', 'AI Skills Lab', 'ailab.use')),
+      learner(item('/ailab/path', 'My career path', 'ailab.use')),
     ],
   },
   {
-    heading: 'AI Skills Lab',
+    heading: 'My record',
     items: [
-      // learners practise; staff and administrators see the lab as a summary of their class or college (the same page, a different body)
-      learner(item('/ailab', 'AI Skills Lab', i.FlaskIcon, i.FlaskFillIcon, 'ailab.use')),
-      item('/ailab/manage/summary', 'AI lab summary', i.FlaskIcon, i.FlaskFillIcon, 'ailab.manage'),
-      item('/ailab/manage', 'Manage the AI lab', i.GearSixIcon, i.GearSixFillIcon, 'ailab.manage'),
-      learner(item('/ailab/path', 'My career path', i.PathIcon, i.PathFillIcon, 'ailab.use')),
+      learner(item('/learn/achievements', 'Achievements')),
+      learner(item('/learn/leaderboards', 'Leaderboards')),
+      learner(item('/learn/certificates', 'My certificates')),
     ],
   },
   {
-    heading: 'Teaching and courses',
+    heading: 'Teaching',
+    items: [teaching(item('/teaching', 'Teaching dashboard'))],
+  },
+  {
+    heading: 'Assessment',
     items: [
-      {
-        ...item(
-          '/teaching',
-          'Teaching dashboard',
-          i.ChalkboardTeacherIcon,
-          i.ChalkboardTeacherFillIcon,
-        ),
-        teaching: true,
-      },
-      { ...item('/trainer', 'Grading queue', i.ExamIcon, i.ExamFillIcon), teaching: true },
-      {
-        ...item('/trainer/batches', 'Batch analytics', i.UsersFourIcon, i.UsersFourFillIcon),
-        teaching: true,
-      },
-      item('/courses', 'Courses', i.BooksIcon, i.BooksFillIcon, 'course.read'),
-      item('/offerings', 'Classes', i.CalendarBlankIcon, i.CalendarBlankFillIcon, 'course.read'),
+      teaching(item('/trainer', 'Grading queue')),
+      item('/gradebooks', 'Gradebook approvals', 'gradebook.approve'),
+      item('/grade-scales', 'Grade scales', 'gradescale.manage'),
     ],
   },
   {
-    heading: 'Training',
+    heading: 'College',
     items: [
-      item(
-        '/training',
-        'Training programs',
-        i.GraduationCapIcon,
-        i.GraduationCapFillIcon,
-        'training.manage',
-      ),
-      item('/training/curriculum', 'Curriculum', i.BooksIcon, i.BooksFillIcon, 'training.manage'),
-      item('/training/skills', 'Skills', i.TargetIcon, i.TargetFillIcon, 'skill.manage'),
-      item('/training/rewards', 'XP and badges', i.TrophyIcon, i.TrophyFillIcon, 'reward.manage'),
-      item(
-        '/training/certificates',
-        'Certificates',
-        i.SealCheckIcon,
-        i.SealCheckFillIcon,
-        'certificate.read',
-      ),
-      item(
-        '/training/analytics',
-        'Program analytics',
-        i.ChartPieIcon,
-        i.ChartPieFillIcon,
-        'training.manage',
-      ),
-      item(
-        '/training/audio',
-        'Spoken answers',
-        i.MicrophoneIcon,
-        i.MicrophoneFillIcon,
-        'privacy.erasure.approve',
-      ),
+      item('/college-dashboard', 'College dashboard', 'report.view'),
+      item('/members', 'Members', 'member.read'),
+      item('/imports', 'Import', 'import.run'),
+      item('/academics', 'Academic setup', 'academic.manage'),
+      item('/courses', 'Courses', 'course.read'),
+      item('/offerings', 'Classes', 'course.read'),
     ],
   },
   {
-    heading: 'People',
+    heading: 'Programs',
     items: [
-      item('/members', 'Members', i.UsersThreeIcon, i.UsersThreeFillIcon, 'member.read'),
-      item('/imports', 'Import', i.UploadSimpleIcon, i.UploadSimpleFillIcon, 'import.run'),
-      item(
-        '/academics',
-        'Academic setup',
-        i.TreeStructureIcon,
-        i.TreeStructureFillIcon,
-        'academic.manage',
-      ),
+      item('/training', 'Training programs', 'training.manage'),
+      item('/training/curriculum', 'Curriculum', 'training.manage'),
+      item('/training/skills', 'Skills', 'skill.manage'),
+      item('/training/rewards', 'XP and badges', 'reward.manage'),
+      item('/training/certificates', 'Certificates', 'certificate.read'),
+      item('/training/audio', 'Spoken answers', 'privacy.erasure.approve'),
+      item('/ailab/manage/summary', 'AI lab summary', 'ailab.manage'),
+      item('/ailab/manage', 'Manage the AI lab', 'ailab.manage'),
     ],
   },
   {
-    heading: 'Grades and insight',
+    heading: 'Reports',
     items: [
-      item(
-        '/college-dashboard',
-        'College dashboard',
-        i.ChartBarIcon,
-        i.ChartBarFillIcon,
-        'report.view',
-      ),
-      item(
-        '/gradebooks',
-        'Gradebook approvals',
-        i.CheckSquareIcon,
-        i.CheckSquareFillIcon,
-        'gradebook.approve',
-      ),
-      item(
-        '/grade-scales',
-        'Grade scales',
-        i.GraduationCapIcon,
-        i.GraduationCapFillIcon,
-        'gradescale.manage',
-      ),
-      item(
-        '/audit',
-        'Audit log',
-        i.ClockCounterClockwiseIcon,
-        i.ClockCounterClockwiseFillIcon,
-        'audit.read',
-      ),
+      teaching(item('/trainer/batches', 'Batch analytics')),
+      item('/training/analytics', 'Program analytics', 'training.manage'),
+      item('/audit', 'Audit log', 'audit.read'),
     ],
   },
   {
-    heading: 'College settings',
+    heading: 'Settings',
     items: [
-      item('/settings', 'College settings', i.GearSixIcon, i.GearSixFillIcon, 'tenant.manage'),
-      item(
-        '/analytics-settings',
-        'Analytics settings',
-        i.ChartLineIcon,
-        i.ChartLineFillIcon,
-        'tenant.manage',
-      ),
-      item(
-        '/settings/notifications',
-        'College notifications',
-        i.SlidersIcon,
-        i.SlidersFillIcon,
-        'notification.settings.manage',
-      ),
-      item(
-        '/settings/email',
-        'Bouncing addresses',
-        i.EnvelopeSimpleIcon,
-        i.EnvelopeSimpleFillIcon,
-        'email.suppression.manage',
-      ),
-      item(
-        '/privacy/erasure',
-        'Erasure requests',
-        i.UserMinusIcon,
-        i.UserMinusFillIcon,
-        'privacy.erasure.approve',
-      ),
+      item('/settings', 'College settings', 'tenant.manage'),
+      item('/analytics-settings', 'Analytics settings', 'tenant.manage'),
+      item('/settings/notifications', 'College notifications', 'notification.settings.manage'),
+      item('/settings/email', 'Bouncing addresses', 'email.suppression.manage'),
+      item('/privacy/erasure', 'Erasure requests', 'privacy.erasure.approve'),
     ],
   },
 ];
 
 export const PLATFORM_NAV: NavGroup[] = [
-  { items: [item('/', 'Overview', i.HouseIcon, i.HouseFillIcon)] },
+  { items: [item('/', 'Overview')] },
   {
     heading: 'Platform',
     items: [
-      item('/colleges', 'Colleges', i.BuildingsIcon, i.BuildingsFillIcon, 'platform.tenant.read'),
-      item('/usage', 'Usage', i.GaugeIcon, i.GaugeFillIcon, 'platform.usage.read'),
+      item('/colleges', 'Colleges', 'platform.tenant.read'),
+      item('/usage', 'Usage', 'platform.usage.read'),
     ],
   },
   {
     heading: 'Security and compliance',
     items: [
-      item(
-        '/account-erasures',
-        'Account erasures',
-        i.UserMinusIcon,
-        i.UserMinusFillIcon,
-        'platform.account_erasure.manage',
-      ),
-      item(
-        '/platform/mfa-resets',
-        'Two-step sign-in resets',
-        i.ShieldCheckIcon,
-        i.ShieldCheckFillIcon,
-        'platform.mfa_reset.manage',
-      ),
-      item(
-        '/platform-audit',
-        'Audit log',
-        i.ClockCounterClockwiseIcon,
-        i.ClockCounterClockwiseFillIcon,
-        'platform.audit.read',
-      ),
+      item('/account-erasures', 'Account erasures', 'platform.account_erasure.manage'),
+      item('/platform/mfa-resets', 'Two-step sign-in resets', 'platform.mfa_reset.manage'),
+      item('/platform-audit', 'Audit log', 'platform.audit.read'),
     ],
   },
 ];
@@ -240,8 +130,9 @@ export function visibleNav(
 ): NavGroup[] {
   const { teaches, learns } = typeof caps === 'boolean' ? { teaches: caps, learns: true } : caps;
   return groups
-    .map((g) => ({
+    .map(({ heading, learnerHeading, ...g }) => ({
       ...g,
+      ...(heading && (learns || !learnerHeading) ? { heading } : {}),
       items: g.items.filter(
         (n) =>
           (!n.permission || has(n.permission)) &&

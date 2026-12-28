@@ -57,7 +57,7 @@ export function Toaster() {
         <div
           key={t.id}
           role={t.kind === 'error' ? 'alert' : 'status'}
-          className={`rise-in pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-lg border bg-surface p-3 text-sm shadow-pop ${
+          className={`pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-lg border bg-surface p-3 text-sm ${
             t.kind === 'error' ? 'border-danger' : 'border-success'
           }`}
         >
@@ -69,7 +69,7 @@ export function Toaster() {
           <button
             type="button"
             aria-label="Dismiss"
-            className="-m-1 flex min-h-8 min-w-8 items-center justify-center rounded text-muted-foreground hover:bg-muted"
+            className="-m-1 flex min-h-8 min-w-8 items-center justify-center rounded-sm text-muted-foreground hover:bg-muted"
             onClick={() => dismissToast(t.id)}
           >
             <Icon icon={XIcon} size="sm" />

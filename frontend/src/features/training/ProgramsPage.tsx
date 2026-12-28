@@ -79,7 +79,7 @@ export function ProgramsPage() {
           >
             <Field label="Code" name="code" required maxLength={30} />
             <Field label="Title" name="title" required maxLength={200} />
-            <Button type="submit" variant="accent" loading={create.isPending}>
+            <Button type="submit" loading={create.isPending}>
               Create program
             </Button>
           </form>

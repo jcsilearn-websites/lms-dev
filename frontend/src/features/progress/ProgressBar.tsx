@@ -32,9 +32,9 @@ export function ProgressBar({
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={value}
-        className="h-2 w-full overflow-hidden rounded-full bg-muted"
+        className="h-2 w-full overflow-hidden rounded-sm bg-muted"
       >
-        <div className="h-full rounded-full bg-primary" style={{ width: `${value}%` }} />
+        <div className="h-full rounded-sm bg-primary" style={{ width: `${value}%` }} />
       </div>
     </div>
   );

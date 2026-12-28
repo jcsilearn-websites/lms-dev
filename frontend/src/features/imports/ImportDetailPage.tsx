@@ -324,7 +324,7 @@ function Progress({ imp }: { imp: ImportDto }) {
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={pct}
-          className="h-3 w-full overflow-hidden rounded-full bg-muted"
+          className="h-3 w-full overflow-hidden rounded-sm bg-muted"
         >
           <div className="h-full bg-primary transition-[width]" style={{ width: `${pct}%` }} />
         </div>

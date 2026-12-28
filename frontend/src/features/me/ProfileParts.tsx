@@ -26,9 +26,9 @@ export function CompletenessMeter({
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={c.percent}
-        className="h-2 w-full overflow-hidden rounded-full bg-muted"
+        className="h-2 w-full overflow-hidden rounded-sm bg-muted"
       >
-        <div className={`h-full rounded-full ${tone}`} style={{ width: `${c.percent}%` }} />
+        <div className={`h-full rounded-sm ${tone}`} style={{ width: `${c.percent}%` }} />
       </div>
       {c.requiredMissing.length > 0 && (
         <p className="flex flex-wrap items-center gap-1.5 text-xs text-warning">

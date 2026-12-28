@@ -4,8 +4,6 @@ import { ApiError } from '../../shared/api/client';
 import { describeError } from '../../shared/api/errors';
 import { Alert } from '../../shared/ui/alert';
 import { Button } from '../../shared/ui/button';
-import { Icon } from '../../shared/ui/icon';
-import { BuildingIcon } from '../../shared/ui/icons';
 import { chooseCollege } from './common.api';
 
 // the last college a person entered from this browser: a convenience for the preselection, never trusted (the server decides)
@@ -117,7 +115,7 @@ export function CollegePicker({
         {colleges.map((c) => (
           <label
             key={c.id}
-            className="flex min-h-14 cursor-pointer items-center gap-3 rounded-lg border border-border px-3 py-2 has-[:checked]:border-primary has-[:checked]:bg-muted has-[:focus-visible]:outline has-[:focus-visible]:outline-2"
+            className="flex min-h-14 cursor-pointer items-center gap-3 rounded-sm border border-border px-3 py-2 has-[:checked]:border-2 has-[:checked]:border-navy has-[:checked]:bg-blue-100 has-[:focus-visible]:outline has-[:focus-visible]:outline-2"
           >
             <input
               type="radio"
@@ -127,7 +125,6 @@ export function CollegePicker({
               onChange={() => setPicked(c.id)}
               className="h-5 w-5 accent-[var(--primary)]"
             />
-            <Icon icon={BuildingIcon} size="lg" className="text-primary" />
             <span className="min-w-0 flex-1 text-balance font-display font-semibold">
               {c.displayName}
             </span>
@@ -135,7 +132,7 @@ export function CollegePicker({
         ))}
       </fieldset>
       {error && <Alert>{error}</Alert>}
-      <Button type="submit" variant="accent" className="w-full" disabled={!chosen}>
+      <Button type="submit" className="w-full" disabled={!chosen}>
         Continue
       </Button>
       <Button variant="secondary" className="w-full" onClick={onRestart}>

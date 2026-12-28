@@ -121,7 +121,7 @@ export function NotificationsPage() {
                   <div className="min-w-0 flex-1">
                     <p className="font-medium">
                       {!n.readAt && (
-                        <span className="mr-2 inline-flex rounded-full border border-primary px-2 text-xs text-primary">
+                        <span className="mr-2 inline-flex rounded-sm border border-primary px-2 text-xs text-primary">
                           Unread
                         </span>
                       )}

@@ -9,8 +9,8 @@ import {
   test,
 } from '../support';
 
-// The JCS iLearn brand where it must be seen: the sign-in page (on a college and on the platform), the top of the sidebar (wide,
-// collapsed, and in the phone's menu), the favicon; and the sign-in page itself, with its picture, at 1280 px and 360 px, light and dark.
+// The JCS iLearn brand where it must be seen: the sign-in page (on a college and on the platform), the top bar (wide and on a phone),
+// the favicon; and the sign-in page itself at 1280 px and 360 px, light and dark.
 
 const COLLEGE = 'e2e-one';
 
@@ -69,84 +69,47 @@ test('the sign-in logo is the original file, on the light surface, with no filte
   }
 });
 
-test('the sign-in layout: no audience selector, logo at the top of the form and not on the picture, equal heights', async ({
+test('the sign-in page asks for an email and a password only, with nothing about choosing a college', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await openSignIn(page);
-  const aside = page.locator('.auth-aside');
-  const form = page.locator('.auth-form-col');
-  await expect(aside).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Faculty', exact: true })).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'Administrator', exact: true })).toHaveCount(0);
-  await expect(page.getByText('Show the sign-in for')).toHaveCount(0);
-  await expect(aside.getByRole('img', { name: 'JCS iLearn' })).toHaveCount(0);
-  await expect(form.getByRole('img', { name: 'JCS iLearn' })).toBeVisible();
-  const logoBox = await form.getByRole('img', { name: 'JCS iLearn' }).boundingBox();
-  const heading = await form.getByRole('heading', { level: 1 }).boundingBox();
-  expect(logoBox && heading && logoBox.y < heading.y).toBe(true);
-  const a = await aside.boundingBox();
-  const f = await form.boundingBox();
-  const shell = await page.locator('.auth-shell').boundingBox();
-  expect(Math.abs((f?.height ?? 0) - (shell?.height ?? -1))).toBeLessThanOrEqual(2);
-  expect(Math.abs((a?.height ?? 0) + 24 - (shell?.height ?? -1))).toBeLessThanOrEqual(2);
+  const main = page.getByRole('main');
+  await expect(main.getByRole('heading', { level: 1, name: 'Sign in' })).toBeVisible();
+  await expect(main.locator('input')).toHaveCount(2);
+  await expect(main.locator('select, [role="combobox"], [role="radio"]')).toHaveCount(0);
+  await expect(page.getByText(/choose|select (your|a) college|step \d of \d/i)).toHaveCount(0);
   await expect(page.locator('video')).toHaveCount(0);
-  // the form side is white in every theme
+  const password = page.getByLabel('Password');
+  await expect(password).toHaveAttribute('type', 'password');
+  await main.getByRole('button', { name: 'Show', exact: true }).click();
+  await expect(password).toHaveAttribute('type', 'text');
+  await main.getByRole('button', { name: 'Hide', exact: true }).click();
+  await expect(password).toHaveAttribute('type', 'password');
+});
+
+test('the sign-in layout: two halves on a wide screen, the form first on a phone, the form always light', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await openSignIn(page);
+  const form = page.locator('.auth-form-col');
+  const statement = page.getByRole('complementary', { name: 'About JCS iLearn' });
+  const f = await form.boundingBox();
+  const a = await statement.boundingBox();
+  expect(Math.abs((f?.width ?? 0) - (a?.width ?? -1))).toBeLessThanOrEqual(2);
+  expect((a?.x ?? 0) > (f?.x ?? 0)).toBe(true);
+  await expect(statement.getByRole('img')).toHaveCount(0);
   await page.emulateMedia({ colorScheme: 'dark' });
   await page.reload();
   const bg = await page
-    .locator('.auth-shell')
+    .locator('.auth-stage')
     .evaluate((el) => getComputedStyle(el).backgroundColor);
   expect(bg).toBe('rgb(255, 255, 255)');
-  // a phone: no picture, the logo above the form
   await page.setViewportSize({ width: 360, height: 780 });
-  await expect(page.locator('.auth-aside')).toHaveCount(0);
-  await expect(page.locator('.auth-form').getByRole('img', { name: 'JCS iLearn' })).toBeVisible();
-});
-
-test('the slideshow advances by itself, the dots jump, hovering pauses it', async ({ page }) => {
-  await page.clock.install();
-  await page.setViewportSize({ width: 1280, height: 800 });
-  await openSignIn(page);
-  const dots = page.locator('.auth-aside').getByRole('button', { name: /^Show photo \d of \d$/ });
-  const count = await dots.count();
-  expect(count).toBeGreaterThanOrEqual(5);
-  await expect(dots.nth(0)).toHaveAttribute('aria-pressed', 'true');
-  await page.clock.fastForward(5200);
-  await expect(dots.nth(1)).toHaveAttribute('aria-pressed', 'true');
-  await dots.nth(3).click();
-  await expect(dots.nth(3)).toHaveAttribute('aria-pressed', 'true');
-  // paused while the pointer is over the panel
-  await page.locator('.auth-aside').hover();
-  await page.clock.fastForward(12_000);
-  await expect(dots.nth(3)).toHaveAttribute('aria-pressed', 'true');
-  await page.mouse.move(5, 5);
-  await page.clock.fastForward(5200);
-  await expect(dots.nth(4)).toHaveAttribute('aria-pressed', 'true');
-});
-
-test('with reduced motion the slideshow does not advance by itself, the dots still work', async ({
-  page,
-}) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.clock.install();
-  await page.setViewportSize({ width: 1280, height: 800 });
-  await openSignIn(page);
-  const dots = page.locator('.auth-aside').getByRole('button', { name: /^Show photo \d of \d$/ });
-  await page.clock.fastForward(16_000);
-  await expect(dots.nth(0)).toHaveAttribute('aria-pressed', 'true');
-  await dots.nth(2).click();
-  await expect(dots.nth(2)).toHaveAttribute('aria-pressed', 'true');
-});
-
-test('the logo is the unfiltered original on a transparent background in the app, in light and in dark', async ({
-  page,
-}) => {
-  await signInAsAdmin(page, COLLEGE);
-  const sidebar = page.getByRole('complementary', { name: 'Sidebar' });
-  await expectLogo(sidebar, 'the light sidebar');
-  await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark'));
-  await expectLogo(sidebar, 'the dark sidebar'); // transparent, no filter, no plate
+  const small = await form.boundingBox();
+  const below = await statement.boundingBox();
+  expect((below?.y ?? 0) >= (small?.y ?? 0) + (small?.height ?? 0) - 1).toBe(true);
 });
 
 test('the platform sign-in page shows the logo', async ({ page }) => {
@@ -154,27 +117,24 @@ test('the platform sign-in page shows the logo', async ({ page }) => {
   await expectLogo(page.locator('.auth-stage'), 'the platform sign-in page');
 });
 
-test('the logo is at the top of the sidebar: wide, collapsed, in the phone menu, and for the platform', async ({
+test('the logo in the app is the unfiltered original on a white plate in the top bar, light and dark', async ({
   page,
   browser,
 }) => {
   await signInAsAdmin(page, COLLEGE);
-  const sidebar = page.getByRole('complementary', { name: 'Sidebar' });
-  await expectLogo(sidebar, 'the sidebar');
-  await sidebar.getByRole('button', { name: 'Collapse the sidebar' }).click();
-  await expectLogo(sidebar, 'the collapsed sidebar');
-  await sidebar.getByRole('button', { name: 'Collapse the sidebar' }).click();
+  const bar = page.getByRole('banner');
+  await expectLogo(bar, 'the light top bar');
+  await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark'));
+  await expectLogo(bar, 'the dark top bar');
 
   await page.setViewportSize({ width: 360, height: 780 });
+  await expectLogo(bar, 'the phone top bar');
   await page.getByRole('button', { name: 'Open menu' }).click();
-  await expectLogo(page.getByRole('dialog', { name: 'Menu' }), 'the phone menu');
+  await expect(page.getByRole('dialog', { name: 'Menu' })).toBeVisible();
 
   const platform = await (await browser.newContext()).newPage();
   await signInAsPlatformAdmin(platform);
-  await expectLogo(
-    platform.getByRole('complementary', { name: 'Sidebar' }),
-    'the platform sidebar',
-  );
+  await expectLogo(platform.getByRole('banner'), 'the platform top bar');
   await platform.context().close();
 });
 

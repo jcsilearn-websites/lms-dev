@@ -1,0 +1,38 @@
+# UI redesign: progress
+
+Visual redesign only (institutional "printed record" look). The task text is the owner's; the rules it fixed are in `frontend/src/index.css`
+(tokens), `frontend/test/design-guard.unit.test.ts` (the "never" list) and CLAUDE.md. Resume from the first stage that is not "done".
+
+| Stage | What                                                        | Status                  | Commit |
+| ----- | ----------------------------------------------------------- | ----------------------- | ------ |
+| 1     | Tokens, fonts, app shell and nav groups, sign-in pages      | in progress (verifying) |        |
+| 2     | Learner pages                                               | not started             |        |
+| 3     | Trainer pages                                               | not started             |        |
+| 4     | Admin, college, public and error pages; leftovers sweep     | not started             |        |
+| 5     | Proof: specs, screenshots, Lighthouse, flakiness, docs, ADR | not started             |        |
+
+## Decisions made without asking (stage 1)
+
+- `main` was 11 commits behind `ui-polish-v2` (Steps 19 and 20 existed only there). The redesign builds on them, so the first push
+  fast-forwards `main` to include them.
+- The nightly CI on `main` was failing on two new advisories: Vite pinned to 8.3.8, `parse5` overridden to 8.1.1.
+- Control borders are `#818bb2`, not the given `#8f98bd` (2.9:1, under the 3:1 a control needs; the unit test enforces 3:1).
+- The dark theme stays (it is a feature): flat charcoal with the amber accent. The sign-in pages are always light.
+- A college's own colour still recolours primary buttons and links; the top bar and the amber markers are fixed.
+- The "never boxed" logo rule of Step 20 gives way to the new white plate on the navy bar (the file is unmodified, no filter).
+- The sidebar's collapse-to-icons mode is gone (the nav has no icons). The logo moved from the sidebar to the top bar, the
+  breadcrumbs from the top bar to above the page.
+- The academic term in the top bar is left out: no cheap source for it without a new request on every page.
+- The top bar shows the person's role (no registration number in `/auth/me`); "Sign out" is in the bar from 640 px, in the
+  account menu below that.
+- The sign-in footer links (Privacy notice, Terms of use, Help) are left out: those pages do not exist.
+- The photo slideshow of Step 20 is replaced by the statement half; the Step 20 screenshot spec is removed.
+- Nav entry labels are unchanged in stage 1 ("Home" becomes "Today" with the Today page in stage 2).
+- Only IBM Plex Sans 400 is preloaded (the spec asked for three): measured on the same machine, three preloads cost the data pages
+  1 to 3 Lighthouse points.
+- `SectionHeading`, `FiguresStrip`, `SegmentedStageBar`, `ScaleBar`, `Waveform` are built with their first page, not before.
+
+## Open items
+
+- Home is still the old layout with the new tokens (stage 2). `CourseCover` drawings and filled chart colours: stages 2 and 4.
+- Cannot be verified here: real devices, real screen readers.

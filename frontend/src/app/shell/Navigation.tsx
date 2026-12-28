@@ -9,7 +9,7 @@ export type NavigationProps = Omit<SidebarProps, 'groups' | 'courses'> & {
 };
 
 /**
- * The sidebar with what it offers this person. A chunk of its own, loaded when it is SHOWN: at once beside the page on a
+ * The side menu with what it offers this person. A chunk of its own, loaded when it is SHOWN: at once beside the page on a
  * wide screen, on a phone when the menu is opened, so a phone neither downloads the navigation nor reads the courses
  * before the page it came for.
  */

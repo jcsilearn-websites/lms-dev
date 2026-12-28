@@ -27,7 +27,7 @@ describe('sign in', () => {
     );
     const { user } = renderApp('/login');
     expect(await screen.findByText(tenantInfo.displayName)).toBeInTheDocument();
-    await user.type(screen.getByLabelText('Email'), 'admin@alpha.test');
+    await user.type(screen.getByLabelText('Email address'), 'admin@alpha.test');
     await user.type(screen.getByLabelText('Password'), 'correct horse battery');
     await user.click(screen.getByRole('button', { name: 'Sign in' }));
     expect(await screen.findByRole('heading', { name: /Welcome, Ada Admin/ })).toBeInTheDocument();
@@ -44,7 +44,7 @@ describe('sign in', () => {
       ),
     );
     const { user } = renderApp('/login');
-    await user.type(await screen.findByLabelText('Email'), 'admin@alpha.test');
+    await user.type(await screen.findByLabelText('Email address'), 'admin@alpha.test');
     await user.type(screen.getByLabelText('Password'), 'wrong password!!');
     await user.click(screen.getByRole('button', { name: 'Sign in' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Wrong email or password.');
@@ -65,8 +65,10 @@ describe('sign in', () => {
     await user.click(await screen.findByRole('button', { name: 'Sign in' }));
     expect(await screen.findByText('Email is required.')).toBeInTheDocument();
     expect(screen.getByText('Password is required.')).toBeInTheDocument();
-    expect(screen.getByLabelText('Email')).toHaveAttribute('aria-invalid', 'true');
-    expect(screen.getByLabelText('Email')).toHaveAccessibleDescription('Email is required.');
+    expect(screen.getByLabelText('Email address')).toHaveAttribute('aria-invalid', 'true');
+    expect(screen.getByLabelText('Email address')).toHaveAccessibleDescription(
+      'Email is required.',
+    );
     expect(called).toBe(false);
   });
 
@@ -83,7 +85,7 @@ describe('sign in', () => {
     // not signed in: the guard sends the visitor to login and remembers where they were going
     await waitFor(() => expect(router.state.location.pathname).toBe('/login'));
     expect(router.state.location.search).toEqual({ redirect: '/imports' });
-    await user.type(await screen.findByLabelText('Email'), 'admin@alpha.test');
+    await user.type(await screen.findByLabelText('Email address'), 'admin@alpha.test');
     await user.type(screen.getByLabelText('Password'), 'correct horse battery');
     await user.click(screen.getByRole('button', { name: 'Sign in' }));
     expect(await screen.findByRole('heading', { name: 'Bulk import' })).toBeInTheDocument();
@@ -99,7 +101,7 @@ describe('sign in', () => {
       }),
     );
     const { user, router } = renderApp(`/login?redirect=${encodeURIComponent('//evil.test/x')}`);
-    await user.type(await screen.findByLabelText('Email'), 'admin@alpha.test');
+    await user.type(await screen.findByLabelText('Email address'), 'admin@alpha.test');
     await user.type(screen.getByLabelText('Password'), 'correct horse battery');
     await user.click(screen.getByRole('button', { name: 'Sign in' }));
     await screen.findByRole('heading', { name: /Welcome/ });

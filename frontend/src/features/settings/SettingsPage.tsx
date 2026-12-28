@@ -84,7 +84,7 @@ export function SettingsPage() {
               <input
                 type="color"
                 aria-label="Pick the primary colour"
-                className="mb-1 h-11 w-14 cursor-pointer rounded border border-input bg-surface p-1 sm:h-9"
+                className="mb-1 h-11 w-14 cursor-pointer rounded-sm border border-input bg-surface p-1 sm:h-9"
                 value={isHexColor(color) ? color.toLowerCase() : '#2563eb'}
                 onChange={(e) =>
                   form.setValue('primaryColor', e.target.value, {

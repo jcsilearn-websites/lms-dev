@@ -39,7 +39,7 @@ afterEach(() => {
 });
 
 const signIn = async (user: ReturnType<typeof renderApp>['user']) => {
-  await user.type(await screen.findByLabelText('Email'), 'admin@alpha.test');
+  await user.type(await screen.findByLabelText('Email address'), 'admin@alpha.test');
   await user.type(screen.getByLabelText('Password'), 'correct horse battery');
   await user.click(screen.getByRole('button', { name: 'Sign in' }));
 };

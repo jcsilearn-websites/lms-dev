@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
-import { BooksIcon, BuildingsIcon, ChartBarIcon, UsersThreeIcon } from '../../shared/ui/icons';
+import { BuildingsIcon } from '../../shared/ui/icons';
+import { PageHeader } from '../../shared/ui/layout';
 import { EmptyState, ErrorState, ListSkeleton } from '../../shared/ui/states';
 import { StatusPill } from '../../shared/ui/status';
 import { analyticsKeys, getUsage } from '../analytics/analytics.api';
@@ -44,23 +45,17 @@ export function PlatformHome() {
 
   return (
     <div className="space-y-6">
-      <section className="hero-band on-navy p-6 sm:p-8">
-        <p className="text-xs font-bold uppercase tracking-widest text-accent">
-          Platform operations
-        </p>
-        <h1 className="mt-2 text-2xl font-bold sm:text-3xl">Colleges on the platform</h1>
-        <p className="mt-2 max-w-2xl text-sm text-white/80">
-          Usage of {month.slice(0, 7)} for every college: people, activity, video and storage. Open
-          a college to manage it.
-        </p>
-      </section>
+      <PageHeader
+        label="Platform operations"
+        title="Colleges on the platform"
+        description={`Usage of ${month.slice(0, 7)} for every college: people, activity, video and storage. Open a college to manage it.`}
+      />
 
       <ul
         aria-label="Platform figures"
         className="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-6"
       >
         <StatTile
-          icon={BuildingsIcon}
           label="Colleges"
           value={ready ? rows.length : undefined}
           hint={
@@ -71,13 +66,8 @@ export function PlatformHome() {
           tone={suspended > 0 ? 'warning' : 'success'}
           to="/colleges"
         />
+        <StatTile label="Members" value={ready ? nf.format(sum((r) => r.members)) : undefined} />
         <StatTile
-          icon={UsersThreeIcon}
-          label="Members"
-          value={ready ? nf.format(sum((r) => r.members)) : undefined}
-        />
-        <StatTile
-          icon={UsersThreeIcon}
           label="Active this month"
           value={ready ? nf.format(sum((r) => r.activeUsers)) : undefined}
           hint={
@@ -86,18 +76,15 @@ export function PlatformHome() {
           tone="success"
         />
         <StatTile
-          icon={BooksIcon}
           label="Classes"
           value={ready ? nf.format(sum((r) => r.offerings)) : undefined}
           hint={ready ? `${nf.format(sum((r) => r.activeOfferings))} active` : undefined}
         />
         <StatTile
-          icon={ChartBarIcon}
           label="Video watched"
           value={ready ? `${nf.format(Math.round(sum((r) => r.videoHours)))} h` : undefined}
         />
         <StatTile
-          icon={ChartBarIcon}
           label="Storage"
           value={ready ? `${sum((r) => r.storageGb).toFixed(1)} GB` : undefined}
         />

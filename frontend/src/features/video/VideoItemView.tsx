@@ -139,7 +139,7 @@ export function VideoItemView({
             aria-label="Play"
             className="absolute inset-0 flex items-center justify-center bg-black/30 text-5xl text-white hover:bg-black/20 focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-white"
           >
-            <span aria-hidden="true" className="rounded-full bg-black/60 px-6 py-3">
+            <span aria-hidden="true" className="rounded-sm bg-black/60 px-6 py-3">
               ▶
             </span>
           </button>

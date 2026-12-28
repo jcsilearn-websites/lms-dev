@@ -1,5 +1,4 @@
 import { useQuery } from '@tanstack/react-query';
-import * as i from '../../shared/ui/icons';
 import { analyticsKeys, getActiveUsers } from '../analytics/analytics.api';
 import { usePermissions } from '../auth/useMe';
 import { getQueue, gradebookKeys } from '../gradebook/gradebook.api';
@@ -62,19 +61,16 @@ export function AdminSummary({ showActivity = true }: { showActivity?: boolean }
           </h2>
           <ul className="grid gap-3 sm:grid-cols-3">
             <StatTile
-              icon={i.TrendUpIcon}
               label="Active today"
               value={activity.isError ? null : activity.data?.dau}
               to="/college-dashboard"
             />
             <StatTile
-              icon={i.CalendarCheckIcon}
               label="Active in the last 7 days"
               value={activity.isError ? null : activity.data?.wau}
               to="/college-dashboard"
             />
             <StatTile
-              icon={i.UsersThreeIcon}
               label="Active in the last 30 days"
               value={activity.isError ? null : activity.data?.mau}
               to="/college-dashboard"
@@ -89,7 +85,6 @@ export function AdminSummary({ showActivity = true }: { showActivity?: boolean }
         <ul className="grid gap-3 sm:grid-cols-3">
           {has('member.read') && (
             <StatTile
-              icon={i.UserPlusIcon}
               label="Invitations not accepted yet"
               value={pending}
               to="/members?status=pending"
@@ -97,7 +92,6 @@ export function AdminSummary({ showActivity = true }: { showActivity?: boolean }
           )}
           {has('gradebook.approve') && (
             <StatTile
-              icon={i.CheckSquareIcon}
               label="Gradebooks to approve"
               value={waiting}
               attention={busy(waiting)}
@@ -106,7 +100,6 @@ export function AdminSummary({ showActivity = true }: { showActivity?: boolean }
           )}
           {has('privacy.erasure.approve') && (
             <StatTile
-              icon={i.UserMinusIcon}
               label="Erasure requests to decide"
               value={toDecide}
               attention={busy(toDecide)}

@@ -934,7 +934,7 @@ function AnalysisTab({ offeringId, itemId }: { offeringId: string; itemId: strin
                       </span>
                       <span
                         aria-hidden="true"
-                        className="h-2 rounded bg-primary"
+                        className="h-2 rounded-sm bg-primary"
                         style={{
                           width: `${q.total > 0 ? Math.max(2, (o.picked / q.total) * 100) : 2}%`,
                           maxWidth: '40%',

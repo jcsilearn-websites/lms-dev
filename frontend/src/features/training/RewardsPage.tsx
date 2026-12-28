@@ -183,7 +183,7 @@ function Badges() {
           ))}
         </Select>
         <Field label="Threshold" name="at" type="number" min={1} required />
-        <Button type="submit" variant="accent" loading={create.isPending}>
+        <Button type="submit" loading={create.isPending}>
           Add badge
         </Button>
       </form>

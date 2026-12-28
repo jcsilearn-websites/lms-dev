@@ -8,11 +8,7 @@ import {
   ArrowRightIcon,
   BooksIcon,
   CalendarBlankIcon,
-  CertificateIcon,
-  CheckCircleIcon,
-  ClockIcon,
   FileTextIcon,
-  FireIcon,
   PlayCircleIcon,
   TreeStructureIcon,
   UploadSimpleIcon,
@@ -268,7 +264,7 @@ export function DashboardPage() {
             to={`/offerings/${resume.offeringId}/items/${resume.itemId}` as '/'}
             className="card flex min-h-[4.25rem] items-center gap-4 border-primary-line bg-primary-soft p-4"
           >
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-accent text-accent-foreground">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-sm bg-accent text-accent-foreground">
               <Icon icon={resume.kind === 'video' ? PlayCircleIcon : FileTextIcon} size="lg" />
             </span>
             <span className="min-w-0 flex-1">
@@ -339,40 +335,34 @@ function LearnerKpis({
   return (
     <ul aria-label="Your numbers" className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
       <StatTile
-        icon={BooksIcon}
         label="Enrolled courses"
         value={mine.length}
         to={canBrowse ? '/offerings' : undefined}
       />
       <StatTile
-        icon={CheckCircleIcon}
         label="Completed courses"
         value={progress ? finished : undefined}
         hint={progress ? `of ${rated.length} with required work` : undefined}
         tone={finished > 0 ? 'success' : 'neutral'}
       />
       <StatTile
-        icon={ClockIcon}
         label="Average progress"
         value={progress ? (average === null ? '—' : `${average}%`) : undefined}
         hint="of required items"
       />
       <StatTile
-        icon={FireIcon}
         label="Day streak"
         value={dash.isError ? null : dash.data?.streak}
         hint={dash.data && dash.data.streak >= 2 ? 'days in a row' : 'only you can see this'}
         tone={dash.data && dash.data.streak >= 2 ? 'success' : 'neutral'}
       />
       <StatTile
-        icon={CalendarBlankIcon}
         label="Due in 14 days"
         value={dash.isError ? null : dash.data?.dueTotal}
         hint={soon > 0 ? `${soon} within 3 days` : 'nothing within 3 days'}
         tone={soon > 0 ? 'warning' : 'neutral'}
       />
       <StatTile
-        icon={CertificateIcon}
         label="Grades released"
         value={dash.isError ? null : dash.data?.releasedTotal}
         hint="recently"

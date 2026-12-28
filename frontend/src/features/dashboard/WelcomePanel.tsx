@@ -23,7 +23,7 @@ export function WelcomePanel({
   pill?: ReactNode;
   /** muted lines under the greeting: department, registration number, college */
   lines: ReactNode[];
-  /** the one main action of the page (a Button variant="accent" or a link made like one) */
+  /** the one main action of the page (a Button or a link made like one) */
   action?: ReactNode;
   /** a card on the right (next milestone, college figures) */
   aside?: ReactNode;

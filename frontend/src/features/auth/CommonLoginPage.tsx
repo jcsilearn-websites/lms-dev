@@ -2,7 +2,6 @@ import type { CommonCollege, CommonColleges, LoginChallenge } from '@lms/backend
 import { lazy, Suspense, useState } from 'react';
 import { describeError } from '../../shared/api/errors';
 import { useSimpleForm } from '../../shared/forms/useSimpleForm';
-import { Alert } from '../../shared/ui/alert';
 import { BusyNotice } from '../../shared/ui/busy-notice';
 import { Button } from '../../shared/ui/button';
 import { Field } from '../../shared/ui/field';
@@ -73,33 +72,34 @@ export function CommonLoginPage() {
   }
 
   return (
-    <AuthLayout
-      title="Sign in"
-      subtitle="Use the email your invitation was sent to. You will choose your college next."
-    >
+    <AuthLayout title="Sign in">
       <form onSubmit={form.submit} noValidate className="space-y-4">
         <Field
-          label="Email"
+          label="Email address"
           type="email"
           autoComplete="username"
           inputMode="email"
-          placeholder="you@college.edu"
           error={form.errors.email}
           {...form.field('email')}
         />
         <Field
           label="Password"
           type="password"
+          wordToggle
           autoComplete="current-password"
           error={form.errors.password}
           {...form.field('password')}
         />
-        {formError && <Alert>{formError}</Alert>}
+        {formError && (
+          <p role="alert" className="text-sm font-semibold text-danger">
+            {formError}
+          </p>
+        )}
         {waiting && <BusyNotice />}
-        <Button type="submit" variant="accent" className="w-full" loading={form.submitting}>
+        <Button type="submit" className="w-full" loading={form.submitting}>
           Sign in
         </Button>
-        <p className="text-center text-sm text-muted-foreground">
+        <p className="text-[0.8125rem] text-muted-foreground">
           Forgot your password? Open your college's own sign-in page and use "Forgot your password".
         </p>
       </form>

@@ -47,11 +47,11 @@ export function Dialog({
       onClick={(e) => {
         if (e.target === ref.current && !blocking) onClose(); // click on the backdrop
       }}
-      className={`m-auto ${wide ? 'w-[min(46rem,calc(100vw-1rem))]' : 'w-[min(32rem,calc(100vw-2rem))]'} rounded-xl border border-t-4 border-border border-t-primary bg-surface p-0 text-foreground shadow-pop`}
+      className={`m-auto ${wide ? 'w-[min(46rem,calc(100vw-1rem))]' : 'w-[min(32rem,calc(100vw-2rem))]'} rounded-sm border border-border bg-surface p-0 text-foreground`}
     >
       {open && (
-        <div className="rise-in space-y-4 p-5 sm:p-6">
-          <h2 id={titleId} className="text-lg font-bold">
+        <div className="space-y-4 p-5 sm:p-6">
+          <h2 id={titleId} className="text-[1.3125rem] text-navy-deep">
             {title}
           </h2>
           {children}

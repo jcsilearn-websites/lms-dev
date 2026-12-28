@@ -41,7 +41,7 @@ function renderText(n: RichNode, key: number): ReactNode {
     if (m.type === 'bold') out = <strong>{out}</strong>;
     else if (m.type === 'italic') out = <em>{out}</em>;
     else if (m.type === 'code')
-      out = <code className="rounded bg-muted px-1 py-0.5 text-[0.9em]">{out}</code>;
+      out = <code className="rounded-sm bg-muted px-1 py-0.5 text-[0.9em]">{out}</code>;
     else if (m.type === 'link') {
       const href = safeHref(m.attrs?.href);
       if (href) {

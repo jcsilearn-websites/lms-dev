@@ -35,7 +35,7 @@ function Step({ step, offeringId }: { step: PathStep; offeringId: string | null 
           </>
         ) : (
           <>
-            <span aria-hidden="true" className="size-2 rounded-full border border-border" />
+            <span aria-hidden="true" className="size-2 rounded-sm border border-border" />
             <span className="sr-only">Not done</span>
           </>
         )}

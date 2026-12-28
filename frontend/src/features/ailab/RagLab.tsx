@@ -159,7 +159,7 @@ function Answer({ out }: { out: AskResult }) {
               key={n}
               type="button"
               aria-expanded={open === n}
-              className="min-h-11 min-w-11 rounded-full border border-primary-line bg-primary-soft px-3 text-sm font-semibold"
+              className="min-h-11 min-w-11 rounded-sm border border-primary-line bg-primary-soft px-3 text-sm font-semibold"
               onClick={() => setOpen(open === n ? null : n)}
             >
               [{n}]

@@ -38,7 +38,7 @@ const signIn = async (
   user: ReturnType<typeof renderApp>['user'],
   password = 'correct horse battery',
 ) => {
-  await user.type(await screen.findByLabelText('Email'), 'sol@alpha.test');
+  await user.type(await screen.findByLabelText('Email address'), 'sol@alpha.test');
   await user.type(screen.getByLabelText('Password'), password);
   await user.click(screen.getByRole('button', { name: 'Sign in' }));
 };
@@ -53,7 +53,7 @@ const chooseHandler = (calls: unknown[] = []) =>
 describe('the common sign-in page', () => {
   it('opens on / and shows the sign-in form without a college', async () => {
     renderApp('/');
-    expect(await screen.findByLabelText('Email')).toBeInTheDocument();
+    expect(await screen.findByLabelText('Email address')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Sign in' })).toBeInTheDocument();
   });
 
@@ -121,7 +121,7 @@ describe('the common sign-in page', () => {
     await signIn(user);
     expect(await screen.findByText(/not an active member of any college yet/)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Back to sign in' }));
-    expect(await screen.findByLabelText('Email')).toBeInTheDocument();
+    expect(await screen.findByLabelText('Email address')).toBeInTheDocument();
     expect(assign).not.toHaveBeenCalled();
   });
 

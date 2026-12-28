@@ -387,7 +387,7 @@ function ModuleCard({
     <li
       ref={setNodeRef}
       style={{ transform: CSS.Transform.toString(transform), transition }}
-      className={`card ${isDragging ? 'opacity-70 shadow-lg' : ''}`}
+      className={`card ${isDragging ? 'opacity-70 ' : ''}`}
     >
       <div className="flex flex-wrap items-center gap-2 border-b border-border p-3">
         <button
@@ -560,7 +560,7 @@ function ItemRow({
     <li
       ref={setNodeRef}
       style={{ transform: CSS.Transform.toString(transform), transition }}
-      className={`flex flex-wrap items-center gap-2 rounded-md border border-border p-2 ${isDragging ? 'opacity-70 shadow-lg' : ''}`}
+      className={`flex flex-wrap items-center gap-2 rounded-md border border-border p-2 ${isDragging ? 'opacity-70 ' : ''}`}
     >
       <button
         type="button"

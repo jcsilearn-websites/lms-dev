@@ -148,7 +148,7 @@ export function PhotoCrop({
           tabIndex={0}
           role="application"
           aria-label="Photo area. Arrow keys move the picture, plus and minus zoom."
-          className="h-64 w-64 touch-none rounded-full border border-border bg-muted"
+          className="h-64 w-64 touch-none rounded-sm border border-border bg-muted"
           onPointerDown={(e) => {
             e.currentTarget.setPointerCapture(e.pointerId);
             drag.current = { x: e.clientX, y: e.clientY, ox: offset.x, oy: offset.y };

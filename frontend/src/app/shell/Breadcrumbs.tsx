@@ -1,6 +1,4 @@
 import { Link, useRouterState } from '@tanstack/react-router';
-import { Icon } from '../../shared/ui/icon';
-import { CaretRightIcon } from '../../shared/ui/icons';
 
 export interface Crumb {
   label: string;
@@ -142,8 +140,8 @@ export function Breadcrumbs({ canBrowse }: { canBrowse: boolean }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const crumbs = crumbsFor(pathname, canBrowse);
   return (
-    <nav aria-label="Breadcrumb" className="min-w-0 flex-1">
-      <ol className="flex min-w-0 items-center gap-1.5 text-sm">
+    <nav aria-label="Breadcrumb" className="shell-chrome mb-3 min-w-0">
+      <ol className="flex min-w-0 items-center gap-1.5 text-[0.8125rem] text-muted-foreground">
         {crumbs.map((c, n) => {
           const last = n === crumbs.length - 1;
           return (
@@ -155,16 +153,16 @@ export function Breadcrumbs({ canBrowse }: { canBrowse: boolean }) {
               {c.to && !last ? (
                 <Link
                   to={c.to as '/'}
-                  className="inline-flex min-h-9 items-center text-muted-foreground hover:text-foreground hover:underline"
+                  className="inline-flex min-h-9 items-center hover:text-foreground hover:underline"
                 >
                   {c.label}
                 </Link>
               ) : (
-                <span aria-current="page" className="truncate font-display font-semibold">
+                <span aria-current="page" className="truncate">
                   {c.label}
                 </span>
               )}
-              {!last && <Icon icon={CaretRightIcon} size="xs" className="text-muted-foreground" />}
+              {!last && <span aria-hidden="true">/</span>}
             </li>
           );
         })}

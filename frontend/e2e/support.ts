@@ -148,12 +148,14 @@ export async function expectLogo(scope: Locator, where: string) {
       { message: `the logo picture on ${where} did not load` },
     )
     .toBe(true);
-  // the ORIGINAL file only (the full logo or the mark), on a TRANSPARENT background in every theme: no plate, filter or recolour.
+  // the ORIGINAL file only (the full logo or the mark), never filtered or recoloured. On the navy top bar it sits on a plain
+  // white plate; everywhere else on nothing.
   const src = (await logo.getAttribute('src')) ?? '';
   expect(src, `the logo file on ${where}`).toMatch(/^\/brand\/(jcs-ilearn|mark)\.png$/);
   const look = await logo.evaluate((el) => {
     const wrap = el.parentElement as HTMLElement;
     return {
+      plated: !!el.closest('.logo-plate'),
       filter: getComputedStyle(el).filter,
       img: getComputedStyle(el).backgroundColor,
       wrap: getComputedStyle(wrap).backgroundColor,
@@ -162,9 +164,9 @@ export async function expectLogo(scope: Locator, where: string) {
   });
   const clear = (c: string) => c === 'rgba(0, 0, 0, 0)' || c === 'transparent';
   expect(clear(look.img), `a background on the logo on ${where}: ${look.img}`).toBe(true);
-  expect(clear(look.wrap), `a plate behind the logo on ${where}: ${look.wrap}`).toBe(true);
+  if (look.plated) expect(look.wrap, `the plate on ${where}`).toBe('rgb(255, 255, 255)');
+  else expect(clear(look.wrap), `a plate behind the logo on ${where}: ${look.wrap}`).toBe(true);
   expect(look.wrapShadow, `a shadow behind the logo on ${where}`).toBe('none');
-  // never recoloured: no filter in any theme
   expect(look.filter, `a filter on the logo on ${where}`).toBe('none');
 }
 

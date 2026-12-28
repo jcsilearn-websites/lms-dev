@@ -32,7 +32,7 @@ export function CourseCard({
     <li>
       <Link
         to={`/offerings/${o.id}` as '/'}
-        className="card group flex h-full flex-col overflow-hidden p-0 transition-shadow hover:shadow-pop"
+        className="card group flex h-full flex-col overflow-hidden p-0 transition-shadow"
       >
         <div className="relative">
           <CourseCover code={o.courseCode} className="block h-28 w-full" />

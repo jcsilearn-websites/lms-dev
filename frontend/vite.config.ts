@@ -43,6 +43,8 @@ export default defineConfig({
     sourcemap: false,
     target: 'es2023',
     manifest: true,
+    // a font is never inlined as a data: URL (the CSP says font-src 'self'; the small Rupee faces are under the default limit)
+    assetsInlineLimit: (file: string) => (file.endsWith('.woff2') ? false : undefined),
     // The shared contracts only DECLARE schemas and types. Saying so lets the bundler leave out the files a page does not use; otherwise every
     // schema file of the barrel (also those of areas with no screen yet) is shipped to whoever imports one schema.
     rolldownOptions: {

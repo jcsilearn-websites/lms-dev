@@ -35,8 +35,8 @@ export function EmptyState({
   icon?: string;
 }) {
   return (
-    <div className="rounded-lg border border-dashed border-border bg-surface px-6 py-8 text-center">
-      <span className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-primary-soft text-primary">
+    <div className="card px-6 py-8 text-center">
+      <span className="mb-2 flex justify-center text-primary">
         <Icon icon={icon} size="lg" />
       </span>
       <p className="font-semibold">{title}</p>
@@ -65,7 +65,7 @@ export function ErrorState({
     const labOff = error.code === 'ailab_disabled';
     return (
       <div role="status" className="card px-6 py-8 text-center">
-        <span className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-muted text-muted-foreground">
+        <span className="mb-2 flex justify-center text-muted-foreground">
           <Icon icon={LockSimpleIcon} size="lg" />
         </span>
         <p className="font-semibold">
@@ -87,11 +87,11 @@ export function ErrorState({
     );
   }
   return (
-    <div role="alert" className="card border-danger/50 px-6 py-8 text-center">
-      <span className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-danger/10 text-danger">
+    <div role="alert" className="card px-6 py-8 text-center">
+      <span className="mb-2 flex justify-center text-danger">
         <Icon icon={WarningCircleIcon} size="lg" />
       </span>
-      <p className="font-semibold">{title}</p>
+      <p className="font-semibold text-danger">{title}</p>
       <p className="mx-auto mt-1 max-w-md text-sm text-muted-foreground">{describeError(error)}</p>
       {dead && (
         <p className="mx-auto mt-1 max-w-md text-sm text-muted-foreground">

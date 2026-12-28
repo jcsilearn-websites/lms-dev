@@ -5,8 +5,8 @@ import { Logo } from '../../shared/ui/brand';
 export function TenantNotFound() {
   const common = commonLoginOrigin();
   return (
-    <main className="auth-stage flex min-h-screen flex-col items-center justify-center gap-6 p-4 text-center">
-      <div className="card rise-in max-w-md rounded-xl px-6 py-9">
+    <main className="flex bg-background min-h-screen flex-col items-center justify-center gap-6 p-4 text-center">
+      <div className="card max-w-md rounded-xl px-6 py-9">
         <Logo small className="h-9" />
         <h1 className="mt-6 text-2xl font-bold">We could not find this college</h1>
         <p className="mt-2 text-muted-foreground">

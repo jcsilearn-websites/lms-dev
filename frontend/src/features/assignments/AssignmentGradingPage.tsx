@@ -214,7 +214,7 @@ export function AssignmentGradingPage() {
                 type="button"
                 aria-pressed={status === value}
                 onClick={() => setStatus(value)}
-                className="min-h-11 rounded-full border border-input px-3 aria-pressed:bg-primary aria-pressed:text-primary-foreground sm:min-h-9"
+                className="min-h-11 rounded-sm border border-input px-3 aria-pressed:bg-primary aria-pressed:text-primary-foreground sm:min-h-9"
               >
                 {label}
               </button>

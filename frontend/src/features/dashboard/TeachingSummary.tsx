@@ -1,7 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { lazy, Suspense } from 'react';
-import * as i from '../../shared/ui/icons';
 import { ErrorState, Skeleton } from '../../shared/ui/states';
 import { analyticsKeys, formatCollegeTime, getTeachingDashboard } from '../analytics/analytics.api';
 import { StatTile } from './StatTile';
@@ -47,19 +46,12 @@ export function TeachingSummary() {
       </div>
       <ul className="grid grid-cols-2 gap-3 lg:grid-cols-5">
         <StatTile
-          icon={i.BooksIcon}
           label="My classes"
           value={q.data ? offerings.length : q.isError ? null : undefined}
           hint="you teach or assist"
         />
+        <StatTile label="Learners" value={total((o) => o.learners)} hint="across your classes" />
         <StatTile
-          icon={i.UsersThreeIcon}
-          label="Learners"
-          value={total((o) => o.learners)}
-          hint="across your classes"
-        />
-        <StatTile
-          icon={i.ClipboardTextIcon}
           label="Waiting to grade"
           value={
             handIns === undefined || quizzes === undefined
@@ -70,14 +62,12 @@ export function TeachingSummary() {
           tone={handIns || quizzes ? 'warning' : 'success'}
         />
         <StatTile
-          icon={i.FlagIcon}
           label="Learners flagged"
           value={flagged}
           hint="by your college's at-risk rules"
           tone={flagged ? 'danger' : 'neutral'}
         />
         <StatTile
-          icon={i.ChartBarIcon}
           label="Average progress"
           value={avg === null ? (q.data ? 'None yet' : undefined) : `${avg}%`}
           hint={avg === null ? undefined : 'of required work, weighted by learners'}

@@ -134,27 +134,23 @@ export function AdminHome() {
           </h2>
           <ul className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
             <StatTile
-              icon={i.UsersThreeIcon}
               label="Learners"
               value={org.isError ? null : org.data ? sum('learners') : undefined}
               hint="with a department"
               to="/members"
             />
             <StatTile
-              icon={i.TrendUpIcon}
               label="Active today"
               value={active.isError ? null : active.data?.dau}
               hint={state(active.data?.mau, (n) => `${n} people active in 30 days`)}
               tone={active.data && active.data.dau > 0 ? 'success' : 'neutral'}
             />
             <StatTile
-              icon={i.TreeStructureIcon}
               label="Departments"
               value={org.isError ? null : org.data ? rows.length : undefined}
               to="/academics"
             />
             <StatTile
-              icon={i.CheckCircleIcon}
               label="Average completion"
               value={
                 org.isError
@@ -185,7 +181,6 @@ export function AdminHome() {
               }
             />
             <StatTile
-              icon={i.FlagIcon}
               label="Learners flagged"
               value={flagged}
               hint="by your at-risk rules"

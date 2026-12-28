@@ -1,5 +1,7 @@
 # login-bg: the sign-in background (dev-only tool)
 
+**No longer used:** the sign-in page of the 2026-12 redesign has no background picture or video (docs/design-system.md). Kept for reference.
+
 A real three.js scene of an open book (curved page stacks, navy cover, royal-blue spine, yellow-orange ribbon, soft shadows) whose pages turn in a
 seamless loop. It is **not part of the application or of the pnpm workspace**: nothing here reaches the frontend bundle. Only its output does:
 

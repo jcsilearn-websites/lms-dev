@@ -120,13 +120,13 @@ export function NotificationBell({ platform = false }: { platform?: boolean }) {
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpen((o) => !o)}
-        className="relative flex min-h-11 min-w-11 items-center justify-center rounded-md border border-border hover:bg-muted sm:min-h-10 sm:min-w-10"
+        className="on-navy relative flex min-h-11 min-w-11 items-center justify-center rounded-sm border border-border hover:bg-muted sm:min-h-10 sm:min-w-10"
       >
         <Icon icon={BellIcon} />
         {count > 0 && (
           <span
             aria-hidden="true"
-            className="absolute -right-1.5 -top-1.5 min-w-5 rounded-full bg-accent px-1 text-center text-xs font-bold leading-5 text-accent-foreground"
+            className="absolute -right-1.5 -top-1.5 min-w-5 rounded-sm bg-accent px-1 text-center text-xs font-bold leading-5 text-accent-foreground"
           >
             {countLabel(count)}
           </span>
@@ -136,7 +136,7 @@ export function NotificationBell({ platform = false }: { platform?: boolean }) {
         <section
           id={panelId}
           aria-label="Latest notifications"
-          className="absolute right-0 z-40 mt-1 w-80 max-w-[calc(100vw-2rem)] card shadow-lg"
+          className="absolute right-0 z-40 mt-1 w-80 max-w-[calc(100vw-2rem)] card"
         >
           <div className="flex items-center justify-between gap-2 border-b border-border px-3 py-2">
             <h2 className="text-sm font-semibold">Notifications</h2>
@@ -175,7 +175,7 @@ export function NotificationBell({ platform = false }: { platform?: boolean }) {
                   <>
                     <span className="block text-sm font-medium">
                       {!n.readAt && (
-                        <span className="mr-1 inline-flex rounded-full border border-primary px-1.5 text-xs text-primary">
+                        <span className="mr-1 inline-flex rounded-sm border border-primary px-1.5 text-xs text-primary">
                           Unread
                         </span>
                       )}{' '}

@@ -334,9 +334,9 @@ export default function VideoPlayer({
 
   const [x, y] = WATERMARK_SPOTS[spot] ?? [6, 8];
   const btn =
-    'inline-flex min-h-11 min-w-11 items-center justify-center rounded px-2 text-sm text-white hover:bg-white/20 sm:min-h-9 sm:min-w-9';
+    'inline-flex min-h-11 min-w-11 items-center justify-center rounded-sm px-2 text-sm text-white hover:bg-white/20 sm:min-h-9 sm:min-w-9';
   const select =
-    'min-h-11 rounded border border-white/40 bg-black px-1 text-sm text-white sm:min-h-9';
+    'min-h-11 rounded-sm border border-white/40 bg-black px-1 text-sm text-white sm:min-h-9';
   return (
     <section
       ref={box}
@@ -416,7 +416,7 @@ export default function VideoPlayer({
       </div>
 
       {buffering && !error && (
-        <p role="status" className="absolute left-3 top-3 rounded bg-black/70 px-2 py-1 text-xs">
+        <p role="status" className="absolute left-3 top-3 rounded-sm bg-black/70 px-2 py-1 text-xs">
           Loading…
         </p>
       )}

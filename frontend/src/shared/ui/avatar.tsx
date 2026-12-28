@@ -77,7 +77,7 @@ export function Avatar({
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
   const showPhoto = !!src && failedSrc !== src;
   const box = cn(
-    'inline-block shrink-0 overflow-hidden rounded-full bg-[#dbe7ff]',
+    'inline-block shrink-0 overflow-hidden rounded-sm bg-[#dbe7ff]',
     SIZE[size],
     className,
   );

@@ -94,11 +94,6 @@ describe('design tokens (src/index.css)', () => {
   };
   const light = block(':root {');
   const dark = block(':root[data-theme="dark"]');
-  // every custom property of the sheet outside the theme blocks (the tint scale has digits in its names)
-  const scale: Record<string, string> = {};
-  for (const m of css.matchAll(/--(brand-[a-z0-9]+):\s*([^;]+);/g)) {
-    scale[m[1] as string] = (m[2] as string).replace(/\s+/g, ' ').trim();
-  }
   /** a colour as the browser resolves it with no college colour: hex, var(--x[, fallback]) or color-mix(in srgb, a, b N%) */
   const hexOf = (v: string): string | undefined => {
     if (/^#[0-9a-f]{6}$/i.test(v)) return v.toLowerCase();
@@ -121,16 +116,17 @@ describe('design tokens (src/index.css)', () => {
     const ref = /^var\(--([a-z0-9-]+)(?:,\s*(.+))?\)$/i.exec(v);
     if (!ref) return undefined;
     const name = ref[1] as string;
-    if (name === 'product') return PRODUCT_COLOR;
+    if (name === 'product' || name === 'navy') return PRODUCT_COLOR;
     if (name.startsWith('primary-')) return ref[2] ? hexOf(ref[2]) : undefined; // no college colour
-    return scale[name] ? hexOf(scale[name] as string) : undefined;
+    return undefined;
   };
 
   it('the product colour is one setting: the sheet names it, never repeats its value, and the defaults follow it', () => {
     expect(css.toLowerCase()).not.toContain(PRODUCT_COLOR);
     expect(hexOf(light.primary as string)).toBe(DEFAULT_PRIMARY.light.primary);
     expect(hexOf(dark.primary as string)).toBe(DEFAULT_PRIMARY.dark.primary);
-    expect(hexOf('var(--brand-800)')).toBe(PRODUCT_COLOR);
+    expect(hexOf('var(--navy)')).toBe(PRODUCT_COLOR);
+    expect(hexOf(light.navy as string)).toBe(PRODUCT_COLOR);
   });
 
   it('the surfaces keep text readable too (cards, muted panels)', () => {
@@ -156,24 +152,24 @@ describe('design tokens (src/index.css)', () => {
 
   it('the yellow-orange carries dark navy text, also while hovered, and stands out on navy', () => {
     for (const under of [light.accent as string, light['accent-hover'] as string]) {
-      expect(contrastRatio(light['accent-foreground'] as string, under)).toBeGreaterThanOrEqual(
-        4.5,
-      );
+      expect(
+        contrastRatio(hexOf(light['accent-foreground'] as string) as string, under),
+      ).toBeGreaterThanOrEqual(4.5);
     }
-    expect(light['accent-foreground']).toBe(light.navy);
+    expect(hexOf(light['accent-foreground'] as string)).toBe(hexOf(light.navy as string));
     // the marker of the current page and the focus ring on navy (non-text contrast, 3:1)
     for (const t of [light, dark]) {
       expect(
-        contrastRatio(light.accent as string, t['navy-surface'] as string),
+        contrastRatio(light.accent as string, hexOf(t['navy-surface'] as string) as string),
       ).toBeGreaterThanOrEqual(3);
     }
   });
 
-  it('navy areas (sidebar, top bar, home banner, sign-in) read in both themes', () => {
+  it('navy areas (top bar, sign-in statement) read in both themes', () => {
     const navy = block('.on-navy {');
     const surfaces = [
-      light['navy-surface'] as string,
-      dark['navy-surface'] as string,
+      hexOf(light['navy-surface'] as string) as string,
+      hexOf(dark['navy-surface'] as string) as string,
       light['navy-deep'] as string,
       navy.muted as string,
       navy['primary-soft'] as string,
@@ -195,10 +191,13 @@ describe('design tokens (src/index.css)', () => {
       }
     }
     expect(
-      contrastRatio(navy['primary-foreground'] as string, navy.primary as string),
+      contrastRatio(hexOf(navy['primary-foreground'] as string) as string, navy.primary as string),
     ).toBeGreaterThanOrEqual(4.5);
     expect(
-      contrastRatio(navy['input-border'] as string, light['navy-surface'] as string),
+      contrastRatio(
+        navy['input-border'] as string,
+        hexOf(light['navy-surface'] as string) as string,
+      ),
     ).toBeGreaterThanOrEqual(3);
   });
 

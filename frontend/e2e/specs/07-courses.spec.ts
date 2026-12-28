@@ -308,7 +308,17 @@ test('the instructor builds a module with text, a file, a link and hidden / lock
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
   );
-  expect(overflow, `builder scrolls sideways by ${overflow}px`).toBeLessThanOrEqual(0);
+  // names what sticks out, so a failure says what to fix
+  const wide = await page.evaluate(() =>
+    [...document.querySelectorAll('body *')]
+      .filter((e) => e.getBoundingClientRect().right > document.documentElement.clientWidth + 0.5)
+      .slice(0, 8)
+      .map((e) => `${e.tagName}.${String((e as HTMLElement).className).slice(0, 80)}`),
+  );
+  expect(
+    overflow,
+    `builder scrolls sideways by ${overflow}px: ${wide.join(' | ')}`,
+  ).toBeLessThanOrEqual(0);
   await page.emulateMedia({ colorScheme: 'dark' });
   await expectAccessible(page, 'builder (dark, 360 px)');
   await page.context().close();

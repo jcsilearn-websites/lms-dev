@@ -7,10 +7,9 @@ import { useMyAvatar } from '../features/me/avatar.api';
 import { EmailStatusBanner } from '../features/notifications/EmailStatusBanner';
 import { NotificationBell } from '../features/notifications/NotificationBell';
 import { useTenantInfo } from '../features/tenant/useTenantInfo';
-import { LogoMark } from '../shared/ui/brand';
+import { Logo } from '../shared/ui/brand';
 import { Icon } from '../shared/ui/icon';
-import { BuildingIcon, ListIcon, XIcon } from '../shared/ui/icons';
-import { cn } from '../shared/utils/cn';
+import { ListIcon, XIcon } from '../shared/ui/icons';
 import { useMediaQuery } from '../shared/utils/useMediaQuery';
 import { useCapabilities } from './capabilities';
 import { hostKind } from './host';
@@ -21,31 +20,7 @@ const Navigation = lazy(() =>
   import('./shell/Navigation').then((m) => ({ default: m.Navigation })),
 );
 
-/** The collapsed sidebar is a per-person convenience in localStorage (which can be unavailable or throw). */
-function useRail(userId: string | undefined): [boolean, () => void] {
-  const key = `lms-rail:${userId ?? ''}`;
-  const read = () => {
-    try {
-      return localStorage.getItem(key) === '1';
-    } catch {
-      return false;
-    }
-  };
-  const [rail, setRail] = useState(read);
-  const toggle = () => {
-    const next = !rail;
-    setRail(next);
-    try {
-      if (next) localStorage.setItem(key, '1');
-      else localStorage.removeItem(key);
-    } catch {
-      // storage unavailable: the choice lasts for this page view
-    }
-  };
-  return [rail, toggle];
-}
-
-/** The signed-in frame: the sidebar (a drawer on small screens), a slim top bar, and the page. */
+/** The signed-in frame: the navy top bar, the side menu (a full-width panel below 900 px) and the page. */
 export function AppShell() {
   const { me, has } = usePermissions();
   const info = useTenantInfo();
@@ -53,8 +28,8 @@ export function AppShell() {
   const navigate = useNavigate();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const platform = hostKind === 'admin';
-  const wide = useMediaQuery('(min-width: 1024px)');
-  const [rail, toggleRail] = useRail(me?.user.id);
+  const wide = useMediaQuery('(min-width: 900px)');
+  const roomy = useMediaQuery('(min-width: 640px)');
   const [drawer, setDrawer] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
 
@@ -98,81 +73,37 @@ export function AppShell() {
   };
 
   return (
-    <div className="app-shell min-h-screen lg:flex">
+    <div className="app-shell flex min-h-screen flex-col">
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-50 focus:rounded-md focus:bg-surface focus:p-3 focus:font-semibold focus:shadow-pop"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-50 focus:border focus:border-navy focus:bg-surface focus:p-3 focus:font-semibold"
       >
         Skip to content
       </a>
-      {wide ? (
-        <aside
-          aria-label="Sidebar"
-          className={cn(
-            'shell-chrome sticky top-0 z-30 h-screen shrink-0 border-r border-border bg-surface',
-            rail ? 'w-[4.25rem]' : 'w-64',
-          )}
+      <header className="shell-chrome sticky top-0 z-30 flex h-14 shrink-0 items-center gap-2 bg-navy px-3 sm:gap-3 sm:px-5">
+        {!wide && (
+          <button
+            type="button"
+            aria-label="Open menu"
+            aria-expanded={drawer}
+            onClick={() => setDrawer(true)}
+            className="on-navy flex min-h-11 min-w-11 items-center justify-center gap-1.5 text-sm font-semibold"
+          >
+            <Icon icon={ListIcon} size="lg" />
+            {roomy && 'Menu'}
+          </button>
+        )}
+        <span className="logo-plate">
+          <Logo small className="h-[1.375rem] sm:h-[1.625rem]" />
+        </span>
+        <span aria-hidden="true" className="hidden h-7 w-px bg-navy-rule min-[900px]:block" />
+        <span
+          title={title}
+          className="hidden min-w-0 truncate font-display text-lg font-semibold text-white min-[900px]:block"
         >
-          <Suspense fallback={null}>
-            <Navigation {...sidebar} rail={rail} onToggleRail={toggleRail} />
-          </Suspense>
-        </aside>
-      ) : (
-        // the native dialog gives the drawer its focus trap, Escape and the backdrop
-        // biome-ignore lint/a11y/useKeyWithClickEvents: <dialog> handles the keyboard itself
-        <dialog
-          ref={dialog}
-          aria-label="Menu"
-          onClose={() => setDrawer(false)}
-          onClick={(e) => {
-            if (e.target === dialog.current) setDrawer(false);
-          }}
-          className="shell-chrome m-0 h-dvh max-h-dvh w-[min(19rem,calc(100vw-3rem))] border-r border-border bg-surface p-0 text-foreground shadow-pop"
-        >
-          {open && (
-            <div className="relative h-full">
-              <Suspense fallback={null}>
-                <Navigation {...sidebar} rail={false} onNavigate={() => setDrawer(false)} />
-              </Suspense>
-              <button
-                type="button"
-                aria-label="Close menu"
-                onClick={() => setDrawer(false)}
-                className="absolute right-2 top-2.5 flex min-h-11 min-w-11 items-center justify-center rounded-md bg-surface hover:bg-muted"
-              >
-                <Icon icon={XIcon} />
-              </button>
-            </div>
-          )}
-        </dialog>
-      )}
-
-      <div className="app-shell-body flex min-w-0 flex-1 flex-col">
-        <header className="shell-chrome sticky top-0 z-20 flex h-14 items-center gap-2 border-b border-border bg-surface px-3 sm:gap-3 sm:px-6 lg:h-16">
-          {!wide && (
-            <>
-              <button
-                type="button"
-                aria-label="Open menu"
-                aria-expanded={drawer}
-                onClick={() => setDrawer(true)}
-                className="-ml-1 flex min-h-11 min-w-11 items-center justify-center rounded-md hover:bg-muted"
-              >
-                <Icon icon={ListIcon} size="lg" />
-              </button>
-              {platform && <LogoMark label className="h-8 w-8" />}
-            </>
-          )}
-          {!platform && (
-            <span
-              title={title}
-              className="hidden max-w-[16rem] shrink-0 items-center gap-2 rounded-lg bg-primary-soft px-3 py-1.5 text-sm font-semibold sm:flex"
-            >
-              <Icon icon={BuildingIcon} size="sm" className="text-primary" />
-              <span className="truncate">{title}</span>
-            </span>
-          )}
-          <Breadcrumbs canBrowse={platform || has('course.read')} />
+          {title}
+        </span>
+        <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-3">
           <NotificationBell platform={platform} />
           <ProfileMenu
             name={me?.user.displayName ?? 'Account'}
@@ -180,18 +111,77 @@ export function AppShell() {
             roleLabel={roleLabel}
             platform={platform}
             photo={myAvatar.data?.url}
-            onSignOut={() => void signOut()}
+            onSignOut={roomy ? undefined : () => void signOut()}
           />
-        </header>
-        <div className="shell-chrome">
-          <EmailStatusBanner canManage={has('email.suppression.manage')} />
+          {roomy && (
+            <button
+              type="button"
+              onClick={() => void signOut()}
+              className="on-navy min-h-11 text-[0.8125rem] hover:underline"
+            >
+              Sign out
+            </button>
+          )}
         </div>
+      </header>
+      <div className="shell-chrome">
+        <EmailStatusBanner canManage={has('email.suppression.manage')} />
+      </div>
+
+      <div className="app-shell-body flex min-w-0 flex-1">
+        {wide ? (
+          <aside
+            aria-label="Sidebar"
+            className="shell-chrome sticky top-14 h-[calc(100vh-3.5rem)] w-[14.5rem] shrink-0 border-r border-border bg-surface"
+          >
+            <Suspense fallback={null}>
+              <Navigation {...sidebar} />
+            </Suspense>
+          </aside>
+        ) : (
+          // the native dialog gives the panel its focus trap, Escape and the backdrop
+          // biome-ignore lint/a11y/useKeyWithClickEvents: <dialog> handles the keyboard itself
+          <dialog
+            ref={dialog}
+            aria-label="Menu"
+            onClose={() => setDrawer(false)}
+            onClick={(e) => {
+              if (e.target === dialog.current) setDrawer(false);
+            }}
+            className="shell-chrome m-0 h-dvh max-h-dvh w-screen max-w-none bg-surface p-0 text-foreground"
+          >
+            {open && (
+              <div className="flex h-full flex-col">
+                <div className="flex shrink-0 items-center justify-between border-b border-border px-5 py-1">
+                  <span className="truncate font-display font-semibold">{title}</span>
+                  <button
+                    type="button"
+                    aria-label="Close menu"
+                    onClick={() => setDrawer(false)}
+                    className="flex min-h-11 min-w-11 items-center justify-center"
+                  >
+                    <Icon icon={XIcon} />
+                  </button>
+                </div>
+                <div className="min-h-0 flex-1">
+                  <Suspense fallback={null}>
+                    <Navigation {...sidebar} onNavigate={() => setDrawer(false)} />
+                  </Suspense>
+                </div>
+              </div>
+            )}
+          </dialog>
+        )}
+
         <main
           id="main"
           tabIndex={-1}
-          className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 lg:py-8"
+          className="min-w-0 flex-1 px-4 pb-12 pt-5 min-[900px]:px-10 min-[900px]:pt-7"
         >
-          <Outlet />
+          <div className="mx-auto w-full max-w-6xl">
+            <Breadcrumbs canBrowse={platform || has('course.read')} />
+            <Outlet />
+          </div>
         </main>
       </div>
     </div>
