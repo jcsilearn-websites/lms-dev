@@ -50,7 +50,9 @@ export function FiguresStrip({ label, figures }: { label: string; figures: Figur
           <dd className="mt-1 break-words font-display text-[2rem] font-semibold leading-9 text-navy-deep">
             {f.value === undefined ? <Skeleton className="h-9 w-16" /> : (f.value ?? '—')}
           </dd>
-          {f.hint && <dd className="mt-1 text-[0.8125rem] text-muted-foreground">{f.hint}</dd>}
+          {f.hint && (
+            <dd className="mt-1 min-h-10 text-[0.8125rem] text-muted-foreground">{f.hint}</dd>
+          )}
         </div>
       ))}
     </dl>

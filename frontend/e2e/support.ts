@@ -21,7 +21,8 @@ export const originOf = (slug: string) => `http://${slug}.localhost:${WEB_PORT}`
 
 // ------------------------------------------------------------------------------------------ signing in
 /** The home page's main heading: "Welcome, <name>" for staff, today's date for someone who only learns. */
-export const HOME_HEADING = /^(Welcome|(Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day, )/;
+// (browsers differ: WebKit writes "Monday 28 December" without the comma)
+export const HOME_HEADING = /^(Welcome|(Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day,? )/;
 
 /** The home page of THIS person has loaded: the heading, and their name in the top bar. */
 export async function expectHome(page: Page, name: string, timeout = 20_000) {

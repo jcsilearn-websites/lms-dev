@@ -44,6 +44,13 @@ export function DashboardPage() {
     staleTime: 30_000,
   });
   const { learns, ready } = useCapabilities();
+  // asked for next to the course list, not after it: the Today page (and the learner section) need it first
+  useQuery({
+    queryKey: analyticsKeys.learner,
+    queryFn: ({ signal }) => getLearnerDashboard(signal),
+    enabled: !has('report.view'),
+    staleTime: 60_000,
+  });
   const info = useTenantInfo();
   const myAvatar = useMyAvatar();
   const profileQ = useQuery({
@@ -132,15 +139,9 @@ export function DashboardPage() {
     profile?.batchLabel,
     info.data?.displayName,
   ].filter(Boolean);
-  // someone who only learns has the Today page; it needs the participation list to know who they are
-  if (!ready)
-    return (
-      <div role="status" aria-label="Loading your home page" className="space-y-4">
-        <Skeleton className="h-20 w-full" />
-        <Skeleton className="h-40 w-full" />
-      </div>
-    );
-  if (learns && !teaches && !runs) return <TodayPage courses={mine} />;
+  // Someone who only learns has the Today page. Until the participation list says who this is, the same component shows its
+  // head, so that head is drawn once: the words of the page are there at the first paint.
+  if (!runs && (!ready || (learns && !teaches))) return <TodayPage courses={mine} />;
   return (
     <div className="space-y-8">
       <WelcomePanel

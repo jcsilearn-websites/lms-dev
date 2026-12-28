@@ -6,9 +6,9 @@ import type {
 } from '@lms/backend/contracts';
 import { type UseQueryResult, useQueries, useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
+import { useEffect, useState } from 'react';
 import { ApiError } from '../../shared/api/client';
 import { type Column, DataTable } from '../../shared/ui/data-table';
-import { PageHeader } from '../../shared/ui/layout';
 import {
   type Figure,
   FiguresStrip,
@@ -32,6 +32,7 @@ import { getOwnProfile, profileKeys } from '../me/profile.api';
 import { getMyOfferingsProgress, progressKeys } from '../progress/progress.api';
 import { MyCourses, ResumeCard } from './HomeCourses';
 import { LatestNotifications } from './LatestNotifications';
+import { dayWords, TodayHeader } from './TodayHeader';
 
 // The learner's home: today's date, four figures, what is due, the programs, and the week. Private to the learner.
 
@@ -44,14 +45,19 @@ const KIND: Record<string, string> = {
   item_available: 'Available',
 };
 
-/** A college day (YYYY-MM-DD) in words. It is already the college's day, so no time zone may move it. */
-const dayWords = (date: string, options: Intl.DateTimeFormatOptions) =>
-  new Intl.DateTimeFormat('en-GB', { ...options, timeZone: 'UTC' }).format(
-    new Date(`${date}T12:00:00Z`),
-  );
-
 const collegeDay = (iso: string, timeZone: string) =>
   new Intl.DateTimeFormat('en-CA', { timeZone }).format(new Date(iso));
+
+/** True a moment after `ready`, once the page has been painted: what is secondary is asked for then, not in the way of it. */
+function useAfterPaint(ready: boolean): boolean {
+  const [later, setLater] = useState(false);
+  useEffect(() => {
+    if (!ready) return;
+    const t = setTimeout(() => setLater(true), 300);
+    return () => clearTimeout(t);
+  }, [ready]);
+  return later;
+}
 
 export function TodayPage({ courses }: { courses: UseQueryResult<{ items: OfferingDto[] }> }) {
   const { has } = usePermissions();
@@ -79,56 +85,46 @@ export function TodayPage({ courses }: { courses: UseQueryResult<{ items: Offeri
     staleTime: 60_000,
   });
   const resume = progress.data?.resume ?? null;
+  // everything under the figures appears in ONE step: a section that arrived later would push the ones below it
+  const ready = !dash.isPending && !programs.isPending && !progress.isPending && !courses.isPending;
+  const later = useAfterPaint(ready);
   const d = dash.data;
   const place = [profile?.batchLabel, profile?.sectionCode].filter(Boolean).join(' · ');
 
   return (
     <div className="space-y-7" data-testid={d ? 'learner-dashboard' : undefined}>
-      <PageHeader
-        label="Today"
-        title={
-          d
-            ? dayWords(d.today, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
-            : 'Today'
-        }
-        actions={
-          place ? <p className="text-sm font-medium text-muted-foreground">{place}</p> : null
-        }
-      />
-      <Figures dash={dash} programs={programs.data} />
-      <div className="grid items-start gap-7 lg:grid-cols-3">
-        <div className="min-w-0 space-y-7 lg:col-span-2">
-          {dash.isLoading ? (
-            <div role="status" aria-label="Loading your dashboard" className="space-y-3">
-              <Skeleton className="h-6 w-48" />
-              <Skeleton className="h-24 w-full" />
-            </div>
-          ) : dash.isError ? (
-            <ErrorState
-              title="Could not load your dashboard"
-              error={dash.error}
-              onRetry={() => void dash.refetch()}
-            />
-          ) : (
-            d && <WorkDue d={d} />
-          )}
-          <Programs list={programs} />
-          {progress.isLoading ? (
-            <div aria-hidden="true" data-testid="resume-slot" className="h-[7.5rem]">
-              <Skeleton className="mb-3 h-7 w-64" />
-              <Skeleton className="h-[4.25rem] w-full" />
-            </div>
-          ) : (
-            resume && <ResumeCard resume={resume} />
-          )}
-          <MyCourses courses={courses} progress={progress} />
+      <TodayHeader today={d?.today} place={place} />
+      <Figures dash={dash} programs={programs.data} later={later} />
+      {!ready ? (
+        <div role="status" aria-label="Loading your dashboard" className="space-y-3">
+          <Skeleton className="h-6 w-48" />
+          <Skeleton className="h-[30rem] w-full" />
         </div>
-        <div className="min-w-0 space-y-7">
-          <LatestNotifications title="Notices" />
-          {d && <Week d={d} />}
-          <Suggested programId={programs.data?.items[0]?.programId} />
+      ) : (
+        <div className="grid items-start gap-7 lg:grid-cols-3">
+          <div className="min-w-0 space-y-7 lg:col-span-2">
+            {dash.isError ? (
+              <ErrorState
+                title="Could not load your dashboard"
+                error={dash.error}
+                onRetry={() => void dash.refetch()}
+              />
+            ) : (
+              d && <WorkDue d={d} />
+            )}
+            <Programs list={programs} later={later} />
+            {resume && <ResumeCard resume={resume} />}
+            <div className="offscreen-lazy">
+              <MyCourses courses={courses} progress={progress} />
+            </div>
+          </div>
+          <div className="min-w-0 space-y-7">
+            <LatestNotifications title="Notices" />
+            {d && <Week d={d} />}
+            {later && <Suggested programId={programs.data?.items[0]?.programId} />}
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }
@@ -136,25 +132,29 @@ export function TodayPage({ courses }: { courses: UseQueryResult<{ items: Offeri
 function Figures({
   dash,
   programs,
+  later,
 }: {
   dash: UseQueryResult<LearnerDashboard>;
   programs: MyPrograms | undefined;
+  later: boolean;
 }) {
   const programId = programs?.items[0]?.programId;
   const rewards = useQuery({
     queryKey: learningKeys.rewards,
     queryFn: ({ signal }) => myRewards(signal),
+    enabled: later,
     staleTime: 60_000,
   });
   const boards = useQuery({
     queryKey: learningKeys.boards,
     queryFn: ({ signal }) => myBoards(signal),
+    enabled: later,
     staleTime: 60_000,
   });
   const skills = useQuery({
     queryKey: learningKeys.skills(programId ?? ''),
     queryFn: ({ signal }) => mySkills(programId ?? '', signal),
-    enabled: programId !== undefined,
+    enabled: later && programId !== undefined,
     staleTime: 60_000,
   });
   const board = boards.data?.boards.find((b) => b.kind === 'batch') ?? boards.data?.boards[0];
@@ -173,13 +173,13 @@ function Figures({
     },
     {
       label: 'XP this week',
-      value: boards.isLoading ? undefined : (board?.week?.xp ?? null),
+      value: boards.isPending ? undefined : (board?.week?.xp ?? null),
       hint: board?.week ? `rank ${board.week.rank} in ${board.title}` : 'no rank this week',
     },
     {
       label: 'Skill average',
       value:
-        programs === undefined || (programId !== undefined && skills.isLoading)
+        programs === undefined || (programId !== undefined && skills.isPending)
           ? undefined
           : average === null
             ? null
@@ -188,7 +188,7 @@ function Figures({
     },
     {
       label: 'Certificates',
-      value: rewards.isLoading ? undefined : (rewards.data?.certificates ?? null),
+      value: rewards.isPending ? undefined : (rewards.data?.certificates ?? null),
       hint: 'earned',
     },
   ];
@@ -283,12 +283,13 @@ function stagesOf(detail: MyProgramDetail) {
   };
 }
 
-function Programs({ list }: { list: UseQueryResult<MyPrograms> }) {
+function Programs({ list, later }: { list: UseQueryResult<MyPrograms>; later: boolean }) {
   const items = list.data?.items ?? [];
   const details = useQueries({
     queries: items.map((p) => ({
       queryKey: learningKeys.program(p.programId),
       queryFn: ({ signal }: { signal: AbortSignal }) => myProgram(p.programId, signal),
+      enabled: later,
       staleTime: 60_000,
     })),
   });
@@ -328,7 +329,7 @@ function Programs({ list }: { list: UseQueryResult<MyPrograms> }) {
                   {s.lock && <p className="mt-1.5 text-[0.8125rem] text-amber-ink">{s.lock}</p>}
                 </>
               ) : (
-                <Skeleton className="mt-2 h-8 w-full" />
+                <Skeleton className="mt-2 h-10 w-full" />
               )}
             </li>
           );
