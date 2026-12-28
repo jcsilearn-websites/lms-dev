@@ -58,7 +58,36 @@ function poster(session: PlaybackSession | undefined): void {
   image.src = session.posterUrl;
 }
 
+// A page reached through a section waits for one more file than the others (the section, then the page): ask for
+// both, and the frame, at once. Code only: these pages draw their heading before they have read anything.
+const SECTION_PAGES: [RegExp, () => Promise<unknown>[]][] = [
+  [
+    /^\/learn\/achievements\/?$/,
+    () => [
+      import('../features/learning/LearningSection'),
+      import('../features/learning/AchievementsPage'),
+    ],
+  ],
+  [
+    /^\/learn\/programs\/[^/]+\/?$/,
+    () => [
+      import('../features/learning/LearningSection'),
+      import('../features/learning/ProgramPage'),
+    ],
+  ],
+  [
+    /^\/ailab\/data\/?$/,
+    () => [import('../features/ailab/AilabSection'), import('../features/ailab/DataHomePage')],
+  ],
+];
+
 export function headStart(pathname: string): void {
+  const inSection = SECTION_PAGES.find(([path]) => path.test(pathname));
+  if (inSection) {
+    code(import('./AppShell'));
+    for (const chunk of inSection[1]()) code(chunk);
+    return;
+  }
   const match = PAGE.exec(pathname);
   if (!match) return;
   const [, id, section, itemId, attemptId, attemptView] = match;
