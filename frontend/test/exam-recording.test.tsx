@@ -123,7 +123,7 @@ describe('handing in while a recording is uploading', () => {
     window.dispatchEvent(leaving);
     expect(leaving.defaultPrevented).toBe(true);
 
-    await user.click(screen.getByRole('button', { name: 'Submit' }));
+    await user.click(screen.getByRole('button', { name: 'Hand in exam' }));
     await user.click(await screen.findByRole('button', { name: 'Submit now' }));
     const waiting = await screen.findByRole('dialog', {
       name: 'Your recording is still uploading',
@@ -152,7 +152,7 @@ describe('handing in while a recording is uploading', () => {
     const { user } = open();
     await screen.findByText('Say something.');
     recordingUploads.start(take(attemptId));
-    await user.click(screen.getByRole('button', { name: 'Submit' }));
+    await user.click(screen.getByRole('button', { name: 'Hand in exam' }));
     await user.click(await screen.findByRole('button', { name: 'Submit now' }));
     const stuck = await screen.findByRole('dialog', { name: 'Your recording was not saved' });
     expect(within(stuck).getByText(/Nothing has been handed in yet/)).toBeInTheDocument();

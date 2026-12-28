@@ -532,7 +532,7 @@ test.describe('deploys, updates and the kill switch', () => {
       .getByRole('button', { name: /^Question 2,/ })
       .click();
     await page.getByRole('radio').first().check();
-    await page.getByRole('button', { name: 'Submit' }).first().click();
+    await page.getByRole('button', { name: 'Hand in exam' }).first().click();
     const takenOver = reloadsItself(page);
     await page
       .getByRole('dialog', { name: 'Submit your answers?' })

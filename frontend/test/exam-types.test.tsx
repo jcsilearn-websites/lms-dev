@@ -121,7 +121,7 @@ describe('answering the newer types', () => {
   it('matches, orders, fills, listens and writes, saving each in the server’s shape', async () => {
     const { last } = mockExam();
     const { user } = renderApp(`/offerings/${OFFERING_ID}/attempts/${ATTEMPT}/take`);
-    const next = () => user.click(screen.getByRole('button', { name: 'Next' }));
+    const next = () => user.click(screen.getByRole('button', { name: /Save and next question/ }));
 
     await user.selectOptions(await screen.findByLabelText('Match for item 1: First'), 't2');
     await next();

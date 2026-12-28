@@ -299,7 +299,7 @@ test('an unsent recording survives a reload, handing in waits for it, and the co
   });
   await record(page);
   await expect.poll(() => keptTakes(page)).toBe(1);
-  await page.getByRole('button', { name: 'Submit', exact: true }).click();
+  await page.getByRole('button', { name: 'Hand in exam' }).click();
   await page.getByRole('button', { name: 'Submit now' }).click();
   const waiting = page.getByRole('dialog', { name: 'Your recording is still uploading' });
   await expect(

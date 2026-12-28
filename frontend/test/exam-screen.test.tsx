@@ -148,7 +148,7 @@ describe('the exam screen', () => {
     const { saves } = mockExam();
     const { user } = renderApp(`/offerings/${OFFERING_ID}/attempts/${ATTEMPT}/take`);
     await user.click(await screen.findByRole('radio', { name: 'Rome' }));
-    await user.click(screen.getByRole('button', { name: 'Next' }));
+    await user.click(screen.getByRole('button', { name: /Save and next question/ }));
     await waitFor(() => expect(saves.length).toBe(1), { timeout: 1500 }); // well before the 1.8 s pause
     expect(await screen.findByText('Pi to two places?')).toBeInTheDocument();
   });
@@ -160,7 +160,7 @@ describe('the exam screen', () => {
     });
     const { user } = renderApp(`/offerings/${OFFERING_ID}/attempts/${ATTEMPT}/take`);
     await user.click(await screen.findByRole('radio', { name: 'Paris' }));
-    await user.click(screen.getByRole('button', { name: 'Next' }));
+    await user.click(screen.getByRole('button', { name: /Save and next question/ }));
     await waitFor(() =>
       expect(screen.getByRole('status')).toHaveTextContent('Offline — answers will sync'),
     );
@@ -230,7 +230,7 @@ describe('the exam screen', () => {
       ),
     );
     const { user } = renderApp(`/offerings/${OFFERING_ID}/attempts/${ATTEMPT}/take`);
-    await user.click(await screen.findByRole('button', { name: 'Submit' }));
+    await user.click(await screen.findByRole('button', { name: 'Hand in exam' }));
     const dialog = await screen.findByRole('dialog', { name: 'Submit your answers?' });
     expect(within(dialog).getByText('2 questions are not answered:')).toBeInTheDocument();
     expect(within(dialog).getByRole('button', { name: 'Question 1' })).toBeInTheDocument();
@@ -240,7 +240,7 @@ describe('the exam screen', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Question 2' }));
     expect(await screen.findByText('Pi to two places?')).toBeInTheDocument();
     // and submit
-    await user.click(screen.getByRole('button', { name: 'Submit' }));
+    await user.click(screen.getByRole('button', { name: 'Hand in exam' }));
     await user.click(await screen.findByRole('button', { name: 'Submit now' }));
     await waitFor(() => expect(submits.length).toBe(1));
     expect(await screen.findByText('Your answers are in.')).toBeInTheDocument();

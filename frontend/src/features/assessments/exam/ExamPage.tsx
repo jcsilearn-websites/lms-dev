@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import { ApiError } from '../../../shared/api/client';
 import { describeError } from '../../../shared/api/errors';
 import { RichTextView } from '../../../shared/richtext/RichTextView';
+import { Logo } from '../../../shared/ui/brand';
 import { Button } from '../../../shared/ui/button';
 import { Dialog } from '../../../shared/ui/dialog';
 import { ErrorState, ListSkeleton } from '../../../shared/ui/states';
@@ -129,11 +130,14 @@ function Exam({
   const [submitting, setSubmitting] = useState(false);
   const [submitBusy, setSubmitBusy] = useState<{ attempt: number; delayMs: number } | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
+  // on a phone the answer sheet is folded above the paper
+  const [sheetOpen, setSheetOpen] = useState(false);
   const enteredAt = useRef(performance.now());
   const shown = useRef(new Set<WarningMinutes>());
   const finished = useRef(false);
   // handing in while a recording is on its way: waiting for it, or it did not get there
   const [hold, setHold] = useState<'waiting' | 'stuck' | 'closing' | null>(null);
+  const me = useMe().data;
   const finishing = useRef(false);
   const keepWorking = useRef(false);
 
@@ -212,7 +216,7 @@ function Exam({
   }, [questions]);
 
   // an unsent recording is kept in this browser under the signed-in learner's name, and sent again after a reload
-  const userId = useMe().data?.user.id;
+  const userId = me?.user.id;
   const speaks = questions.some((x) => x.type === 'speaking');
   useEffect(() => {
     if (userId && speaks)
@@ -334,146 +338,214 @@ function Exam({
   const unanswered = unansweredPositions(paper);
   const uploading = recordingUploads.unsaved(attemptId);
   const flagged = flaggedPositions(paper);
+  const marks = questions.reduce((sum, x) => sum + x.points, 0);
 
   return (
-    <div className="space-y-4 pb-24">
-      <header className="sticky top-14 z-10 -mx-4 flex lg:top-16 flex-wrap items-center justify-between gap-2 border-b border-border bg-background px-4 py-2">
-        <div className="min-w-0">
-          <h1 className="truncate text-lg font-semibold">{data.attempt.title}</h1>
-          <p role="status" aria-live="polite" className="text-xs text-muted-foreground">
-            {SAVE_TEXT[status]}
-          </p>
+    <div className="min-h-screen pb-24">
+      <header className="sticky top-0 z-10 flex flex-wrap items-center gap-x-4 gap-y-2 bg-player px-3 py-2 text-white sm:px-5">
+        <span className="logo-plate">
+          <Logo small className="h-[1.375rem] sm:h-[1.625rem]" />
+        </span>
+        <div className="min-w-0 flex-1">
+          <h1 className="truncate font-display text-lg font-semibold text-white">
+            {data.attempt.title}
+          </h1>
+          {me && (
+            <p className="truncate text-[0.8125rem] text-on-navy-soft">
+              Candidate: {me.user.displayName} · {me.user.email}
+            </p>
+          )}
         </div>
-        <div className="flex items-center gap-3">
-          <div
-            role="timer"
-            aria-label={spokenRemaining(remaining)}
-            className={cn(
-              'rounded-md border px-3 py-1 text-lg font-semibold tabular-nums',
-              remaining <= 60_000 ? 'border-danger text-danger' : 'border-border',
-            )}
-          >
-            {formatRemaining(remaining)}
-          </div>
-          <Button onClick={() => setConfirming(true)} disabled={submitting}>
-            Submit
-          </Button>
+        <div
+          role="timer"
+          aria-label={spokenRemaining(remaining)}
+          className={cn(
+            'border-2 px-3 py-1 font-mono text-2xl font-semibold',
+            remaining <= 60_000
+              ? 'border-accent bg-accent text-accent-foreground'
+              : 'border-accent',
+          )}
+        >
+          {formatRemaining(remaining)}
         </div>
       </header>
 
-      {warning && (
-        <p role="alert" className="rounded-md border border-warning p-3 text-sm font-medium">
-          {warning} {warning === 1 ? 'minute' : 'minutes'} left. Your answers are saved as you go;
-          submit when you are done.
-        </p>
-      )}
-      {(status === 'busy' || submitBusy) && (
-        <p
-          role="status"
-          className="rounded-md border border-warning p-3 text-sm"
-          data-testid="busy"
-        >
-          Server busy — retrying, your submission time is protected. Keep this page open: the
-          answers you had already given count from the moment they reached the server, not from the
-          moment they were finally accepted. An answer you change or add while this message is shown
-          is sent afterwards and counts from the moment it is sent.
-        </p>
-      )}
-      {status === 'offline' && (
-        <p role="alert" className="rounded-md border border-warning p-3 text-sm">
-          You are offline. Keep answering: your answers are kept on this device and are sent when
-          the connection returns.
-        </p>
-      )}
-      {problem && (
-        <p role="alert" className="rounded-md border border-danger p-3 text-sm">
-          {problem}
-        </p>
-      )}
+      <div className="flex flex-wrap justify-between gap-2 border-b border-border bg-surface px-3 py-2 text-[0.8125rem] text-muted-foreground sm:px-5">
+        <span>
+          {questions.length} {questions.length === 1 ? 'question' : 'questions'} · {marks}{' '}
+          {marks === 1 ? 'mark' : 'marks'}
+        </span>
+        <span role="status" aria-live="polite" className="font-semibold">
+          {SAVE_TEXT[status]}
+        </span>
+      </div>
 
-      <nav aria-label="Questions" className="flex gap-2 overflow-x-auto pb-1">
-        {navItems(paper, current).map((n) => (
-          <button
-            key={n.position}
-            type="button"
-            aria-label={n.label}
-            aria-current={n.current ? 'step' : undefined}
-            onClick={() => goTo(n.position)}
-            className={cn(
-              'relative inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-md border text-sm font-medium sm:min-h-9 sm:min-w-9',
-              n.current ? 'border-primary bg-primary text-primary-foreground' : 'border-input',
-              n.status === 'answered' && !n.current && 'bg-muted',
-            )}
-          >
-            {n.position}
-            {n.flagged && (
-              <span aria-hidden="true" className="absolute -right-1 -top-1 text-xs">
-                ⚑
-              </span>
-            )}
-          </button>
-        ))}
-      </nav>
-
-      <section aria-labelledby="question-heading" className="space-y-4 card p-4">
-        <h2
-          id="question-heading"
-          tabIndex={-1}
-          className="text-sm font-semibold text-muted-foreground"
-        >
-          Question {q.position} of {questions.length} · {q.points}{' '}
-          {q.points === 1 ? 'point' : 'points'}
-        </h2>
-        <RichTextView doc={q.stem} />
-        {q.images.map((img) => (
-          <QuestionImage
-            key={img.fileId}
-            offeringId={offeringId}
-            attemptId={attemptId}
-            fileId={img.fileId}
-            alt={img.alt}
-          />
-        ))}
-        <AnswerInput
-          key={q.position}
-          offeringId={offeringId}
-          attemptId={attemptId}
-          question={q}
-          answer={st?.answer ?? null}
-          onChange={(answer) => change(q.position, { answer })}
-        />
-        <div className="flex items-center justify-between gap-3">
-          <label className="flex min-h-11 items-center gap-2 text-sm sm:min-h-9">
-            <input
-              type="checkbox"
-              checked={st?.flagged ?? false}
-              onChange={(e) => change(q.position, { flagged: e.target.checked })}
-              className="size-5"
-            />
-            Flag for review
-          </label>
-          {st?.answer && q.type !== 'speaking' && (
-            <Button variant="ghost" onClick={() => change(q.position, { answer: null })}>
-              Clear answer
-            </Button>
-          )}
+      <div className="mx-auto grid max-w-[75rem] gap-4 px-3 pt-4 sm:px-5 min-[900px]:grid-cols-[14.5rem_minmax(0,1fr)] min-[900px]:items-start min-[900px]:gap-6">
+        <div className="min-w-0 space-y-3 border border-border bg-surface p-3 min-[900px]:sticky min-[900px]:top-20">
+          <div className="flex items-center justify-between gap-2">
+            <p className="caps">Answer sheet</p>
+            <button
+              type="button"
+              aria-expanded={sheetOpen}
+              onClick={() => setSheetOpen((o) => !o)}
+              className="min-h-11 text-sm font-semibold text-link underline min-[900px]:hidden"
+            >
+              {sheetOpen ? 'Hide' : 'Show'}
+            </button>
+          </div>
+          <div className={cn('space-y-3', !sheetOpen && 'max-[899px]:hidden')}>
+            <nav aria-label="Questions" className="flex flex-wrap gap-2">
+              {navItems(paper, current).map((n) => (
+                <button
+                  key={n.position}
+                  type="button"
+                  aria-label={n.label}
+                  aria-current={n.current ? 'step' : undefined}
+                  onClick={() => goTo(n.position)}
+                  className={cn(
+                    'inline-flex size-11 items-center justify-center border font-mono text-sm font-semibold',
+                    n.status === 'answered'
+                      ? 'border-navy bg-navy text-white'
+                      : 'border-input bg-primary-soft',
+                    n.flagged && 'border-accent bg-accent text-accent-foreground',
+                    n.current && 'border-2 border-navy-deep outline-2 outline-navy-deep',
+                  )}
+                >
+                  {n.position}
+                </button>
+              ))}
+            </nav>
+            <ul className="space-y-1 text-[0.8125rem] text-muted-foreground">
+              {(
+                [
+                  ['bg-navy', 'Answered'],
+                  ['bg-accent', 'Marked for review'],
+                  ['border border-input bg-primary-soft', 'Not answered'],
+                ] as const
+              ).map(([swatch, words]) => (
+                <li key={words} className="flex items-center gap-2">
+                  <span aria-hidden="true" className={cn('size-3', swatch)} />
+                  {words}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <p className="font-mono text-[0.8125rem]">
+            {questions.length - unanswered.length} answered · {flagged.length} for review ·{' '}
+            {unanswered.length} left
+          </p>
+          <Button className="w-full" onClick={() => setConfirming(true)} disabled={submitting}>
+            Hand in exam
+          </Button>
+          <p className="text-[0.8125rem] text-muted-foreground">
+            {uploading.length > 0
+              ? `Recording for ${uploading.map((p) => `Question ${p}`).join(', ')} is still uploading.`
+              : speaks
+                ? 'Every recording has reached the server.'
+                : 'Your answers are saved as you go.'}
+          </p>
         </div>
-      </section>
 
-      <div className="fixed inset-x-0 bottom-0 z-10 flex justify-between gap-2 border-t border-border bg-background p-3">
+        <div className="min-w-0 space-y-4">
+          {warning && (
+            <p role="alert" className="border border-warning bg-surface p-3 text-sm font-medium">
+              {warning} {warning === 1 ? 'minute' : 'minutes'} left. Your answers are saved as you
+              go; submit when you are done.
+            </p>
+          )}
+          {(status === 'busy' || submitBusy) && (
+            <p
+              role="status"
+              className="border border-warning bg-surface p-3 text-sm"
+              data-testid="busy"
+            >
+              Server busy — retrying, your submission time is protected. Keep this page open: the
+              answers you had already given count from the moment they reached the server, not from
+              the moment they were finally accepted. An answer you change or add while this message
+              is shown is sent afterwards and counts from the moment it is sent.
+            </p>
+          )}
+          {status === 'offline' && (
+            <p role="alert" className="border border-warning bg-surface p-3 text-sm">
+              You are offline. Keep answering: your answers are kept on this device and are sent
+              when the connection returns.
+            </p>
+          )}
+          {problem && (
+            <p role="alert" className="border border-danger bg-surface p-3 text-sm">
+              {problem}
+            </p>
+          )}
+
+          <section
+            aria-labelledby="question-heading"
+            className="max-w-[53.75rem] space-y-4 border border-border bg-surface px-4 py-6 sm:px-[3.25rem] sm:py-11"
+          >
+            <div className="flex items-end justify-between gap-3 border-b border-border pb-3">
+              <h2 id="question-heading" tabIndex={-1} className="flex items-baseline gap-2">
+                <span className="caps">Question</span>{' '}
+                <span className="font-display text-[2.75rem] leading-none text-navy-deep">
+                  {q.position}
+                </span>{' '}
+                <span className="text-sm text-muted-foreground">of {questions.length}</span>
+              </h2>
+              <p className="font-mono text-sm text-muted-foreground">
+                [{q.points} {q.points === 1 ? 'mark' : 'marks'}]
+              </p>
+            </div>
+            <div className="font-display text-[1.375rem] leading-[1.5]">
+              <RichTextView doc={q.stem} />
+            </div>
+            {q.images.map((img) => (
+              <QuestionImage
+                key={img.fileId}
+                offeringId={offeringId}
+                attemptId={attemptId}
+                fileId={img.fileId}
+                alt={img.alt}
+              />
+            ))}
+            <AnswerInput
+              key={q.position}
+              offeringId={offeringId}
+              attemptId={attemptId}
+              question={q}
+              answer={st?.answer ?? null}
+              onChange={(answer) => change(q.position, { answer })}
+            />
+            <div className="flex items-center justify-between gap-3">
+              <label className="flex min-h-11 items-center gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  checked={st?.flagged ?? false}
+                  onChange={(e) => change(q.position, { flagged: e.target.checked })}
+                  className="size-5"
+                />
+                Flag for review
+              </label>
+              {st?.answer && q.type !== 'speaking' && (
+                <Button variant="ghost" onClick={() => change(q.position, { answer: null })}>
+                  Clear answer
+                </Button>
+              )}
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <div className="fixed inset-x-0 bottom-0 z-10 flex justify-between gap-2 border-t border-border bg-surface p-3 sm:px-5">
         <Button
-          variant="secondary"
+          variant="ghost"
           disabled={index === 0}
           onClick={() => goTo((questions[index - 1] as Question).position)}
         >
-          Previous
+          ← Previous
         </Button>
         <Button
-          variant="secondary"
           disabled={index === questions.length - 1}
           onClick={() => goTo((questions[index + 1] as Question).position)}
         >
-          Next
+          Save and next question →
         </Button>
       </div>
 

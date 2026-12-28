@@ -431,7 +431,7 @@ test('a learner answers every type: machine-marked answers score, the rest wait 
     answered.push(type as Kind);
   }
   expect([...answered].sort()).toEqual(Object.keys(STEM).sort());
-  await page.getByRole('button', { name: 'Submit', exact: true }).click();
+  await page.getByRole('button', { name: 'Hand in exam' }).click();
   await page.getByRole('button', { name: 'Submit now' }).click();
   await expect(page.getByText('Pending review.')).toBeVisible({ timeout: 20_000 });
   await expect(page.getByText('Pending review', { exact: true })).toHaveCount(PERSON_MARKED.length);

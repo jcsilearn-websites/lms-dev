@@ -2,6 +2,7 @@ import type { Answer, AttemptQuestion } from '@lms/backend/contracts';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { describeError } from '../../../../shared/api/errors';
 import { Button } from '../../../../shared/ui/button';
+import { RuledBox } from '../../../../shared/ui/record';
 import { recordingLink } from '../../assessments.api';
 import {
   BITS_PER_SECOND,
@@ -15,11 +16,23 @@ import {
   uploadType,
 } from './recorder';
 import { recordingUploads } from './recordingUploads';
+import Waveform from './Waveform';
 
 // A spoken answer: record, listen, record again. The upload starts the moment recording stops (not at hand-in), because a
 // recording only counts when it reaches the server before the exam closes, or within two minutes of that if it had begun.
 
 type Phase = 'idle' | 'asking' | 'recording';
+
+// when this page first saw each recording arrive (kept while the page lives: the input is remade on every visit)
+const savedAt = new Map<string, Date>();
+function savedTime(recordingId: string): string {
+  let at = savedAt.get(recordingId);
+  if (!at) {
+    at = new Date();
+    savedAt.set(recordingId, at);
+  }
+  return at.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+}
 
 export default function SpeakingInput({
   question: q,
@@ -44,6 +57,8 @@ export default function SpeakingInput({
   const entry = recordingUploads.get(attemptId, q.position);
   const take = entry?.take.blob;
   const takeUrl = useObjectUrl(take);
+  // how far playback of the take has got, 0 to 1 (the browser may not know the length of its own recording)
+  const [played, setPlayed] = useState(0);
 
   // leaving the question while recording keeps what was said: stop, and the upload goes on without this screen
   useEffect(
@@ -105,7 +120,7 @@ export default function SpeakingInput({
   const state = entry?.state;
   const has = Boolean(take) || Boolean(answer?.r);
   return (
-    <div className="space-y-3">
+    <RuledBox>
       <p className="text-sm">
         Record your answer: up to {clock(maxSeconds)} minutes, at most {MAX_RECORDING_MB} MB. You
         can record up to {MAX_TAKES} times; the last recording that is saved is the one marked.
@@ -166,10 +181,25 @@ export default function SpeakingInput({
       )}
       {takeUrl && (
         // biome-ignore lint/a11y/useMediaCaption: the learner's own voice, just recorded
-        <audio controls src={takeUrl} aria-label="Your recording" className="w-full max-w-md" />
+        <audio
+          controls
+          src={takeUrl}
+          aria-label="Your recording"
+          className="w-full max-w-md"
+          onTimeUpdate={(e) => {
+            const { currentTime, duration } = e.currentTarget;
+            setPlayed(Number.isFinite(duration) && duration > 0 ? currentTime / duration : 0);
+          }}
+        />
+      )}
+      {take && <Waveform blob={take} progress={played} />}
+      {state?.phase === 'saved' && (
+        <p className="font-mono text-[0.8125rem] text-muted-foreground">
+          Saved to the server at {savedTime(state.recordingId)}
+        </p>
       )}
       {!take && answer?.r && <SavedRecording offeringId={offeringId} recordingId={answer.r} />}
-    </div>
+    </RuledBox>
   );
 }
 

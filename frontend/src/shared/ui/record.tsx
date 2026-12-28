@@ -103,3 +103,18 @@ export function ScaleBar({ percent }: { percent: number | null }) {
     </span>
   );
 }
+
+/** Ruled paper: the box a spoken answer is given in. */
+export function RuledBox({ children }: { children: ReactNode }) {
+  return (
+    <div
+      className="space-y-3 border border-input bg-surface p-3 leading-8 sm:p-4"
+      style={{
+        backgroundImage:
+          'repeating-linear-gradient(to bottom, transparent 0 31px, var(--rule-soft) 31px 32px)',
+      }}
+    >
+      {children}
+    </div>
+  );
+}

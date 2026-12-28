@@ -104,7 +104,7 @@ test('every newer type is answered, the recording reaches the server, and the re
   await page.getByRole('button', { name: 'Listen to the saved recording' }).click();
   await expect(page.getByLabel('Your saved recording')).toBeVisible();
 
-  await page.getByRole('button', { name: 'Submit' }).click();
+  await page.getByRole('button', { name: 'Hand in exam' }).click();
   await expect(page.getByText('You answered every question.')).toBeVisible();
   await page.getByRole('button', { name: 'Submit now' }).click();
   await expect(page.getByText('Pending review.')).toBeVisible();

@@ -55,6 +55,9 @@ export function AppShell() {
     if (!open && el.open) el.close();
   }, [open]);
 
+  // an exam in progress has no menu to wander into: the page draws its own bar (the result page is in the shell)
+  const exam = /^\/offerings\/[^/]+\/attempts\/[^/]+\/?$/.test(pathname);
+
   const signOut = async () => {
     try {
       await logout();
@@ -71,6 +74,14 @@ export function AppShell() {
     title,
     platform,
   };
+
+  if (exam) {
+    return (
+      <main id="main" tabIndex={-1} className="min-h-screen bg-exam">
+        <Outlet />
+      </main>
+    );
+  }
 
   return (
     <div className="app-shell flex min-h-screen flex-col">

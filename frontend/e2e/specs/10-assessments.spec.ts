@@ -340,14 +340,14 @@ test('a learner takes the exam: reload resumes, the connection drops, a reload w
   // leave one question unanswered: the submit dialog says which
   await nav.getByRole('button', { name: /^Question 5,/ }).click();
   await page.getByRole('button', { name: 'Clear answer' }).click();
-  await page.getByRole('button', { name: 'Submit' }).first().click();
+  await page.getByRole('button', { name: 'Hand in exam' }).first().click();
   const dialog = page.getByRole('dialog', { name: 'Submit your answers?' });
   await expect(dialog.getByText('1 question is not answered:')).toBeVisible();
   await expect(dialog.getByRole('button', { name: 'Question 5' })).toBeVisible();
   await expectAccessible(page, 'submit dialog');
   await dialog.getByRole('button', { name: 'Keep working' }).click();
   await page.getByRole('radio').first().check();
-  await page.getByRole('button', { name: 'Submit' }).first().click();
+  await page.getByRole('button', { name: 'Hand in exam' }).first().click();
   await page
     .getByRole('dialog', { name: 'Submit your answers?' })
     .getByRole('button', { name: 'Submit now' })

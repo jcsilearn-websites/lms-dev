@@ -168,6 +168,7 @@
   --navy: var(--product);
   --navy-deep: #060a4a;
   --player: #060a4a;
+  --exam: #e9ecf6;
   --player-track: #3a43a0;
   --player-buffered: #5560c4;
   --navy-surface: var(--product);
@@ -210,6 +211,7 @@
   --link: #ffa116;
   --navy: #1c1c1e;
   --navy-deep: #f2f2f2;
+  --exam: #101012;
   --navy-surface: #1c1c1e;
   --navy-rule: #5c5c60;
   --on-navy-soft: #d4d4d8;
@@ -251,6 +253,7 @@
     --link: #ffa116;
     --navy: #1c1c1e;
     --navy-deep: #f2f2f2;
+    --exam: #101012;
     --navy-surface: #1c1c1e;
     --navy-rule: #5c5c60;
     --on-navy-soft: #d4d4d8;
@@ -317,6 +320,7 @@
   --color-navy: var(--navy);
   --color-navy-deep: var(--navy-deep);
   --color-player: var(--player);
+  --color-exam: var(--exam);
   --color-player-track: var(--player-track);
   --color-player-buffered: var(--player-buffered);
   --color-navy-surface: var(--navy-surface);

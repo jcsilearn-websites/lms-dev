@@ -102,7 +102,7 @@ function LimitedPlayer({
   };
 
   return (
-    <div className="space-y-2">
+    <div className="space-y-2 border border-border bg-muted p-3">
       <p className="text-sm">
         You can play this audio {times(maxPlays)}. Stay on this question while it plays: leaving it
         uses up the play.
