@@ -63,8 +63,12 @@ export function preload(qc: QueryClient, path: string): void {
     get(learningKeys.skills(id), (s) => mySkills(id, s));
     get(learningKeys.recommendations(id), (s) => myRecommendations(id, s));
   }
-  if (name === 'achievements') get(learningKeys.rewards, myRewards);
-  if (name === 'certificates')
+  if (name === 'achievements') {
+    get(learningKeys.rewards, myRewards);
+    get(learningKeys.programs, myPrograms);
+    get(learningKeys.boards, myBoards);
+  }
+  if (name === 'certificates' || name === 'achievements')
     void qc.prefetchInfiniteQuery({
       queryKey: learningKeys.certificates,
       queryFn: ({ signal }) => myCertificates(undefined, signal),

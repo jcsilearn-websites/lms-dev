@@ -60,11 +60,11 @@ test('achievements, leaderboards and the name choice', async ({ page }) => {
 
   await page.goto(`${ORIGIN}/learn/leaderboards`);
   await expect(page.getByText(/Your rank: \d+/)).toBeVisible();
-  await page.getByRole('button', { name: 'All time' }).click();
+  await page.getByRole('tab', { name: 'All time' }).click();
   // you always see yourself; classmates who have not chosen to be named are anonymous
   await expect(page.getByRole('cell', { name: 'Ananya Krishnan (you)' })).toBeVisible();
   await expect(page.getByRole('cell', { name: 'Anonymous learner' }).first()).toBeVisible();
-  const toggle = page.getByRole('checkbox', { name: 'Show my name on leaderboards' });
+  const toggle = page.getByRole('checkbox', { name: 'Show my name on boards' });
   await expect(toggle).not.toBeChecked();
   await toggle.check();
   await expect(page.getByText('Your name is now shown.')).toBeVisible();

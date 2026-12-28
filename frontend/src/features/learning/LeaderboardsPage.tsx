@@ -3,7 +3,7 @@ import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tansta
 import { useState } from 'react';
 import { describeError } from '../../shared/api/errors';
 import { Button } from '../../shared/ui/button';
-import { Card, PageHeader } from '../../shared/ui/layout';
+import { PageHeader } from '../../shared/ui/layout';
 import { Select } from '../../shared/ui/select';
 import { EmptyState, ErrorState, ListSkeleton } from '../../shared/ui/states';
 import { toast } from '../../shared/ui/toast';
@@ -42,7 +42,7 @@ function NameChoice() {
   });
   if (q.isError) return <ErrorState error={q.error} onRetry={() => void q.refetch()} />;
   return (
-    <Card>
+    <div>
       <label className="flex min-h-11 items-center gap-3 font-medium">
         <input
           type="checkbox"
@@ -56,13 +56,13 @@ function NameChoice() {
             save.mutate(e.target.checked);
           }}
         />
-        Show my name on leaderboards
+        Show my name on boards
       </label>
-      <p id="name-effect" className="text-sm text-muted-foreground">
+      <p id="name-effect" className="text-[0.8125rem] text-muted-foreground">
         When on, other learners in your batch and program see your name next to your rank and XP;
         when off, they see an anonymous row.
       </p>
-    </Card>
+    </div>
   );
 }
 
@@ -94,29 +94,29 @@ function Ranking({ board, period }: { board: Board; period: BoardPeriod }) {
       ) : (
         <table className="card w-full text-sm">
           <caption className="sr-only">{board.title}</caption>
-          <thead>
-            <tr className="border-b border-border text-left">
-              <th scope="col" className="px-3 py-2">
+          <thead className="bg-muted text-left">
+            <tr>
+              <th scope="col" className="caps px-3 py-2.5">
                 Rank
               </th>
-              <th scope="col" className="px-3 py-2">
+              <th scope="col" className="caps px-3 py-2.5">
                 Learner
               </th>
-              <th scope="col" className="px-3 py-2 text-right">
+              <th scope="col" className="caps px-3 py-2.5 text-right">
                 XP
               </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-border">
+          <tbody className="divide-y divide-rule-soft">
             {rows.map((r) => (
-              <tr key={r.rank} className={r.isMe ? 'bg-primary-soft font-semibold' : undefined}>
-                <td className="px-3 py-2 tabular-nums">{r.rank}</td>
+              <tr key={r.rank} className={r.isMe ? 'bg-amber-100 font-semibold' : undefined}>
+                <td className="px-3 py-2 font-mono">{r.rank}</td>
                 <td className="px-3 py-2">
                   {r.isMe
                     ? `${r.displayName ?? 'Anonymous learner'} (you)`
                     : (r.displayName ?? 'Anonymous learner')}
                 </td>
-                <td className="px-3 py-2 text-right tabular-nums">{r.xp}</td>
+                <td className="px-3 py-2 text-right font-mono">{r.xp}</td>
               </tr>
             ))}
           </tbody>
@@ -135,53 +135,60 @@ function Ranking({ board, period }: { board: Board; period: BoardPeriod }) {
   );
 }
 
-/** Batch and program boards, this week and all time. */
-export function LeaderboardsPage() {
+/** Batch and program boards, this week and all time: the leaderboard page and the standing section of the record. */
+export function Standing() {
   const [chosen, setChosen] = useState('');
   const [period, setPeriod] = useState<BoardPeriod>('week');
   const q = useQuery({ queryKey: learningKeys.boards, queryFn: ({ signal }) => myBoards(signal) });
   const boards = q.data?.boards ?? [];
   const board = boards.find((b) => keyOf(b) === chosen) ?? boards[0];
+  if (q.isPending) return <ListSkeleton rows={4} label="Loading your leaderboards" />;
+  if (q.isError) return <ErrorState error={q.error} onRetry={() => void q.refetch()} />;
+  if (!board)
+    return (
+      <EmptyState
+        title="No leaderboard yet"
+        description="Leaderboards belong to training batches and programs you are enrolled in."
+      />
+    );
+  return (
+    <div className="space-y-3">
+      <Select label="Board" value={keyOf(board)} onChange={(e) => setChosen(e.target.value)}>
+        {boards.map((b) => (
+          <option key={keyOf(b)} value={keyOf(b)}>
+            {b.title} ({b.kind === 'batch' ? 'batch' : 'whole program'})
+          </option>
+        ))}
+      </Select>
+      <div role="tablist" aria-label="Period" className="tabs">
+        {(['week', 'all'] as const).map((p) => (
+          <button
+            key={p}
+            type="button"
+            role="tab"
+            className="tab"
+            aria-selected={period === p}
+            onClick={() => setPeriod(p)}
+          >
+            {p === 'week' ? 'This week' : 'All time'}
+          </button>
+        ))}
+      </div>
+      <Ranking board={board} period={period} />
+      <NameChoice />
+    </div>
+  );
+}
+
+export function LeaderboardsPage() {
   return (
     <div className="max-w-3xl space-y-4">
-      <PageHeader title="Leaderboards" description="XP earned in your batch and your program." />
-      {q.isPending ? (
-        <ListSkeleton rows={4} label="Loading your leaderboards" />
-      ) : q.isError ? (
-        <ErrorState error={q.error} onRetry={() => void q.refetch()} />
-      ) : !board ? (
-        <EmptyState
-          title="No leaderboard yet"
-          description="Leaderboards belong to training batches and programs you are enrolled in."
-        />
-      ) : (
-        <>
-          <NameChoice />
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
-            <Select label="Board" value={keyOf(board)} onChange={(e) => setChosen(e.target.value)}>
-              {boards.map((b) => (
-                <option key={keyOf(b)} value={keyOf(b)}>
-                  {b.title} ({b.kind === 'batch' ? 'batch' : 'whole program'})
-                </option>
-              ))}
-            </Select>
-            <fieldset className="flex gap-2">
-              <legend className="sr-only">Period</legend>
-              {(['week', 'all'] as const).map((p) => (
-                <Button
-                  key={p}
-                  variant={period === p ? 'primary' : 'secondary'}
-                  aria-pressed={period === p}
-                  onClick={() => setPeriod(p)}
-                >
-                  {p === 'week' ? 'This week' : 'All time'}
-                </Button>
-              ))}
-            </fieldset>
-          </div>
-          <Ranking board={board} period={period} />
-        </>
-      )}
+      <PageHeader
+        label="Learner record"
+        title="Leaderboards"
+        description="XP earned in your batch and your program."
+      />
+      <Standing />
     </div>
   );
 }

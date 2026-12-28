@@ -227,6 +227,7 @@ export function mockSignedIn(me: MeResponse = adminMe) {
     ),
     // the learner's Today page: in no program, on no board, no XP
     http.get(`${API}/me/programs`, () => HttpResponse.json({ items: [] })),
+    http.get(`${API}/me/certificates`, () => HttpResponse.json({ items: [], nextCursor: null })),
     http.get(`${API}/me/leaderboards`, () => HttpResponse.json({ boards: [] })),
     http.get(`${API}/me/rewards`, () =>
       HttpResponse.json({

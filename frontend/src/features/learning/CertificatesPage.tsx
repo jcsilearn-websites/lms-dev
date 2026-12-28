@@ -2,6 +2,7 @@ import type { CertificateDto } from '@lms/backend/contracts';
 import { useInfiniteQuery, useMutation } from '@tanstack/react-query';
 import { describeError } from '../../shared/api/errors';
 import { Button } from '../../shared/ui/button';
+import { type Column, DataTable } from '../../shared/ui/data-table';
 import { Icon } from '../../shared/ui/icon';
 import { CertificateIcon, CopyIcon, DownloadSimpleIcon } from '../../shared/ui/icons';
 import { Badge, PageHeader } from '../../shared/ui/layout';
@@ -13,7 +14,7 @@ const STATUS: Record<
   CertificateDto['status'],
   { text: string; tone: 'success' | 'warning' | 'danger' }
 > = {
-  issued: { text: 'Issued', tone: 'success' },
+  issued: { text: 'Valid', tone: 'success' },
   pending_platform: { text: 'Waiting for final approval', tone: 'warning' },
   revoked: { text: 'Revoked', tone: 'danger' },
 };
@@ -34,68 +35,79 @@ async function copy(text: string): Promise<void> {
   }
 }
 
-function Certificate({ c }: { c: CertificateDto }) {
+/** Download and copy, where the certificate is valid; why there is no PDF, when there is none. */
+function Actions({ c }: { c: CertificateDto }) {
   const download = useMutation({
     mutationFn: () => certificateDownload(c.id),
     onSuccess: (link) => window.location.assign(link.url),
     onError: (err) => toast.error(describeError(err)),
   });
-  const status = STATUS[c.status];
+  if (c.status !== 'issued') return null;
   return (
-    <li className="card space-y-2 p-4 sm:p-5">
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <h2 className="text-lg font-semibold">{c.programTitle}</h2>
-        <Badge tone={status.tone}>{status.text}</Badge>
+    <div className="space-y-1">
+      <div className="flex flex-wrap gap-2">
+        {c.pdfState === 'ready' && (
+          <Button
+            loading={download.isPending}
+            onClick={() => download.mutate()}
+            aria-label={`Download PDF for ${c.programTitle}`}
+          >
+            <Icon icon={DownloadSimpleIcon} size="sm" />
+            Download PDF
+          </Button>
+        )}
+        <Button
+          variant="secondary"
+          onClick={() => void copy(c.verifyUrl)}
+          aria-label={`Copy verification link for ${c.programTitle}`}
+        >
+          <Icon icon={CopyIcon} size="sm" />
+          Copy verification link
+        </Button>
       </div>
-      <p className="text-sm text-muted-foreground">
-        {c.level}, issued to {c.holderName} on {new Date(c.issuedAt).toLocaleDateString('en-GB')}.
-        Number {c.code}
-      </p>
-      {c.status === 'revoked' && (
-        <p className="text-sm">
-          Revoked{c.revokedAt ? ` on ${new Date(c.revokedAt).toLocaleDateString('en-GB')}` : ''}. It
-          is no longer valid. Your college office can tell you why.
-        </p>
+      {PDF_NOTE[c.pdfState] && (
+        <p className="text-sm text-muted-foreground">{PDF_NOTE[c.pdfState]}</p>
       )}
-      {c.status === 'issued' && (
-        <>
-          <p className="text-sm break-all">
-            Anyone can check it at{' '}
-            <a href={c.verifyUrl} className="text-primary underline">
-              {c.verifyUrl}
-            </a>
-          </p>
-          <div className="flex flex-wrap gap-2">
-            {c.pdfState === 'ready' && (
-              <Button
-                loading={download.isPending}
-                onClick={() => download.mutate()}
-                aria-label={`Download PDF for ${c.programTitle}`}
-              >
-                <Icon icon={DownloadSimpleIcon} size="sm" />
-                Download PDF
-              </Button>
-            )}
-            <Button
-              variant="secondary"
-              onClick={() => void copy(c.verifyUrl)}
-              aria-label={`Copy verification link for ${c.programTitle}`}
-            >
-              <Icon icon={CopyIcon} size="sm" />
-              Copy verification link
-            </Button>
-          </div>
-          {PDF_NOTE[c.pdfState] && (
-            <p className="text-sm text-muted-foreground">{PDF_NOTE[c.pdfState]}</p>
-          )}
-        </>
-      )}
-    </li>
+    </div>
   );
 }
 
-/** My certificates. */
-export function CertificatesPage() {
+const COLUMNS: Column<CertificateDto>[] = [
+  {
+    header: 'Certificate',
+    cell: (c) => (
+      <>
+        <h3 className="font-sans text-sm font-semibold">{c.programTitle}</h3>
+        <p className="text-[0.8125rem] text-muted-foreground">
+          {c.level}, issued to {c.holderName}
+        </p>
+        {c.status === 'revoked' && (
+          <p className="text-[0.8125rem]">
+            Revoked{c.revokedAt ? ` on ${new Date(c.revokedAt).toLocaleDateString('en-GB')}` : ''}.
+            It is no longer valid. Your college office can tell you why.
+          </p>
+        )}
+        {c.status === 'issued' && (
+          <p className="break-all text-[0.8125rem]">
+            Anyone can check it at{' '}
+            <a href={c.verifyUrl} className="text-link underline">
+              {c.verifyUrl}
+            </a>
+          </p>
+        )}
+      </>
+    ),
+  },
+  { header: 'Issued', mono: true, cell: (c) => new Date(c.issuedAt).toLocaleDateString('en-GB') },
+  { header: 'Number', mono: true, className: 'break-all', cell: (c) => c.code },
+  {
+    header: 'Status',
+    cell: (c) => <Badge tone={STATUS[c.status].tone}>{STATUS[c.status].text}</Badge>,
+  },
+];
+
+/** The certificates I have earned, as a table: the certificate page and a section of the record. */
+export function CertificateTable() {
   const q = useInfiniteQuery({
     queryKey: learningKeys.certificates,
     queryFn: ({ pageParam, signal }) => myCertificates(pageParam, signal),
@@ -103,26 +115,25 @@ export function CertificatesPage() {
     getNextPageParam: (last) => last.nextCursor ?? undefined,
   });
   const rows = q.data?.pages.flatMap((p) => p.items) ?? [];
+  if (q.isPending) return <ListSkeleton rows={2} label="Loading your certificates" />;
+  if (q.isError) return <ErrorState error={q.error} onRetry={() => void q.refetch()} />;
+  if (rows.length === 0)
+    return (
+      <EmptyState
+        icon={CertificateIcon}
+        title="No certificate yet"
+        description="A certificate appears here when your college approves it."
+      />
+    );
   return (
-    <div className="max-w-3xl">
-      <PageHeader title="My certificates" description="Certificates you have earned." />
-      {q.isPending ? (
-        <ListSkeleton rows={2} label="Loading your certificates" />
-      ) : q.isError ? (
-        <ErrorState error={q.error} onRetry={() => void q.refetch()} />
-      ) : rows.length === 0 ? (
-        <EmptyState
-          icon={CertificateIcon}
-          title="No certificate yet"
-          description="A certificate appears here when your college approves it."
-        />
-      ) : (
-        <ul className="space-y-3">
-          {rows.map((c) => (
-            <Certificate key={c.id} c={c} />
-          ))}
-        </ul>
-      )}
+    <div>
+      <DataTable
+        caption="My certificates"
+        columns={COLUMNS}
+        rows={rows}
+        rowKey={(c) => c.id}
+        actions={(c) => <Actions c={c} />}
+      />
       {q.hasNextPage && (
         <Button
           variant="secondary"
@@ -133,6 +144,19 @@ export function CertificatesPage() {
           Load more
         </Button>
       )}
+    </div>
+  );
+}
+
+export function CertificatesPage() {
+  return (
+    <div className="max-w-[70rem]">
+      <PageHeader
+        label="Learner record"
+        title="My certificates"
+        description="Certificates you have earned."
+      />
+      <CertificateTable />
     </div>
   );
 }

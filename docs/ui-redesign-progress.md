@@ -3,13 +3,13 @@
 Visual redesign only (institutional "printed record" look). The task text is the owner's; the rules it fixed are in `frontend/src/index.css`
 (tokens), `frontend/test/design-guard.unit.test.ts` (the "never" list) and CLAUDE.md. Resume from the first stage that is not "done".
 
-| Stage | What                                                        | Status                  | Commit |
-| ----- | ----------------------------------------------------------- | ----------------------- | ------ |
-| 1     | Tokens, fonts, app shell and nav groups, sign-in pages      | in progress (verifying) |        |
-| 2     | Learner pages                                               | in progress: Today      |        |
-| 3     | Trainer pages                                               | not started             |        |
-| 4     | Admin, college, public and error pages; leftovers sweep     | not started             |        |
-| 5     | Proof: specs, screenshots, Lighthouse, flakiness, docs, ADR | not started             |        |
+| Stage | What                                                        | Status                     | Commit |
+| ----- | ----------------------------------------------------------- | -------------------------- | ------ |
+| 1     | Tokens, fonts, app shell and nav groups, sign-in pages      | in progress (verifying)    |        |
+| 2     | Learner pages                                               | in progress: Today, record |        |
+| 3     | Trainer pages                                               | not started                |        |
+| 4     | Admin, college, public and error pages; leftovers sweep     | not started                |        |
+| 5     | Proof: specs, screenshots, Lighthouse, flakiness, docs, ADR | not started                |        |
 
 ## Decisions made without asking (stage 1)
 
@@ -40,6 +40,11 @@ Visual redesign only (institutional "printed record" look). The task text is the
 - "Notices" shows the newest notifications (the product has no announcements).
 - A learner in no training program has no Programs section; "Suggested next" shows only when there is a suggestion.
 - "Recently released grades", "Continue where you left off" and "My courses" stay on Today (existing features).
+
+- Record of achievement: the "Since last month" skills column is left out (the API keeps no history), and so is the
+  number of learners on a board (not in the board answer). XP and streak stay as a figures strip above the four sections.
+- The leaderboard and certificate pages keep their routes and share their parts with the record. Certificate status
+  reads "Valid"; the name checkbox reads "Show my name on boards"; the board period is a pair of tabs.
 
 ## Open items
 

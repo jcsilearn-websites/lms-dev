@@ -232,7 +232,7 @@ describe('leaderboards', () => {
     await user.click(screen.getByRole('button', { name: 'Load more' }));
     expect(await screen.findByRole('cell', { name: 'Open Person' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Load more' })).not.toBeInTheDocument();
-    const toggle = screen.getByRole('checkbox', { name: 'Show my name on leaderboards' });
+    const toggle = screen.getByRole('checkbox', { name: 'Show my name on boards' });
     expect(toggle).toHaveAccessibleDescription(/other learners in your batch and program see/);
     await user.click(toggle);
     await waitFor(() => expect(saved).toEqual({ showName: true }));
