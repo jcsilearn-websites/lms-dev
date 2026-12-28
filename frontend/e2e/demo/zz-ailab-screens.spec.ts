@@ -1,7 +1,7 @@
 import { createHmac } from 'node:crypto';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { expect, originOf, type Page, test } from '../support';
+import { expect, HOME_HEADING, originOf, type Page, test } from '../support';
 
 // (Named zz- so it runs LAST: it signs the administrator in with a one-time code, and a code of an earlier 30 s step than the last accepted one is refused, which would break the demo-roles administrator test.)
 // Every AI Skills Lab page, learner and staff, of the demo college WITH its demo activity, in light mode at 1280 px: the screenshots of
@@ -69,10 +69,10 @@ async function challengeLinks(page: Page, prefix: string): Promise<string[]> {
 
 test('learner: every lab page', async ({ page }) => {
   await page.goto(`${ORIGIN}/login`);
-  await page.getByLabel('Email').fill(`karthik.iyer@${SLUG}.example`);
+  await page.getByLabel('Email').fill(`ananya.krishnan@${SLUG}.example`);
   await page.getByLabel('Password').fill(state().password);
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
-  await expect(page.getByRole('heading', { name: /Welcome/ })).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole('heading', { name: HOME_HEADING })).toBeVisible({ timeout: 20_000 });
 
   await page.goto(`${ORIGIN}/ailab`);
   await expect(page.getByRole('heading', { name: 'AI Skills Lab' }).first()).toBeVisible();
@@ -120,7 +120,7 @@ test('administrator: the staff pages and the HOD view', async ({ page }) => {
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   await page.getByLabel('Code from your authenticator app').fill(totp(adminTotpSecret));
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
-  await expect(page.getByRole('heading', { name: /Welcome/ })).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole('heading', { name: HOME_HEADING })).toBeVisible({ timeout: 20_000 });
 
   for (const [path, label] of [
     ['/ailab', 'staff-01-lab-home'],
