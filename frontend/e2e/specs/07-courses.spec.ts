@@ -305,6 +305,8 @@ test('the instructor builds a module with text, a file, a link and hidden / lock
 
   // the layout holds on a phone and in the dark theme
   await page.setViewportSize({ width: 360, height: 740 });
+  // the phone layout replaces the side menu a moment after the resize: measure that layout, not the one in between
+  await expect(page.getByRole('button', { name: 'Open menu' })).toBeVisible();
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
   );
