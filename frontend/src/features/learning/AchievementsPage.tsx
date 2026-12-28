@@ -1,15 +1,20 @@
-import type { MyRewards, MySkills } from '@lms/backend/contracts';
-import { useQueries, useQuery } from '@tanstack/react-query';
+import type { MyPrograms, MyRewards, MySkills } from '@lms/backend/contracts';
+import { type UseQueryResult, useQueries, useQuery } from '@tanstack/react-query';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { type Column, DataTable } from '../../shared/ui/data-table';
 import { Icon } from '../../shared/ui/icon';
 import { MedalIcon } from '../../shared/ui/icons';
 import { PageHeader } from '../../shared/ui/layout';
 import { FiguresStrip, ScaleBar, SectionHeading } from '../../shared/ui/record';
 import { EmptyState, ErrorState, ListSkeleton } from '../../shared/ui/states';
-import { CertificateTable } from './CertificatesPage';
-import { Standing } from './LeaderboardsPage';
 import { learningKeys, myPrograms, myRewards, mySkills } from './learning.api';
 import { day, exactPercent } from './words';
+
+// below the fold, each with reads of its own: their code is not in the way of the first paint
+const Standing = lazy(() => import('./LeaderboardsPage').then((m) => ({ default: m.Standing })));
+const CertificateTable = lazy(() =>
+  import('./CertificatesPage').then((m) => ({ default: m.CertificateTable })),
+);
 
 const daysBetween = (from: string, to: string) =>
   Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000);
@@ -32,41 +37,73 @@ export function AchievementsPage() {
     queryKey: learningKeys.rewards,
     queryFn: ({ signal }) => myRewards(signal),
   });
+  const programs = useQuery({
+    queryKey: learningKeys.programs,
+    queryFn: ({ signal }) => myPrograms(signal),
+  });
+  // the sections appear in one step, so none is pushed down by one above it; the two that are below the fold follow a moment later
+  const ready = !q.isPending && !programs.isPending;
+  const [later, setLater] = useState(false);
+  useEffect(() => {
+    if (!ready) return;
+    const t = setTimeout(() => setLater(true), 300);
+    return () => clearTimeout(t);
+  }, [ready]);
   return (
     <div className="max-w-[70rem] space-y-7">
+      {/* drawn before any read: the page's words are there at the first paint */}
       <PageHeader
         label="Learner record"
         title="Record of achievement"
-        description={q.data ? `As of ${day(q.data.today)}.` : undefined}
+        description="Your skills, badges, standing in the batch and certificates, on one page."
+        actions={
+          q.data ? (
+            <p className="text-sm font-medium text-muted-foreground">As of {day(q.data.today)}</p>
+          ) : undefined
+        }
       />
-      {q.isPending ? (
-        <ListSkeleton rows={3} label="Loading your achievements" />
-      ) : q.isError ? (
-        <ErrorState error={q.error} onRetry={() => void q.refetch()} />
+      {!ready ? (
+        <ListSkeleton rows={6} label="Loading your achievements" />
       ) : (
-        <Figures r={q.data} />
+        <>
+          {q.isError ? (
+            <ErrorState error={q.error} onRetry={() => void q.refetch()} />
+          ) : (
+            q.data && <Figures r={q.data} />
+          )}
+          <Skills programs={programs} />
+          <>
+            <div className="grid items-start gap-7 lg:grid-cols-2">
+              <section aria-labelledby="badges" className="min-w-0">
+                <SectionHeading id="badges" number={2}>
+                  Badges
+                </SectionHeading>
+                {q.data && <Badges r={q.data} />}
+              </section>
+              <section aria-labelledby="standing" className="min-w-0">
+                <SectionHeading id="standing" number={3}>
+                  Standing
+                </SectionHeading>
+                {later && (
+                  <Suspense fallback={<ListSkeleton rows={3} label="Loading your leaderboards" />}>
+                    <Standing />
+                  </Suspense>
+                )}
+              </section>
+            </div>
+            <section aria-labelledby="certificates">
+              <SectionHeading id="certificates" number={4}>
+                Certificates
+              </SectionHeading>
+              {later && (
+                <Suspense fallback={<ListSkeleton rows={3} label="Loading your certificates" />}>
+                  <CertificateTable />
+                </Suspense>
+              )}
+            </section>
+          </>
+        </>
       )}
-      <Skills />
-      <div className="grid items-start gap-7 lg:grid-cols-2">
-        <section aria-labelledby="badges" className="min-w-0">
-          <SectionHeading id="badges" number={2}>
-            Badges
-          </SectionHeading>
-          {q.data && <Badges r={q.data} />}
-        </section>
-        <section aria-labelledby="standing" className="min-w-0">
-          <SectionHeading id="standing" number={3}>
-            Standing
-          </SectionHeading>
-          <Standing />
-        </section>
-      </div>
-      <section aria-labelledby="certificates">
-        <SectionHeading id="certificates" number={4}>
-          Certificates
-        </SectionHeading>
-        <CertificateTable />
-      </section>
     </div>
   );
 }
@@ -119,11 +156,7 @@ const SKILL_COLUMNS: Column<Skill>[] = [
 ];
 
 /** The skills of every program the learner is in, weakest first. Nothing for a learner in none. */
-function Skills() {
-  const programs = useQuery({
-    queryKey: learningKeys.programs,
-    queryFn: ({ signal }) => myPrograms(signal),
-  });
+function Skills({ programs }: { programs: UseQueryResult<MyPrograms> }) {
   const items = programs.data?.items ?? [];
   const skills = useQueries({
     queries: items.map((p) => ({
@@ -136,9 +169,7 @@ function Skills() {
       <SectionHeading id="skills" number={1}>
         Skills
       </SectionHeading>
-      {programs.isPending ? (
-        <ListSkeleton rows={3} label="Loading your skills" />
-      ) : programs.isError ? (
+      {programs.isError ? (
         <ErrorState error={programs.error} onRetry={() => void programs.refetch()} />
       ) : items.length === 0 ? (
         <EmptyState
