@@ -3,13 +3,14 @@ import { useQuery } from '@tanstack/react-query';
 import { Link, useRouterState } from '@tanstack/react-router';
 import { Icon } from '../../shared/ui/icon';
 import { LockSimpleIcon } from '../../shared/ui/icons';
-import { Badge, Card, PageHeader } from '../../shared/ui/layout';
+import { Badge, PageHeader } from '../../shared/ui/layout';
+import { ScaleBar, SectionHeading, SegmentedStageBar } from '../../shared/ui/record';
 import { EmptyState, ErrorState, ListSkeleton } from '../../shared/ui/states';
 import { ItemStatusBadge, ProgressBar } from '../progress/ProgressBar';
 import { learningKeys, myProgram, myRecommendations, mySkills } from './learning.api';
 import { exactPercent, lockWords, share } from './words';
 
-const itemLink = 'inline-flex min-h-11 items-center font-medium text-primary hover:underline';
+const itemLink = 'inline-flex min-h-11 items-center font-medium text-link underline';
 
 function ItemLink({
   offeringId,
@@ -91,13 +92,13 @@ function Skills({ programId }: { programId: string }) {
                 aria-valuemin={0}
                 aria-valuemax={100}
                 aria-valuenow={s.value}
-                className="mt-1 h-2 w-full overflow-hidden rounded-sm bg-muted"
+                className="mt-1.5"
               >
-                <div className="h-full rounded-sm bg-primary" style={{ width: `${s.value}%` }} />
+                <ScaleBar percent={s.value} />
               </div>
             )}
             {s.belowMinimum && (
-              <p className="mt-1 text-xs text-warning">
+              <p className="mt-1 text-xs text-amber-ink">
                 Below the program's minimum of {s.minPercent}%
               </p>
             )}
@@ -110,7 +111,8 @@ function Skills({ programId }: { programId: string }) {
 
 function Placement({ placement }: { placement: NonNullable<MyProgramDetail['placement']> }) {
   return (
-    <Card title="Placement test">
+    <div className="card p-4">
+      <h2 className="mb-1 text-[1.3125rem] text-navy-deep">Placement test</h2>
       <p className="font-medium">{placement.title}</p>
       <p className="mb-1 text-sm text-muted-foreground">
         {placement.taken
@@ -122,7 +124,7 @@ function Placement({ placement }: { placement: NonNullable<MyProgramDetail['plac
         itemId={placement.itemId}
         title={placement.taken ? 'Open the placement test' : 'Start the placement test'}
       />
-    </Card>
+    </div>
   );
 }
 
@@ -164,7 +166,7 @@ function Recommendations({ programId }: { programId: string }) {
           ) : (
             <ul aria-label="Suggestions" className="grid gap-3 sm:grid-cols-2">
               {q.data.items.map((i) => (
-                <li key={i.itemId} className="rounded-md border border-border p-3">
+                <li key={i.itemId} className="card p-3">
                   {i.locked ? (
                     <p className="font-medium">{i.title} (locked)</p>
                   ) : (
@@ -174,7 +176,7 @@ function Recommendations({ programId }: { programId: string }) {
                 </li>
               ))}
               {q.data.programs.map((p) => (
-                <li key={p.programId} className="rounded-md border border-border p-3">
+                <li key={p.programId} className="card p-3">
                   <p className="font-medium">{p.title}</p>
                   <p className="text-sm text-muted-foreground">{p.reason}</p>
                 </li>
@@ -198,43 +200,55 @@ export function ProgramPage() {
   if (q.isPending) return <ListSkeleton rows={6} label="Loading the program" />;
   if (q.isError) return <ErrorState error={q.error} onRetry={() => void q.refetch()} />;
   const p = q.data;
+  const parts = p.stages.map((stage) => {
+    const required = stage.courses.flatMap((c) => c.items).filter((i) => i.required);
+    return required.length === 0
+      ? 0
+      : required.filter((i) => i.status === 'completed').length / required.length;
+  });
   return (
-    <div className="max-w-3xl space-y-6">
-      <div>
-        <PageHeader title={p.title} description={p.description || undefined} />
+    <div className="max-w-[70rem] space-y-7">
+      <div className="space-y-3">
+        <PageHeader label="Program" title={p.title} description={p.description || undefined} />
         <ProgressBar
           percent={share(p.done, p.total)}
           label={`Progress in ${p.title}`}
           detail={`${p.done} of ${p.total} required items`}
         />
+        {parts.length > 1 && <SegmentedStageBar label={`Stages of ${p.title}`} parts={parts} />}
       </div>
       {p.placement && <Placement placement={p.placement} />}
       {p.stages.length === 0 && (
         <EmptyState title="No stages yet" description="Your college has not added any content." />
       )}
-      {p.stages.map((stage) => (
-        <Card key={stage.stageId} title={stage.title}>
+      {p.stages.map((stage, n) => (
+        <section key={stage.stageId} aria-labelledby={`stage-${stage.stageId}`}>
+          <SectionHeading id={`stage-${stage.stageId}`} number={n + 1}>
+            {stage.title}
+          </SectionHeading>
           {stage.courses.length === 0 && (
             <p className="text-sm text-muted-foreground">No course is open in this stage yet.</p>
           )}
           {stage.courses.map((course) => (
-            <section key={course.offeringId} className="mt-3 first:mt-0">
-              <h3 className="font-semibold">{course.title}</h3>
-              <ul aria-label={`Items of ${course.title}`} className="divide-y divide-border">
+            <section key={course.offeringId} className="card mt-3 px-4 pt-3 first:mt-0">
+              <h3 className="text-base">{course.title}</h3>
+              <ul aria-label={`Items of ${course.title}`} className="divide-y divide-rule-soft">
                 {course.items.map((item) => (
                   <ItemRow key={item.itemId} offeringId={course.offeringId} item={item} />
                 ))}
               </ul>
             </section>
           ))}
-        </Card>
+        </section>
       ))}
-      <Card title="What to work on">
+      <section aria-labelledby="work-on">
+        <SectionHeading id="work-on">What to work on</SectionHeading>
         <Recommendations programId={programId} />
-      </Card>
-      <Card title="Skills">
+      </section>
+      <section aria-labelledby="program-skills">
+        <SectionHeading id="program-skills">Skills</SectionHeading>
         <Skills programId={programId} />
-      </Card>
+      </section>
     </div>
   );
 }

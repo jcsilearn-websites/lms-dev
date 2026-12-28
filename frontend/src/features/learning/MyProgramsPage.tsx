@@ -13,8 +13,12 @@ export function MyProgramsPage() {
     queryFn: ({ signal }) => myPrograms(signal),
   });
   return (
-    <div className="max-w-3xl">
-      <PageHeader title="My programs" description="The training programs you are enrolled in." />
+    <div className="max-w-[70rem]">
+      <PageHeader
+        label="Study"
+        title="My programs"
+        description="The training programs you are enrolled in."
+      />
       {list.isPending ? (
         <ListSkeleton rows={3} label="Loading your programs" />
       ) : list.isError ? (
@@ -25,13 +29,13 @@ export function MyProgramsPage() {
           description="When your college adds you to a training batch, the program appears here."
         />
       ) : (
-        <ul aria-label="My programs" className="space-y-3">
+        <ul aria-label="My programs" className="card divide-y divide-rule-soft px-4">
           {list.data.items.map((p) => (
-            <li key={p.programId} className="card p-4 sm:p-5">
-              <h2 className="text-lg font-semibold">
+            <li key={p.programId} className="py-4">
+              <h2 className="text-[1.3125rem] text-navy-deep">
                 <Link
                   to={`/learn/programs/${p.programId}` as '/'}
-                  className="inline-flex min-h-11 items-center text-primary hover:underline"
+                  className="inline-flex min-h-11 items-center text-link underline"
                 >
                   {p.title}
                 </Link>
